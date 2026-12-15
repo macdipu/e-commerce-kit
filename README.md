@@ -56,10 +56,13 @@ Bazario is free, but running a shop well takes time. The author's team offers:
   lost to ad blockers and your ads learn faster.
 - **Custom changes**: your own design, features and integrations.
 - **Pro add-ons**: office phone (PBX) calling, premium landing-page and invoice/sticker packs, and more.
-  Pro add-ons install from the admin panel.
+  We add them to your shop for you.
 - **Care plan**: updates, backups and help when something breaks.
 
-Contact: _see the links on the [project page](https://github.com/macdipu/Bazario)_.
+**Contact (Bangla or English):**
+
+- WhatsApp: [@jahidsinha1](https://wa.me/message/LFYDJEJ2CGN4D1)
+- Facebook: [facebook.com/jahidsinha1](https://www.facebook.com/jahidsinha1)
 
 ## Status
 

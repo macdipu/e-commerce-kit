@@ -1,7 +1,7 @@
 # Next Steps
 
 ## Open-core launch (D-061, D-062)
-- **Owner:** fill in the contact link in README.md ("Not technical? We can set it up").
+- Done: WhatsApp and Facebook contact in README.md ("Not technical? We can set it up").
 - Done 2026-12-15: public repo `Jahid15/hellosquare` (fresh history), release v1.1.0 with the install ZIP, secret scanning + push protection, `main` protected. Development continues in a private repo; each public update goes through a secret and wording check first.
 - Done: CLA check on pull requests (`.github/workflows/cla.yml`, signatures on the `cla-signatures` branch).
 - **Owner:** GitHub Actions did not start (account notice about billing); once fixed, CI and the release workflow run on their own.
