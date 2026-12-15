@@ -3,7 +3,7 @@
 ## Open-core launch (D-061, D-062)
 - **Owner:** fill in the contact link in README.md ("Not technical? We can set it up").
 - Done 2026-12-15: public repo `Jahid15/hellosquare` (fresh history), release v1.1.0 with the install ZIP, secret scanning + push protection, `main` protected. Development continues in a private repo; each public update goes through a secret and wording check first.
-- **Owner:** install the CLA Assistant app on the public repo.
+- Done: CLA check on pull requests (`.github/workflows/cla.yml`, signatures on the `cla-signatures` branch).
 - **Owner:** GitHub Actions did not start (account notice about billing); once fixed, CI and the release workflow run on their own.
 - Build an admin "Add-ons" page: upload a licensed add-on ZIP, turn add-ons on/off (today: copy the folder into `storage/app/addons/`).
 - Hosted Fraud API (Pro service) and Cloudflare tracking setup guide (sold as a setup service).

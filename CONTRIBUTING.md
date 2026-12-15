@@ -17,8 +17,9 @@ Thank you for helping! Beginners and AI-assisted contributors are welcome.
 
 ## Licence of your contribution
 - Bazario is licensed under AGPL-3.0 (see `LICENSE` and `NOTICE`).
-- Before your first pull request is merged, you sign the [Contributor Licence Agreement](CLA.md) (one reply on
-  the pull request). You keep your copyright; the agreement lets the author also offer Bazario under a
+- Before your first pull request is merged, you sign the [Contributor Licence Agreement](CLA.md): a bot asks you on
+  the pull request, and you reply `I have read the CLA Document and I hereby sign the CLA` (only once,
+  for all your pull requests). You keep your copyright; the agreement lets the author also offer Bazario under a
   commercial licence and keep the core open source.
 - Only send code, text and images you wrote yourself or that have a licence compatible with AGPL-3.0
   (MIT, BSD, ISC, Apache-2.0, CC0). Say where anything else came from.
