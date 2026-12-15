@@ -2,6 +2,12 @@
 
 Newest entries at the top.
 
+## 2026-12-15 — Public launch
+New public repository `Jahid15/hellosquare` started from one clean commit (no earlier history); release v1.1.0 with
+the ready-to-run ZIP and checksum, so the one-line installer and in-app updates work. Secret scanning, push
+protection and a protected `main` are on. Test and release workflows are now in the repository. `.gitignore` now
+covers every `.env.*` (except `.env.example`) and key files. Wording in a few docs tidied before publishing.
+
 ## 2026-12-15 — Open-core: licence and add-ons
 - Licence: AGPL-3.0-only; NOTICE keeps the "Powered by HelloSquare" credit (section 7(b)); TRADEMARKS.md, CLA.md, contributing terms; licence fields in composer.json and package.json.
 - README rewritten: what the free core includes, setup service, Pro add-ons, licence summary.
