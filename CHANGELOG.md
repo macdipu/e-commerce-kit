@@ -4,6 +4,8 @@ All notable changes are documented here. Format: [Keep a Changelog](https://keep
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-15
+
 ### Added
 - New storefront layout familiar to Bangladeshi shoppers: centred search, dark category bar with dropdowns, slider + side banner, featured categories, top-selling cards, category carousels, load-more grid, customer reviews, 5-column footer, floating cart, orange mobile bottom bar with search and menu.
 - One-click "Add To Cart" / "Buy now" on product cards (server-priced), Offer Zone page (`/shop?offers=1`).
