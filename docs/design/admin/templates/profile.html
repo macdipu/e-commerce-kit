@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<title>My profile</title>
+<script src="78eb441f-61c4-4c05-8d78-93ed221a7bff"></script>
+
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+
+
+</helmet>
+<div class="hs hs-root {{themeClass}}" style="display:flex;flex-wrap:wrap;min-height:1200px">
+  <dc-import name="Sidebar" active="profile" dark="{{isDark}}" open="{{menuOpen}}" hint-size="256px,1200px"></dc-import>
+  <div style="flex:999 1 560px;min-width:0;display:flex;flex-direction:column">
+    <dc-import name="Topbar" dark="{{isDark}}" on-toggle="{{toggle}}" on-menu="{{toggleMenu}}" hint-size="100%,72px"></dc-import>
+    <main style="padding:24px;display:flex;flex-direction:column;gap:20px">
+<div style="display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:flex-end"><div style="display:flex;flex-direction:column;gap:4px"><h1 class="h1">My profile</h1><p class="sub">Your own sign-in details.</p></div><div style="display:flex;gap:12px;flex-wrap:wrap"></div></div><div style="display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start"><div style="flex:1 1 480px;min-width:0;display:flex;flex-direction:column;gap:20px"><section class="card " style=""><div class="card-h">Details</div><div style="padding:20px;display:flex;flex-direction:column;gap:16px"><div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap"><span class="ava ava-lg">RA</span><button type="button" class="btn btn-outline btn-sm"><svg class="i" width="18" height="18" sc-camel-view-box="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="9" cy="9" r="2"></circle><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"></path></svg> Change photo</button></div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px"><label class="field" style=""><span>Full name</span><input class="input" type="text" value="Rafiq Ahmed" placeholder=""></label><label class="field" style=""><span>Phone</span><input class="input" type="text" value="01711-000000" placeholder="" inputmode="tel"></label><label class="field" style=""><span>Email</span><input class="input" type="email" value="rafiq@demoshop.com.bd" placeholder=""></label><label class="field" style=""><span>Language</span><sc-raw-select class="input"><option>English</option><option>বাংলা</option></sc-raw-select></label></div></div></section><section class="card " style=""><div class="card-h">Change password</div><div style="padding:20px;display:flex;flex-direction:column;gap:16px"><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px"><label class="field" style=""><span>Current password</span><input class="input" type="password" value="" placeholder=""></label><label class="field" style=""><span>New password</span><input class="input" type="password" value="" placeholder=""></label><label class="field" style=""><span>Confirm new password</span><input class="input" type="password" value="" placeholder=""></label></div><div><button type="button" class="btn btn-primary">Update password</button></div></div></section></div><div style="flex:0 1 380px;min-width:0;display:flex;flex-direction:column;gap:20px"><section class="card " style=""><div class="card-h">Two-step verification</div><div style="padding:20px;display:flex;flex-direction:column;gap:16px"><div class="row"><div style="min-width:0"><p class="v">Authenticator app</p><p class="help">Ask for a code when you sign in</p></div><label class="swl"><input type="checkbox" checked="" aria-label="Authenticator app"><span class="sw"></span></label></div><div><button type="button" class="btn btn-outline btn-sm"><svg class="i" width="18" height="18" sc-camel-view-box="0 0 24 24" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg> Show recovery codes</button></div></div></section><section class="card " style=""><div class="card-h">Signed-in devices</div><div style="padding:20px;display:flex;flex-direction:column;gap:16px"><div class="row"><div><p class="v">Chrome on Windows</p><p class="help">Dhaka · This device</p></div><span class="chip c-active">Now</span></div><div class="row"><div><p class="v">Safari on iPhone</p><p class="help">Dhaka · 2 days ago</p></div><button type="button" class="btn btn-ghost btn-sm"><svg class="i" width="18" height="18" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><path d="m16 17 5-5-5-5"></path><path d="M21 12H9"></path></svg> Sign out</button></div></div></section></div></div><div class="card" style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:14px 20px"><span class="sub">Changes apply to your shop right away.</span><span style="margin-left:auto;display:flex;gap:12px;flex-wrap:wrap"><button type="button" class="btn btn-ghost">Discard</button><button type="button" class="btn btn-primary">Save changes</button></span></div>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script="" data-props="{&quot;theme&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;default&quot;:&quot;dark&quot;,&quot;options&quot;:[&quot;dark&quot;,&quot;light&quot;],&quot;section&quot;:&quot;Theme&quot;},&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:1200}}">
+class Component extends DCLogic {
+  renderVals() {
+    const dark = this.state.dark ?? (this.props.theme === 'dark');
+    return { menuOpen: !!this.state.menu, toggleMenu: () => this.setState({ menu: !this.state.menu }), isDark: dark, themeClass: dark ? 'dark' : '', toggle: () => this.setState({ dark: !dark }), noop: (e) => { if (e) e.preventDefault(); } };
+  }
+}
+</script>
+
+
+</body></html>

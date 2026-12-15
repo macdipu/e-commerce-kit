@@ -1,0 +1,328 @@
+<?php
+
+namespace App\Domain\Payments;
+
+use App\Domain\Access\AuditLogger;
+use App\Domain\Orders\Enums\OrderStatus;
+use App\Domain\Orders\Models\Order;
+use App\Domain\Orders\Models\OrderStatusHistory;
+use App\Domain\Orders\OrderStatusService;
+use App\Domain\OrderSync\OrderSync;
+use App\Domain\Payments\Events\PaymentReceived;
+use App\Domain\Payments\Events\RefundIssued;
+use App\Domain\Payments\Gateways\Confirmation;
+use App\Domain\Payments\Gateways\PaymentException;
+use App\Domain\Payments\Models\Payment;
+use App\Domain\Payments\Models\Refund;
+use App\Domain\Support\Money;
+use App\Models\User;
+use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
+
+/**
+ * Starts payments and processes gateway confirmations following
+ * docs/research/payments.md §5.4:
+ *   terminal? → done · lock attempt · server-to-server confirm ·
+ *   exact amount/currency/transaction-id checks · conditional update ·
+ *   order updated in the same transaction · events after commit.
+ */
+class PaymentService
+{
+    public function __construct(
+        private PaymentManager $gateways,
+        private OrderStatusService $orders,
+        private AuditLogger $audit,
+    ) {}
+
+    /** How much to collect online for an order and purpose (poisha). */
+    public function amountFor(Order $order, string $purpose): int
+    {
+        $due = $order->amountDue();
+
+        return match ($purpose) {
+            'advance_delivery' => min($due, max($order->delivery_charge, 0)) ?: min($due, 10000),
+            // Pre-order advance (50% or 100%), rounded up to a whole taka.
+            'preorder' => min($due, (int) (ceil($order->total * max(1, min(100, (int) $order->advance_percent)) / 100 / 100) * 100)),
+            'partial' => min($due, (int) (ceil($order->total * max(1, min(100, (int) settings('fraud.partial_payment_percent', 20))) / 100 / 100) * 100)),
+            default => $due,
+        };
+    }
+
+    /**
+     * Create a payment attempt and ask the gateway for its payment page.
+     *
+     * @return array{payment: Payment, redirect: string|null}
+     *
+     * @throws PaymentException
+     */
+    public function start(Order $order, string $gatewayKey, string $purpose = 'full'): array
+    {
+        $gateway = $this->gateways->enabled()[$gatewayKey] ?? throw new PaymentException(__('This payment method is not available.'));
+        $amount = $this->amountFor($order, $purpose);
+        if ($amount <= 0) {
+            throw new PaymentException(__('Nothing to pay for this order.'));
+        }
+
+        $payment = (new Payment)->forceFill([
+            'order_id' => $order->id,
+            'gateway' => $gateway->key(),
+            'purpose' => $purpose,
+            'attempt_id' => 'HS'.$order->id.'T'.strtoupper(Str::random(10)),
+            'amount' => $amount,
+            'currency' => 'BDT',
+            'status' => 'initiated',
+            'expires_at' => now()->addDay(),
+        ]);
+        $payment->save();
+
+        $initiation = $gateway->initiate($payment, $order, route('payments.return', ['gateway' => $gateway->key(), 'attempt' => $payment->attempt_id]));
+        $payment->forceFill(['gateway_payment_id' => $initiation->gatewayPaymentId, 'raw' => $initiation->raw ?: null])->save();
+
+        return ['payment' => $payment, 'redirect' => $initiation->redirectUrl];
+    }
+
+    /**
+     * Process a browser return, IPN or reconciliation for one attempt.
+     * Safe to call many times for the same payment (idempotent).
+     */
+    public function process(Payment $payment, ?Request $request, string $kind): Payment
+    {
+        if (! $payment->isOpen()) {
+            return $payment;
+        }
+
+        return Cache::lock('pay:'.$payment->id, 60)->block(20, function () use ($payment, $request, $kind) {
+            $payment->refresh();
+            if (! $payment->isOpen()) {
+                return $payment;
+            }
+
+            $gateway = $this->gateways->driver($payment->gateway);
+            $result = $kind === 'reconcile' || ! $request ? $gateway->query($payment) : $gateway->confirm($payment, $request);
+
+            return match ($result->status) {
+                Confirmation::PAID => $this->paid($payment, $result),
+                Confirmation::FAILED, Confirmation::CANCELLED => $this->notPaid($payment, $result, $kind),
+                Confirmation::PENDING => $this->mark($payment, 'pending', $result->message),
+                default => $this->mark($payment, 'pending', $result->message ?? 'Waiting for the gateway'),
+            };
+        });
+    }
+
+    private function paid(Payment $payment, Confirmation $r): Payment
+    {
+        // Integrity checks against OUR record — never the browser's.
+        $problems = [];
+        if ($r->amount !== $payment->amount) {
+            $problems[] = 'amount '.Money::format($r->amount).' ≠ expected '.Money::format($payment->amount);
+        }
+        if ($r->currency !== null && strtoupper($r->currency) !== $payment->currency) {
+            $problems[] = 'currency '.$r->currency;
+        }
+        if ($r->merchantTranId !== null && $r->merchantTranId !== $payment->attempt_id) {
+            $problems[] = 'transaction id mismatch';
+        }
+        if ($problems) {
+            Log::warning('Payment needs review', ['payment' => $payment->id, 'problems' => $problems]);
+
+            return $this->mark($payment, 'needs_review', 'Gateway reported '.implode(', ', $problems), $r->raw);
+        }
+
+        try {
+            DB::transaction(function () use ($payment, $r) {
+                $affected = Payment::query()->whereKey($payment->id)->whereIn('status', Payment::OPEN)->update([
+                    'status' => 'paid',
+                    'gateway_trx_id' => $r->trxId,
+                    'risk_flag' => $r->riskFlag,
+                    'payer_account' => $r->payerAccount ? mb_substr($r->payerAccount, 0, 30) : null,
+                    'raw' => json_encode($r->raw),
+                    'verified_at' => now(),
+                    'updated_at' => now(),
+                ]);
+                if ($affected === 1) {
+                    $this->applyToOrder($payment->refresh(), $r->riskFlag);
+                }
+            });
+        } catch (UniqueConstraintViolationException) {
+            // The same gateway transaction was already used for another attempt: replay attempt.
+            return $this->mark($payment, 'needs_review', 'Transaction id '.$r->trxId.' was already used by another payment');
+        }
+
+        return $payment->refresh();
+    }
+
+    /** Add the money to the order (inside the payment transaction). */
+    private function applyToOrder(Payment $payment, bool $riskFlag, ?User $by = null): void
+    {
+        $order = Order::query()->whereKey($payment->order_id)->lockForUpdate()->firstOrFail();
+        $paid = $order->paid_amount + $payment->amount;
+        $order->forceFill([
+            'paid_amount' => $paid,
+            'payment_status' => $paid >= $order->total ? 'paid' : 'partial',
+        ])->save();
+
+        (new OrderStatusHistory)->forceFill([
+            'order_id' => $order->id,
+            'from_status' => $order->status,
+            'to_status' => $order->status,
+            'user_id' => $by?->id,
+            'note' => 'Payment received: '.Money::format($payment->amount).' via '.$payment->gateway.($riskFlag ? ' (gateway flagged as high risk)' : ''),
+        ])->save();
+
+        // Orders waiting for this payment continue to the normal confirmation queue
+        // (pre-orders to the pre-order list), unless the payment needs a review.
+        // (An order already run by EcomDrive keeps its status: EcomDrive moves it.)
+        // Paid in full online: nothing left to confirm by phone, so the order is confirmed at once
+        // (and then counts as a Purchase for Meta). An advance only moves it to the normal call queue.
+        $managed = app(OrderSync::class)->manages($order);
+        $clean = ! $riskFlag && $order->risk_decision !== 'manual_review';
+        $paidInFull = $paid > 0 && $paid >= $order->total && ! $order->is_preorder;
+        $waiting = in_array($order->status, [OrderStatus::PaymentPending, OrderStatus::OnHold], true) && ! $managed;
+        // With an order management system (EcomDrive) connected, it decides the status instead.
+        $unconfirmed = in_array($order->status, [OrderStatus::PaymentPending, OrderStatus::OnHold, OrderStatus::Pending, OrderStatus::NoAnswer], true)
+            && ! app(OrderSync::class)->enabled();
+        if ($paidInFull && $unconfirmed && $clean) {
+            $this->orders->transition($order, OrderStatus::Confirmed, $by, 'Paid in full online: confirmed automatically', correction: true);
+        } elseif ($waiting && $clean) {
+            $this->orders->transition($order, $order->is_preorder ? OrderStatus::PreOrder : OrderStatus::Pending, $by, 'Advance payment received', correction: true);
+        } elseif ($order->status === OrderStatus::PaymentPending) {
+            $this->orders->transition($order, OrderStatus::OnHold, $by, 'Payment received but needs a review');
+        }
+
+        DB::afterCommit(fn () => PaymentReceived::dispatch($payment->fresh(), $order->fresh()));
+    }
+
+    private function notPaid(Payment $payment, Confirmation $r, string $kind): Payment
+    {
+        // A fresh attempt can look "failed" while the customer is still on the
+        // gateway page; reconciliation waits 30 minutes before giving up.
+        if ($kind === 'reconcile' && $payment->created_at->gt(now()->subMinutes(30))) {
+            return $payment;
+        }
+
+        return $this->mark($payment, $r->status === Confirmation::CANCELLED ? 'cancelled' : 'failed', $r->message, $r->raw);
+    }
+
+    private function mark(Payment $payment, string $status, ?string $note = null, array $raw = []): Payment
+    {
+        Payment::query()->whereKey($payment->id)->whereIn('status', Payment::OPEN)->update(array_filter([
+            'status' => $status,
+            'note' => $note ? mb_substr($note, 0, 250) : null,
+            'raw' => $raw ? json_encode($raw) : null,
+            'updated_at' => now(),
+        ], fn ($v) => $v !== null));
+
+        return $payment->refresh();
+    }
+
+    // ---- Manual (Send Money) payments -------------------------------------
+
+    /** Customer submits the transaction id of a Send Money payment. */
+    public function submitManual(Payment $payment, string $trxId, string $sender): Payment
+    {
+        if (! $payment->isOpen() || $payment->gateway !== 'manual') {
+            throw new PaymentException(__('This payment can no longer be changed.'));
+        }
+        $payment->forceFill([
+            'status' => 'pending',
+            'note' => 'Customer says paid — TrxID '.$trxId,
+            'payer_account' => mb_substr($sender, 0, 30),
+            'raw' => ['submitted_trx_id' => $trxId, 'submitted_at' => now()->toIso8601String()],
+        ])->save();
+
+        return $payment;
+    }
+
+    /** Staff checked their wallet statement and confirm the money arrived. */
+    public function approveManual(Payment $payment, User $by, string $trxId): Payment
+    {
+        if (! $payment->isOpen() || $payment->gateway !== 'manual') {
+            throw new PaymentException('Only waiting manual payments can be approved.');
+        }
+
+        try {
+            DB::transaction(function () use ($payment, $by, $trxId) {
+                $affected = Payment::query()->whereKey($payment->id)->whereIn('status', Payment::OPEN)->update([
+                    'status' => 'paid', 'gateway_trx_id' => $trxId, 'reviewed_by' => $by->id, 'verified_at' => now(), 'updated_at' => now(),
+                ]);
+                if ($affected === 1) {
+                    $this->applyToOrder($payment->refresh(), false, $by);
+                }
+            });
+        } catch (UniqueConstraintViolationException) {
+            throw new PaymentException('This transaction ID was already used for another payment.');
+        }
+        $this->audit->log('payment.manual_approved', $payment, [], ['trx_id' => $trxId, 'amount' => $payment->amount]);
+
+        return $payment->refresh();
+    }
+
+    public function rejectManual(Payment $payment, User $by, string $reason): void
+    {
+        if (! $payment->isOpen() || $payment->gateway !== 'manual') {
+            throw new PaymentException('Only waiting manual payments can be rejected.');
+        }
+        $this->mark($payment, 'failed', 'Rejected by staff: '.$reason);
+        $payment->forceFill(['reviewed_by' => $by->id])->save();
+        $this->audit->log('payment.manual_rejected', $payment, [], ['reason' => $reason]);
+    }
+
+    // ---- Refunds ----------------------------------------------------------
+
+    /** @throws PaymentException */
+    public function refund(Payment $payment, int $amount, string $reason, User $by, bool $manual = false): Refund
+    {
+        // One refund at a time per payment, so two clicks cannot both pass the amount check.
+        $lock = Cache::lock('refund:'.$payment->id, 120);
+        if (! $lock->get()) {
+            throw new PaymentException('Another refund for this payment is in progress. Try again in a moment.');
+        }
+
+        try {
+            return $this->refundLocked($payment->refresh(), $amount, $reason, $by, $manual);
+        } finally {
+            $lock->release();
+        }
+    }
+
+    /** @throws PaymentException */
+    private function refundLocked(Payment $payment, int $amount, string $reason, User $by, bool $manual): Refund
+    {
+        $already = (int) $payment->refunds()->whereIn('status', ['refunded', 'processing', 'manual'])->sum('amount');
+        if ($payment->status !== 'paid' || $amount < 1 || $amount + $already > $payment->amount) {
+            throw new PaymentException('The refund amount is not possible for this payment.');
+        }
+
+        $refundRef = 'RF'.$payment->id.strtoupper(Str::random(8));
+        $refund = (new Refund)->forceFill(['payment_id' => $payment->id, 'refund_ref' => $refundRef, 'amount' => $amount, 'status' => 'processing', 'reason' => $reason, 'user_id' => $by->id]);
+        $refund->save();
+
+        if ($manual || ! $this->gateways->driver($payment->gateway)->supportsRefund()) {
+            $refund->forceFill(['status' => 'manual'])->save();
+        } else {
+            $result = $this->gateways->driver($payment->gateway)->refund($payment, $amount, $refundRef, $reason);
+            $refund->forceFill(['status' => $result->status, 'gateway_refund_id' => $result->gatewayRefundId, 'raw' => $result->raw ?: null])->save();
+            if ($result->status === 'failed') {
+                $this->audit->log('payment.refund_failed', $payment, [], ['amount' => $amount, 'message' => $result->message]);
+                throw new PaymentException('Refund failed: '.$result->message);
+            }
+        }
+
+        DB::transaction(function () use ($payment, $amount, $already) {
+            $order = Order::query()->whereKey($payment->order_id)->lockForUpdate()->firstOrFail();
+            $paid = max(0, $order->paid_amount - $amount);
+            $order->forceFill(['paid_amount' => $paid, 'payment_status' => $paid === 0 ? 'refunded' : 'partial'])->save();
+            if ($already + $amount >= $payment->amount) {
+                $payment->forceFill(['status' => 'refunded'])->save();
+            }
+        });
+        $this->audit->log('payment.refunded', $payment, [], ['amount' => $amount, 'reason' => $reason, 'manual' => $refund->status === 'manual']);
+        RefundIssued::dispatch($payment->order()->firstOrFail(), $amount, $refundRef);
+
+        return $refund;
+    }
+}

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<title>AI assistant</title>
+<script src="bf3e6958-e09b-49b0-a0f7-af679227ce16"></script>
+
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+
+
+</helmet>
+<div class="hs hs-root {{themeClass}}" style="display:flex;flex-wrap:wrap;min-height:1300px">
+  <dc-import name="Sidebar" active="set_ai" dark="{{isDark}}" open="{{menuOpen}}" hint-size="256px,1300px"></dc-import>
+  <div style="flex:999 1 560px;min-width:0;display:flex;flex-direction:column">
+    <dc-import name="Topbar" dark="{{isDark}}" on-toggle="{{toggle}}" on-menu="{{toggleMenu}}" hint-size="100%,72px"></dc-import>
+    <main style="padding:24px;display:flex;flex-direction:column;gap:20px">
+<div style="display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:flex-end"><div style="display:flex;flex-direction:column;gap:4px"><h1 class="h1">AI assistant</h1><p class="sub">A shopping helper that answers customers on your store.</p></div><div style="display:flex;gap:12px;flex-wrap:wrap"></div></div><div style="display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start"><div style="flex:1 1 480px;min-width:0;display:flex;flex-direction:column;gap:20px"><section class="card " style=""><div class="card-h">Assistant</div><div style="padding:20px;display:flex;flex-direction:column;gap:16px"><div class="row"><div style="min-width:0"><p class="v">Show the assistant on the shop</p><p class="help">Answers from your products and policies only</p></div><label class="swl"><input type="checkbox" checked="" aria-label="Show the assistant on the shop"><span class="sw"></span></label></div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px"><label class="field" style=""><span>Provider</span><sc-raw-select class="input"><option>Claude</option><option>Other</option></sc-raw-select></label><label class="field" style=""><span>Tone</span><sc-raw-select class="input"><option>Friendly</option><option>Formal</option><option>Short and direct</option></sc-raw-select></label></div><label class="field" style=""><span>API key</span><input class="input" type="password" value="sk-••••••••" placeholder=""></label><label class="field" style=""><span>Extra instructions</span><textarea class="input" rows="3">Always mention that delivery is free over ৳2,500.</textarea></label></div></section></div><div style="flex:0 1 340px;min-width:0;display:flex;flex-direction:column;gap:20px"><section class="card " style=""><div class="card-h">Limits</div><div style="padding:20px;display:flex;flex-direction:column;gap:16px"><label class="field" style=""><span>Messages per customer per day</span><input class="input" type="text" value="20" placeholder="" inputmode="numeric"></label><div class="row"><div style="min-width:0"><p class="v">Hand over to WhatsApp for orders</p></div><label class="swl"><input type="checkbox" checked="" aria-label="Hand over to WhatsApp for orders"><span class="sw"></span></label></div><div class="banner-note"><svg class="i" width="18" height="18" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path></svg><span>The assistant never places orders or shares customer data.</span></div></div></section></div></div><div class="card" style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:14px 20px"><span class="sub">Changes apply to your shop right away.</span><span style="margin-left:auto;display:flex;gap:12px;flex-wrap:wrap"><button type="button" class="btn btn-ghost">Discard</button><button type="button" class="btn btn-primary">Save changes</button></span></div>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script="" data-props="{&quot;theme&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;default&quot;:&quot;light&quot;,&quot;options&quot;:[&quot;dark&quot;,&quot;light&quot;],&quot;section&quot;:&quot;Theme&quot;},&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:1300}}">
+class Component extends DCLogic {
+  renderVals() {
+    const dark = this.state.dark ?? (this.props.theme === 'dark');
+    return { menuOpen: !!this.state.menu, toggleMenu: () => this.setState({ menu: !this.state.menu }), isDark: dark, themeClass: dark ? 'dark' : '', toggle: () => this.setState({ dark: !dark }), noop: (e) => { if (e) e.preventDefault(); } };
+  }
+}
+</script>
+
+
+</body></html>

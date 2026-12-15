@@ -1,0 +1,190 @@
+<?php
+
+namespace App\Domain\Catalog\Actions;
+
+use App\Domain\Catalog\Enums\ProductType;
+use App\Domain\Catalog\Models\BundleItem;
+use App\Domain\Catalog\Models\Product;
+use App\Domain\Catalog\Models\ProductVariant;
+use App\Domain\Catalog\Models\Tag;
+use App\Domain\Catalog\Services\InventoryService;
+use App\Domain\Support\HtmlSanitizer;
+use App\Domain\Support\Slugger;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use InvalidArgumentException;
+
+/**
+ * Creates or updates a product with its categories, tags, variations and
+ * bundle components in one transaction. Input must already be validated
+ * (see App\Livewire\Admin\Products\Form); money values are in poisha.
+ *
+ * Input keys:
+ *   attributes: product columns (type, name, slug, sku, price, …)
+ *   stock: int (simple products and bundles with their own stock)
+ *   category_ids: list<int>
+ *   tags: list<string>
+ *   options: array<int, array{name: string, values: array<int, string>}>
+ *   variants: array<int, array<string, mixed>> (id, title, sku, price, compare_at_price, stock, is_active, values)
+ *   bundle_items: array<int, array{product_id: int, variant_id?: int|null, quantity: int}>
+ *   paired_product_ids: list<int> "frequently bought together" picks, in order (optional)
+ */
+class SaveProduct
+{
+    public function __construct(private InventoryService $inventory) {}
+
+    /** @param array<string, mixed> $input */
+    public function handle(?Product $product, array $input): Product
+    {
+        return DB::transaction(function () use ($product, $input) {
+            $product ??= new Product;
+            $attributes = $input['attributes'];
+            $type = ProductType::from($attributes['type']);
+
+            $attributes['description'] = HtmlSanitizer::clean($attributes['description'] ?? null);
+            $attributes['slug'] = Slugger::unique(Product::class, $attributes['slug'] ?: $attributes['name'], $product->id);
+            $attributes['sku'] = filled($attributes['sku'] ?? null) ? Str::upper(trim($attributes['sku'])) : null;
+            if (($attributes['status'] ?? null) === 'active' && ! $product->published_at && empty($attributes['published_at'])) {
+                $attributes['published_at'] = now();
+            }
+
+            $product->fill($attributes);
+            $product->save();
+
+            $product->categories()->sync($input['category_ids'] ?? []);
+            $this->syncTags($product, $input['tags'] ?? []);
+            if (array_key_exists('paired_product_ids', $input)) {
+                $ids = array_values(array_diff(array_unique(array_map('intval', $input['paired_product_ids'])), [$product->id]));
+                $product->pairedProducts()->sync(collect($ids)->mapWithKeys(fn ($id, $i) => [$id => ['position' => $i]])->all());
+            }
+
+            match ($type) {
+                ProductType::Variable => $this->syncVariants($product, $input['options'] ?? [], $input['variants'] ?? []),
+                ProductType::Bundle => $this->syncBundle($product, $input['bundle_items'] ?? [], $input['stock'] ?? null),
+                ProductType::Simple => $this->clearVariants($product),
+            };
+
+            if ($type === ProductType::Simple && array_key_exists('stock', $input)) {
+                $this->inventory->set($product, null, (int) $input['stock'], 'manual', 'Set from product form');
+            }
+
+            return $product->refresh();
+        });
+    }
+
+    /** @param list<string> $names */
+    private function syncTags(Product $product, array $names): void
+    {
+        $ids = collect($names)
+            ->map(fn ($n) => trim((string) $n))->filter()->unique(fn ($n) => Str::lower($n))
+            ->map(fn ($n) => Tag::query()->firstOrCreate(['slug' => Str::slug($n) ?: Str::lower(Str::random(6))], ['name' => $n])->id);
+
+        $product->tags()->sync($ids->all());
+    }
+
+    /**
+     * @param  array<int, array{name: string, values: array<int, string>}>  $options
+     * @param  array<int, array<string, mixed>>  $variants
+     */
+    private function syncVariants(Product $product, array $options, array $variants): void
+    {
+        if ($variants === []) {
+            throw new InvalidArgumentException('A product with variations needs at least one variation.');
+        }
+
+        // Options: rebuild (they are labels only; variants keep their own rows).
+        $product->options()->each(fn ($o) => $o->delete());
+        $valueIds = [];
+        foreach (array_values($options) as $i => $option) {
+            $opt = $product->options()->create(['name' => trim($option['name']), 'position' => $i]);
+            foreach (array_values($option['values']) as $j => $value) {
+                $valueIds[$opt->name][trim($value)] = $opt->values()->create(['value' => trim($value), 'position' => $j])->id;
+            }
+        }
+
+        $keep = [];
+        foreach (array_values($variants) as $position => $data) {
+            $variant = isset($data['id'])
+                ? ProductVariant::query()->where('product_id', $product->id)->find($data['id'])
+                : null;
+            $variant ??= new ProductVariant(['product_id' => $product->id]);
+
+            $variant->fill([
+                'product_id' => $product->id,
+                'title' => trim($data['title']),
+                'sku' => filled($data['sku'] ?? null) ? Str::upper(trim($data['sku'])) : null,
+                'price' => (int) $data['price'],
+                'compare_at_price' => $data['compare_at_price'] ?? null,
+                'is_active' => (bool) ($data['is_active'] ?? true),
+                'position' => $position,
+            ]);
+            $variant->save();
+
+            $ids = [];
+            foreach (array_values($options) as $i => $option) {
+                $value = trim($data['values'][$i] ?? '');
+                if (isset($valueIds[trim($option['name'])][$value])) {
+                    $ids[] = $valueIds[trim($option['name'])][$value];
+                }
+            }
+            $variant->optionValues()->sync($ids);
+
+            $this->inventory->set($product, $variant, (int) ($data['stock'] ?? 0), 'manual', 'Set from product form');
+            $keep[] = $variant->id;
+        }
+
+        ProductVariant::query()->where('product_id', $product->id)->whereNotIn('id', $keep)->delete();
+
+        // Denormalise cheapest active variant onto the product for listings and sorting.
+        $active = ProductVariant::query()->where('product_id', $product->id)->where('is_active', true)->orderBy('price')->first()
+            ?? ProductVariant::query()->where('product_id', $product->id)->orderBy('price')->first();
+        $product->forceFill([
+            'price' => $active->price ?? 0,
+            'compare_at_price' => $active?->compare_at_price,
+            'stock' => (int) ProductVariant::query()->where('product_id', $product->id)->sum('stock'),
+        ])->save();
+    }
+
+    private function clearVariants(Product $product): void
+    {
+        $product->options()->each(fn ($o) => $o->delete());
+        $product->variants()->delete();
+        $product->bundleItems()->delete();
+    }
+
+    /** @param array<int, array{product_id: int, variant_id?: int|null, quantity: int}> $items */
+    private function syncBundle(Product $product, array $items, ?int $ownStock): void
+    {
+        $product->options()->each(fn ($o) => $o->delete());
+        $product->variants()->delete();
+
+        if ($items === []) {
+            throw new InvalidArgumentException('A bundle needs at least one component product.');
+        }
+
+        $product->bundleItems()->delete();
+        foreach ($items as $item) {
+            $component = Product::query()->findOrFail($item['product_id']);
+            if ($component->id === $product->id || $component->isBundle()) {
+                throw new InvalidArgumentException('A bundle cannot contain itself or another bundle.');
+            }
+            $variantId = $item['variant_id'] ?? null;
+            if ($variantId && ! $component->variants()->whereKey($variantId)->exists()) {
+                throw new InvalidArgumentException('The selected variation does not belong to '.$component->name.'.');
+            }
+            if ($component->isVariable() && ! $variantId) {
+                throw new InvalidArgumentException('Choose which variation of '.$component->name.' is in the bundle.');
+            }
+            BundleItem::query()->create([
+                'bundle_product_id' => $product->id,
+                'component_product_id' => $component->id,
+                'component_variant_id' => $variantId,
+                'quantity' => max(1, (int) $item['quantity']),
+            ]);
+        }
+
+        if ($product->bundle_stock_mode === 'own' && $ownStock !== null) {
+            $this->inventory->set($product, null, $ownStock, 'manual', 'Set from product form');
+        }
+    }
+}

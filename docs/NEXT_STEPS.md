@@ -1,0 +1,166 @@
+# Next Steps
+
+## Open-core launch (D-061, D-062)
+- **Owner:** fill in the contact link in README.md ("Not technical? We can set it up").
+- **Owner:** create a new empty public GitHub repo; I push this code to it as one fresh commit (no old history), then point the updater and install scripts at it.
+- **Owner:** install the CLA Assistant app on the public repo; turn on secret scanning and branch protection.
+- Build an admin "Add-ons" page: upload a licensed add-on ZIP, turn add-ons on/off (today: copy the folder into `storage/app/addons/`).
+- Hosted Fraud API (Pro service) and Cloudflare tracking setup guide (sold as a setup service).
+- Ask a lawyer to check the NOTICE credit term (AGPL section 7(b)) before launch.
+- Pro add-ons live in a separate private repo; in development they are linked into `storage/app/addons/`.
+
+## Immediately next (after v1.0.0)
+- **Product page design + short links (local, not committed, D-060):** owner opens
+  http://127.0.0.1:8080/wild-honey-offer (demo honey with a sample design) and
+  http://127.0.0.1:8080/admin/products/sundarbans-wild-honey/page, tries blocks, a picture, CSS and the three
+  placements, then a short link on another product. Not built yet: live preview before saving, drag-and-drop
+  ordering (Up/Down for now), reusable design templates across products, a "Design page" item in the products list menu.
+- **Office phone / PBX (local, not committed, D-057):** owner tries it with the demo phone at
+  http://127.0.0.1:8080/admin/settings/phone (already on locally with line 101 for the owner account): Call on an
+  order, the phone panel, hang up, then the order page ("Office phone calls", attempts) and menu → Calls; in the phone
+  panel "Pretend a customer is calling". Then a real test: ask the PBX provider for its **WSS address**
+  (or use another PBX), add one staff line, make one call to your own mobile. Not built yet: server-started
+  click-to-call, transfer, ring groups/queues from the admin, a "called 0/1/2/3+ times" filter on the orders list,
+  missed-call badge on the bell.
+- **Server-side tracking + AI agents (local, not committed, D-058, D-059):** owner opens Settings → Tracking &
+  pixels and looks at the new "Server-side tracking" card (Built in / Cloudflare / Stape / Off) on computer and
+  phone; then Settings → Website & domain → "AI assistants and agents". Try http://127.0.0.1:8080/agent/v1 and
+  /llms.txt (llms.txt and robots rules only show in production mode). On the live shop: paste the Meta, GA4 and
+  TikTok tokens with each platform's test code and check Events Manager / GA4 DebugView / TikTok test events; if
+  the domain is on Cloudflare, switch on Google tag gateway there and pick "Built in + Cloudflare"; add
+  https://<shop>/agent/mcp as a custom connector in Claude or ChatGPT and place a test order (it should show the
+  purple "AI agent" badge). Not built: checking an agent's signature (Web Bot Auth), Google Ads server-side (Data
+  Manager API), a Google Merchant Center free-listing check for Bangladesh, WebMCP form attributes, delivery
+  time / return policy in product structured data (no such settings yet).
+- **bKash + no cash on delivery (local, not committed, D-055):** owner opens Settings → Fraud rules, sets "No cash on
+  delivery below (%)" (e.g. 50) and what they pay first, then tries checkout with a low-success number: COD is
+  greyed out, the button says "Pay ৳X with bKash"; pay with sandbox wallet 01929918378, code 123456, PIN 12121.
+  Also pick bKash for a normal order and pay all of it: the order should show Confirmed at once (D-056).
+  Then: owner sends the **live bKash keys** (username, password, app key, app secret and the live URL bKash gives).
+  They go ONLY into the server's admin (Settings → Payments, stored encrypted) or the server's `.env`, never into
+  git. Press Test connection there. Ask bKash support to switch on the IPN for
+  https://<shop>/webhooks/payments/bkash/ipn (optional safety net). SSLCommerz/aamarPay sandboxes did not answer
+  from here or from the Jakarta server: try them from a Bangladeshi connection or with the owner's own store IDs.
+- **Landing page builder (local, not committed):** owner tries Marketing → Landing pages → New landing page → a
+  template → Preview, then drags blocks, changes a background, uploads a video and checks the live preview on
+  computer, tablet and phone. Server needs nothing new (videos go in pieces under the 8 MB limit).
+- **Order activity log (local, not committed):** owner opens an order with many updates and checks 10 / 7 / 5 rows on
+  desktop / tablet / phone with See more, and that courier updates appear there after a real Steadfast/Pathao/Carrybee
+  webhook (not yet tried with a live courier account).
+- **Page buttons + error pages (local, not committed):** owner opens Banners, Pages, Roles, Categories and a
+  customer with many orders, and checks "Showing X of Y" with Previous / 1 2 3 / Next under each list; opens a wrong
+  link (e.g. /abc-xyz) to see the friendly "Page not found" page. Not done: the product pickers inside the Coupon and
+  Offer forms still list every product (fine for a few hundred; a search box would be needed for thousands).
+- **Admin menu keeps its place (local, not committed):** owner scrolls the left menu down, clicks e.g. Audit log or
+  a Settings page, and checks the menu stays where it was, on phone (☰ drawer), tablet and desktop; also moves
+  between two fold-out groups: owner checked this with the "Test drawer" (works), then had it hidden again (only
+  the browser tests turn it on, via `HS_TEST_MENU` in playwright.config.js). Also open: the mobile Orders filter
+  popup sits 30px off its button (browser test fails; not caused by the menu change). The storefront `/` 6px
+  sideways scroll is fixed (carousel arrows, see the storefront builder entry).
+- **Storefront builder (local, not committed, D-054):** owner opens Settings → Storefront and tries: drag the home
+  sections (also with a finger on a phone) or use ↑ ↓, switch some off, rename "All Products", pick 2 best sellers,
+  Save, then opens the shop; Product page buttons (Buy now only / Add to cart only) and blocks; Footer & buttons
+  (simple footer keeps the credit); Custom CSS with "Open shop in safe mode"; **Preview** before saving (Phone /
+  Tablet / Desktop). Possible next: reorder the product-page
+  blocks too, more home sections (New arrivals, Newsletter signup are still "Coming soon"), a live preview beside
+  the list.
+- **Incomplete checkouts (local, not committed):** now the Orders → Incomplete tab (no own page). Owner checks:
+  call a lead, "Confirm order", fill what is missing, save → it appears under Confirmed; "No answer" / "Not
+  interested" behave as expected. Not built: bulk actions on incomplete rows (one by one for now).
+- **Printing (local, not committed):** owner opens http://127.0.0.1:8080/admin/settings/printing, picks the
+  invoice and sticker designs (and per courier if wanted), then selects orders → Print → Invoices / Stickers and
+  prints a real sticker on the label printer (margins "None", scale 100%) to confirm the size and that the courier
+  scanner reads the barcode. Not built: the drag-and-drop template builder (owner chose not to).
+- **Orders list layouts (local, not committed):** owner tries http://127.0.0.1:8080/admin/orders: the Table
+  layout (option 2) is the default; the Layout menu offers Compact list, Action rail, Call centre, Labelled strip
+  and Risk colour edge (options 10–14), saved per staff member. Check on a phone too. Possible next: a shop-wide
+  default layout for new staff (today every new staff member starts on Table).
+- **Admin redesign (branch `feature/admin-redesign`, local only, D-050):** owner looks through
+  http://127.0.0.1:8080/admin in light and dark, on a phone too, and confirms these choices: (1) staff SMS uses
+  "manage customers" — add a separate "send SMS" permission? (2) a fixed product delivery charge is not waived by
+  free delivery over ৳X; (3) guest carts are not listed in Carts & wishlists; (4) "Abandoned today" counts checkouts
+  still being typed; (5) a landing page's "no tracking" does not cover the shared thank-you page; (6) invoice PDF is
+  the browser's Print → Save as PDF; (7) signed-in staff can still browse the shop while it is closed; (8) auto-block
+  of repeat returners only adds to the blocklist and is off by default; (9) the AI daily limit counts per IP;
+  (10) the admin language switch only changes the translated parts (most screens are English). Then merge and
+  deploy when asked. Shown as "Coming soon" in the rebuilt admin (no backend yet): courier choice on create/edit
+  order, bulk SMS from orders, order-number start, order workflow switches, cancellation reasons, returns window,
+  invoice switches, New arrivals/Newsletter sections, Nagad online, COD advance for high risk, fraud % thresholds,
+  same-device blocking, customer e-mails, extra Telegram alerts. Later: per-event tracking switches, customer e-mails, a Nagad gateway, location for devices.
+- **EcomDrive connection (branch `feature/ecomdrive-connector`, local only, D-049):** owner tries it with a real
+  EcomDrive account: create a website key (`ecds_…`) in EcomDrive → Settings → Integrations → External API,
+  connect in Settings → EcomDrive, place a test order and check it appears in Web orders; on the live server add
+  the webhook (needs a public https address) and confirm a status change comes back. Watch for: SKU matching,
+  district/area names EcomDrive accepts, duplicate customer SMS (switch one side off). Then merge and deploy when
+  asked. Phase 2: product and stock sync (push products/SKUs, read EcomDrive stock), courier status track.
+- **Security review fixes (local, committed, not deployed, 2026-12-07):** before launch the owner decides on
+  (1) cleaning personal data out of the git history, (2) asking for the setup key always on shared hosting,
+  (3) signing releases. Then try `scripts/install.sh` / `deploy.sh` on a fresh Debian 12 and 13 server (helper,
+  backup copy, automatic updates, HTTPS on Debian 12) and cut a release so shops get Livewire 4.4.11. Update the
+  local PHP to 8.3.37 (`winget upgrade PHP.PHP.8.3`). Details: docs/KNOWN_ISSUES.md and DEVELOPMENT_LOG.md.
+- **Courier booking (local, committed, not deployed):** owner adds Pathao (client secret + login email/password) and
+  Carrybee (Client ID / Secret / Context) keys in Settings → Couriers, presses Test connection and picks the pickup
+  store. Steadfast is set as the default courier and is real: demo orders would become real parcels, so use
+  "Demo courier" for trials. On the live server: paste each webhook URL in the courier panel (Carrybee also needs
+  its webhook secret saved first). Next ideas: Carrybee/Pathao delivery price before booking, bulk endpoints.
+- **New admin look + dashboard (local only, not deployed):** owner tries http://127.0.0.1:8080/admin as owner and
+  as sales staff. Next: bring the other admin pages (orders list, products, settings forms) into the same Seller
+  Central style; demo data should set realistic dates so "waiting" times and courier bookings look real.
+- **Order statuses, order editing, sign-in reviews, profile pictures (local only, not deployed, D-048):** owner
+  tries Admin → Orders (status tabs, Scheduled date, Returned good/damaged, "Wrong status? Correct it", Edit order),
+  the product page reviews (sign in first) and the account page picture. Deploy only when asked. Possible later:
+  item-level "which items came back" for partly delivered orders, an Exchange status.
+- **Questions, carts & wishlists, back-in-stock, pre-orders (local only, not deployed, D-047):** owner tries them
+  locally (product page "Questions" tab, Admin → Product questions, Admin → Carts & wishlists, product form →
+  Pre-order, landing page → Pre-order page). Real SMS needs the Bulk SMS BD key. Deploy only when asked.
+- **Steadfast accounts (local only, not deployed):** owner adds their Steadfast account(s) in Settings → Courier
+  records and checks two known numbers after midnight (today's 14 checks are used). Then try the other
+  couriers' sign-ins, and deploy when the owner asks.
+- **1–2 step installs built, local only (not deployed):** try `scripts/get.sh` on a fresh Debian VPS (needs a
+  release ZIP on GitHub Releases) and "Connect your own domain"; try the `/setup` wizard on a real cPanel host
+  (Apache `.htaccess`, cron line, folder-link fallback). Then roadmap Phase 4: customise guide and `custom/` folder.
+- ✅ Deployed to the test VPS 2026-12-06 (main 48bebef): product video, mobile menu/search, customer sign-in
+  choices, courier check + courier records, SMS code limits. Deploy again only when the owner asks.
+- ✅ Courier records tried with real logins 2026-12-06: Steadfast, Pathao (rating only, counts hidden by Pathao) and
+  Carrybee work; RedX and Paperfly removed (D-047). Local PHP needed curl.cainfo (cacert.pem) for HTTPS.
+- 2026-12-15: Pathao counts per account. Some Pathao merchant accounts get parcel counts, others only a rating.
+  Counts now show wherever the account gets them; otherwise "Count not available" + the rating. Settings → Courier
+  records says which kind the saved Pathao login is after its first check. **To do:** try a Pathao login that gets
+  counts (owner said several do) and confirm the numbers match the Pathao panel.
+0. **Storefront redesign (branch `feature/storefront-redesign`, not merged/deployed yet)** (D-044). Done: home, header/footer, product page, cart drawer, checkout,
+   category filters, sign in, wishlist, WhatsApp order, tuned phone header/product/home pages (2026-12-06),
+   frequently bought together, footer payment logos. Still to do: fine-tuning pass of category page, cart drawer,
+   checkout, account, search/track-order/info pages at phone, tablet and desktop widths; then merge to develop →
+   main and deploy only when the owner says so.
+1. ✅ Installer, updater and a load test verified on a real 1 GB Debian 12 server (Alibaba Cloud) — 3 installer bugs fixed. Still to try: Debian 13, and Cloudflare in front.
+2. Test each integration with real sandbox/live accounts (bKash, SSLCommerz, aamarPay, Steadfast, Pathao, Bulk SMS BD, Meta, GA4, TikTok, AI).
+3. Make the repository public (the footer credit links to it) and push the CI workflow.
+4. Later ideas: Carrybee courier (when docs are public), Nagad/Rocket gateways, visual landing-page editor, staff mobile app.
+
+## Owner action needed
+- Run `gh auth refresh -h github.com -s workflow` so the CI workflow can be pushed.
+
+## Questions for the owner
+| # | Question | Default if no answer |
+|---|---|---|
+| ~~Q1–Q4~~ | Answered 2026-12-01: name **HelloSquare**, license **MIT with Attribution**, **private** GitHub repo now, **all extra features accepted** (D-015, D-016). | — |
+| Q5 | Debian version on the VPS (12 or 13)? SSH access for performance testing? | Assume Debian 13 |
+| Q6 | Default storefront language: Bangla or English? | Bangla UI + English admin, switchable |
+| Q7 | Default delivery charges (Inside Dhaka / Dhaka suburbs / Outside Dhaka)? | ৳70 / ৳100 / ৳130 (demo values) |
+| Q8 | Brand colours / logo for the demo store? | Original neutral green palette, text logo |
+
+## Credentials & documents needed later (never commit them; give them to me only when that phase starts)
+| Needed for | What | Phase |
+|---|---|---|
+| Bulk SMS BD | API key, sender ID (masking or non-masking), confirmation that server IP is whitelisted | 6 / 9 |
+| Steadfast | API key + secret key (merchant panel → API) | 6 / 7 |
+| Pathao | Sandbox/live client ID, client secret, merchant username/password, store ID; official docs PDF if available | 7 |
+| Carrybee | Official API documentation + Client-ID / Client-Secret / Client-Context | 7 |
+| bKash | Tokenized checkout sandbox credentials (username, password, app key, app secret) from bKash | 8 |
+| SSLCommerz | Sandbox store ID + store password (free signup at developer.sslcommerz.com) | 8 |
+| aamarPay | Public sandbox credentials work; live store ID + signature key later | 8 |
+| Meta | Pixel ID, CAPI access token, test event code | 10 |
+| Google | GA4 measurement ID + MP API secret, Ads conversion ID/label, GTM ID (optional) | 10 |
+| TikTok | Pixel code + Events API access token | 10 |
+| AI (optional) | LLM API key | 12 |
+| Server | SSH access (key-based) to a test VPS | 13 / 14 |

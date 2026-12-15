@@ -1,0 +1,123 @@
+<?php
+
+namespace App\Providers;
+
+use App\Addons\AddonManager;
+use App\Addons\Hooks;
+use App\Domain\Access\AccessManager;
+use App\Domain\Access\AuditLogger;
+use App\Domain\Access\Role;
+use App\Domain\Cart\CartService;
+use App\Domain\Fraud\Listeners\AutoBlockReturners;
+use App\Domain\Landing\LandingOffers;
+use App\Domain\Messaging\Listeners\QueueOrderSms;
+use App\Domain\Messaging\Listeners\QueueTelegramAlerts;
+use App\Domain\Orders\Events\OrderPlaced;
+use App\Domain\Orders\Events\OrderStatusChanged;
+use App\Domain\OrderSync\Listeners\QueueOrderSync;
+use App\Domain\Payments\Events\PaymentReceived;
+use App\Domain\Payments\Events\RefundIssued;
+use App\Domain\Settings\SettingsRepository;
+use App\Domain\Settings\SiteSettings;
+use App\Domain\Support\CanonicalUrl;
+use App\Domain\Tracking\Listeners\TrackConversions;
+use App\Http\Middleware\EnsureStaffIsActive;
+use App\Http\Middleware\UseAdminLocale;
+use App\Models\User;
+use Illuminate\Auth\Events\Login;
+use Illuminate\Auth\Notifications\ResetPassword;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\ServiceProvider;
+use Illuminate\Validation\Rules\Password;
+use Livewire\Livewire;
+
+class AppServiceProvider extends ServiceProvider
+{
+    public function register(): void
+    {
+        // Add-ons (docs/ADDONS.md): found in addons/ and storage/app/addons/, each registers its own provider.
+        $this->app->singleton(Hooks::class);
+        $this->app->singleton(AddonManager::class);
+        $this->app->make(AddonManager::class)->boot();
+
+        $this->app->singleton(SettingsRepository::class);
+        $this->app->singleton(AuditLogger::class);
+        $this->app->singleton(AccessManager::class);
+        // One cart instance per request (memoises the cart lookup).
+        $this->app->scoped(CartService::class);
+        $this->app->scoped(LandingOffers::class);
+
+        // Shop address, admin address, language and email from the admin panel.
+        // "booting" runs before every provider's boot(), so Fortify's routes see the admin address too.
+        $this->app->booting(fn () => SiteSettings::apply($this->app));
+    }
+
+    public function boot(): void
+    {
+        // @addons('slot.name', [...]): views that add-ons place in core pages (App\Addons\Hooks::slot).
+        Blade::directive('addons', fn (string $args) => "<?php echo app(\\App\\Addons\\Hooks::class)->render({$args}); ?>");
+
+        // Super Admin passes every permission check (but policies may still
+        // add business rules, e.g. "cannot delete yourself").
+        // Deactivated staff (and demo accounts on a live shop) pass no check at all.
+        Gate::before(function ($user, string $ability) {
+            if ($user instanceof User && ! $user->maySignIn()) {
+                return false;
+            }
+
+            return $user instanceof User && $user->hasRole(Role::SuperAdmin->value) ? true : null;
+        });
+
+        // Catch lazy-loading (N+1) and mass-assignment mistakes during development.
+        Model::shouldBeStrict(! $this->app->isProduction());
+
+        Password::defaults(fn () => $this->app->isProduction()
+            ? Password::min(10)->letters()->numbers()->uncompromised()
+            : Password::min(8));
+
+        // Re-apply the admin language and the "still an active employee" check on
+        // Livewire update requests made from admin pages (not only on full page loads).
+        Livewire::addPersistentMiddleware([UseAdminLocale::class, EnsureStaffIsActive::class]);
+
+        // Customer SMS notifications (queued).
+        Event::listen(OrderPlaced::class, [QueueOrderSms::class, 'handle']);
+        Event::listen(OrderStatusChanged::class, [QueueOrderSms::class, 'handle']);
+        Event::listen(PaymentReceived::class, [QueueOrderSms::class, 'handle']);
+
+        // Staff alerts in the shop's Telegram group (queued).
+        foreach ([OrderPlaced::class, OrderStatusChanged::class, PaymentReceived::class] as $event) {
+            Event::listen($event, [QueueTelegramAlerts::class, 'handle']);
+        }
+
+        // Send orders to the order management system (EcomDrive), if connected.
+        foreach ([OrderPlaced::class, OrderStatusChanged::class, PaymentReceived::class] as $event) {
+            Event::listen($event, [QueueOrderSync::class, 'handle']);
+        }
+
+        // Fraud rules: block a number once it has too many returned orders (off by default).
+        Event::listen(OrderStatusChanged::class, [AutoBlockReturners::class, 'handle']);
+
+        // Server-side conversion tracking (Purchase / Refund).
+        foreach ([OrderPlaced::class, OrderStatusChanged::class, PaymentReceived::class, RefundIssued::class] as $event) {
+            Event::listen($event, [TrackConversions::class, 'handle']);
+        }
+
+        // The staff password-reset email always links to the shop's saved address,
+        // never to whatever Host name the request carried.
+        ResetPassword::createUrlUsing(fn ($user, string $token) => CanonicalUrl::during(
+            fn () => url(route('password.reset', ['token' => $token, 'email' => $user->getEmailForPasswordReset()], false))
+        ));
+
+        Event::listen(Login::class, function (Login $event): void {
+            if ($event->user instanceof User) {
+                $event->user->forceFill([
+                    'last_login_at' => now(),
+                    'last_login_ip' => request()->ip(),
+                ])->saveQuietly();
+            }
+        });
+    }
+}

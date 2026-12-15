@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<title>Products</title>
+<script src="603d0980-6d5e-4a98-8d19-d3ce08aa3063"></script>
+
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+
+
+</helmet>
+<div class="hs hs-root {{themeClass}}" style="display:flex;flex-wrap:wrap;min-height:1200px">
+  <dc-import name="Sidebar" active="products" dark="{{isDark}}" open="{{menuOpen}}" hint-size="256px,1200px"></dc-import>
+  <div style="flex:999 1 560px;min-width:0;display:flex;flex-direction:column">
+    <dc-import name="Topbar" dark="{{isDark}}" on-toggle="{{toggle}}" on-menu="{{toggleMenu}}" hint-size="100%,72px"></dc-import>
+    <main style="padding:24px;display:flex;flex-direction:column;gap:20px">
+      <div style="display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:flex-end">
+        <div style="display:flex;flex-direction:column;gap:4px"><h1 class="h1">Products</h1><p class="sub">Prices, stock and visibility for everything you sell.</p></div>
+        <div style="display:flex;gap:12px;flex-wrap:wrap"><button type="button" class="btn btn-outline"><svg class="i" width="18" height="18" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><path d="m7 10 5 5 5-5"></path><path d="M12 15V3"></path></svg> Export</button><a href="ProductForm.dc.html" class="btn btn-primary"><svg class="i" width="18" height="18" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg> Add product</a></div>
+      </div>
+      <div class="tabs" role="tablist" aria-label="Product filter">
+        <sc-for list="{{tabs}}" as="t" hint-placeholder-count="4"><button type="button" role="tab" class="tab {{t.cls}}" aria-selected="{{t.on}}" sc-camel-on-click="{{t.pick}}">{{t.label}} <span class="muted">({{t.n}})</span></button></sc-for>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center">
+        <div class="search" style="flex:1 1 280px;max-width:420px"><label for="p-s" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Search products</label><input id="p-s" class="input" type="search" placeholder="Search by name or SKU" value="{{q}}" sc-camel-on-input="{{onSearch}}"><svg class="i" width="18" height="18" sc-camel-view-box="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg></div>
+        <span style="margin-left:auto;display:flex;gap:12px;flex-wrap:wrap"><button type="button" class="select">Category: <b>All</b> <svg class="i i-sm" width="16" height="16" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button><button type="button" class="select">Sort by: <b>Newest</b> <svg class="i i-sm" width="16" height="16" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button></span>
+      </div>
+      <section class="card" style="overflow:hidden">
+        <div class="scroll-x">
+          <sc-raw-table class="tbl" style="min-width:920px">
+            <sc-raw-thead><sc-raw-tr><sc-raw-th scope="col" style="width:4%"><input type="checkbox" class="cb" aria-label="Select all products"></sc-raw-th><sc-raw-th scope="col" style="width:34%">Product</sc-raw-th><sc-raw-th scope="col" style="width:14%">Category</sc-raw-th><sc-raw-th scope="col" style="width:12%">Price</sc-raw-th><sc-raw-th scope="col" style="width:12%">Stock</sc-raw-th><sc-raw-th scope="col" style="width:10%">Sold</sc-raw-th><sc-raw-th scope="col" style="width:10%">Visible</sc-raw-th><sc-raw-th scope="col" style="width:4%"><br></sc-raw-th></sc-raw-tr></sc-raw-thead>
+            <sc-raw-tbody>
+              <sc-for list="{{rows}}" as="p" hint-placeholder-count="8">
+                <sc-raw-tr><sc-raw-td><input type="checkbox" class="cb" aria-label="Select {{p.name}}"></sc-raw-td>
+                  <sc-raw-td><a href="ProductForm.dc.html" style="display:flex;gap:12px;align-items:center"><span class="thumb">{{p.letter}}</span><div><div class="v">{{p.name}}</div><div class="k">SKU {{p.sku}}</div></div></a></sc-raw-td>
+                  <sc-raw-td>{{p.cat}}</sc-raw-td>
+                  <sc-raw-td><div class="v">{{p.price}}</div><div class="k" style="text-decoration:line-through">{{p.was}}</div></sc-raw-td>
+                  <sc-raw-td><span class="risk {{p.stockRisk}}">{{p.stock}}</span></sc-raw-td>
+                  <sc-raw-td>{{p.sold}}</sc-raw-td>
+                  <sc-raw-td><button type="button" class="sw {{p.swCls}}" role="switch" aria-checked="{{p.on}}" aria-label="Show {{p.name}} in the shop" sc-camel-on-click="{{p.flip}}"></button></sc-raw-td>
+                  <sc-raw-td><button type="button" class="icon-btn" aria-label="Row actions"><svg class="i" width="18" height="18" sc-camel-view-box="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1"></circle><circle cx="12" cy="12" r="1"></circle><circle cx="12" cy="19" r="1"></circle></svg></button></sc-raw-td></sc-raw-tr>
+              </sc-for>
+            </sc-raw-tbody>
+          </sc-raw-table>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script="" data-props="{&quot;theme&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;default&quot;:&quot;dark&quot;,&quot;options&quot;:[&quot;dark&quot;,&quot;light&quot;],&quot;section&quot;:&quot;Theme&quot;},&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:1200}}">
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { q: '', tab: 'all', off: {} }; }
+  renderVals() {
+    const dark = this.state.dark ?? (this.props.theme !== 'light');
+    const d = [
+      ['Cotton panjabi','PJ-001','Men',1250,1450,34,126],['Leather wallet','WL-014','Accessories',350,450,6,89],['Bluetooth earbuds','EB-203','Electronics',1890,2200,52,64],
+      ['Steel water bottle','WB-077','Home',320,0,0,210],['Table lamp','LM-310','Home decor',2050,2400,18,41],['Running shoes','SH-118','Shoes',3850,4500,3,57],
+      ['Wireless mouse','MS-045','Electronics',780,950,40,73],['Phone cover','PC-902','Accessories',320,0,120,310],
+    ];
+    const off = this.state.off; const q = this.state.q.trim().toLowerCase();
+    const fmt = n => n ? '৳' + n.toLocaleString('en-IN') : '';
+    const rows = d.map(r => ({ name:r[0], sku:r[1], cat:r[2], price:fmt(r[3]), was:fmt(r[4]), stockN:r[5], sold:r[6], on: !off[r[1]], sku0:r[1] }));
+    const tabs = [['all','All products',248],['active','Active',231],['low','Low stock',4],['out','Out of stock',9],['draft','Drafts',8]];
+    const f = rows.filter(p => (!q || (p.name + p.sku).toLowerCase().includes(q)) && (this.state.tab === 'all' || (this.state.tab === 'low' && p.stockN > 0 && p.stockN <= 6) || (this.state.tab === 'out' && p.stockN === 0) || (this.state.tab === 'active' && p.on)));
+    return { isDark: dark, themeClass: dark ? 'dark' : '', toggle: () => this.setState({ dark: !dark }),
+      q: this.state.q, onSearch: (e) => this.setState({ q: e.target.value }),
+      tabs: tabs.map(t => ({ label:t[1], n:t[2], on:this.state.tab===t[0], cls:this.state.tab===t[0]?'on':'', pick: () => this.setState({ tab: t[0] }) })),
+      rows: f.map(p => ({ ...p, letter:p.name[0], stock: p.stockN === 0 ? 'Out of stock' : p.stockN + ' in stock', stockRisk: p.stockN === 0 ? 'high' : (p.stockN <= 6 ? 'med' : ''), on:p.on, swCls: p.on ? 'on' : '', flip: () => this.setState({ off: { ...off, [p.sku0]: p.on } }) })) };
+  }
+}
+</script>
+
+
+</body></html>

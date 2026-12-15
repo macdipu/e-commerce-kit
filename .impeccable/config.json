@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "resources/css/admin.css"
+        ],
+        "createdAt": "2026-12-14T12:15:34.546Z",
+        "reason": "User asked for layout 14 'Risk colour edge' (order-table-options.html); the left edge is the risk signal itself (green/orange/red), not decoration"
+      }
+    ]
+  }
+}

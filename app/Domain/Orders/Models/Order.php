@@ -1,0 +1,206 @@
+<?php
+
+namespace App\Domain\Orders\Models;
+
+use App\Domain\Customers\Models\Customer;
+use App\Domain\Orders\Enums\OrderStatus;
+use App\Domain\Payments\Models\Payment;
+use App\Domain\Shipping\Models\DeliveryZone;
+use App\Domain\Shipping\Models\Shipment;
+use App\Domain\Support\Phone;
+use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
+
+/**
+ * An order. Created only by PlaceOrder; status changes only via OrderStatusService.
+ * Nothing here is mass assignable from user input: PlaceOrder sets every field.
+ *
+ * @property int $id
+ * @property string $order_number
+ * @property string $tracking_key
+ * @property string $checkout_token
+ * @property int $customer_id
+ * @property OrderStatus $status
+ * @property string $payment_status
+ * @property string $payment_method
+ * @property int $subtotal
+ * @property int $discount_amount
+ * @property int $delivery_charge
+ * @property int $total
+ * @property int $paid_amount
+ * @property string|null $coupon_code
+ * @property string $shipping_name
+ * @property string $shipping_phone
+ * @property string $shipping_address
+ * @property int|null $district_id
+ * @property int|null $thana_id
+ * @property string|null $district_name
+ * @property string|null $thana_name
+ * @property int|null $delivery_zone_id
+ * @property array<string, string>|null $billing_address
+ * @property string|null $customer_email
+ * @property string|null $customer_note
+ * @property string $source
+ * @property int|null $assigned_to
+ * @property int $confirmation_attempts
+ * @property array<string, mixed>|null $tracking_context
+ * @property bool $stock_restored
+ * @property string|null $return_condition restock | damaged (set when marked Returned)
+ * @property bool $is_preorder
+ * @property int|null $advance_percent pre-order advance asked for (50 or 100)
+ * @property Carbon $placed_at
+ * @property Carbon|null $last_contacted_at
+ * @property Carbon|null $follow_up_at when a Scheduled order comes back to Pending
+ * @property Carbon|null $confirmed_at
+ * @property Carbon|null $shipped_at
+ * @property Carbon|null $delivered_at
+ * @property Carbon|null $cancelled_at
+ * @property int|null $created_by staff member who entered it in admin
+ * @property int $staff_discount part of discount_amount a staff member gave by hand (poisha)
+ * @property int|null $staff_discount_by staff member who gave that discount
+ * @property int|null $edited_by last staff member who changed the order after it was placed
+ * @property Carbon|null $edited_at
+ * @property Carbon|null $printed_at last time its invoice or sticker was printed
+ * @property int $print_count
+ * @property-read bool $has_parcel only when the query adds it (withExists on active shipments, e.g. the orders list)
+ */
+class Order extends Model
+{
+    protected $guarded = ['*'];
+
+    protected function casts(): array
+    {
+        return [
+            'status' => OrderStatus::class,
+            'subtotal' => 'integer',
+            'discount_amount' => 'integer',
+            'staff_discount' => 'integer',
+            'delivery_charge' => 'integer',
+            'total' => 'integer',
+            'paid_amount' => 'integer',
+            'billing_address' => 'array',
+            'applied_discounts' => 'array',
+            'tracking_context' => 'array',
+            'stock_restored' => 'boolean',
+            'is_preorder' => 'boolean',
+            'advance_percent' => 'integer',
+            'confirmation_attempts' => 'integer',
+            'placed_at' => 'datetime',
+            'confirmed_at' => 'datetime',
+            'shipped_at' => 'datetime',
+            'delivered_at' => 'datetime',
+            'cancelled_at' => 'datetime',
+            'printed_at' => 'datetime',
+            'edited_at' => 'datetime',
+            'print_count' => 'integer',
+            'last_contacted_at' => 'datetime',
+            'follow_up_at' => 'datetime',
+        ];
+    }
+
+    /**
+     * Orders matching what staff typed: order number (whole or its ending), phone, or customer name.
+     * Used by the Orders list and the top bar live search, so both always agree.
+     *
+     * @param  Builder<Order>  $query
+     */
+    public function scopeMatching(Builder $query, string $term): void
+    {
+        $term = trim($term);
+        if ($term === '') {
+            return;
+        }
+        $phone = Phone::normalize($term);
+        $like = addcslashes($term, '%_\\');
+
+        $query->where(fn (Builder $q) => $q
+            ->where('order_number', strtoupper($term))
+            ->orWhere('order_number', 'like', '%'.strtoupper($like))
+            ->when($phone, fn (Builder $q) => $q->orWhere('shipping_phone', $phone))
+            ->orWhere('shipping_name', 'like', '%'.$like.'%'));
+    }
+
+    /** @return BelongsTo<Customer, $this> */
+    public function customer(): BelongsTo
+    {
+        return $this->belongsTo(Customer::class);
+    }
+
+    /** @return HasMany<OrderItem, $this> */
+    public function items(): HasMany
+    {
+        return $this->hasMany(OrderItem::class);
+    }
+
+    /** @return HasMany<OrderStatusHistory, $this> */
+    public function history(): HasMany
+    {
+        return $this->hasMany(OrderStatusHistory::class)->orderBy('id');
+    }
+
+    /** @return HasMany<OrderNote, $this> */
+    public function notes(): HasMany
+    {
+        return $this->hasMany(OrderNote::class)->latest('id');
+    }
+
+    /** @return HasMany<Payment, $this> */
+    public function payments(): HasMany
+    {
+        return $this->hasMany(Payment::class)->latest('id');
+    }
+
+    /** @return HasMany<Shipment, $this> */
+    public function shipments(): HasMany
+    {
+        return $this->hasMany(Shipment::class)->latest('id');
+    }
+
+    /** @return BelongsTo<User, $this> */
+    public function assignee(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'assigned_to');
+    }
+
+    /**
+     * The staff member who entered the order in admin (null for shop checkouts).
+     *
+     * @return BelongsTo<User, $this>
+     */
+    public function creator(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'created_by');
+    }
+
+    /** @return BelongsTo<User, $this> */
+    public function discountGiver(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'staff_discount_by');
+    }
+
+    /** @return BelongsTo<User, $this> */
+    public function editor(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'edited_by');
+    }
+
+    /** @return BelongsTo<DeliveryZone, $this> */
+    public function zone(): BelongsTo
+    {
+        return $this->belongsTo(DeliveryZone::class, 'delivery_zone_id');
+    }
+
+    public function amountDue(): int
+    {
+        return max(0, $this->total - $this->paid_amount);
+    }
+
+    public function getRouteKeyName(): string
+    {
+        return 'order_number';
+    }
+}

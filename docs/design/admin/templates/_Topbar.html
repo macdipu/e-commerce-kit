@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Top bar</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="/_blob/ccbe240d53e4ab6e5265117303759fb5">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+
+</helmet>
+<header class="hs {{themeClass}} topbar" style="width:100%">
+  <button type="button" class="icon-btn menu-btn" aria-label="Open menu" onClick="{{menu}}"><svg class="i" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"></path></svg></button>
+  <div class="search" style="flex:1 1 280px;max-width:420px;display:flex;gap:8px">
+    <label for="tb-s" class="sr" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Search</label>
+    <input id="tb-s" class="input" type="search" placeholder="Search orders by number or phone">
+    <svg class="i" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+  </div>
+  <div style="margin-left:auto;display:flex;align-items:center;gap:4px;flex-wrap:wrap">
+    <span class="sub tb-date" style="display:inline-flex;align-items:center;gap:8px;padding:0 12px"><svg class="i" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"></rect><path d="M16 2v4M8 2v4M3 10h18"></path></svg> 12 Dec 2026</span>
+    <a href="#" class="icon-btn" aria-label="View store" title="View store"><svg class="i" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="m2 7 2-4h16l2 4"></path><path d="M4 7v13h16V7"></path><path d="M2 7a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"></path></svg></a>
+    <button type="button" class="icon-btn" aria-label="Switch light or dark theme" aria-pressed="{{isDark}}" onClick="{{toggle}}">
+      <sc-if value="{{isDark}}" hint-placeholder-val="{{ true }}"><svg class="i" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path></svg></sc-if>
+      <sc-if value="{{isLight}}" hint-placeholder-val="{{ false }}"><svg class="i" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path></svg></sc-if>
+    </button>
+    <button type="button" class="icon-btn" aria-label="Notifications" style="position:relative"><svg class="i" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg><span style="position:absolute;top:9px;right:10px;width:8px;height:8px;border-radius:50%;background:#D92D20"></span></button>
+    <span style="width:1px;height:32px;background:var(--line);margin:0 8px"></span>
+    <button type="button" style="display:flex;align-items:center;gap:10px;padding:4px 8px;border-radius:8px;text-align:left" aria-label="Account menu">
+      <span class="ava">RA</span>
+      <span class="tb-user-txt" style="display:flex;flex-direction:column;line-height:1.2"><span class="v">Rafiq Ahmed</span><span class="k">Admin</span></span>
+    </button>
+  </div>
+</header>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":null},"onToggle":{"editor":null},"onMenu":{"editor":null},"$preview":{"width":1024,"height":72}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const dark = this.props.dark !== false;
+    return {
+      themeClass: dark ? 'dark' : '',
+      isDark: dark, isLight: !dark,
+      toggle: () => { if (this.props.onToggle) this.props.onToggle(); },
+      menu: () => { if (this.props.onMenu) this.props.onMenu(); },
+    };
+  }
+}
+</script>
+</body>
+</html>

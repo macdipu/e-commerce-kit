@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<title>Edit employee</title>
+<script src="53340db5-ade5-497f-a8c9-d3aad209f6dd"></script>
+
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+
+
+</helmet>
+<div class="hs hs-root {{themeClass}}" style="display:flex;flex-wrap:wrap;min-height:1100px">
+  <dc-import name="Sidebar" active="employees" dark="{{isDark}}" open="{{menuOpen}}" hint-size="256px,1100px"></dc-import>
+  <div style="flex:999 1 560px;min-width:0;display:flex;flex-direction:column">
+    <dc-import name="Topbar" dark="{{isDark}}" on-toggle="{{toggle}}" on-menu="{{toggleMenu}}" hint-size="100%,72px"></dc-import>
+    <main style="padding:24px;display:flex;flex-direction:column;gap:20px">
+<div style="display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:flex-end"><div style="display:flex;flex-direction:column;gap:4px"><h1 class="h1">Edit employee</h1><p class="sub">Sumaiya Akter</p></div><div style="display:flex;gap:12px;flex-wrap:wrap"><a href="Employees.dc.html" class="btn btn-ghost">Cancel</a><button type="button" class="btn btn-primary">Save employee</button></div></div><nav class="crumb" aria-label="Breadcrumb"><a href="Employees.dc.html">Employees</a><svg class="i i-sm" width="16" height="16" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg><b>Sumaiya Akter</b></nav><div style="display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start"><div style="flex:1 1 520px;min-width:0;display:flex;flex-direction:column;gap:20px"><section class="card " style=""><div class="card-h">Employee details</div><div style="padding:20px;display:flex;flex-direction:column;gap:16px"><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px"><label class="field" style=""><span>Full name</span><input class="input" type="text" value="Sumaiya Akter" placeholder=""></label><label class="field" style=""><span>Phone</span><input class="input" type="text" value="01712-334455" placeholder="" inputmode="tel"></label><label class="field" style=""><span>Email</span><input class="input" type="email" value="sumaiya@demoshop.com.bd" placeholder=""></label><label class="field" style=""><span>Role</span><sc-raw-select class="input"><option>Order manager</option><option>Packing staff</option><option>Support</option><option>Owner</option></sc-raw-select><span class="help">What they can see and do comes from the role.</span></label></div></div></section><section class="card " style=""><div class="card-h">Password</div><div style="padding:20px;display:flex;flex-direction:column;gap:16px"><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px"><label class="field" style=""><span>New password</span><input class="input" type="password" value="" placeholder=""><span class="help">Leave empty to keep the current one</span></label><label class="field" style=""><span>Confirm password</span><input class="input" type="password" value="" placeholder=""></label></div></div></section><section class="card " style=""><div class="card-h">Access</div><div style="padding:20px;display:flex;flex-direction:column;gap:16px"><div class="row"><div style="min-width:0"><p class="v">Active</p><p class="help">Can sign in</p></div><label class="swl"><input type="checkbox" checked="" aria-label="Active"><span class="sw"></span></label></div><div class="row"><div style="min-width:0"><p class="v">Require two-step verification</p><p class="help">Asks for an authenticator code</p></div><label class="swl"><input type="checkbox" aria-label="Require two-step verification"><span class="sw"></span></label></div></div></section></div><div style="flex:0 1 320px;min-width:0;display:flex;flex-direction:column;gap:20px"><section class="card " style=""><div class="card-h">Role summary</div><div style="padding:20px;display:flex;flex-direction:column;gap:16px"><p class="v">Order manager</p><p class="sub">Can view and edit orders, print invoices and send to courier. Cannot change settings or see reports.</p><a href="RoleEdit.dc.html" class="btn btn-outline btn-sm"><svg class="i" width="18" height="18" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path></svg> Edit role</a></div></section><section class="card " style=""><div class="card-h">Activity</div><div style="padding:20px;display:flex;flex-direction:column;gap:16px"><div class="tl"><div class="tl-i"><span class="tl-dot done"><svg class="i i-sm" width="16" height="16" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></span><div><p class="v">Signed in</p><p class="k">Today, 8:40 am · 103.12.4.8</p></div></div><div class="tl-i"><span class="tl-dot"><svg class="i i-sm" width="16" height="16" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"></path></svg></span><div><p class="v">Edited order #10479</p><p class="k">Yesterday, 6:10 pm</p></div></div></div></div></section></div></div>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script="" data-props="{&quot;theme&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;default&quot;:&quot;dark&quot;,&quot;options&quot;:[&quot;dark&quot;,&quot;light&quot;],&quot;section&quot;:&quot;Theme&quot;},&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:1100}}">
+class Component extends DCLogic {
+  renderVals() {
+    const dark = this.state.dark ?? (this.props.theme === 'dark');
+    return { menuOpen: !!this.state.menu, toggleMenu: () => this.setState({ menu: !this.state.menu }), isDark: dark, themeClass: dark ? 'dark' : '', toggle: () => this.setState({ dark: !dark }), noop: (e) => { if (e) e.preventDefault(); } };
+  }
+}
+</script>
+
+
+</body></html>

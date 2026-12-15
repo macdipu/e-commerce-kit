@@ -1,0 +1,43 @@
+<?php
+
+namespace App\Domain\Checkout\Data;
+
+/**
+ * Everything needed to place an order. Built from VALIDATED input only.
+ * `items` carries product/variation/quantity — never prices.
+ */
+final class OrderRequest
+{
+    /**
+     * @param  list<array{product_id: int, variant_id: int|null, quantity: int, landing_page_id?: int|null}>  $items
+     * @param  array<string, string>|null  $billing
+     * @param  array<string, mixed>  $trackingContext
+     */
+    public function __construct(
+        public readonly string $checkoutToken,
+        public readonly array $items,
+        public readonly string $name,
+        public readonly string $phone,
+        public readonly string $address,
+        public readonly ?int $districtId,
+        public readonly ?int $thanaId,
+        public readonly ?string $email = null,
+        public readonly ?array $billing = null,
+        public readonly ?string $note = null,
+        public readonly string $paymentMethod = 'cod',
+        public readonly string $source = 'web',
+        public readonly ?int $createdBy = null,
+        public readonly ?int $landingPageId = null,
+        public readonly ?string $cartToken = null,
+        public readonly array $trackingContext = [],
+        public readonly ?int $deliveryChargeOverride = null,
+        public readonly ?string $couponCode = null,
+        public readonly ?int $riskScore = null,
+        public readonly ?string $riskDecision = null,
+        public readonly ?int $riskAssessmentId = null,
+        public readonly bool $phoneVerified = false,
+        public readonly bool $awaitingPayment = false,
+        /** Staff orders only: a discount the staff member gave by hand, in poisha (checked for permission by the caller). */
+        public readonly int $staffDiscount = 0,
+    ) {}
+}

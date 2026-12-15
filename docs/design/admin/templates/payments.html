@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<title>Payments</title>
+<script src="970811a4-3fb5-4f83-bc96-52e0d2b8e4a4"></script>
+
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+
+
+</helmet>
+<div class="hs hs-root {{themeClass}}" style="display:flex;flex-wrap:wrap;min-height:1300px">
+  <dc-import name="Sidebar" active="set_payments" dark="{{isDark}}" open="{{menuOpen}}" hint-size="256px,1300px"></dc-import>
+  <div style="flex:999 1 560px;min-width:0;display:flex;flex-direction:column">
+    <dc-import name="Topbar" dark="{{isDark}}" on-toggle="{{toggle}}" on-menu="{{toggleMenu}}" hint-size="100%,72px"></dc-import>
+    <main style="padding:24px;display:flex;flex-direction:column;gap:20px">
+<div style="display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:flex-end"><div style="display:flex;flex-direction:column;gap:4px"><h1 class="h1">Payments</h1><p class="sub">How customers can pay.</p></div><div style="display:flex;gap:12px;flex-wrap:wrap"></div></div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px"><section class="card " style=""><div class="card-h"><span style="display:flex;gap:10px;align-items:center">Cash on delivery</span></div><div style="padding:20px;display:flex;flex-direction:column;gap:16px"><div style="display:flex;justify-content:space-between;gap:12px;align-items:center"><span class="sub">Pay when the parcel arrives</span><label class="swl"><input type="checkbox" checked="" aria-label="Enable Cash on delivery"><span class="sw"></span></label></div><label class="field" style=""><span>Advance for high-risk orders (৳)</span><input class="input" type="text" value="100" placeholder="" inputmode="numeric"><span class="help">Ask for a bKash advance</span></label></div></section><section class="card " style=""><div class="card-h"><span style="display:flex;gap:10px;align-items:center">bKash</span></div><div style="padding:20px;display:flex;flex-direction:column;gap:16px"><div style="display:flex;justify-content:space-between;gap:12px;align-items:center"><span class="sub">Personal or merchant number</span><label class="swl"><input type="checkbox" checked="" aria-label="Enable bKash"><span class="sw"></span></label></div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px"><label class="field" style=""><span>Number</span><input class="input" type="text" value="01711-000000" placeholder=""></label><label class="field" style=""><span>Type</span><sc-raw-select class="input"><option>Personal</option><option>Merchant</option></sc-raw-select></label></div></div></section><section class="card " style=""><div class="card-h"><span style="display:flex;gap:10px;align-items:center">Nagad</span></div><div style="padding:20px;display:flex;flex-direction:column;gap:16px"><div style="display:flex;justify-content:space-between;gap:12px;align-items:center"><span class="sub">Personal number</span><label class="swl"><input type="checkbox" aria-label="Enable Nagad"><span class="sw"></span></label></div><label class="field" style=""><span>Number</span><input class="input" type="text" value="" placeholder=""></label></div></section><section class="card " style=""><div class="card-h"><span style="display:flex;gap:10px;align-items:center">SSLCommerz</span></div><div style="padding:20px;display:flex;flex-direction:column;gap:16px"><div style="display:flex;justify-content:space-between;gap:12px;align-items:center"><span class="sub">Cards and mobile banking</span><label class="swl"><input type="checkbox" aria-label="Enable SSLCommerz"><span class="sw"></span></label></div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px"><label class="field" style=""><span>Store ID</span><input class="input" type="text" value="" placeholder=""></label><label class="field" style=""><span>Store password</span><input class="input" type="password" value="" placeholder=""></label></div></div></section></div><div class="card" style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:14px 20px"><span class="sub">Changes apply to your shop right away.</span><span style="margin-left:auto;display:flex;gap:12px;flex-wrap:wrap"><button type="button" class="btn btn-ghost">Discard</button><button type="button" class="btn btn-primary">Save changes</button></span></div>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script="" data-props="{&quot;theme&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;default&quot;:&quot;light&quot;,&quot;options&quot;:[&quot;dark&quot;,&quot;light&quot;],&quot;section&quot;:&quot;Theme&quot;},&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:1300}}">
+class Component extends DCLogic {
+  renderVals() {
+    const dark = this.state.dark ?? (this.props.theme === 'dark');
+    return { menuOpen: !!this.state.menu, toggleMenu: () => this.setState({ menu: !this.state.menu }), isDark: dark, themeClass: dark ? 'dark' : '', toggle: () => this.setState({ dark: !dark }), noop: (e) => { if (e) e.preventDefault(); } };
+  }
+}
+</script>
+
+
+</body></html>

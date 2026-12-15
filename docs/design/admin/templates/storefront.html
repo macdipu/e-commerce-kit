@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<title>Storefront</title>
+<script src="8c2e356a-0007-47ca-9a40-0b3064c01030"></script>
+
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+
+
+</helmet>
+<div class="hs hs-root {{themeClass}}" style="display:flex;flex-wrap:wrap;min-height:1300px">
+  <dc-import name="Sidebar" active="set_storefront" dark="{{isDark}}" open="{{menuOpen}}" hint-size="256px,1300px"></dc-import>
+  <div style="flex:999 1 560px;min-width:0;display:flex;flex-direction:column">
+    <dc-import name="Topbar" dark="{{isDark}}" on-toggle="{{toggle}}" on-menu="{{toggleMenu}}" hint-size="100%,72px"></dc-import>
+    <main style="padding:24px;display:flex;flex-direction:column;gap:20px">
+<div style="display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:flex-end"><div style="display:flex;flex-direction:column;gap:4px"><h1 class="h1">Storefront</h1><p class="sub">Choose what appears on your shop pages.</p></div><div style="display:flex;gap:12px;flex-wrap:wrap"></div></div><div style="display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start"><div style="flex:1 1 480px;min-width:0;display:flex;flex-direction:column;gap:20px"><section class="card " style=""><div class="card-h">Homepage sections</div><div style="padding:20px;display:flex;flex-direction:column;gap:16px"><div class="row"><div style="min-width:0"><p class="v">Banner slider</p></div><label class="swl"><input type="checkbox" checked="" aria-label="Banner slider"><span class="sw"></span></label></div><div class="row"><div style="min-width:0"><p class="v">Categories</p></div><label class="swl"><input type="checkbox" checked="" aria-label="Categories"><span class="sw"></span></label></div><div class="row"><div style="min-width:0"><p class="v">New arrivals</p></div><label class="swl"><input type="checkbox" checked="" aria-label="New arrivals"><span class="sw"></span></label></div><div class="row"><div style="min-width:0"><p class="v">Best sellers</p></div><label class="swl"><input type="checkbox" checked="" aria-label="Best sellers"><span class="sw"></span></label></div><div class="row"><div style="min-width:0"><p class="v">Customer reviews</p></div><label class="swl"><input type="checkbox" aria-label="Customer reviews"><span class="sw"></span></label></div><div class="row"><div style="min-width:0"><p class="v">Newsletter signup</p></div><label class="swl"><input type="checkbox" aria-label="Newsletter signup"><span class="sw"></span></label></div></div></section><section class="card " style=""><div class="card-h">Product cards</div><div style="padding:20px;display:flex;flex-direction:column;gap:16px"><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px"><label class="field" style=""><span>Cards per row (desktop)</span><sc-raw-select class="input"><option>4</option><option>3</option><option>5</option></sc-raw-select></label><label class="field" style=""><span>Image shape</span><sc-raw-select class="input"><option>Square</option><option>Portrait</option></sc-raw-select></label><label class="field" style=""><span>Quick add button</span><sc-raw-select class="input"><option>Show on hover</option><option>Always show</option><option>Hide</option></sc-raw-select></label></div><div class="row"><div style="min-width:0"><p class="v">Show discount badge</p></div><label class="swl"><input type="checkbox" checked="" aria-label="Show discount badge"><span class="sw"></span></label></div><div class="row"><div style="min-width:0"><p class="v">Show stock left when low</p></div><label class="swl"><input type="checkbox" checked="" aria-label="Show stock left when low"><span class="sw"></span></label></div></div></section></div><div style="flex:0 1 340px;min-width:0;display:flex;flex-direction:column;gap:20px"><section class="card " style=""><div class="card-h">Header &amp; footer</div><div style="padding:20px;display:flex;flex-direction:column;gap:16px"><div class="row"><div style="min-width:0"><p class="v">Announcement bar</p></div><label class="swl"><input type="checkbox" checked="" aria-label="Announcement bar"><span class="sw"></span></label></div><div class="row"><div style="min-width:0"><p class="v">Search bar</p></div><label class="swl"><input type="checkbox" checked="" aria-label="Search bar"><span class="sw"></span></label></div><div class="row"><div style="min-width:0"><p class="v">WhatsApp chat button</p></div><label class="swl"><input type="checkbox" checked="" aria-label="WhatsApp chat button"><span class="sw"></span></label></div><label class="field" style=""><span>Facebook page</span><input class="input" type="text" value="facebook.com/demoshop" placeholder=""></label><label class="field" style=""><span>Instagram</span><input class="input" type="text" value="instagram.com/demoshop" placeholder=""></label></div></section></div></div><div class="card" style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:14px 20px"><span class="sub">Changes apply to your shop right away.</span><span style="margin-left:auto;display:flex;gap:12px;flex-wrap:wrap"><button type="button" class="btn btn-ghost">Discard</button><button type="button" class="btn btn-primary">Save changes</button></span></div>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script="" data-props="{&quot;theme&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;default&quot;:&quot;dark&quot;,&quot;options&quot;:[&quot;dark&quot;,&quot;light&quot;],&quot;section&quot;:&quot;Theme&quot;},&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:1300}}">
+class Component extends DCLogic {
+  renderVals() {
+    const dark = this.state.dark ?? (this.props.theme === 'dark');
+    return { menuOpen: !!this.state.menu, toggleMenu: () => this.setState({ menu: !this.state.menu }), isDark: dark, themeClass: dark ? 'dark' : '', toggle: () => this.setState({ dark: !dark }), noop: (e) => { if (e) e.preventDefault(); } };
+  }
+}
+</script>
+
+
+</body></html>

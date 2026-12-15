@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<title>Dashboard</title>
+<script src="84b28186-66c0-41f3-a084-8326d62945c4"></script>
+
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+
+
+</helmet>
+<div class="hs hs-root {{themeClass}}" style="display:flex;flex-wrap:wrap;min-height:1500px">
+  <dc-import name="Sidebar" active="dashboard" dark="{{isDark}}" open="{{menuOpen}}" hint-size="256px,1500px"></dc-import>
+  <div style="flex:999 1 560px;min-width:0;display:flex;flex-direction:column">
+    <dc-import name="Topbar" dark="{{isDark}}" on-toggle="{{toggle}}" on-menu="{{toggleMenu}}" hint-size="100%,72px"></dc-import>
+    <main style="padding:24px;display:flex;flex-direction:column;gap:24px">
+
+      <div style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between">
+        <div style="display:flex;flex-direction:column;gap:4px">
+          <h1 class="h1">Good evening, Rafiq</h1>
+          <p class="sub">Today is going well: sales are up on yesterday. Here is what needs you.</p>
+        </div>
+        <div style="display:flex;gap:12px;flex-wrap:wrap">
+          <button type="button" class="select">Period: <b>Today</b> <svg class="i i-sm" width="16" height="16" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button>
+          <a href="Orders.dc.html" class="btn btn-primary"><svg class="i" width="18" height="18" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg> New order</a>
+        </div>
+      </div>
+
+      <!-- Row 1: today + status mix + two stats -->
+      <section style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px" aria-label="Today at a glance">
+        <div class="navy" style="padding:20px;display:flex;flex-direction:column;gap:16px">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <span class="tile t-green"><svg class="i i-lg" width="22" height="22" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"></path><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"></path></svg></span>
+            <a href="Orders.dc.html" class="btn btn-sm" style="background:var(--brand);color:#fff">View orders</a>
+          </div>
+          <div><p style="opacity:.85">Sales today</p><p class="num" style="font-size:34px">৳48,250</p></div>
+          <p style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;opacity:.95">৳5,380 more than yesterday <span class="delta"><svg class="i i-sm" width="16" height="16" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="m5 12 7-7 7 7"></path><path d="M12 19V5"></path></svg> 12%</span></p>
+          <div><p style="opacity:.85">Sales this month so far</p><p class="num">৳6,84,300</p></div>
+        </div>
+
+        <div class="card" style="display:flex;flex-direction:column">
+          <div class="card-h">Order statistics <button type="button" class="select sp" style="height:32px;font-size:13px">Monthly <svg class="i i-sm" width="16" height="16" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button></div>
+          <div style="padding:16px 20px;display:flex;flex-direction:column;align-items:center;gap:14px">
+            <svg sc-camel-view-box="0 0 200 200" width="168" height="168" role="img" aria-label="Orders this month: 75 delivered, 15 in progress, 5 cancelled or returned">
+              <g fill="none" stroke-width="26" transform="rotate(-90 100 100)">
+                <circle cx="100" cy="100" r="62" stroke="var(--brand)" stroke-dasharray="292 390"></circle>
+                <circle cx="100" cy="100" r="62" stroke="var(--accent)" stroke-dasharray="58 390" stroke-dashoffset="-292"></circle>
+                <circle cx="100" cy="100" r="62" stroke="var(--bad)" stroke-dasharray="39 390" stroke-dashoffset="-350"></circle>
+              </g>
+              <text x="100" y="98" text-anchor="middle" font-size="26" font-weight="600" fill="var(--ink)">1,284</text>
+              <text x="100" y="118" text-anchor="middle" font-size="11" fill="var(--muted)">orders</text>
+            </svg>
+            <div style="display:flex;gap:14px;flex-wrap:wrap;justify-content:center;font-size:13px">
+              <span style="display:inline-flex;gap:6px;align-items:center"><i style="width:10px;height:10px;border-radius:2px;background:var(--brand)"></i>Delivered (75)</span>
+              <span style="display:inline-flex;gap:6px;align-items:center"><i style="width:10px;height:10px;border-radius:2px;background:var(--accent)"></i>In progress (15)</span>
+              <span style="display:inline-flex;gap:6px;align-items:center"><i style="width:10px;height:10px;border-radius:2px;background:var(--bad)"></i>Cancelled / returned (10)</span>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:16px">
+          <div class="card" style="padding:16px 20px;display:flex;gap:16px;align-items:center;flex:1">
+            <span class="tile t-orange"><svg class="i i-lg" width="22" height="22" sc-camel-view-box="0 0 24 24" aria-hidden="true"><circle cx="8" cy="21" r="1"></circle><circle cx="19" cy="21" r="1"></circle><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"></path></svg></span>
+            <div style="display:flex;flex-direction:column;gap:2px"><span class="sub">Orders today</span><span class="num">42</span>
+            <span class="sub" style="display:flex;gap:8px;align-items:center">8 more than yesterday <span class="delta">8%</span></span></div>
+          </div>
+          <div class="card" style="padding:16px 20px;display:flex;gap:16px;align-items:center;flex:1">
+            <span class="tile t-violet"><svg class="i i-lg" width="22" height="22" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"></path><path d="M15 18H9"></path><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.62l-3.48-4.35A1 1 0 0 0 17.52 8H14"></path><circle cx="17" cy="18" r="2"></circle><circle cx="7" cy="18" r="2"></circle></svg></span>
+            <div style="display:flex;flex-direction:column;gap:2px"><span class="sub">Delivery success (30 days)</span><span class="num">87%</span>
+            <span class="sub" style="display:flex;gap:8px;align-items:center">Returns 9% <span class="delta neg"><svg class="i i-sm" width="16" height="16" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="M12 5v14"></path><path d="m19 12-7 7-7-7"></path></svg> 1.2%</span></span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Needs attention -->
+      <section class="card" aria-label="Needs your attention">
+        <div class="card-h">Needs your attention <span class="sub" style="font-weight:400">Only what your role can act on</span></div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))">
+          <a href="Orders.dc.html" style="padding:18px 20px;display:flex;flex-direction:column;gap:6px;border-right:1px solid var(--line);border-bottom:1px solid var(--line)">
+            <span class="k" style="display:flex;gap:6px;align-items:center"><svg class="i i-sm" width="16" height="16" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"></path></svg> To confirm by call</span><span class="num">12</span><span class="link v">Review pending orders</span></a>
+          <a href="#" style="padding:18px 20px;display:flex;flex-direction:column;gap:6px;border-right:1px solid var(--line);border-bottom:1px solid var(--line)">
+            <span class="k" style="display:flex;gap:6px;align-items:center"><svg class="i i-sm" width="16" height="16" sc-camel-view-box="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg> Incomplete checkouts</span><span class="num">5</span><span class="link v">Call or SMS them</span></a>
+          <a href="FraudCheck.dc.html" style="padding:18px 20px;display:flex;flex-direction:column;gap:6px;border-right:1px solid var(--line);border-bottom:1px solid var(--line)">
+            <span class="k" style="display:flex;gap:6px;align-items:center"><svg class="i i-sm" width="16" height="16" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path><path d="m9 12 2 2 4-4"></path></svg> High fraud risk</span><span class="num" style="color:var(--bad-ink)">3</span><span class="link v">Check before shipping</span></a>
+          <a href="Products.dc.html" style="padding:18px 20px;display:flex;flex-direction:column;gap:6px;border-bottom:1px solid var(--line)">
+            <span class="k" style="display:flex;gap:6px;align-items:center"><svg class="i i-sm" width="16" height="16" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"></path><path d="m3.3 7 8.7 5 8.7-5"></path><path d="M12 22V12"></path></svg> Low stock</span><span class="num">4</span><span class="link v">Restock products</span></a>
+        </div>
+      </section>
+
+      <!-- Pipeline -->
+      <section aria-label="Order pipeline" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px">
+        <div class="card" style="padding:16px;display:flex;flex-direction:column;gap:6px"><span class="sub">Pending</span><span class="num">12</span>
+          <svg sc-camel-view-box="0 0 120 32" height="32" aria-hidden="true"><path d="M2 24 C14 6 22 8 32 18 S52 28 62 14 S84 4 96 18 S112 14 118 6" fill="none" stroke="var(--accent)" stroke-width="2"></path></svg></div>
+        <div class="card" style="padding:16px;display:flex;flex-direction:column;gap:6px"><span class="sub">Confirmed</span><span class="num">18</span>
+          <svg sc-camel-view-box="0 0 120 32" height="32" aria-hidden="true"><path d="M2 20 C14 26 22 6 32 12 S52 26 62 12 S84 18 96 8 S112 14 118 4" fill="none" stroke="var(--brand)" stroke-width="2"></path></svg></div>
+        <div class="card" style="padding:16px;display:flex;flex-direction:column;gap:6px"><span class="sub">With courier</span><span class="num">25</span>
+          <svg sc-camel-view-box="0 0 120 32" height="32" aria-hidden="true"><path d="M2 26 C14 10 22 22 32 14 S52 6 62 18 S84 24 96 10 S112 8 118 12" fill="none" stroke="#7C6CF0" stroke-width="2"></path></svg></div>
+        <div class="card" style="padding:16px;display:flex;flex-direction:column;gap:6px"><span class="sub">Delivered</span><span class="num">140</span>
+          <svg sc-camel-view-box="0 0 120 32" height="32" aria-hidden="true"><path d="M2 28 C14 20 22 24 32 14 S52 16 62 8 S84 12 96 6 S112 8 118 2" fill="none" stroke="var(--good)" stroke-width="2"></path></svg></div>
+        <div class="card" style="padding:16px;display:flex;flex-direction:column;gap:6px"><span class="sub">Returned</span><span class="num">6</span>
+          <svg sc-camel-view-box="0 0 120 32" height="32" aria-hidden="true"><path d="M2 10 C14 16 22 4 32 12 S52 22 62 16 S84 8 96 20 S112 18 118 24" fill="none" stroke="var(--bad)" stroke-width="2"></path></svg></div>
+      </section>
+
+      <!-- Chart + sources -->
+      <section style="display:flex;flex-wrap:wrap;gap:16px">
+        <div class="card" style="flex:2 1 460px;min-width:0">
+          <div class="card-h">Sales growth <span class="sub" style="display:flex;gap:14px;font-weight:400;font-size:13px;margin-left:8px"><span style="display:inline-flex;gap:6px;align-items:center"><i style="width:10px;height:3px;background:var(--brand)"></i>This week</span><span style="display:inline-flex;gap:6px;align-items:center"><i style="width:10px;height:3px;background:var(--good)"></i>Last week</span></span>
+            <button type="button" class="select sp" style="height:32px;font-size:13px">Weekly <svg class="i i-sm" width="16" height="16" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button></div>
+          <div style="padding:12px 20px 16px">
+            <svg sc-camel-view-box="0 0 700 270" width="100%" role="img" aria-label="Sales by day this week compared with last week; Monday peaks at ৳3,201 thousand" style="display:block;max-width:100%">
+              <g stroke="var(--line)" stroke-width="1"><path d="M48 20H690M48 70H690M48 120H690M48 170H690M48 220H690"></path></g>
+              <g fill="var(--muted)" font-size="11" text-anchor="end"><text x="40" y="24">50k</text><text x="40" y="74">40k</text><text x="40" y="124">30k</text><text x="40" y="174">20k</text><text x="40" y="224">10k</text></g>
+              <g fill="var(--muted)" font-size="11" text-anchor="middle"><text x="70" y="250">Sat</text><text x="170" y="250">Sun</text><text x="270" y="250">Mon</text><text x="380" y="250">Tue</text><text x="490" y="250">Wed</text><text x="590" y="250">Thu</text><text x="670" y="250">Fri</text></g>
+              <path d="M60 180 C90 150 110 190 140 170 S190 120 220 150 S250 70 270 60 S320 150 350 120 S400 60 430 100 S470 170 500 130 S560 70 590 110 S640 60 676 40" fill="none" stroke="var(--brand)" stroke-width="2.5"></path>
+              <path d="M60 210 C90 190 120 215 150 190 S200 170 230 195 S300 200 330 160 S380 90 410 130 S450 200 480 160 S540 110 570 150 S630 140 676 100" fill="none" stroke="var(--good)" stroke-width="2.5"></path>
+              <path d="M270 60V220" stroke="var(--muted)" stroke-dasharray="4 4"></path><circle cx="270" cy="60" r="5" fill="var(--brand)" stroke="#fff" stroke-width="2"></circle>
+              <g transform="translate(286 34)"><rect width="128" height="46" rx="8" fill="var(--surface-2)" stroke="var(--line)"></rect><text x="12" y="19" font-size="11" fill="var(--ink-2)">Monday, 8:40 pm</text><text x="12" y="37" font-size="16" font-weight="600" fill="var(--ink)">৳32,010</text></g>
+            </svg>
+          </div>
+        </div>
+        <div class="card" style="flex:1 1 300px;min-width:0">
+          <div class="card-h">Where orders come from</div>
+          <div style="padding:16px 20px;display:flex;flex-direction:column;gap:16px">
+            <div style="display:flex;flex-direction:column;gap:6px"><div style="display:flex;justify-content:space-between"><span>Website checkout</span><b class="v">48%</b></div><div style="height:8px;border-radius:4px;background:var(--surface-2)"><div style="width:48%;height:100%;border-radius:4px;background:var(--brand)"></div></div></div>
+            <div style="display:flex;flex-direction:column;gap:6px"><div style="display:flex;justify-content:space-between"><span>Landing pages</span><b class="v">27%</b></div><div style="height:8px;border-radius:4px;background:var(--surface-2)"><div style="width:27%;height:100%;border-radius:4px;background:var(--good)"></div></div></div>
+            <div style="display:flex;flex-direction:column;gap:6px"><div style="display:flex;justify-content:space-between"><span>Phone / Facebook orders</span><b class="v">20%</b></div><div style="height:8px;border-radius:4px;background:var(--surface-2)"><div style="width:20%;height:100%;border-radius:4px;background:var(--accent)"></div></div></div>
+            <div style="display:flex;flex-direction:column;gap:6px"><div style="display:flex;justify-content:space-between"><span>Other</span><b class="v">5%</b></div><div style="height:8px;border-radius:4px;background:var(--surface-2)"><div style="width:5%;height:100%;border-radius:4px;background:#7C6CF0"></div></div></div>
+            <p class="help">Sample numbers for the design only.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Recent orders -->
+      <section class="card" aria-label="Recent orders">
+        <div class="card-h">Recent orders <span class="chip c-confirmed" style="margin-left:4px">+2 new</span><a href="Orders.dc.html" class="btn btn-primary btn-sm sp">View all orders</a></div>
+        <div class="scroll-x">
+          <sc-raw-table class="tbl" style="min-width:860px">
+            <sc-raw-thead><sc-raw-tr><sc-raw-th scope="col" style="width:12%">Order</sc-raw-th><sc-raw-th scope="col" style="width:26%">Customer</sc-raw-th><sc-raw-th scope="col" style="width:12%">Total</sc-raw-th><sc-raw-th scope="col" style="width:14%">Payment</sc-raw-th><sc-raw-th scope="col" style="width:14%">Courier</sc-raw-th><sc-raw-th scope="col" style="width:14%">Status</sc-raw-th><sc-raw-th scope="col" style="width:8%"><br></sc-raw-th></sc-raw-tr></sc-raw-thead>
+            <sc-raw-tbody>
+              <sc-raw-tr><sc-raw-td>#10482</sc-raw-td><sc-raw-td><div style="display:flex;gap:10px;align-items:center"><span class="ava">NJ</span><div><div class="v">Nusrat Jahan</div><div class="k">01711-223344</div></div></div></sc-raw-td><sc-raw-td>৳2,450</sc-raw-td><sc-raw-td>Cash on delivery</sc-raw-td><sc-raw-td>Not booked</sc-raw-td><sc-raw-td><span class="chip c-pending">Pending</span></sc-raw-td><sc-raw-td><button type="button" class="icon-btn" aria-label="Row actions"><svg class="i" width="18" height="18" sc-camel-view-box="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1"></circle><circle cx="12" cy="12" r="1"></circle><circle cx="12" cy="19" r="1"></circle></svg></button></sc-raw-td></sc-raw-tr>
+              <sc-raw-tr><sc-raw-td>#10481</sc-raw-td><sc-raw-td><div style="display:flex;gap:10px;align-items:center"><span class="ava">TA</span><div><div class="v">Tanvir Ahmed</div><div class="k">01819-554433</div></div></div></sc-raw-td><sc-raw-td>৳1,890</sc-raw-td><sc-raw-td>bKash (paid)</sc-raw-td><sc-raw-td>Steadfast</sc-raw-td><sc-raw-td><span class="chip c-shipped">Shipped</span></sc-raw-td><sc-raw-td><button type="button" class="icon-btn" aria-label="Row actions"><svg class="i" width="18" height="18" sc-camel-view-box="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1"></circle><circle cx="12" cy="12" r="1"></circle><circle cx="12" cy="19" r="1"></circle></svg></button></sc-raw-td></sc-raw-tr>
+              <sc-raw-tr><sc-raw-td>#10480</sc-raw-td><sc-raw-td><div style="display:flex;gap:10px;align-items:center"><span class="ava">SI</span><div><div class="v">Sadia Islam</div><div class="k">01915-889900</div></div></div></sc-raw-td><sc-raw-td>৳3,200</sc-raw-td><sc-raw-td>Cash on delivery</sc-raw-td><sc-raw-td>Not booked</sc-raw-td><sc-raw-td><span class="chip c-confirmed">Confirmed</span></sc-raw-td><sc-raw-td><button type="button" class="icon-btn" aria-label="Row actions"><svg class="i" width="18" height="18" sc-camel-view-box="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1"></circle><circle cx="12" cy="12" r="1"></circle><circle cx="12" cy="19" r="1"></circle></svg></button></sc-raw-td></sc-raw-tr>
+              <sc-raw-tr><sc-raw-td>#10479</sc-raw-td><sc-raw-td><div style="display:flex;gap:10px;align-items:center"><span class="ava">MH</span><div><div class="v">Mehedi Hasan</div><div class="k">01611-002244</div></div></div></sc-raw-td><sc-raw-td>৳960</sc-raw-td><sc-raw-td>Cash on delivery</sc-raw-td><sc-raw-td>Pathao</sc-raw-td><sc-raw-td><span class="chip c-delivered">Delivered</span></sc-raw-td><sc-raw-td><button type="button" class="icon-btn" aria-label="Row actions"><svg class="i" width="18" height="18" sc-camel-view-box="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1"></circle><circle cx="12" cy="12" r="1"></circle><circle cx="12" cy="19" r="1"></circle></svg></button></sc-raw-td></sc-raw-tr>
+              <sc-raw-tr><sc-raw-td>#10478</sc-raw-td><sc-raw-td><div style="display:flex;gap:10px;align-items:center"><span class="ava">FR</span><div><div class="v">Farzana Rahman</div><div class="k">01511-776655</div></div></div></sc-raw-td><sc-raw-td>৳4,100</sc-raw-td><sc-raw-td>Cash on delivery</sc-raw-td><sc-raw-td>Steadfast</sc-raw-td><sc-raw-td><span class="chip c-returned">Returned</span></sc-raw-td><sc-raw-td><button type="button" class="icon-btn" aria-label="Row actions"><svg class="i" width="18" height="18" sc-camel-view-box="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1"></circle><circle cx="12" cy="12" r="1"></circle><circle cx="12" cy="19" r="1"></circle></svg></button></sc-raw-td></sc-raw-tr>
+            </sc-raw-tbody>
+          </sc-raw-table>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script="" data-props="{&quot;theme&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;default&quot;:&quot;dark&quot;,&quot;options&quot;:[&quot;dark&quot;,&quot;light&quot;],&quot;section&quot;:&quot;Theme&quot;},&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:1500}}">
+class Component extends DCLogic {
+  renderVals() {
+    const dark = this.state.dark ?? (this.props.theme !== 'light');
+    return {
+      isDark: dark,
+      themeClass: dark ? 'dark' : '',
+      toggle: () => this.setState({ dark: !dark }),
+    };
+  }
+}
+</script>
+
+
+</body></html>

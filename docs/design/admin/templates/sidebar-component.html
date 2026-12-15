@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<title>Sidebar</title>
+<script src="2bfa8ca1-c230-427c-a3cd-7b4151def1e3"></script>
+
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+
+
+</helmet>
+<aside class="hs {{themeClass}} side {{colClass}} {{openClass}}" style="min-height:900px" aria-label="Admin menu">
+  <div class="side-h">
+    <span class="logo"><svg sc-camel-view-box="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2" fill="#fff"></rect><rect x="13" y="3" width="8" height="8" rx="2" fill="#fff" opacity=".6"></rect><rect x="3" y="13" width="8" height="8" rx="2" fill="#fff" opacity=".6"></rect><rect x="13" y="13" width="8" height="8" rx="2" fill="#fff"></rect></svg></span>
+    <span class="shop" style="font-size:17px;font-weight:600;color:var(--link);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Demo Shop</span>
+    <button type="button" class="icon-btn collapse-btn" style="width:32px;height:32px;border:1px solid var(--line);border-radius:50%" aria-label="Collapse menu" sc-camel-on-click="{{toggleCol}}"><svg class="i i-sm" width="16" height="16" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="m11 17-5-5 5-5"></path><path d="m18 17-5-5 5-5"></path></svg></button>
+  </div>
+  <nav aria-label="Admin" style="flex:1;overflow-y:auto;padding:12px">
+    <div style="display:flex;flex-direction:column;gap:2px">
+      <a href="Dashboard.dc.html" class="nav-i {{a.dashboard}}"><svg class="i" width="18" height="18" sc-camel-view-box="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"></rect><rect x="14" y="3" width="7" height="5" rx="1"></rect><rect x="14" y="12" width="7" height="9" rx="1"></rect><rect x="3" y="16" width="7" height="5" rx="1"></rect></svg><span class="lbl">Dashboard</span></a>
+      <a href="Orders.dc.html" class="nav-i {{a.orders}}"><svg class="i" width="18" height="18" sc-camel-view-box="0 0 24 24" aria-hidden="true"><circle cx="8" cy="21" r="1"></circle><circle cx="19" cy="21" r="1"></circle><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"></path></svg><span class="lbl">Orders</span><span class="count" style="margin-left:auto">12</span></a>
+      <a href="FraudCheck.dc.html" class="nav-i {{a.fraud}}"><svg class="i" width="18" height="18" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path><path d="m9 12 2 2 4-4"></path></svg><span class="lbl">Fraud check</span></a>
+      <a href="Products.dc.html" class="nav-i {{a.products}}"><svg class="i" width="18" height="18" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"></path><path d="m3.3 7 8.7 5 8.7-5"></path><path d="M12 22V12"></path></svg><span class="lbl">Products</span></a>
+      <a href="Categories.dc.html" class="nav-i {{a.categories}}"><svg class="i" width="18" height="18" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"></path></svg><span class="lbl">Categories</span></a>
+    </div>
+    <p class="lbl-caps">Customers</p>
+    <div style="display:flex;flex-direction:column;gap:2px">
+      <a href="Customers.dc.html" class="nav-i {{a.customers}}"><svg class="i" width="18" height="18" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg><span class="lbl">Customers</span></a>
+      <a href="Checkouts.dc.html" class="nav-i {{a.checkouts}}"><svg class="i" width="18" height="18" sc-camel-view-box="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg><span class="lbl">Incomplete checkouts</span><span class="count" style="margin-left:auto">5</span></a>
+      <a href="CartsWishlists.dc.html" class="nav-i {{a.carts}}"><svg class="i" width="18" height="18" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path></svg><span class="lbl">Carts &amp; wishlists</span></a>
+      <a href="Reviews.dc.html" class="nav-i {{a.reviews}}"><svg class="i" width="18" height="18" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"></path></svg><span class="lbl">Reviews</span><span class="count" style="margin-left:auto">3</span></a>
+      <a href="Questions.dc.html" class="nav-i {{a.questions}}"><svg class="i" width="18" height="18" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"></path><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><path d="M12 17h.01"></path></svg><span class="lbl">Product questions</span></a>
+    </div>
+    <p class="lbl-caps">Marketing</p>
+    <div style="display:flex;flex-direction:column;gap:2px">
+      <a href="LandingPages.dc.html" class="nav-i {{a.landing}}"><svg class="i" width="18" height="18" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"></path><path d="M14 2v4a2 2 0 0 0 2 2h4"></path><path d="M10 9H8M16 13H8M16 17H8"></path></svg><span class="lbl">Landing pages</span></a>
+      <a href="Offers.dc.html" class="nav-i {{a.offers}}"><svg class="i" width="18" height="18" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"></path><path d="M3 6h18"></path><path d="M16 10a4 4 0 0 1-8 0"></path></svg><span class="lbl">Bundle offers</span></a>
+      <a href="Coupons.dc.html" class="nav-i {{a.coupons}}"><svg class="i" width="18" height="18" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="M12.59 2.59A2 2 0 0 0 11.17 2H4a2 2 0 0 0-2 2v7.17a2 2 0 0 0 .59 1.42l8.7 8.7a2.43 2.43 0 0 0 3.42 0l6.58-6.58a2.43 2.43 0 0 0 0-3.42Z"></path><circle cx="7.5" cy="7.5" r=".5"></circle></svg><span class="lbl">Coupons</span></a>
+      <a href="Banners.dc.html" class="nav-i {{a.banners}}"><svg class="i" width="18" height="18" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="m3 11 18-5v12L3 14v-3z"></path><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"></path></svg><span class="lbl">Banners</span></a>
+      <a href="ContentPages.dc.html" class="nav-i {{a.pages}}"><svg class="i" width="18" height="18" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"></path><path d="M14 2v4a2 2 0 0 0 2 2h4"></path><path d="M10 9H8M16 13H8M16 17H8"></path></svg><span class="lbl">Pages</span></a>
+    </div>
+    <p class="lbl-caps">Team</p>
+    <div style="display:flex;flex-direction:column;gap:2px">
+      <a href="Employees.dc.html" class="nav-i {{a.employees}}"><svg class="i" width="18" height="18" sc-camel-view-box="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"></path></svg><span class="lbl">Employees</span></a>
+      <a href="Roles.dc.html" class="nav-i {{a.roles}}"><svg class="i" width="18" height="18" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path></svg><span class="lbl">Roles &amp; permissions</span></a>
+      <a href="AuditLog.dc.html" class="nav-i {{a.audit}}"><svg class="i" width="18" height="18" sc-camel-view-box="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="5" rx="1"></rect><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"></path><path d="M10 12h4"></path></svg><span class="lbl">Audit log</span></a>
+    </div>
+    <div style="margin-top:16px">
+      <button type="button" class="nav-i" sc-camel-on-click="{{toggleSettings}}" aria-expanded="{{settingsOpen}}"><svg class="i" width="18" height="18" sc-camel-view-box="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg><span class="lbl">Settings</span><span class="lbl" style="margin-left:auto;display:flex"><svg class="i i-sm" width="16" height="16" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></span></button>
+      <sc-if value="{{settingsOpen}}" hint-placeholder-val="{{ false }}">
+        <div class="sub-nav"><a href="SetBusiness.dc.html" class="{{a.set_business}}">Business</a><a href="SetWebsite.dc.html" class="{{a.set_website}}">Website &amp; domain</a><a href="SetStorefront.dc.html" class="{{a.set_storefront}}">Storefront</a><a href="SetDelivery.dc.html" class="{{a.set_delivery}}">Delivery &amp; checkout</a><a href="SetOrders.dc.html" class="{{a.set_ordermgmt}}">Order management</a><a href="SetPayments.dc.html" class="{{a.set_payments}}">Payments</a><a href="SetCouriers.dc.html" class="{{a.set_couriers}}">Couriers</a><a href="SetCourierRecords.dc.html" class="{{a.set_courierrec}}">Courier records</a><a href="SetFraud.dc.html" class="{{a.set_fraudrules}}">Fraud rules</a><a href="SetSms.dc.html" class="{{a.set_sms}}">SMS</a><a href="SetEmail.dc.html" class="{{a.set_email}}">Email</a><a href="SetTelegram.dc.html" class="{{a.set_telegram}}">Telegram</a><a href="SetSignin.dc.html" class="{{a.set_signin}}">Customer sign-in</a><a href="SetAi.dc.html" class="{{a.set_ai}}">AI assistant</a><a href="SetTracking.dc.html" class="{{a.set_tracking}}">Tracking &amp; pixels</a><a href="SetUpdates.dc.html" class="{{a.set_updates}}">Updates</a></div>
+      </sc-if>
+    </div>
+  </nav>
+  <div style="padding:12px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px">
+    <a href="Profile.dc.html" class="nav-i {{a.profile}}"><svg class="i" width="18" height="18" sc-camel-view-box="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"></path></svg><span class="lbl">My profile</span></a>
+    <a href="#" class="btn btn-primary" style="width:100%"><svg class="i" width="18" height="18" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="m2 7 2-4h16l2 4"></path><path d="M4 7v13h16V7"></path><path d="M2 7a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"></path></svg><span class="lbl">View store</span></a>
+    <a href="#" class="credit k" style="text-align:center;padding-top:4px">Powered by HelloSquare</a>
+  </div>
+</aside>
+</x-dc>
+<script type="text/x-dc" data-dc-script="" data-props="{&quot;active&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;dashboard&quot;},&quot;dark&quot;:{&quot;editor&quot;:null},&quot;open&quot;:{&quot;editor&quot;:null},&quot;$preview&quot;:{&quot;width&quot;:256,&quot;height&quot;:900}}">
+class Component extends DCLogic {
+  renderVals() {
+    const dark = this.props.dark !== false;
+    const a = {}; a[this.props.active || 'dashboard'] = 'on';
+    return {
+      themeClass: dark ? 'dark' : '',
+      colClass: this.state.col ? 'col' : '', openClass: this.props.open ? 'open' : '',
+      a,
+      settingsOpen: this.state.settings === undefined ? String(this.props.active || '').startsWith('set_') : !!this.state.settings,
+      toggleCol: () => this.setState({ col: !this.state.col }),
+      toggleSettings: () => this.setState({ settings: !(this.state.settings === undefined ? String(this.props.active || '').startsWith('set_') : this.state.settings) }),
+    };
+  }
+}
+</script>
+
+
+</body></html>

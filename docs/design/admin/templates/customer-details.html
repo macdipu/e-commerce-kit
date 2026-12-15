@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<title>Customer details</title>
+<script src="f0a1760b-2e9a-4e0c-bda0-479ed6f0dba0"></script>
+
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+
+
+</helmet>
+<div class="hs hs-root {{themeClass}}" style="display:flex;flex-wrap:wrap;min-height:1300px">
+  <dc-import name="Sidebar" active="customers" dark="{{isDark}}" open="{{menuOpen}}" hint-size="256px,1300px"></dc-import>
+  <div style="flex:999 1 560px;min-width:0;display:flex;flex-direction:column">
+    <dc-import name="Topbar" dark="{{isDark}}" on-toggle="{{toggle}}" on-menu="{{toggleMenu}}" hint-size="100%,72px"></dc-import>
+    <main style="padding:24px;display:flex;flex-direction:column;gap:20px">
+      <nav class="crumb" aria-label="Breadcrumb"><a href="Dashboard.dc.html">Home</a><svg class="i i-sm" width="16" height="16" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg><a href="Customers.dc.html">Customers</a><svg class="i i-sm" width="16" height="16" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg><b>Nusrat Jahan</b></nav>
+      <div style="display:flex;flex-direction:column;gap:4px"><h1 class="h1">Customer details</h1><p class="sub">Everything this customer has ordered, and how it went.</p></div>
+      <div style="display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start">
+        <div style="flex:0 1 340px;min-width:280px;display:flex;flex-direction:column;gap:20px">
+          <section class="card" style="overflow:hidden">
+            <div style="height:88px;background:linear-gradient(120deg,color-mix(in oklab,var(--brand) 40%,var(--surface)),color-mix(in oklab,var(--accent) 40%,var(--surface)))"></div>
+            <div style="padding:0 20px 20px;margin-top:-36px;display:flex;flex-direction:column;gap:14px">
+              <span class="ava ava-lg" style="border:4px solid var(--surface)">NJ</span>
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px"><div><p class="v" style="font-size:18px;font-weight:600">Nusrat Jahan</p><span class="chip c-active" style="margin-top:6px">Active</span></div>
+                <span style="display:flex;gap:8px"><a href="#" class="icon-btn" style="border:1px solid var(--brand);color:var(--link)" aria-label="Call"><svg class="i" width="18" height="18" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"></path></svg></a><a href="#" class="icon-btn" style="border:1px solid var(--good);color:var(--good-ink)" aria-label="WhatsApp"><svg class="i" width="18" height="18" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="M3 21l1.65-4.85A8.5 8.5 0 1 1 8 19.4Z"></path><path d="M9 10c0 3 2 5 5 5l1-1.5-2-1-1 .5c-.8-.4-1.4-1-1.8-1.8l.5-1-1-2Z"></path></svg></a></span></div>
+              <div class="sep"></div>
+              <div><p class="k">Phone</p><p class="v">01711-223344</p></div>
+              <div><p class="k">Email</p><p class="v">nusrat.jahan@example.com</p></div>
+              <div><p class="k">Default address</p><p class="v">House 12, Road 5, Dhanmondi, Dhaka 1209</p></div>
+              <div><p class="k">Last order</p><p class="v">12 Dec 2026</p></div>
+              <div style="display:flex;gap:12px"><button type="button" class="btn btn-ghost btn-sm">Send SMS</button><button type="button" class="btn btn-danger btn-sm">Block number</button></div>
+            </div>
+          </section>
+          <section class="card"><div class="card-h">Recent activity</div>
+            <div style="padding:20px" class="tl">
+              <div class="tl-i"><span class="tl-dot"><svg class="i i-sm" width="16" height="16" sc-camel-view-box="0 0 24 24" aria-hidden="true"><circle cx="8" cy="21" r="1"></circle><circle cx="19" cy="21" r="1"></circle><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"></path></svg></span><div><p class="v">Placed order #10482</p><p class="k">12 Dec, 6:42 pm</p></div></div>
+              <div class="tl-i"><span class="tl-dot"><svg class="i i-sm" width="16" height="16" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"></path></svg></span><div><p class="v">Reviewed Cotton panjabi (5 stars)</p><p class="k">4 Dec, 9:10 am</p></div></div>
+              <div class="tl-i"><span class="tl-dot"><svg class="i i-sm" width="16" height="16" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"></path><path d="M15 18H9"></path><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.62l-3.48-4.35A1 1 0 0 0 17.52 8H14"></path><circle cx="17" cy="18" r="2"></circle><circle cx="7" cy="18" r="2"></circle></svg></span><div><p class="v">Order #10391 delivered</p><p class="k">2 Dec, 4:30 pm</p></div></div>
+            </div></section>
+        </div>
+        <div style="flex:1 1 480px;min-width:0;display:flex;flex-direction:column;gap:20px">
+          <section style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px">
+            <div class="card" style="padding:16px 20px"><p class="sub">Total spent</p><p class="num">৳9,820</p></div>
+            <div class="card" style="padding:16px 20px"><p class="sub">Total orders</p><p class="num">4</p></div>
+            <div class="card" style="padding:16px 20px"><p class="sub">Delivered</p><p class="num">3</p><span class="risk" style="margin-top:4px">Low fraud risk</span></div>
+          </section>
+          <section class="card" style="overflow:hidden">
+            <div class="card-h">Orders <span class="sub" style="font-weight:400">(4)</span></div>
+            <div class="scroll-x"><sc-raw-table class="tbl" style="min-width:620px">
+              <sc-raw-thead><sc-raw-tr><sc-raw-th scope="col" style="width:14%">Order</sc-raw-th><sc-raw-th scope="col" style="width:20%">Date</sc-raw-th><sc-raw-th scope="col" style="width:26%">Items</sc-raw-th><sc-raw-th scope="col" style="width:14%">Total</sc-raw-th><sc-raw-th scope="col" style="width:16%">Status</sc-raw-th><sc-raw-th scope="col" style="width:10%"><br></sc-raw-th></sc-raw-tr></sc-raw-thead>
+              <sc-raw-tbody>
+                <sc-raw-tr><sc-raw-td>#10482</sc-raw-td><sc-raw-td>12 Dec 2026</sc-raw-td><sc-raw-td>Cotton panjabi x2, wallet</sc-raw-td><sc-raw-td>৳2,450</sc-raw-td><sc-raw-td><span class="chip c-pending">Pending</span></sc-raw-td><sc-raw-td><a href="OrderDetails.dc.html" class="link">View</a></sc-raw-td></sc-raw-tr>
+                <sc-raw-tr><sc-raw-td>#10391</sc-raw-td><sc-raw-td>28 Nov 2026</sc-raw-td><sc-raw-td>Table lamp</sc-raw-td><sc-raw-td>৳2,050</sc-raw-td><sc-raw-td><span class="chip c-delivered">Delivered</span></sc-raw-td><sc-raw-td><a href="OrderDetails.dc.html" class="link">View</a></sc-raw-td></sc-raw-tr>
+                <sc-raw-tr><sc-raw-td>#10255</sc-raw-td><sc-raw-td>9 Nov 2026</sc-raw-td><sc-raw-td>Running shoes</sc-raw-td><sc-raw-td>৳3,850</sc-raw-td><sc-raw-td><span class="chip c-delivered">Delivered</span></sc-raw-td><sc-raw-td><a href="OrderDetails.dc.html" class="link">View</a></sc-raw-td></sc-raw-tr>
+                <sc-raw-tr><sc-raw-td>#10102</sc-raw-td><sc-raw-td>22 Oct 2026</sc-raw-td><sc-raw-td>Phone cover x2</sc-raw-td><sc-raw-td>৳1,470</sc-raw-td><sc-raw-td><span class="chip c-delivered">Delivered</span></sc-raw-td><sc-raw-td><a href="OrderDetails.dc.html" class="link">View</a></sc-raw-td></sc-raw-tr>
+              </sc-raw-tbody></sc-raw-table></div>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script="" data-props="{&quot;theme&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;default&quot;:&quot;dark&quot;,&quot;options&quot;:[&quot;dark&quot;,&quot;light&quot;],&quot;section&quot;:&quot;Theme&quot;},&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:1300}}">
+class Component extends DCLogic {
+  renderVals() {
+    const dark = this.state.dark ?? (this.props.theme === 'dark');
+    return { isDark: dark, themeClass: dark ? 'dark' : '', toggle: () => this.setState({ dark: !dark }), x:0 };
+  }
+}
+</script>
+
+
+</body></html>

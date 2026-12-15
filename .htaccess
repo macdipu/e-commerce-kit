@@ -1,0 +1,19 @@
+# Shared hosting: when the whole HelloSquare folder is uploaded into public_html, this file
+# sends every visit to the public/ folder and keeps the private files (.env, app code,
+# storage, backups) out of reach. Where you can point the domain at public/ instead, do that.
+<IfModule mod_rewrite.c>
+    Options -Indexes
+    RewriteEngine On
+
+    # Never serve hidden files (.env, .git) or private folders.
+    RewriteRule (^|/)\.(?!well-known/) - [F,L]
+    RewriteRule ^(app|bootstrap|config|database|lang|resources|routes|scripts|storage|tests|vendor|custom|docs|node_modules)(/|$) - [F,L]
+    RewriteRule ^(artisan|composer\.(json|lock)|package(-lock)?\.json|VERSION|release-manifest\.json|.*\.(md|sh|log|sql|zip|neon|xml|yml|yaml))$ - [F,L]
+
+    # Everything else is served from public/.
+    RewriteRule ^(?!public/)(.*)$ public/$1 [L]
+</IfModule>
+
+<IfModule !mod_rewrite.c>
+    Require all denied
+</IfModule>

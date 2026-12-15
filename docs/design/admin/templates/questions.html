@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<title>Product questions</title>
+<script src="efc203ca-55c5-45ba-989a-7ba23ea0b652"></script>
+
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+
+
+</helmet>
+<div class="hs hs-root {{themeClass}}" style="display:flex;flex-wrap:wrap;min-height:1100px">
+  <dc-import name="Sidebar" active="questions" dark="{{isDark}}" open="{{menuOpen}}" hint-size="256px,1100px"></dc-import>
+  <div style="flex:999 1 560px;min-width:0;display:flex;flex-direction:column">
+    <dc-import name="Topbar" dark="{{isDark}}" on-toggle="{{toggle}}" on-menu="{{toggleMenu}}" hint-size="100%,72px"></dc-import>
+    <main style="padding:24px;display:flex;flex-direction:column;gap:20px">
+<div style="display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:flex-end"><div style="display:flex;flex-direction:column;gap:4px"><h1 class="h1">Product questions</h1><p class="sub">Questions customers ask on product pages. Quick answers help people buy.</p></div><div style="display:flex;gap:12px;flex-wrap:wrap"></div></div><div class="tabs" role="tablist"><button type="button" role="tab" class="tab on" aria-selected="true">Unanswered (4)</button><button type="button" role="tab" class="tab" aria-selected="false">Answered (21)</button></div><div class="card" style="padding:18px 20px;display:flex;flex-direction:column;gap:10px"><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><span style="display:flex;align-items:center;gap:10px"><span class="ava">RA</span><span style="display:flex;flex-direction:column;line-height:1.3"><span class="v">Rima Akter</span><span class="k">on Leather handbag</span></span></span><span style="margin-left:auto"><span class="chip c-hold">Waiting</span></span></div><p class="v" style="font-size:15px">Is the strap adjustable?</p><label class="field"><span class="sr" style="position:absolute;width:1px;height:1px;overflow:hidden">Answer</span><textarea class="input" rows="2" placeholder="Write an answer"></textarea></label><div><button type="button" class="btn btn-primary btn-sm"><svg class="i" width="18" height="18" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"></path></svg> Post answer</button></div></div><div class="card" style="padding:18px 20px;display:flex;flex-direction:column;gap:10px"><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><span style="display:flex;align-items:center;gap:10px"><span class="ava">SA</span><span style="display:flex;flex-direction:column;line-height:1.3"><span class="v">Sabbir Ahmed</span><span class="k">on Bluetooth speaker</span></span></span><span style="margin-left:auto"><span class="chip c-hold">Waiting</span></span></div><p class="v" style="font-size:15px">How long does the battery last?</p><label class="field"><span class="sr" style="position:absolute;width:1px;height:1px;overflow:hidden">Answer</span><textarea class="input" rows="2" placeholder="Write an answer"></textarea></label><div><button type="button" class="btn btn-primary btn-sm"><svg class="i" width="18" height="18" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"></path></svg> Post answer</button></div></div><div class="card" style="padding:18px 20px;display:flex;flex-direction:column;gap:10px"><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><span style="display:flex;align-items:center;gap:10px"><span class="ava">FK</span><span style="display:flex;flex-direction:column;line-height:1.3"><span class="v">Farhan Kabir</span><span class="k">on Cotton panjabi, Navy</span></span></span><span style="margin-left:auto"><span class="chip c-delivered">Answered</span></span></div><p class="v" style="font-size:15px">Do you have XXL in stock?</p><div style="padding:12px 14px;border-left:3px solid var(--brand);background:var(--surface-2);border-radius:0 8px 8px 0"><p class="k">Your answer</p><p>Yes, XXL is available. Order it from the size picker.</p></div></div>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script="" data-props="{&quot;theme&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;default&quot;:&quot;light&quot;,&quot;options&quot;:[&quot;dark&quot;,&quot;light&quot;],&quot;section&quot;:&quot;Theme&quot;},&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:1100}}">
+class Component extends DCLogic {
+  renderVals() {
+    const dark = this.state.dark ?? (this.props.theme === 'dark');
+    return { menuOpen: !!this.state.menu, toggleMenu: () => this.setState({ menu: !this.state.menu }), isDark: dark, themeClass: dark ? 'dark' : '', toggle: () => this.setState({ dark: !dark }), noop: (e) => { if (e) e.preventDefault(); } };
+  }
+}
+</script>
+
+
+</body></html>

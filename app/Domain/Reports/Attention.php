@@ -1,0 +1,224 @@
+<?php
+
+namespace App\Domain\Reports;
+
+use App\Domain\Access\Permission as P;
+use App\Domain\Catalog\Models\Product;
+use App\Domain\Checkout\Models\CheckoutSession;
+use App\Domain\Orders\Models\Order;
+use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * "Needs your attention": the work waiting for a staff member, counted live on
+ * the server. Used by the sidebar badges, the top bar bell and the dashboard.
+ *
+ * Every item is filtered by the user's own permissions, so a packer never sees
+ * a count (or a link) for something they cannot open. Counts are cached for a
+ * short moment per permission set to keep every admin page fast.
+ */
+class Attention
+{
+    /** Seconds a set of counts is reused between page loads. */
+    private const CACHE_SECONDS = 30;
+
+    public function __construct(private readonly User $user) {}
+
+    public static function for(User $user): self
+    {
+        return new self($user);
+    }
+
+    /**
+     * Raw counts the user may see (missing keys = no permission).
+     *
+     * @return array<string, int>
+     */
+    public function counts(): array
+    {
+        $keys = $this->visibleKeys();
+        if ($keys === []) {
+            return [];
+        }
+
+        return array_intersect_key($this->snapshot($keys)['counts'], array_flip($keys));
+    }
+
+    /**
+     * Newest time something arrived for each item (Unix seconds), so a read item becomes unread again
+     * only when there is something new.
+     *
+     * @return array<string, int|null>
+     */
+    public function latest(): array
+    {
+        $keys = $this->visibleKeys();
+
+        return $keys === [] ? [] : array_intersect_key($this->snapshot($keys)['latest'], array_flip($keys));
+    }
+
+    /**
+     * Items with something waiting that this user has not read since it arrived.
+     *
+     * @return array<string, bool>
+     */
+    public function unread(): array
+    {
+        $counts = $this->counts();
+        $latest = $this->latest();
+        $seen = DB::table('attention_reads')->where('user_id', $this->user->getKey())->pluck('seen_at', 'key');
+
+        $out = [];
+        foreach ($counts as $key => $count) {
+            if ($count <= 0) {
+                continue;
+            }
+            $seenAt = isset($seen[$key]) ? strtotime((string) $seen[$key]) : null;
+            $out[$key] = $seenAt === null || ($latest[$key] ?? 0) > $seenAt;
+        }
+
+        return $out;
+    }
+
+    public function unreadCount(): int
+    {
+        return count(array_filter($this->unread()));
+    }
+
+    /** May this user see (and so mark) this item? */
+    public function canSee(string $key): bool
+    {
+        return in_array($key, $this->visibleKeys(), true);
+    }
+
+    /**
+     * Mark one item, or every item this user can see, as read now.
+     *
+     * @throws \InvalidArgumentException for an item the user may not see
+     */
+    public function markRead(?string $key = null): void
+    {
+        $keys = $key === null ? $this->visibleKeys() : [$key];
+        if ($key !== null && ! $this->canSee($key)) {
+            throw new \InvalidArgumentException('Unknown attention item.');
+        }
+
+        $now = now();
+        DB::table('attention_reads')->upsert(
+            array_map(fn (string $k) => ['user_id' => $this->user->getKey(), 'key' => $k, 'seen_at' => $now], $keys),
+            ['user_id', 'key'],
+            ['seen_at'],
+        );
+    }
+
+    /**
+     * @param  list<string>  $keys
+     * @return array{counts: array<string, int>, latest: array<string, int|null>}
+     */
+    private function snapshot(array $keys): array
+    {
+        return Cache::remember('hs-attention:v2:'.md5(implode(',', $keys)), self::CACHE_SECONDS, fn () => $this->compute($keys));
+    }
+
+    /**
+     * Items for the bell and the dashboard, only those with something waiting.
+     *
+     * @return list<array{key: string, label: string, hint: string, count: int, unread: bool, route: string, params: array<string, string>, tone: string, icon: string}>
+     */
+    public function items(): array
+    {
+        $counts = $this->counts();
+        $unread = $this->unread();
+        $items = [];
+        foreach (self::definitions() as $key => $def) {
+            if (($counts[$key] ?? 0) > 0) {
+                $items[] = ['key' => $key, 'count' => $counts[$key], 'unread' => $unread[$key] ?? false] + $def;
+            }
+        }
+
+        return $items;
+    }
+
+    public function total(): int
+    {
+        return array_sum(array_column($this->items(), 'count'));
+    }
+
+    /**
+     * What each item means, where it leads and who may see it.
+     *
+     * @return array<string, array{label: string, hint: string, route: string, params: array<string, string>, tone: string, icon: string, can: P}>
+     */
+    public static function definitions(): array
+    {
+        return [
+            'pending' => ['label' => 'To confirm by call', 'hint' => 'Review pending orders', 'route' => 'admin.orders.index', 'params' => ['status' => 'pending'], 'tone' => 'brand', 'icon' => 'phone', 'can' => P::ManageOrders],
+            'checkouts' => ['label' => 'Incomplete checkouts', 'hint' => 'Call or SMS them', 'route' => 'admin.orders.index', 'params' => ['status' => 'incomplete'], 'tone' => 'brand', 'icon' => 'clock', 'can' => P::ManageIncompleteCheckouts],
+            'risky' => ['label' => 'High fraud risk', 'hint' => 'Check before shipping', 'route' => 'admin.orders.index', 'params' => ['risk' => 'high'], 'tone' => 'bad', 'icon' => 'shield-check', 'can' => P::ManageOrders],
+            'failed' => ['label' => 'Failed deliveries', 'hint' => 'Call and retry or return', 'route' => 'admin.orders.index', 'params' => ['status' => 'failed_delivery'], 'tone' => 'bad', 'icon' => 'truck', 'can' => P::ManageOrders],
+            'low_stock' => ['label' => 'Low stock', 'hint' => 'Restock products', 'route' => 'admin.products.index', 'params' => ['tab' => 'low'], 'tone' => 'accent', 'icon' => 'cube', 'can' => P::ManageProducts],
+            'reviews' => ['label' => 'Reviews to approve', 'hint' => 'Approve or reject', 'route' => 'admin.reviews.index', 'params' => [], 'tone' => 'accent', 'icon' => 'star', 'can' => P::ManageReviews],
+            'questions' => ['label' => 'Unanswered questions', 'hint' => 'Answer on the product page', 'route' => 'admin.questions.index', 'params' => [], 'tone' => 'accent', 'icon' => 'question', 'can' => P::ManageQuestions],
+        ];
+    }
+
+    /** @return list<string> */
+    private function visibleKeys(): array
+    {
+        $keys = [];
+        foreach (self::definitions() as $key => $def) {
+            if ($this->user->can($def['can']->value)) {
+                $keys[] = $key;
+            }
+        }
+
+        return $keys;
+    }
+
+    /**
+     * Count each item and find when its newest entry arrived (one small query each).
+     *
+     * @param  list<string>  $keys
+     * @return array{counts: array<string, int>, latest: array<string, int|null>}
+     */
+    private function compute(array $keys): array
+    {
+        $want = array_flip($keys);
+        $counts = [];
+        $latest = [];
+        $add = function (string $key, $query, string $timeColumn) use (&$counts, &$latest): void {
+            $base = $query instanceof Builder ? $query->toBase() : $query;
+            $row = $base->selectRaw('count(*) as n, max('.$timeColumn.') as newest')->first();
+            $counts[$key] = (int) ($row->n ?? 0);
+            $latest[$key] = isset($row->newest) ? strtotime((string) $row->newest) : null;
+        };
+
+        if (isset($want['pending'])) {
+            $add('pending', Order::query()->where('status', 'pending'), 'placed_at');
+        }
+        if (isset($want['risky'])) {
+            $add('risky', Order::query()->whereIn('status', DashboardStats::OPEN)->where('risk_score', '>=', DashboardStats::riskyFrom()), 'placed_at');
+        }
+        if (isset($want['failed'])) {
+            $add('failed', Order::query()->where('status', 'failed_delivery'), 'updated_at');
+        }
+        if (isset($want['checkouts'])) {
+            // Fresh ones only: a checkout older than a week is no longer worth a call.
+            $add('checkouts', CheckoutSession::query()->whereIn('status', ['started', 'abandoned'])
+                ->whereNull('order_id')->where('updated_at', '>=', now()->subDays(7)), 'updated_at');
+        }
+        if (isset($want['low_stock'])) {
+            $add('low_stock', Product::query()->where('status', 'active')->lowStock(), 'updated_at');
+        }
+        if (isset($want['reviews'])) {
+            $add('reviews', DB::table('reviews')->where('status', 'pending'), 'created_at');
+        }
+        if (isset($want['questions'])) {
+            $add('questions', DB::table('product_questions')->whereNull('answered_at')->where('is_hidden', false), 'created_at');
+        }
+
+        return ['counts' => $counts, 'latest' => $latest];
+    }
+}

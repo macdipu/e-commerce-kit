@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<title>Fraud check</title>
+<script src="f3836e74-6c3c-479e-8933-713584ef458f"></script>
+
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+
+
+</helmet>
+<div class="hs hs-root {{themeClass}}" style="display:flex;flex-wrap:wrap;min-height:1100px">
+  <dc-import name="Sidebar" active="fraud" dark="{{isDark}}" open="{{menuOpen}}" hint-size="256px,1100px"></dc-import>
+  <div style="flex:999 1 560px;min-width:0;display:flex;flex-direction:column">
+    <dc-import name="Topbar" dark="{{isDark}}" on-toggle="{{toggle}}" on-menu="{{toggleMenu}}" hint-size="100%,72px"></dc-import>
+    <main style="padding:24px;display:flex;flex-direction:column;gap:20px">
+      <div style="display:flex;flex-direction:column;gap:4px"><h1 class="h1">Fraud check</h1><p class="sub">Look up a phone number's courier record before you ship a cash-on-delivery order.</p></div>
+      <form class="card" style="padding:20px;display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end" sc-camel-on-submit="{{noop}}">
+        <label class="field" style="flex:1 1 280px;max-width:420px"><span>Customer phone number</span><input class="input" type="tel" value="01511-776655"></label>
+        <button type="submit" class="btn btn-primary"><svg class="i" width="18" height="18" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path><path d="m9 12 2 2 4-4"></path></svg> Check number</button>
+      </form>
+      <section style="display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start" aria-label="Result">
+        <div class="card" style="flex:1 1 320px;min-width:0">
+          <div class="card-h">Result <span class="risk high sp">High risk: call first</span></div>
+          <div style="padding:24px;display:flex;gap:24px;align-items:center;flex-wrap:wrap">
+            <svg sc-camel-view-box="0 0 100 100" width="120" height="120" role="img" aria-label="58 percent delivered"><g fill="none" stroke-width="12" transform="rotate(-90 50 50)"><circle cx="50" cy="50" r="38" stroke="var(--surface-2)"></circle><circle cx="50" cy="50" r="38" stroke="var(--bad)" stroke-dasharray="138 239" stroke-linecap="round"></circle></g><text x="50" y="56" text-anchor="middle" font-size="20" font-weight="600" fill="var(--ink)">58%</text></svg>
+            <div style="display:flex;flex-direction:column;gap:6px"><p class="v" style="font-size:18px">Delivered 7 of 12 parcels</p><p class="sub">3 returned, 2 cancelled at the door</p><p class="sub">Recommendation: confirm by phone and ask for a bKash advance.</p></div>
+          </div>
+          <div style="display:flex;gap:12px;padding:0 24px 24px;flex-wrap:wrap"><button type="button" class="btn btn-danger">Block this number</button><button type="button" class="btn btn-ghost">Mark as trusted</button></div>
+        </div>
+        <div class="card" style="flex:2 1 480px;min-width:0;overflow:hidden">
+          <div class="card-h">Record by courier</div>
+          <div class="scroll-x"><sc-raw-table class="tbl" style="min-width:480px">
+            <sc-raw-thead><sc-raw-tr><sc-raw-th scope="col" style="width:34%">Courier</sc-raw-th><sc-raw-th scope="col" style="width:16%">Parcels</sc-raw-th><sc-raw-th scope="col" style="width:18%">Delivered</sc-raw-th><sc-raw-th scope="col" style="width:16%">Returned</sc-raw-th><sc-raw-th scope="col" style="width:16%">Success</sc-raw-th></sc-raw-tr></sc-raw-thead>
+            <sc-raw-tbody>
+              <sc-raw-tr><sc-raw-td class="v">Steadfast</sc-raw-td><sc-raw-td>6</sc-raw-td><sc-raw-td>4</sc-raw-td><sc-raw-td>2</sc-raw-td><sc-raw-td><span class="risk med">67%</span></sc-raw-td></sc-raw-tr>
+              <sc-raw-tr><sc-raw-td class="v">Pathao</sc-raw-td><sc-raw-td>4</sc-raw-td><sc-raw-td>2</sc-raw-td><sc-raw-td>2</sc-raw-td><sc-raw-td><span class="risk high">50%</span></sc-raw-td></sc-raw-tr>
+              <sc-raw-tr><sc-raw-td class="v">RedX</sc-raw-td><sc-raw-td>2</sc-raw-td><sc-raw-td>1</sc-raw-td><sc-raw-td>1</sc-raw-td><sc-raw-td><span class="risk high">50%</span></sc-raw-td></sc-raw-tr>
+              <sc-raw-tr><sc-raw-td class="v">This shop</sc-raw-td><sc-raw-td>3</sc-raw-td><sc-raw-td>2</sc-raw-td><sc-raw-td>1</sc-raw-td><sc-raw-td><span class="risk med">67%</span></sc-raw-td></sc-raw-tr>
+            </sc-raw-tbody></sc-raw-table></div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script="" data-props="{&quot;theme&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;default&quot;:&quot;dark&quot;,&quot;options&quot;:[&quot;dark&quot;,&quot;light&quot;],&quot;section&quot;:&quot;Theme&quot;},&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:1100}}">
+class Component extends DCLogic {
+  renderVals() {
+    const dark = this.state.dark ?? (this.props.theme === 'dark');
+    return { isDark: dark, themeClass: dark ? 'dark' : '', toggle: () => this.setState({ dark: !dark }), noop: (e) => { if (e) e.preventDefault(); } };
+  }
+}
+</script>
+
+
+</body></html>

@@ -1,0 +1,716 @@
+<?php
+
+namespace App\Livewire\Admin\Products;
+
+use App\Domain\Access\AuditLogger;
+use App\Domain\Access\Permission as P;
+use App\Domain\Catalog\Actions\SaveProduct;
+use App\Domain\Catalog\Enums\ProductStatus;
+use App\Domain\Catalog\Enums\ProductType;
+use App\Domain\Catalog\FeaturedProducts;
+use App\Domain\Catalog\Jobs\NotifyProductAlerts;
+use App\Domain\Catalog\Models\Category;
+use App\Domain\Catalog\Models\Product;
+use App\Domain\Catalog\Models\ProductAlert;
+use App\Domain\Catalog\Models\ProductImage;
+use App\Domain\Catalog\Models\ProductVariant;
+use App\Domain\Catalog\ProductLinks;
+use App\Domain\Catalog\Services\ImageProcessor;
+use App\Domain\Media\UploadRules;
+use App\Domain\Payments\PaymentManager;
+use App\Domain\Recommendations\FrequentlyBoughtTogether;
+use App\Domain\Shipping\Models\DeliveryZone;
+use App\Domain\Support\Money;
+use Illuminate\Contracts\View\View;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\Validator;
+use InvalidArgumentException;
+use Livewire\Attributes\Layout;
+use Livewire\Attributes\Locked;
+use Livewire\Component;
+use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
+use Livewire\WithFileUploads;
+
+#[Layout('layouts::admin')]
+class Form extends Component
+{
+    use WithFileUploads;
+
+    public const MAX_TAGS = 10;
+
+    #[Locked]
+    public ?int $productId = null;
+
+    public string $type = 'simple';
+
+    public string $name = '';
+
+    public string $brand = '';
+
+    public string $slug = '';
+
+    /** Optional short link, e.g. "eid-panjabi" for shop.com/eid-panjabi (D-060). */
+    public string $customPath = '';
+
+    public string $sku = '';
+
+    public string $shortDescription = '';
+
+    public string $description = '';
+
+    public string $price = '';
+
+    public string $compareAtPrice = '';
+
+    public string $costPrice = '';
+
+    public bool $trackStock = true;
+
+    public string $stock = '0';
+
+    public string $lowStockThreshold = '5';
+
+    public bool $allowBackorder = false;
+
+    /** off | waitlist | preorder */
+    public string $preorderMode = 'off';
+
+    public int|string $preorderAdvancePercent = 50;
+
+    public string $preorderNote = '';
+
+    public string $bundleStockMode = 'components';
+
+    public string $status = 'draft';
+
+    public bool $isFeatured = false;
+
+    public string $weightGrams = '';
+
+    public string $unitLabel = '';
+
+    public string $videoUrl = '';
+
+    /** default | free | fixed (see Product::DELIVERY_*) */
+    public string $deliveryChargeMode = 'default';
+
+    public string $deliveryCharge = '';
+
+    public string $seoTitle = '';
+
+    public string $seoDescription = '';
+
+    /** @var list<int|string> */
+    public array $categoryIds = [];
+
+    public string $tags = '';
+
+    /** @var list<array{name: string, values: string}> */
+    public array $options = [];
+
+    /** @var array<int, array<string, mixed>> rows edited in the browser (id, title, values, sku, price, compareAtPrice, stock, isActive) */
+    public array $variants = [];
+
+    /** @var list<array{productId: int|string|null, variantId: int|string|null, quantity: int|string}> */
+    public array $bundleItems = [];
+
+    /** "Frequently bought together": up to 3 product ids shown with this one (empty = automatic). */
+    public array $pairedIds = [];
+
+    /** @var list<array{id: int, url: string, alt: string}> */
+    public array $images = [];
+
+    /** @var list<int> */
+    #[Locked]
+    public array $removedImageIds = [];
+
+    /** @var array<int, TemporaryUploadedFile> */
+    public array $uploads = [];
+
+    public function mount(?Product $product = null): void
+    {
+        if ($product?->exists) {
+            $this->authorize(P::EditProducts->value);
+            $this->fillFrom($product->load(['categories', 'tags', 'options.values', 'variants.optionValues', 'bundleItems', 'images', 'pairedProducts:id']));
+        } else {
+            $this->authorize(P::CreateProducts->value);
+            $this->options = [['name' => 'Size', 'values' => '']];
+        }
+        $this->pairedIds = array_pad($this->pairedIds, FrequentlyBoughtTogether::MAX, '');
+    }
+
+    private function fillFrom(Product $p): void
+    {
+        $this->productId = $p->id;
+        $this->type = $p->type->value;
+        $this->name = $p->name;
+        $this->brand = (string) $p->brand;
+        $this->slug = $p->slug;
+        $this->customPath = (string) $p->custom_path;
+        $this->sku = (string) $p->sku;
+        $this->shortDescription = (string) $p->short_description;
+        $this->description = (string) $p->description;
+        $this->price = Money::toInput($p->price);
+        $this->compareAtPrice = Money::toInput($p->compare_at_price);
+        $this->costPrice = Money::toInput($p->cost_price);
+        $this->trackStock = $p->track_stock;
+        $this->stock = (string) $p->stock;
+        $this->lowStockThreshold = (string) $p->low_stock_threshold;
+        $this->allowBackorder = $p->allow_backorder;
+        $this->preorderMode = $p->preorder_mode;
+        $this->preorderAdvancePercent = $p->advancePercent();
+        $this->preorderNote = (string) $p->preorder_note;
+        $this->bundleStockMode = $p->bundle_stock_mode;
+        $this->status = $p->status->value;
+        $this->isFeatured = $p->is_featured;
+        $this->weightGrams = (string) $p->weight_grams;
+        $this->unitLabel = (string) $p->unit_label;
+        $this->videoUrl = (string) $p->video_url;
+        $this->deliveryChargeMode = $p->delivery_charge_mode ?: Product::DELIVERY_DEFAULT;
+        $this->deliveryCharge = Money::toInput($p->delivery_charge);
+        $this->seoTitle = (string) $p->seo_title;
+        $this->seoDescription = (string) $p->seo_description;
+        $this->categoryIds = $p->categories->pluck('id')->all();
+        $this->tags = $p->tags->pluck('name')->implode(', ');
+
+        $this->options = $p->options->map(fn ($o) => [
+            'name' => $o->name,
+            'values' => $o->values->pluck('value')->implode(', '),
+        ])->all() ?: [['name' => 'Size', 'values' => '']];
+
+        $this->variants = $p->variants->map(fn ($v) => [
+            'id' => $v->id,
+            'title' => $v->title,
+            'values' => $p->options->map(fn ($o) => (string) $v->optionValues->firstWhere('product_option_id', $o->id)?->value)->all(),
+            'sku' => (string) $v->sku,
+            'price' => Money::toInput($v->price),
+            'compareAtPrice' => Money::toInput($v->compare_at_price),
+            'stock' => (string) $v->stock,
+            'isActive' => $v->is_active,
+        ])->all();
+
+        $this->bundleItems = $p->bundleItems->map(fn ($b) => [
+            'productId' => $b->component_product_id,
+            'variantId' => $b->component_variant_id,
+            'quantity' => $b->quantity,
+        ])->all();
+
+        $this->pairedIds = $p->pairedProducts->pluck('id')->map(fn ($id) => (string) $id)->pad(FrequentlyBoughtTogether::MAX, '')->all();
+
+        $this->images = $p->images->map(fn (ProductImage $i) => ['id' => $i->id, 'url' => $i->url('thumb'), 'alt' => (string) $i->alt])->all();
+    }
+
+    // ---- Category + sub category (the design's two selects) ------------------
+
+    /**
+     * Read the chosen categories as the design shows them: one main category, one sub
+     * category under it, and any other categories the product is also listed in.
+     *
+     * @param  Collection<int, Category>  $categories
+     * @return array{main: ?int, sub: ?int, extra: list<int>}
+     */
+    private function categoryPick(Collection $categories): array
+    {
+        $parentOf = $categories->pluck('parent_id', 'id');
+        $ids = array_values(array_filter(array_map('intval', $this->categoryIds), fn ($id) => $parentOf->has($id)));
+        $main = null;
+        $sub = null;
+        if ($ids) {
+            $first = $ids[0];
+            if ($parentOf[$first]) {
+                [$main, $sub] = [(int) $parentOf[$first], $first];
+            } else {
+                $main = $first;
+                $sub = collect($ids)->first(fn ($id) => (int) $parentOf[$id] === $main);
+            }
+        }
+        $extra = array_values(array_diff($ids, array_filter([$main, $sub])));
+
+        return ['main' => $main, 'sub' => $sub, 'extra' => $extra];
+    }
+
+    /** Choose the main category; the sub category is cleared, other listings stay. */
+    public function pickCategory(string $id): void
+    {
+        $categories = Category::query()->get(['id', 'parent_id']);
+        $pick = $this->categoryPick($categories);
+        $id = ctype_digit($id) && $categories->contains('id', (int) $id) ? (int) $id : null;
+        $this->categoryIds = array_values(array_filter([$id, ...$pick['extra']]));
+    }
+
+    /** Choose a sub category under the chosen main category. */
+    public function pickSubCategory(string $id): void
+    {
+        $categories = Category::query()->get(['id', 'parent_id']);
+        $pick = $this->categoryPick($categories);
+        $sub = ctype_digit($id) ? $categories->firstWhere('id', (int) $id) : null;
+        $sub = $sub && $pick['main'] && (int) $sub->parent_id === $pick['main'] ? $sub->id : null;
+        $this->categoryIds = array_values(array_unique(array_filter([$pick['main'], $sub, ...$pick['extra']])));
+    }
+
+    /** Stop listing the product in one of its extra categories. */
+    public function removeCategory(int $id): void
+    {
+        $this->categoryIds = array_values(array_filter($this->categoryIds, fn ($c) => (int) $c !== $id));
+    }
+
+    // ---- Variations -------------------------------------------------------
+
+    /** The design's "Add option" on a product with one price: turn it into a product with variations. */
+    public function startVariations(): void
+    {
+        if ($this->type !== 'simple') {
+            return;
+        }
+        $this->type = 'variable';
+        if (! $this->options) {
+            $this->options = [['name' => 'Size', 'values' => '']];
+        }
+    }
+
+    public function addOption(): void
+    {
+        if (count($this->options) < 3) {
+            $this->options[] = ['name' => '', 'values' => ''];
+        }
+    }
+
+    public function removeOption(int $index): void
+    {
+        unset($this->options[$index]);
+        $this->options = array_values($this->options);
+    }
+
+    /** Build every combination of option values, keeping existing rows (matched by title). */
+    public function generateVariants(): void
+    {
+        $axes = [];
+        foreach ($this->options as $option) {
+            $values = array_values(array_unique(array_filter(array_map('trim', explode(',', (string) $option['values'])))));
+            if (trim((string) $option['name']) !== '' && $values) {
+                $axes[] = $values;
+            }
+        }
+        if (! $axes) {
+            $this->addError('options', 'Add an option name and at least one value, e.g. Size: 1 Ltr, 2 Ltr, 5 Ltr.');
+
+            return;
+        }
+
+        $combos = [[]];
+        foreach ($axes as $values) {
+            $next = [];
+            foreach ($combos as $combo) {
+                foreach ($values as $value) {
+                    $next[] = [...$combo, $value];
+                }
+            }
+            $combos = $next;
+        }
+        if (count($combos) > 100) {
+            $this->addError('options', 'That would create more than 100 variations. Use fewer values.');
+
+            return;
+        }
+
+        $existing = collect($this->variants)->keyBy('title');
+        $this->variants = array_map(function (array $values) use ($existing) {
+            $title = implode(' / ', $values);
+
+            return $existing->has($title) ? [...$existing[$title], 'values' => $values] : [
+                'id' => null, 'title' => $title, 'values' => $values, 'sku' => '',
+                'price' => $this->price, 'compareAtPrice' => $this->compareAtPrice, 'stock' => '0', 'isActive' => true,
+            ];
+        }, $combos);
+        $this->resetErrorBag('options');
+    }
+
+    public function removeVariant(int $index): void
+    {
+        unset($this->variants[$index]);
+        $this->variants = array_values($this->variants);
+    }
+
+    // ---- Bundles ----------------------------------------------------------
+
+    public function addBundleItem(): void
+    {
+        $this->bundleItems[] = ['productId' => null, 'variantId' => null, 'quantity' => 1];
+    }
+
+    public function removeBundleItem(int $index): void
+    {
+        unset($this->bundleItems[$index]);
+        $this->bundleItems = array_values($this->bundleItems);
+    }
+
+    // ---- Images -----------------------------------------------------------
+
+    public function removeImage(int $index): void
+    {
+        if (isset($this->images[$index])) {
+            $this->removedImageIds[] = (int) $this->images[$index]['id'];
+            unset($this->images[$index]);
+            $this->images = array_values($this->images);
+        }
+    }
+
+    public function moveImage(int $index, int $direction): void
+    {
+        $target = $index + $direction;
+        if (isset($this->images[$index], $this->images[$target])) {
+            [$this->images[$index], $this->images[$target]] = [$this->images[$target], $this->images[$index]];
+        }
+    }
+
+    public function removeUpload(int $index): void
+    {
+        unset($this->uploads[$index]);
+        $this->uploads = array_values($this->uploads);
+    }
+
+    // ---- Validation & save -----------------------------------------------
+
+    protected function rules(): array
+    {
+        $money = ['nullable', 'regex:/^\d{1,9}(\.\d{1,2})?$/'];
+
+        $rules = [
+            'type' => ['required', Rule::enum(ProductType::class)],
+            'name' => ['required', 'string', 'max:200'],
+            'brand' => ['nullable', 'string', 'max:80'],
+            'slug' => ['nullable', 'string', 'max:200', 'regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/'],
+            // Never a word the shop already uses, and one product per short link (ProductLinks).
+            'customPath' => ['nullable', 'string', function ($attr, $value, $fail) {
+                if (($problem = ProductLinks::problem(Str::lower(trim((string) $value)), $this->productId)) !== null) {
+                    $fail($problem);
+                }
+            }],
+            // One list of SKUs across products and variations: EcomDrive matches products by SKU.
+            'sku' => ['nullable', 'string', 'max:64', 'regex:/^[A-Za-z0-9._\-\/]+$/', Rule::unique('products', 'sku')->ignore($this->productId),
+                Rule::unique('product_variants', 'sku')->where(fn ($q) => $q->where('product_id', '!=', (int) $this->productId))],
+            'shortDescription' => ['nullable', 'string', 'max:500'],
+            'description' => ['nullable', 'string', 'max:100000'],
+            'price' => $this->type === 'variable' ? $money : ['required', ...array_slice($money, 1)],
+            'compareAtPrice' => $money,
+            'costPrice' => $money,
+            'trackStock' => ['boolean'],
+            // Below zero = pre-ordered units still owed to customers.
+            'stock' => ['required', 'integer', 'min:-1000000', 'max:1000000'],
+            'lowStockThreshold' => ['required', 'integer', 'min:0', 'max:100000'],
+            'allowBackorder' => ['boolean'],
+            'preorderMode' => ['required', Rule::in([Product::PREORDER_OFF, Product::PREORDER_WAITLIST, Product::PREORDER_OPEN])],
+            'preorderAdvancePercent' => ['required', 'integer', Rule::in(Product::ADVANCE_CHOICES)],
+            'preorderNote' => ['nullable', 'string', 'max:190'],
+            'bundleStockMode' => ['required', Rule::in(['components', 'own'])],
+            'status' => ['required', Rule::enum(ProductStatus::class)],
+            'isFeatured' => ['boolean'],
+            'weightGrams' => ['nullable', 'integer', 'min:0', 'max:1000000'],
+            'unitLabel' => ['nullable', 'string', 'max:40'],
+            'videoUrl' => ['nullable', 'string', 'max:255', function ($attr, $value, $fail) {
+                if (filled($value) && Product::youtubeIdFrom($value) === null) {
+                    $fail('Paste a YouTube video link, for example https://www.youtube.com/watch?v=… or https://youtu.be/…');
+                }
+            }],
+            'deliveryChargeMode' => ['required', Rule::in(Product::DELIVERY_MODES)],
+            'deliveryCharge' => $this->deliveryChargeMode === Product::DELIVERY_FIXED ? ['required', ...array_slice($money, 1)] : $money,
+            'seoTitle' => ['nullable', 'string', 'max:160'],
+            'seoDescription' => ['nullable', 'string', 'max:320'],
+            'categoryIds' => ['array'],
+            'categoryIds.*' => ['integer', Rule::exists('categories', 'id')],
+            'tags' => ['nullable', 'string', 'max:500', function ($attr, $value, $fail) {
+                if (count(self::tagList((string) $value)) > self::MAX_TAGS) {
+                    $fail('Use at most '.self::MAX_TAGS.' tags.');
+                }
+            }],
+            'options' => ['array', 'max:3'],
+            'options.*.name' => ['nullable', 'string', 'max:60'],
+            'options.*.values' => ['nullable', 'string', 'max:500'],
+            'variants' => [$this->type === 'variable' ? 'required' : 'nullable', 'array', 'max:100'],
+            'variants.*.title' => ['required', 'string', 'max:160', 'distinct'],
+            'variants.*.sku' => ['nullable', 'string', 'max:64', 'distinct', 'regex:/^[A-Za-z0-9._\-\/]+$/', 'different:sku',
+                Rule::unique('products', 'sku'),
+                Rule::unique('product_variants', 'sku')->where(fn ($q) => $q->where('product_id', '!=', (int) $this->productId))],
+            'variants.*.price' => ['required', ...array_slice($money, 1)],
+            'variants.*.compareAtPrice' => $money,
+            'variants.*.stock' => ['required', 'integer', 'min:0', 'max:1000000'],
+            'variants.*.isActive' => ['boolean'],
+            'bundleItems' => [$this->type === 'bundle' ? 'required' : 'nullable', 'array', 'max:20'],
+            'bundleItems.*.productId' => ['required', 'integer', Rule::exists('products', 'id')->whereNull('deleted_at')->whereNot('type', 'bundle')],
+            'bundleItems.*.variantId' => ['nullable', 'integer', Rule::exists('product_variants', 'id')],
+            'bundleItems.*.quantity' => ['required', 'integer', 'min:1', 'max:100'],
+            'pairedIds' => ['array', 'max:'.FrequentlyBoughtTogether::MAX],
+            'pairedIds.*' => ['nullable', 'integer', Rule::exists('products', 'id')->whereNull('deleted_at')->where('type', 'simple')],
+            'images' => ['array'],
+            'images.*.alt' => ['nullable', 'string', 'max:200'],
+            'uploads' => UploadRules::photos(12)[0],
+            'uploads.*' => UploadRules::photos(12)[1],
+        ];
+
+        // Without the "Adjust stock" permission the stock values from the browser are
+        // not used at all (see payload()), so they are not checked either.
+        if (! $this->canAdjustStock()) {
+            unset($rules['stock'], $rules['variants.*.stock']);
+        }
+
+        return $rules;
+    }
+
+    /** Changing stock needs the same permission here as on the products list ("Adjust stock"). */
+    private function canAdjustStock(): bool
+    {
+        return (bool) auth()->user()?->can(P::ManageInventory->value);
+    }
+
+    protected function messages(): array
+    {
+        return [
+            'price.regex' => 'Enter a price in taka, e.g. 850 or 850.50.',
+            'deliveryCharge.required' => 'Enter the delivery charge for this product, e.g. 80.',
+            'deliveryCharge.regex' => 'Enter an amount in taka, e.g. 80.',
+            'variants.*.price.regex' => 'Enter a price in taka.',
+            'variants.required' => 'Add your variations, then click “Generate variations”.',
+            'bundleItems.required' => 'Add at least one product to the bundle.',
+            'slug.regex' => 'Use only lowercase English letters, numbers and dashes.',
+            ...UploadRules::messages('uploads.*'),
+            'uploads.max' => 'You can add up to 12 images at a time.',
+        ];
+    }
+
+    protected function validationAttributes(): array
+    {
+        return ['variants.*.title' => 'variation name', 'variants.*.sku' => 'variation SKU', 'bundleItems.*.productId' => 'bundle product'];
+    }
+
+    /** "Save as draft": saved but hidden from the shop. */
+    public function saveDraft(SaveProduct $saver, ImageProcessor $processor, AuditLogger $audit): void
+    {
+        $this->status = ProductStatus::Draft->value;
+        $this->save($saver, $processor, $audit);
+    }
+
+    /** "Publish product": saved and visible in the shop. */
+    public function publish(SaveProduct $saver, ImageProcessor $processor, AuditLogger $audit): void
+    {
+        $this->status = ProductStatus::Active->value;
+        $this->save($saver, $processor, $audit);
+    }
+
+    /** Clean tag names from the comma separated box (empty and repeated names removed). */
+    public static function tagList(string $tags): array
+    {
+        return collect(explode(',', $tags))->map(fn ($t) => trim($t))->filter()
+            ->unique(fn ($t) => Str::lower($t))->values()->all();
+    }
+
+    /**
+     * How complete the product is, for the "Product completion" chip: each step the
+     * shop needs before customers see a good product page.
+     *
+     * @return array{percent: int, missing: list<string>}
+     */
+    public function completion(): array
+    {
+        $steps = [
+            'Product title' => trim($this->name) !== '',
+            'Description' => trim(strip_tags($this->description)) !== '' || trim($this->shortDescription) !== '',
+            'Photo' => count($this->images) + count($this->uploads) > 0,
+            'Price' => $this->type === 'variable' ? count($this->variants) > 0 : trim($this->price) !== '' && trim($this->price) !== '0',
+            'Category' => count($this->categoryIds) > 0,
+            'Stock' => ! $this->trackStock || $this->type !== 'simple' || (int) $this->stock > 0 || $this->preorderMode !== 'off',
+            'Tags' => self::tagList($this->tags) !== [],
+        ];
+        $done = count(array_filter($steps));
+
+        return ['percent' => (int) round($done * 100 / count($steps)), 'missing' => array_keys(array_filter($steps, fn ($ok) => ! $ok))];
+    }
+
+    public function save(SaveProduct $saver, ImageProcessor $processor, AuditLogger $audit): void
+    {
+        $this->authorize($this->productId ? P::EditProducts->value : P::CreateProducts->value);
+        $this->normaliseMoneyInputs();
+
+        $this->withValidator(function (Validator $v) {
+            $v->after(function (Validator $v) {
+                if ($v->errors()->hasAny(['price', 'compareAtPrice'])) {
+                    return;
+                }
+                // Featured on home page: no more than the home page shows (FeaturedProducts::limit()).
+                $wasFeatured = $this->productId && Product::withTrashed()->whereKey($this->productId)->value('is_featured');
+                if ($this->isFeatured && ! $wasFeatured && ! FeaturedProducts::hasRoom($this->productId)) {
+                    $v->errors()->add('isFeatured', FeaturedProducts::fullMessage());
+                }
+                $price = $this->type !== 'variable' && $this->price !== '' ? Money::toPoisha($this->price) : null;
+                if ($price !== null && $this->compareAtPrice !== '' && Money::toPoisha($this->compareAtPrice) <= $price) {
+                    $v->errors()->add('compareAtPrice', 'The regular price must be higher than the selling price (or leave it empty).');
+                }
+            });
+        })->validate();
+
+        $existing = $this->productId ? Product::query()->findOrFail($this->productId) : null;
+        $old = $existing?->only(['name', 'price', 'status', 'stock']) ?? [];
+
+        try {
+            $product = $saver->handle($existing, $this->payload());
+        } catch (InvalidArgumentException $e) {
+            $this->addError('general', $e->getMessage());
+
+            return;
+        }
+
+        $this->syncImages($product, $processor);
+        FrequentlyBoughtTogether::forget($product->id);
+        // Pre-order opened or the product is back: tell the people waiting (only those not told yet).
+        if (ProductAlert::query()->where('product_id', $product->id)->whereNull('notified_at')->exists()) {
+            NotifyProductAlerts::dispatch($product->id);
+        }
+
+        $audit->log($existing ? 'product.updated' : 'product.created', $product, $old, $product->only(['name', 'price', 'status', 'stock']));
+        session()->flash('status', 'Product saved.');
+        $this->redirectRoute('admin.products.edit', ['product' => $product->slug], navigate: true);
+    }
+
+    /** Accept "1,250", "৳ 1250" and Bangla digits ("১২৫০") in price fields. */
+    private function normaliseMoneyInputs(): void
+    {
+        $clean = fn ($v) => str_replace([',', ' ', '৳'], '', Money::normaliseDigits(trim((string) $v)));
+        foreach (['price', 'compareAtPrice', 'costPrice', 'deliveryCharge'] as $field) {
+            $this->{$field} = $clean($this->{$field});
+        }
+        foreach ($this->variants as $i => $variant) {
+            $this->variants[$i]['price'] = $clean($variant['price'] ?? '');
+            $this->variants[$i]['compareAtPrice'] = $clean($variant['compareAtPrice'] ?? '');
+        }
+    }
+
+    /** @return array<string, mixed> */
+    private function payload(): array
+    {
+        $poisha = fn (string $v) => $v === '' ? null : Money::toPoisha($v);
+
+        // Stock: only staff with "Adjust stock" may set it from this form. For everyone
+        // else the browser's stock values are ignored: the product keeps its stock, each
+        // existing variation keeps its own, and new products/variations start at 0.
+        $mayStock = $this->canAdjustStock();
+        $savedVariantStock = $mayStock || ! $this->productId
+            ? []
+            : ProductVariant::query()->where('product_id', $this->productId)->pluck('stock', 'id')->all();
+        $variantStock = fn (array $v): int => $mayStock
+            ? (int) $v['stock']
+            : (int) ($savedVariantStock[(int) ($v['id'] ?? 0)] ?? 0);
+
+        $payload = [
+            'attributes' => [
+                'type' => $this->type,
+                'name' => trim($this->name),
+                'brand' => trim($this->brand) ?: null,
+                'slug' => $this->slug,
+                'custom_path' => Str::lower(trim($this->customPath)) ?: null,
+                'sku' => $this->sku,
+                'short_description' => trim($this->shortDescription) ?: null,
+                'description' => $this->description,
+                'price' => $poisha($this->price) ?? 0,
+                'compare_at_price' => $poisha($this->compareAtPrice),
+                'cost_price' => $poisha($this->costPrice),
+                'track_stock' => $this->trackStock,
+                'low_stock_threshold' => (int) $this->lowStockThreshold,
+                'allow_backorder' => $this->allowBackorder,
+                'preorder_mode' => $this->preorderMode,
+                'preorder_advance_percent' => (int) $this->preorderAdvancePercent,
+                'preorder_note' => trim($this->preorderNote) ?: null,
+                'bundle_stock_mode' => $this->bundleStockMode,
+                'status' => $this->status,
+                'is_featured' => $this->isFeatured,
+                'weight_grams' => $this->weightGrams === '' ? null : (int) $this->weightGrams,
+                'unit_label' => trim($this->unitLabel) ?: null,
+                'video_url' => trim($this->videoUrl) ?: null,
+                'delivery_charge_mode' => $this->deliveryChargeMode,
+                'delivery_charge' => $this->deliveryChargeMode === Product::DELIVERY_FIXED ? $poisha($this->deliveryCharge) : null,
+                'seo_title' => trim($this->seoTitle) ?: null,
+                'seo_description' => trim($this->seoDescription) ?: null,
+            ],
+            'category_ids' => array_map('intval', $this->categoryIds),
+            'tags' => self::tagList($this->tags),
+            'options' => collect($this->options)
+                ->filter(fn ($o) => trim((string) $o['name']) !== '')
+                ->map(fn ($o) => ['name' => trim($o['name']), 'values' => array_values(array_unique(array_filter(array_map('trim', explode(',', (string) $o['values'])))))])
+                ->values()->all(),
+            'variants' => array_map(fn ($v) => [
+                'id' => $v['id'] ?? null,
+                'title' => $v['title'],
+                'values' => $v['values'] ?? [],
+                'sku' => $v['sku'] ?? null,
+                'price' => Money::toPoisha($v['price']),
+                'compare_at_price' => $poisha((string) ($v['compareAtPrice'] ?? '')),
+                'stock' => $variantStock($v),
+                'is_active' => (bool) ($v['isActive'] ?? true),
+            ], $this->type === 'variable' ? $this->variants : []),
+            'bundle_items' => array_map(fn ($b) => [
+                'product_id' => (int) $b['productId'],
+                'variant_id' => $b['variantId'] ? (int) $b['variantId'] : null,
+                'quantity' => (int) $b['quantity'],
+            ], $this->type === 'bundle' ? $this->bundleItems : []),
+            'paired_product_ids' => array_values(array_unique(array_filter(array_map('intval', $this->pairedIds)))),
+        ];
+
+        // SaveProduct leaves the product's own stock alone when no "stock" is given.
+        if ($mayStock) {
+            $payload['stock'] = (int) $this->stock;
+        }
+
+        return $payload;
+    }
+
+    private function syncImages(Product $product, ImageProcessor $processor): void
+    {
+        // Only images that belong to this product can be removed or reordered.
+        foreach (ProductImage::query()->where('product_id', $product->id)->whereIn('id', $this->removedImageIds)->get() as $image) {
+            $processor->delete($image);
+            $image->delete();
+        }
+
+        $position = 0;
+        foreach ($this->images as $row) {
+            ProductImage::query()->where('product_id', $product->id)->whereKey($row['id'])
+                ->update(['position' => $position++, 'alt' => Str::limit(trim((string) $row['alt']), 200, '') ?: null]);
+        }
+
+        foreach ($this->uploads as $upload) {
+            $stored = $processor->store($upload, 'products');
+            $product->images()->create([...Arr::only($stored, ['path', 'sizes', 'width', 'height']), 'alt' => $product->name, 'position' => $position++]);
+        }
+
+        $this->uploads = [];
+        $this->removedImageIds = [];
+    }
+
+    public function render(): View
+    {
+        $components = Product::query()->where('type', '!=', 'bundle')->whereKeyNot($this->productId ?? 0)
+            ->with('variants:id,product_id,title')->orderBy('name')->get(['id', 'name', 'type']);
+        $categories = Category::query()->ordered()->get(['id', 'name', 'parent_id']);
+        $saved = $this->productId ? Product::withTrashed()->find($this->productId) : null;
+
+        return view('livewire.admin.products.form', [
+            'categories' => $categories,
+            'pick' => $this->categoryPick($categories),
+            'components' => $components,
+            'pairable' => Product::query()->where('type', 'simple')->whereKeyNot($this->productId ?? 0)->orderBy('name')->get(['id', 'name']),
+            'types' => ProductType::cases(),
+            'statuses' => ProductStatus::cases(),
+            'alerts' => $this->productId ? ProductAlert::query()->where('product_id', $this->productId)->whereNull('notified_at')->latest('id')->limit(50)->get() : collect(),
+            'alertsWaiting' => $this->productId ? ProductAlert::query()->where('product_id', $this->productId)->whereNull('notified_at')->count() : 0,
+            'canTakeAdvance' => app(PaymentManager::class)->hasAdvanceMethod(),
+            'canSeePhone' => auth()->user()->can(P::ViewCustomerPhone->value),
+            'canAdjustStock' => $this->canAdjustStock(),
+            'completion' => $this->completion(),
+            'zones' => DeliveryZone::query()->orderBy('position')->orderBy('id')->get(['id', 'name', 'charge']),
+            'savedStatus' => $saved?->status->value,
+            'savedUrl' => $saved?->url(),
+            'savedSlug' => $saved?->slug,
+        ])->title($this->productId ? 'Edit product' : 'Add product');
+    }
+}

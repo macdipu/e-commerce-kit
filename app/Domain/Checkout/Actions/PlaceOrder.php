@@ -1,0 +1,322 @@
+<?php
+
+namespace App\Domain\Checkout\Actions;
+
+use App\Domain\Cart\CartLine;
+use App\Domain\Cart\CartService;
+use App\Domain\Catalog\Exceptions\InsufficientStock;
+use App\Domain\Catalog\Models\Product;
+use App\Domain\Catalog\Models\ProductVariant;
+use App\Domain\Checkout\CheckoutException;
+use App\Domain\Checkout\Data\OrderRequest;
+use App\Domain\Checkout\Models\CheckoutSession;
+use App\Domain\Customers\Models\Customer;
+use App\Domain\Fraud\Models\RiskAssessment;
+use App\Domain\Fraud\RiskDecision;
+use App\Domain\Landing\Models\LandingPage;
+use App\Domain\Orders\Enums\OrderStatus;
+use App\Domain\Orders\Events\OrderPlaced;
+use App\Domain\Orders\Models\Order;
+use App\Domain\Orders\Models\OrderItem;
+use App\Domain\Orders\Models\OrderStatusHistory;
+use App\Domain\Orders\OrderNumberGenerator;
+use App\Domain\Orders\StockAllocator;
+use App\Domain\Payments\PaymentManager;
+use App\Domain\Promotions\Models\CouponRedemption;
+use App\Domain\Promotions\PricingEngine;
+use App\Domain\Shipping\DeliveryCalculator;
+use App\Domain\Shipping\Models\District;
+use App\Domain\Shipping\Models\Thana;
+use App\Domain\Support\Money;
+use App\Domain\Support\Phone;
+use App\Domain\Tracking\Tracking;
+use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * Turns a validated OrderRequest into an order. Safe against:
+ *  - double submission (unique checkout_token → returns the first order),
+ *  - price tampering (prices re-read from the catalog inside the transaction),
+ *  - overselling (stock rows locked and checked by InventoryService),
+ *  - partial failure (everything happens in one transaction).
+ */
+class PlaceOrder
+{
+    public function __construct(
+        private DeliveryCalculator $delivery,
+        private OrderNumberGenerator $numbers,
+        private StockAllocator $stock,
+        private PricingEngine $pricing,
+    ) {}
+
+    /** @throws CheckoutException */
+    public function handle(OrderRequest $request): Order
+    {
+        if ($existing = Order::query()->where('checkout_token', $request->checkoutToken)->first()) {
+            return $existing;
+        }
+
+        $phone = Phone::normalize($request->phone) ?? throw new CheckoutException(__('Please enter a valid mobile number.'));
+        if ($request->items === []) {
+            throw new CheckoutException(__('Your cart is empty.'));
+        }
+
+        try {
+            $order = DB::transaction(fn () => $this->create($request, $phone), attempts: 3);
+        } catch (UniqueConstraintViolationException $e) {
+            // Two identical submissions raced; the other one won.
+            if ($existing = Order::query()->where('checkout_token', $request->checkoutToken)->first()) {
+                return $existing;
+            }
+            throw $e;
+        } catch (InsufficientStock $e) {
+            $name = $e->product->name.($e->variant ? ' ('.$e->variant->title.')' : '');
+            throw new CheckoutException($e->available > 0
+                ? __('Only :count of “:name” left. Please reduce the quantity.', ['count' => $e->available, 'name' => $name])
+                : __('Sorry, “:name” just went out of stock.', ['name' => $name]));
+        }
+
+        OrderPlaced::dispatch($order);
+
+        // The shopper's own browser: later visits are matched to them for ads (never for staff orders).
+        if ($request->createdBy === null) {
+            Tracking::remember(['phone' => $order->shipping_phone, 'name' => $order->shipping_name, 'email' => $order->customer_email,
+                'district_id' => $order->district_id, 'thana_id' => $order->thana_id, 'customer_id' => $order->customer_id]);
+        }
+
+        return $order;
+    }
+
+    private function create(OrderRequest $request, string $phone): Order
+    {
+        // 1. Price every line from the catalog (fresh rows, inside the transaction).
+        $lines = [];
+        foreach ($request->items as $item) {
+            $product = Product::query()->with(['bundleItems.component', 'bundleItems.componentVariant'])->find($item['product_id']);
+            $variant = $item['variant_id'] ? ProductVariant::query()->find($item['variant_id']) : null;
+            $quantity = (int) $item['quantity'];
+
+            if (! $product || $quantity < 1 || $quantity > CartService::MAX_QUANTITY) {
+                throw new CheckoutException(__('One of the products in your cart is no longer available.'));
+            }
+            $line = CartService::price($product, $variant, $quantity, null, $item['landing_page_id'] ?? $request->landingPageId);
+            if (! $line->purchasable) {
+                throw new CheckoutException(__('“:name” is no longer available. Please remove it from your cart.', ['name' => $product->name]));
+            }
+            $lines[] = $line;
+        }
+
+        // 2. Customer (one record per phone number).
+        $customer = Customer::query()->where('phone', $phone)->lockForUpdate()->first()
+            ?? Customer::query()->create(['phone' => $phone]);
+        if ($customer->is_blocked) {
+            throw new CheckoutException(__('We could not place this order online. Please call us to order.'));
+        }
+        $customer->name = $customer->name ?: $request->name;
+        if ($request->phoneVerified && ! $customer->phone_verified_at) {
+            $customer->phone_verified_at = now();
+        }
+        // An email typed at checkout is not confirmed: never copy one that another shopper signs in with.
+        if (! $customer->email && $request->email
+            && ! Customer::query()->where('email', mb_strtolower(trim($request->email)))->whereNotNull('password')->whereKeyNot($customer->id)->exists()) {
+            $customer->email = $request->email;
+        }
+
+        // 3. Delivery, offers and coupon — computed by the shared PricingEngine.
+        $district = $request->districtId ? District::query()->find($request->districtId) : null;
+        $thana = $request->thanaId ? Thana::query()->where('district_id', $district?->id)->find($request->thanaId) : null;
+        $zone = $this->delivery->zoneFor($district?->id, $thana?->id);
+        $landingPage = $request->landingPageId ? LandingPage::query()->find($request->landingPageId) : null;
+        $quote = $this->pricing->quote(collect($lines), $request->couponCode, $phone, $zone, $landingPage?->isLive() ? $landingPage : null, lockCoupon: true);
+
+        if ($request->couponCode && $quote->couponError) {
+            throw new CheckoutException($quote->couponError);
+        }
+
+        $subtotal = $quote->subtotal;
+        $discount = $quote->discountTotal;
+        // A staff member's own discount (staff orders only), on top of offers and coupons, never below zero.
+        $staffDiscount = $request->createdBy !== null ? max(0, min($request->staffDiscount, $subtotal - $discount)) : 0;
+        $discount += $staffDiscount;
+        $deliveryCharge = $request->deliveryChargeOverride ?? (int) $quote->deliveryCharge;
+
+        // Pre-orders always wait for their advance payment (decided here, never by the browser).
+        $advance = self::preorderAdvance($lines, $landingPage);
+        if ($advance !== null && ! app(PaymentManager::class)->hasAdvanceMethod()) {
+            throw new CheckoutException(__('Pre-orders need an advance payment, which this shop cannot take online yet. Please call us to pre-order.'));
+        }
+
+        // Cash on delivery switched off (Admin → Settings → Payments): an order placed by a shopper
+        // must wait for online payment, whatever the form sent. Orders created by staff are not affected.
+        $needsOnlinePayment = $request->awaitingPayment;
+        if ($request->createdBy === null && $request->paymentMethod === 'cod' && ! app(PaymentManager::class)->codEnabled()) {
+            if (! app(PaymentManager::class)->hasAdvanceMethod()) {
+                throw new CheckoutException(__('We could not place this order online. Please call us to order.'));
+            }
+            $needsOnlinePayment = true;
+        }
+
+        // Risky orders are kept, but on hold for a confirmation call / review.
+        $awaitsPayment = $advance !== null || $needsOnlinePayment;
+        $hold = $awaitsPayment
+            || ($request->riskDecision !== null && (RiskDecision::tryFrom($request->riskDecision)?->holdsOrder() ?? false));
+        $initialStatus = match (true) {
+            $awaitsPayment => OrderStatus::PaymentPending,
+            $hold => OrderStatus::OnHold,
+            default => OrderStatus::Pending,
+        };
+
+        // 4. Order + items.
+        $order = new Order;
+        $order->forceFill([
+            'order_number' => $this->numbers->generate(),
+            'tracking_key' => $this->numbers->trackingKey(),
+            'checkout_token' => $request->checkoutToken,
+            'customer_id' => $customer->id,
+            'status' => $initialStatus,
+            'risk_score' => $request->riskScore,
+            'risk_decision' => $request->riskDecision,
+            'is_preorder' => $advance !== null,
+            'advance_percent' => $advance,
+            'payment_status' => 'unpaid',
+            'payment_method' => $request->paymentMethod,
+            'subtotal' => $subtotal,
+            'discount_amount' => $discount,
+            'staff_discount' => $staffDiscount,
+            'staff_discount_by' => $staffDiscount > 0 ? $request->createdBy : null,
+            'applied_discounts' => $quote->discounts ?: null,
+            'coupon_code' => $quote->coupon?->code,
+            'delivery_charge' => $deliveryCharge,
+            'total' => $subtotal - $discount + $deliveryCharge,
+            'shipping_name' => $request->name,
+            'shipping_phone' => $phone,
+            'shipping_address' => $request->address,
+            'district_id' => $district?->id,
+            'thana_id' => $thana?->id,
+            'district_name' => $district?->name,
+            'thana_name' => $thana?->name,
+            'delivery_zone_id' => $zone?->id,
+            'billing_address' => $request->billing,
+            'customer_email' => $request->email,
+            'customer_note' => $request->note,
+            'source' => $request->source,
+            'landing_page_id' => $request->landingPageId,
+            'tracking_context' => $request->trackingContext ?: null,
+            'created_by' => $request->createdBy,
+            'placed_at' => now(),
+        ])->save();
+
+        foreach ($lines as $line) {
+            (new OrderItem)->forceFill(['order_id' => $order->id] + self::itemAttributes($line))->save();
+        }
+
+        // 5. Stock (throws InsufficientStock → whole transaction rolls back).
+        //    Pre-ordered units may take stock below zero: they are owed to the customer.
+        //    That holds only for the pre-order lines themselves (or every line of a landing page
+        //    that is in pre-order mode). A normal product in the same order still needs real stock.
+        $landingPreorder = $landingPage !== null && $landingPage->setting('preorder_mode') === Product::PREORDER_OPEN;
+        $preorderProductIds = array_values(array_unique(array_map(
+            fn (CartLine $l) => (int) $l->product->id,
+            array_filter($lines, fn (CartLine $l) => $l->product->isPreorder()),
+        )));
+        $this->stock->deduct($order, allowBelowZero: $landingPreorder, belowZeroProductIds: $preorderProductIds);
+
+        // Coupon usage (the coupon row is locked by the quote above).
+        if ($quote->coupon) {
+            (new CouponRedemption)->forceFill([
+                'coupon_id' => $quote->coupon->id,
+                'order_id' => $order->id,
+                'phone' => $phone,
+                'discount_amount' => (int) collect($quote->discounts)->where('coupon_id', $quote->coupon->id)->sum('amount'),
+            ])->save();
+            $quote->coupon->increment('used_count');
+        }
+
+        // 6. History, counters, incomplete checkout conversion.
+        (new OrderStatusHistory)->forceFill([
+            'order_id' => $order->id,
+            'from_status' => null,
+            'to_status' => $initialStatus,
+            'user_id' => $request->createdBy,
+            'note' => ($request->createdBy ? 'Order created by staff' : 'Order placed by customer')
+                .($staffDiscount > 0 ? ' — staff discount '.Money::format($staffDiscount) : '')
+                .($advance !== null ? ' — pre-order, waiting for the '.$advance.'% advance' : '')
+                .($advance === null && $needsOnlinePayment ? ' — waiting for online payment' : '')
+                .($hold && $advance === null && ! $needsOnlinePayment ? ' — held: '.RiskDecision::from((string) $request->riskDecision)->label().' (risk score '.$request->riskScore.')' : ''),
+        ])->save();
+
+        if ($request->riskAssessmentId) {
+            RiskAssessment::query()->whereKey($request->riskAssessmentId)->update(['order_id' => $order->id]);
+        }
+
+        $customer->orders_count++;
+        $customer->last_order_at = now();
+        $customer->save();
+
+        foreach (array_map(fn ($l) => $l->product->id, $lines) as $productId) {
+            Product::query()->whereKey($productId)->increment('sold_count');
+        }
+
+        // The checkout becomes this order. It counts as "recovered" only when the
+        // customer had left it first (abandoned, idle for hours or contacted by staff).
+        $sessions = fn () => CheckoutSession::query()
+            ->where('phone', $phone)
+            ->whereIn('status', CheckoutSession::UNORDERED_STATUSES)
+            ->when($request->cartToken, fn ($q) => $q->where('cart_token', $request->cartToken));
+        $sessions()->left()->update(['status' => 'converted', 'order_id' => $order->id, 'recovered_at' => now(), 'updated_at' => now()]);
+        $sessions()->update(['status' => 'converted', 'order_id' => $order->id, 'updated_at' => now()]);
+
+        return $order;
+    }
+
+    /**
+     * Snapshot of a priced line for an order item (name and price are copied,
+     * so later catalog edits never change the order). Also used when editing an order.
+     *
+     * @return array<string, mixed>
+     */
+    public static function itemAttributes(CartLine $line): array
+    {
+        $components = null;
+        if ($line->product->isBundle() && $line->product->bundle_stock_mode === 'components') {
+            $components = $line->product->bundleItems->map(fn ($b) => [
+                'product_id' => $b->component_product_id,
+                'variant_id' => $b->component_variant_id,
+                'name' => $b->component?->name.($b->componentVariant ? ' ('.$b->componentVariant->title.')' : ''),
+                'quantity' => $b->quantity,
+            ])->all();
+        }
+
+        return [
+            'product_id' => $line->product->id,
+            'product_variant_id' => $line->variant?->id,
+            'name' => $line->product->name,
+            'variant_title' => $line->variant?->title,
+            'sku' => $line->variant->sku ?? $line->product->sku,
+            'unit_price' => $line->unitPrice,
+            'quantity' => $line->quantity,
+            'discount_amount' => 0,
+            'line_total' => $line->total(),
+            'bundle_components' => $components,
+        ];
+    }
+
+    /**
+     * Advance a pre-order asks for (50 or 100), or null when this is not a pre-order.
+     * A landing page set to "pre-order" decides for its own orders; otherwise the highest
+     * advance of the pre-order products in the order.
+     *
+     * @param  array<int, CartLine>  $lines
+     */
+    public static function preorderAdvance(array $lines, ?LandingPage $landingPage = null): ?int
+    {
+        if ($landingPage && $landingPage->setting('preorder_mode') === Product::PREORDER_OPEN) {
+            $percent = (int) $landingPage->setting('preorder_advance_percent', 100);
+
+            return in_array($percent, Product::ADVANCE_CHOICES, true) ? $percent : 100;
+        }
+        $percents = array_map(fn (CartLine $l) => $l->product->advancePercent(), array_filter($lines, fn (CartLine $l) => $l->product->isPreorder()));
+
+        return $percents === [] ? null : max($percents);
+    }
+}

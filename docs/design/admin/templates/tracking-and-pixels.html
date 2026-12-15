@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<title>Tracking &amp; pixels</title>
+<script src="989b0ca0-adaa-4a2d-85c4-1492e2383924"></script>
+
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+
+
+</helmet>
+<div class="hs hs-root {{themeClass}}" style="display:flex;flex-wrap:wrap;min-height:1300px">
+  <dc-import name="Sidebar" active="set_tracking" dark="{{isDark}}" open="{{menuOpen}}" hint-size="256px,1300px"></dc-import>
+  <div style="flex:999 1 560px;min-width:0;display:flex;flex-direction:column">
+    <dc-import name="Topbar" dark="{{isDark}}" on-toggle="{{toggle}}" on-menu="{{toggleMenu}}" hint-size="100%,72px"></dc-import>
+    <main style="padding:24px;display:flex;flex-direction:column;gap:20px">
+<div style="display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:flex-end"><div style="display:flex;flex-direction:column;gap:4px"><h1 class="h1">Tracking &amp; pixels</h1><p class="sub">Measure your ads and visitors.</p></div><div style="display:flex;gap:12px;flex-wrap:wrap"></div></div><div style="display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start"><div style="flex:1 1 480px;min-width:0;display:flex;flex-direction:column;gap:20px"><section class="card " style=""><div class="card-h">Meta (Facebook) pixel</div><div style="padding:20px;display:flex;flex-direction:column;gap:16px"><label class="field" style=""><span>Pixel ID</span><input class="input" type="text" value="1234567890123456" placeholder=""></label><div class="row"><div style="min-width:0"><p class="v">Send server-side events (Conversions API)</p><p class="help">More accurate for ad reports</p></div><label class="swl"><input type="checkbox" checked="" aria-label="Send server-side events (Conversions API)"><span class="sw"></span></label></div><label class="field" style=""><span>Access token</span><input class="input" type="password" value="••••••••" placeholder=""></label></div></section><section class="card " style=""><div class="card-h">Google</div><div style="padding:20px;display:flex;flex-direction:column;gap:16px"><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px"><label class="field" style=""><span>Analytics 4 ID</span><input class="input" type="text" value="G-ABC123XYZ" placeholder=""></label><label class="field" style=""><span>Tag Manager ID</span><input class="input" type="text" value="GTM-XXXXXXX" placeholder=""></label></div></div></section><section class="card " style=""><div class="card-h">TikTok pixel</div><div style="padding:20px;display:flex;flex-direction:column;gap:16px"><label class="field" style=""><span>Pixel ID</span><input class="input" type="text" value="" placeholder=""></label></div></section></div><div style="flex:0 1 340px;min-width:0;display:flex;flex-direction:column;gap:20px"><section class="card " style=""><div class="card-h">Privacy</div><div style="padding:16px;display:flex;flex-direction:column;gap:16px"><div class="row"><div style="min-width:0"><p class="v">Show cookie consent banner</p></div><label class="swl"><input type="checkbox" checked="" aria-label="Show cookie consent banner"><span class="sw"></span></label></div><div class="row"><div style="min-width:0"><p class="v">Track only after consent</p></div><label class="swl"><input type="checkbox" checked="" aria-label="Track only after consent"><span class="sw"></span></label></div></div></section><section class="card " style=""><div class="card-h">Events sent</div><div style="padding:20px;display:flex;flex-direction:column;gap:16px"><div style="display:flex;flex-direction:column;gap:8px;font-size:13.5px"><span><svg class="i i-sm" width="16" height="16" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg> ViewContent</span><span><svg class="i i-sm" width="16" height="16" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg> AddToCart</span><span><svg class="i i-sm" width="16" height="16" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg> InitiateCheckout</span><span><svg class="i i-sm" width="16" height="16" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg> Purchase</span></div></div></section></div></div><div class="card" style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:14px 20px"><span class="sub">Changes apply to your shop right away.</span><span style="margin-left:auto;display:flex;gap:12px;flex-wrap:wrap"><button type="button" class="btn btn-ghost">Discard</button><button type="button" class="btn btn-primary">Save changes</button></span></div>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script="" data-props="{&quot;theme&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;default&quot;:&quot;dark&quot;,&quot;options&quot;:[&quot;dark&quot;,&quot;light&quot;],&quot;section&quot;:&quot;Theme&quot;},&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:1300}}">
+class Component extends DCLogic {
+  renderVals() {
+    const dark = this.state.dark ?? (this.props.theme === 'dark');
+    return { menuOpen: !!this.state.menu, toggleMenu: () => this.setState({ menu: !this.state.menu }), isDark: dark, themeClass: dark ? 'dark' : '', toggle: () => this.setState({ dark: !dark }), noop: (e) => { if (e) e.preventDefault(); } };
+  }
+}
+</script>
+
+
+</body></html>

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<title>Order management</title>
+<script src="acbfa6b3-35f4-49f8-93e6-ef0df88991af"></script>
+
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+
+
+</helmet>
+<div class="hs hs-root {{themeClass}}" style="display:flex;flex-wrap:wrap;min-height:1300px">
+  <dc-import name="Sidebar" active="set_ordermgmt" dark="{{isDark}}" open="{{menuOpen}}" hint-size="256px,1300px"></dc-import>
+  <div style="flex:999 1 560px;min-width:0;display:flex;flex-direction:column">
+    <dc-import name="Topbar" dark="{{isDark}}" on-toggle="{{toggle}}" on-menu="{{toggleMenu}}" hint-size="100%,72px"></dc-import>
+    <main style="padding:24px;display:flex;flex-direction:column;gap:20px">
+<div style="display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:flex-end"><div style="display:flex;flex-direction:column;gap:4px"><h1 class="h1">Order management</h1><p class="sub">How new orders are numbered and moved along.</p></div><div style="display:flex;gap:12px;flex-wrap:wrap"></div></div><div style="display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start"><div style="flex:1 1 520px;min-width:0;display:flex;flex-direction:column;gap:20px"><section class="card " style=""><div class="card-h">Order numbers</div><div style="padding:20px;display:flex;flex-direction:column;gap:16px"><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px"><label class="field" style=""><span>Prefix</span><input class="input" type="text" value="#" placeholder=""></label><label class="field" style=""><span>Start from</span><input class="input" type="text" value="10483" placeholder="" inputmode="numeric"></label></div></div></section><section class="card " style=""><div class="card-h">Workflow</div><div style="padding:20px;display:flex;flex-direction:column;gap:16px"><div class="row"><div style="min-width:0"><p class="v">Confirm new orders automatically</p><p class="help">Skip the Pending step for paid or low-risk orders</p></div><label class="swl"><input type="checkbox" aria-label="Confirm new orders automatically"><span class="sw"></span></label></div><div class="row"><div style="min-width:0"><p class="v">Hold high-risk orders</p><p class="help">Put orders with 70%+ fraud score on hold</p></div><label class="swl"><input type="checkbox" checked="" aria-label="Hold high-risk orders"><span class="sw"></span></label></div><div class="row"><div style="min-width:0"><p class="v">Reduce stock when order is confirmed</p><p class="help">Otherwise when shipped</p></div><label class="swl"><input type="checkbox" checked="" aria-label="Reduce stock when order is confirmed"><span class="sw"></span></label></div><div class="row"><div style="min-width:0"><p class="v">Send SMS when status changes</p></div><label class="swl"><input type="checkbox" checked="" aria-label="Send SMS when status changes"><span class="sw"></span></label></div></div></section><section class="card " style=""><div class="card-h">Cancellation reasons</div><div style="padding:20px;display:flex;flex-direction:column;gap:16px"><div style="display:flex;gap:8px;flex-wrap:wrap"><span class="tag">Customer asked <svg class="i i-sm" width="16" height="16" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></span><span class="tag">Out of stock <svg class="i i-sm" width="16" height="16" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></span><span class="tag">Fake order <svg class="i i-sm" width="16" height="16" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></span><span class="tag">Wrong address <svg class="i i-sm" width="16" height="16" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></span></div><label class="field" style=""><span>Add a reason</span><input class="input" type="text" value="" placeholder="Type and press Enter"></label></div></section></div><div style="flex:0 1 340px;min-width:0;display:flex;flex-direction:column;gap:20px"><section class="card " style=""><div class="card-h">Returns</div><div style="padding:20px;display:flex;flex-direction:column;gap:16px"><label class="field" style=""><span>Return window (days)</span><input class="input" type="text" value="7" placeholder="" inputmode="numeric"></label><div class="row"><div style="min-width:0"><p class="v">Allow customers to request returns</p></div><label class="swl"><input type="checkbox" checked="" aria-label="Allow customers to request returns"><span class="sw"></span></label></div></div></section><section class="card " style=""><div class="card-h">Invoice</div><div style="padding:20px;display:flex;flex-direction:column;gap:16px"><div class="row"><div style="min-width:0"><p class="v">Show prices on packing slip</p></div><label class="swl"><input type="checkbox" aria-label="Show prices on packing slip"><span class="sw"></span></label></div><div class="row"><div style="min-width:0"><p class="v">Print QR code to track order</p></div><label class="swl"><input type="checkbox" checked="" aria-label="Print QR code to track order"><span class="sw"></span></label></div></div></section></div></div><div class="card" style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:14px 20px"><span class="sub">Changes apply to your shop right away.</span><span style="margin-left:auto;display:flex;gap:12px;flex-wrap:wrap"><button type="button" class="btn btn-ghost">Discard</button><button type="button" class="btn btn-primary">Save changes</button></span></div>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script="" data-props="{&quot;theme&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;default&quot;:&quot;dark&quot;,&quot;options&quot;:[&quot;dark&quot;,&quot;light&quot;],&quot;section&quot;:&quot;Theme&quot;},&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:1300}}">
+class Component extends DCLogic {
+  renderVals() {
+    const dark = this.state.dark ?? (this.props.theme === 'dark');
+    return { menuOpen: !!this.state.menu, toggleMenu: () => this.setState({ menu: !this.state.menu }), isDark: dark, themeClass: dark ? 'dark' : '', toggle: () => this.setState({ dark: !dark }), noop: (e) => { if (e) e.preventDefault(); } };
+  }
+}
+</script>
+
+
+</body></html>

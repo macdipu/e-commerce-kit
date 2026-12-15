@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<title>Order details</title>
+<script src="0fe841a5-c03a-4729-9c6a-2f74aaed53fb"></script>
+
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+
+
+</helmet>
+<div class="hs hs-root {{themeClass}}" style="display:flex;flex-wrap:wrap;min-height:1400px">
+  <dc-import name="Sidebar" active="orders" dark="{{isDark}}" open="{{menuOpen}}" hint-size="256px,1400px"></dc-import>
+  <div style="flex:999 1 560px;min-width:0;display:flex;flex-direction:column">
+    <dc-import name="Topbar" dark="{{isDark}}" on-toggle="{{toggle}}" on-menu="{{toggleMenu}}" hint-size="100%,72px"></dc-import>
+    <main style="padding:24px;display:flex;flex-direction:column;gap:20px">
+      <nav class="crumb" aria-label="Breadcrumb"><a href="Dashboard.dc.html">Home</a><svg class="i i-sm" width="16" height="16" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg><a href="Orders.dc.html">Orders</a><svg class="i i-sm" width="16" height="16" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg><b>Order #10482</b></nav>
+      <div style="display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:center">
+        <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><h1 class="h1">Order #10482</h1><span class="chip c-{{status}}">{{statusLabel}}</span></div>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center">
+          <label class="select" style="padding-right:6px">Status:
+            <sc-raw-select class="input" style="height:32px;width:auto;border:0;background:transparent;font-weight:500" sc-camel-on-change="{{onStatus}}" aria-label="Change order status">
+              <option value="pending">Pending</option><option value="hold">On hold</option><option value="confirmed">Confirmed</option><option value="processing">Processing</option><option value="ready">Ready to ship</option><option value="shipped">Shipped</option><option value="delivered">Delivered</option><option value="cancelled">Cancelled</option><option value="failed">Failed delivery</option><option value="returned">Returned</option>
+            </sc-raw-select></label>
+          <button type="button" class="btn btn-primary"><svg class="i" width="18" height="18" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="M6 9V2h12v7"></path><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg> Print label</button>
+          <button type="button" class="btn btn-danger">Cancel order</button>
+        </div>
+      </div>
+
+      <section class="card" aria-label="Basic details">
+        <div class="card-h">Basic details</div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:20px;padding:20px">
+          <div><p class="k">Order ID</p><p class="v" style="font-size:18px;font-weight:600">10482</p></div>
+          <div><p class="k">Order date</p><p class="v" style="font-size:18px;font-weight:600">12 Dec 2026</p></div>
+          <div><p class="k">Payment</p><p class="v" style="font-size:18px;font-weight:600">Cash on delivery</p></div>
+          <div><p class="k">Source</p><p class="v" style="font-size:18px;font-weight:600">Website checkout</p></div>
+          <div><p class="k">Courier</p><p class="v" style="font-size:18px;font-weight:600">Not booked</p></div>
+        </div>
+      </section>
+
+      <div style="display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start">
+        <div style="flex:2 1 520px;min-width:0;display:flex;flex-direction:column;gap:20px">
+          <section class="card" aria-label="Product information">
+            <div class="card-h">Product information</div>
+            <div class="scroll-x">
+              <sc-raw-table class="tbl" style="min-width:560px">
+                <sc-raw-thead><sc-raw-tr><sc-raw-th scope="col" style="width:16%">SKU</sc-raw-th><sc-raw-th scope="col" style="width:40%">Product</sc-raw-th><sc-raw-th scope="col" style="width:16%">Variation</sc-raw-th><sc-raw-th scope="col" style="width:10%">Qty</sc-raw-th><sc-raw-th scope="col" style="width:18%">Total</sc-raw-th></sc-raw-tr></sc-raw-thead>
+                <sc-raw-tbody>
+                  <sc-raw-tr><sc-raw-td>PJ-NAVY-L</sc-raw-td><sc-raw-td><div style="display:flex;gap:12px;align-items:center"><span class="thumb" style="width:40px;height:40px">C</span><span class="v">Cotton panjabi</span></div></sc-raw-td><sc-raw-td>Navy, L</sc-raw-td><sc-raw-td>x2</sc-raw-td><sc-raw-td>৳2,100</sc-raw-td></sc-raw-tr>
+                  <sc-raw-tr><sc-raw-td>WL-BRN</sc-raw-td><sc-raw-td><div style="display:flex;gap:12px;align-items:center"><span class="thumb" style="width:40px;height:40px">L</span><span class="v">Leather wallet</span></div></sc-raw-td><sc-raw-td>Brown</sc-raw-td><sc-raw-td>x1</sc-raw-td><sc-raw-td>৳350</sc-raw-td></sc-raw-tr>
+                </sc-raw-tbody>
+              </sc-raw-table>
+            </div>
+          </section>
+          <section class="card" aria-label="Payment status">
+            <div class="card-h">Payment status <span class="chip c-unpaid sp">Due on delivery</span></div>
+            <div style="padding:20px;display:flex;flex-direction:column;gap:12px">
+              <div style="display:flex;justify-content:space-between"><span class="sub">Subtotal <span class="muted">(3 items)</span></span><span class="v">৳2,450</span></div>
+              <div style="display:flex;justify-content:space-between"><span class="sub">Delivery charge (Dhaka)</span><span class="v">৳60</span></div>
+              <div style="display:flex;justify-content:space-between"><span class="sub">Coupon WELCOME5</span><span class="v" style="color:var(--good-ink)">-৳60</span></div>
+              <div class="sep"></div>
+              <div style="display:flex;justify-content:space-between;font-size:18px"><b>Collect from customer</b><b>৳2,450</b></div>
+              <p class="help">Totals are recalculated on the server. Money is stored in poisha.</p>
+            </div>
+          </section>
+          <section class="card" aria-label="Activity">
+            <div class="card-h">Activity</div>
+            <div style="padding:20px" class="tl">
+              <div class="tl-i"><span class="tl-dot done"><svg class="i i-sm" width="16" height="16" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></span><div><p class="v">Order placed</p><p class="k">12 Dec, 6:42 pm · website checkout</p></div></div>
+              <div class="tl-i"><span class="tl-dot done"><svg class="i i-sm" width="16" height="16" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></span><div><p class="v">Fraud check passed</p><p class="k">12 Dec, 6:42 pm · courier success 91%</p></div></div>
+              <div class="tl-i"><span class="tl-dot"><svg class="i i-sm" width="16" height="16" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"></path></svg></span><div><p class="v">Waiting for confirmation call</p><p class="k">Assigned to Sales team</p></div></div>
+              <div class="tl-i"><span class="tl-dot"><svg class="i i-sm" width="16" height="16" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"></path><path d="M15 18H9"></path><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.62l-3.48-4.35A1 1 0 0 0 17.52 8H14"></path><circle cx="17" cy="18" r="2"></circle><circle cx="7" cy="18" r="2"></circle></svg></span><div><p class="v">Courier booking</p><p class="k">After confirmation</p></div></div>
+            </div>
+          </section>
+        </div>
+
+        <div style="flex:1 1 320px;min-width:0;display:flex;flex-direction:column;gap:20px">
+          <section class="card" aria-label="Customer information">
+            <div class="card-h">Customer information</div>
+            <div style="padding:20px;display:flex;flex-direction:column;gap:16px">
+              <div style="display:flex;gap:12px;align-items:center"><span class="ava">NJ</span><div style="flex:1"><p class="k">Name</p><p class="v">Nusrat Jahan</p></div>
+                <a href="#" class="icon-btn" style="border:1px solid var(--brand);color:var(--link)" aria-label="Call customer"><svg class="i" width="18" height="18" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"></path></svg></a><a href="#" class="icon-btn" style="border:1px solid var(--good);color:var(--good-ink)" aria-label="WhatsApp customer"><svg class="i" width="18" height="18" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="M3 21l1.65-4.85A8.5 8.5 0 1 1 8 19.4Z"></path><path d="M9 10c0 3 2 5 5 5l1-1.5-2-1-1 .5c-.8-.4-1.4-1-1.8-1.8l.5-1-1-2Z"></path></svg></a></div>
+              <div style="display:flex;gap:12px"><span class="tile t-soft" style="width:36px;height:36px"><svg class="i i-sm" width="16" height="16" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"></path></svg></span><div><p class="k">Phone</p><p class="v">01711-223344</p></div></div>
+              <div style="display:flex;gap:12px"><span class="tile t-soft" style="width:36px;height:36px"><svg class="i i-sm" width="16" height="16" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path><circle cx="12" cy="10" r="3"></circle></svg></span><div><p class="k">Shipping address</p><p class="v">House 12, Road 5, Dhanmondi, Dhaka 1209</p></div></div>
+              <div style="display:flex;gap:12px"><span class="tile t-soft" style="width:36px;height:36px"><svg class="i i-sm" width="16" height="16" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"></path><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"></path></svg></span><div><p class="k">Payment</p><p class="v">Cash on delivery</p></div></div>
+            </div>
+          </section>
+          <section class="card" aria-label="Fraud check">
+            <div class="card-h">Fraud check <span class="risk sp" style="font-weight:500">Low risk</span></div>
+            <div style="padding:20px;display:flex;gap:20px;align-items:center">
+              <svg sc-camel-view-box="0 0 100 100" width="84" height="84" role="img" aria-label="91 percent delivered"><g fill="none" stroke-width="12" transform="rotate(-90 50 50)"><circle cx="50" cy="50" r="38" stroke="var(--surface-2)"></circle><circle cx="50" cy="50" r="38" stroke="var(--good)" stroke-dasharray="217 239" stroke-linecap="round"></circle></g><text x="50" y="55" text-anchor="middle" font-size="18" font-weight="600" fill="var(--ink)">91%</text></svg>
+              <div style="display:flex;flex-direction:column;gap:4px"><p class="v">Delivered 21 of 23 parcels</p><p class="sub">Across Steadfast and Pathao</p><a href="FraudCheck.dc.html" class="link">See full record</a></div>
+            </div>
+          </section>
+          <section class="card" aria-label="Notes">
+            <div class="card-h">Notes</div>
+            <div style="padding:20px;display:flex;flex-direction:column;gap:12px">
+              <p class="sub">Customer asked for delivery after 5 pm. Call before dispatch.</p>
+              <label class="field"><span class="k">Add an internal note</span><textarea class="input" rows="3" placeholder="Only staff can see this"></textarea></label>
+              <button type="button" class="btn btn-ghost btn-sm" style="align-self:flex-start">Save note</button>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script="" data-props="{&quot;theme&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;default&quot;:&quot;dark&quot;,&quot;options&quot;:[&quot;dark&quot;,&quot;light&quot;],&quot;section&quot;:&quot;Theme&quot;},&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:1400}}">
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { status: 'pending' }; }
+  renderVals() {
+    const dark = this.state.dark ?? (this.props.theme !== 'light');
+    const L = { pending:'Pending', hold:'On hold', confirmed:'Confirmed', processing:'Processing', ready:'Ready to ship', shipped:'Shipped', delivered:'Delivered', cancelled:'Cancelled', failed:'Failed delivery', returned:'Returned' };
+    return { isDark: dark, themeClass: dark ? 'dark' : '', toggle: () => this.setState({ dark: !dark }),
+      status: this.state.status, statusLabel: L[this.state.status], onStatus: (e) => this.setState({ status: e.target.value }) };
+  }
+}
+</script>
+
+
+</body></html>

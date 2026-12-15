@@ -1,0 +1,89 @@
+<?php
+
+namespace App\Http\Controllers\Webhooks;
+
+use App\Domain\Payments\Models\Payment;
+use App\Domain\Payments\PaymentManager;
+use App\Domain\Payments\PaymentService;
+use App\Http\Controllers\Controller;
+use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * Gateway browser returns and IPNs. These routes have no session or CSRF
+ * (gateways POST cross-site), so nothing here depends on the visitor being
+ * logged in: the attempt id is only a lookup key and the payment is always
+ * confirmed server-to-server by PaymentService.
+ */
+class PaymentCallbackController extends Controller
+{
+    private const SECRET_KEYS = ['store_passwd', 'signature_key', 'verify_sign', 'verify_key', 'app_secret', 'password', 'id_token'];
+
+    /** Customer comes back from the gateway (GET for bKash, POST for SSLCommerz/aamarPay). */
+    public function return(Request $request, string $gateway, string $attempt, PaymentService $payments): RedirectResponse
+    {
+        $payment = Payment::query()->where('gateway', $gateway)->where('attempt_id', $attempt)->with('order')->first();
+        abort_unless($payment && $payment->order, 404);
+
+        $this->record($payment, $gateway, 'return', $request);
+        $payment = $payments->process($payment, $request, 'return');
+        $order = $payment->order;
+
+        // 303 → normal GET page where the customer's session works again.
+        $target = $payment->status === 'paid'
+            ? route('orders.thanks', ['order' => $order->order_number, 'key' => $order->tracking_key])
+            : route('orders.pay', ['order' => $order->order_number, 'key' => $order->tracking_key, 'result' => $payment->status]);
+
+        return redirect()->to($target, 303);
+    }
+
+    /** Server-to-server notification. Always answers 200 so gateways stop retrying. */
+    public function ipn(Request $request, string $gateway, PaymentManager $gateways, PaymentService $payments): JsonResponse
+    {
+        try {
+            $driver = $gateways->driver($gateway);
+        } catch (\Throwable) {
+            abort(404);
+        }
+
+        $ref = $driver->ipnReference($request);
+        $payment = $ref ? Payment::query()->where('gateway', $gateway)
+            ->where(fn ($q) => $q->when($ref['attempt_id'] ?? null, fn ($q, $v) => $q->where('attempt_id', $v))
+                ->when($ref['gateway_payment_id'] ?? null, fn ($q, $v) => $q->orWhere('gateway_payment_id', $v)))
+            ->first() : null;
+
+        if (! $this->record($payment, $gateway, 'ipn', $request)) {
+            return response()->json(['ok' => true, 'duplicate' => true]);
+        }
+        if ($payment) {
+            $payments->process($payment, $request, 'ipn');
+        }
+
+        return response()->json(['ok' => true]);
+    }
+
+    /** Store the raw callback once (replay protection). Returns false for a duplicate. */
+    private function record(?Payment $payment, string $gateway, string $kind, Request $request): bool
+    {
+        $payload = Arr::except($request->all(), self::SECRET_KEYS);
+        try {
+            DB::table('payment_events')->insert([
+                'payment_id' => $payment?->id,
+                'gateway' => $gateway,
+                'kind' => $kind,
+                'payload_hash' => hash('sha256', $gateway.$kind.json_encode($request->all())),
+                'payload' => json_encode($payload),
+                'ip' => $request->ip(),
+                'created_at' => now(),
+            ]);
+        } catch (UniqueConstraintViolationException) {
+            return false;
+        }
+
+        return true;
+    }
+}

@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<title>Orders</title>
+<script src="0e7f9ed6-8763-48e7-aebd-2aa0a1e8bc34"></script>
+
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+
+
+</helmet>
+<div class="hs hs-root {{themeClass}}" style="display:flex;flex-wrap:wrap;min-height:1500px">
+  <dc-import name="Sidebar" active="orders" dark="{{isDark}}" open="{{menuOpen}}" hint-size="256px,1500px"></dc-import>
+  <div style="flex:999 1 560px;min-width:0;display:flex;flex-direction:column">
+    <dc-import name="Topbar" dark="{{isDark}}" on-toggle="{{toggle}}" on-menu="{{toggleMenu}}" hint-size="100%,72px"></dc-import>
+    <main style="padding:24px;display:flex;flex-direction:column;gap:20px">
+      <div style="display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:flex-end">
+        <div style="display:flex;flex-direction:column;gap:4px">
+          <h1 class="h1">Orders</h1>
+          <p class="sub">Confirm, pack and ship from one place. Click a status to filter.</p>
+        </div>
+        <div style="display:flex;gap:12px;flex-wrap:wrap">
+          <button type="button" class="btn btn-outline"><svg class="i" width="18" height="18" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><path d="m7 10 5 5 5-5"></path><path d="M12 15V3"></path></svg> Export orders</button>
+          <button type="button" class="btn btn-primary"><svg class="i" width="18" height="18" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg> New order</button>
+        </div>
+      </div>
+
+      <div class="tabs" role="tablist" aria-label="Order status">
+        <sc-for list="{{tabs}}" as="t" hint-placeholder-count="6">
+          <button type="button" role="tab" class="tab {{t.cls}}" aria-selected="{{t.on}}" sc-camel-on-click="{{t.pick}}">{{t.label}} <span class="muted">({{t.n}})</span></button>
+        </sc-for>
+      </div>
+
+      <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center">
+        <div class="search" style="flex:1 1 280px;max-width:420px">
+          <label for="o-s" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Search orders</label>
+          <input id="o-s" class="input" type="search" placeholder="Search by order no., name or phone" value="{{q}}" sc-camel-on-input="{{onSearch}}">
+          <svg class="i" width="18" height="18" sc-camel-view-box="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+        </div>
+        <span style="margin-left:auto;display:flex;gap:12px;flex-wrap:wrap">
+          <button type="button" class="select"><svg class="i i-sm" width="16" height="16" sc-camel-view-box="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"></rect><path d="M16 2v4M8 2v4M3 10h18"></path></svg> Last 30 days</button>
+          <button type="button" class="select">Sort by: <b>Newest</b> <svg class="i i-sm" width="16" height="16" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button>
+          <button type="button" class="select"><b>Filter</b> <svg class="i i-sm" width="16" height="16" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="M3 6h18M7 12h10M10 18h4"></path></svg></button>
+        </span>
+      </div>
+
+      <sc-if value="{{hasSel}}" hint-placeholder-val="{{ false }}">
+        <div class="bar-sel" role="status">
+          <b>{{selCount}} selected</b>
+          <button type="button" class="btn btn-primary btn-sm">Confirm</button>
+          <button type="button" class="btn btn-ghost btn-sm"><svg class="i i-sm" width="16" height="16" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"></path><path d="M15 18H9"></path><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.62l-3.48-4.35A1 1 0 0 0 17.52 8H14"></path><circle cx="17" cy="18" r="2"></circle><circle cx="7" cy="18" r="2"></circle></svg> Book courier</button>
+          <button type="button" class="btn btn-ghost btn-sm"><svg class="i i-sm" width="16" height="16" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="M6 9V2h12v7"></path><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg> Print labels</button>
+          <button type="button" class="btn btn-ghost btn-sm">Send SMS</button>
+          <button type="button" class="btn btn-sm" style="margin-left:auto" sc-camel-on-click="{{clearSel}}">Clear</button>
+        </div>
+      </sc-if>
+
+      <div class="card" style="overflow:hidden">
+        <div class="scroll-x">
+          <div style="min-width:960px">
+            <div style="display:grid;grid-template-columns:minmax(220px,2.4fr) minmax(70px,.7fr) minmax(90px,.9fr) minmax(170px,1.6fr) minmax(150px,1.2fr);gap:16px;padding:12px 32px;background:var(--surface-2);font-size:12.5px;font-weight:500;border-bottom:1px solid var(--line)">
+              <span style="display:flex;gap:12px;align-items:center"><input type="checkbox" class="cb" aria-label="Select all orders" sc-camel-on-change="{{toggleAll}}"> Product</span><span>Total</span><span>Payment</span><span>Status</span><span>Action</span>
+            </div>
+            <div style="padding:16px;display:flex;flex-direction:column;gap:14px">
+              <sc-for list="{{rows}}" as="o" hint-placeholder-count="5">
+                <article class="ocard">
+                  <div class="ocard-h">
+                    <label style="display:flex;gap:10px;align-items:center"><input type="checkbox" class="cb" checked="{{o.sel}}" sc-camel-on-change="{{o.pick}}" aria-label="Select order {{o.id}}"> Customer: <b>{{o.name}}</b></label>
+                    <span>Phone: <b>{{o.phone}}</b></span>
+                    <span>Placed: <b>{{o.date}}</b></span>
+                    <span style="margin-left:auto">Order <b>#{{o.id}}</b></span>
+                  </div>
+                  <div class="ocard-b">
+                    <div style="display:flex;gap:14px">
+                      <span class="thumb">{{o.letter}}</span>
+                      <div style="display:flex;flex-direction:column;gap:3px;min-width:0"><span class="v" style="font-size:15px">{{o.item}}</span><span class="sub">{{o.variant}}</span><span class="sub">{{o.more}}</span></div>
+                    </div>
+                    <span class="v">{{o.total}}</span>
+                    <span>{{o.pay}}</span>
+                    <div style="display:flex;flex-direction:column;gap:8px;align-items:flex-start"><span class="chip c-{{o.status}}">{{o.statusLabel}}</span><span class="sub" style="font-size:13px">{{o.hint}}</span><span class="risk {{o.risk}}">{{o.riskLabel}}</span></div>
+                    <div style="display:flex;flex-direction:column;gap:8px">
+                      <a href="OrderDetails.dc.html" class="btn btn-primary btn-sm">{{o.primary}}</a>
+                      <button type="button" class="btn btn-sm {{o.secCls}}">{{o.secondary}}</button>
+                    </div>
+                  </div>
+                </article>
+              </sc-for>
+              <sc-if value="{{empty}}" hint-placeholder-val="{{ false }}"><p class="sub" style="padding:40px;text-align:center">No orders match. Try another status or clear the search.</p></sc-if>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px"><span class="sub">Showing {{shown}} of 248 orders</span>
+        <span style="display:flex;gap:8px"><button type="button" class="btn btn-ghost btn-sm">Previous</button><button type="button" class="btn btn-primary btn-sm">1</button><button type="button" class="btn btn-ghost btn-sm">2</button><button type="button" class="btn btn-ghost btn-sm">3</button><button type="button" class="btn btn-ghost btn-sm">Next</button></span></div>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script="" data-props="{&quot;theme&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;default&quot;:&quot;dark&quot;,&quot;options&quot;:[&quot;dark&quot;,&quot;light&quot;],&quot;section&quot;:&quot;Theme&quot;},&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:1500}}">
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { tab: 'all', q: '', sel: {} }; }
+  renderVals() {
+    const dark = this.state.dark ?? (this.props.theme !== 'light');
+    const L = { pending:'Pending', hold:'On hold', confirmed:'Confirmed', processing:'Processing', ready:'Ready to ship', shipped:'Shipped', delivered:'Delivered', cancelled:'Cancelled', failed:'Failed delivery', returned:'Returned' };
+    const ACT = {
+      pending:['Confirm order','Cancel order','btn-danger'],
+      hold:['Resume order','Cancel order','btn-danger'],
+      confirmed:['Book courier','Cancel order','btn-danger'],
+      processing:['Mark packed','Cancel order','btn-danger'],
+      ready:['Print label','Cancel order','btn-danger'],
+      shipped:['Track parcel','Invoice','btn-ghost'],
+      delivered:['Invoice','View order','btn-ghost'],
+      cancelled:['View order','Restore','btn-ghost'],
+      failed:['Retry delivery','Mark returned','btn-ghost'],
+      returned:['View order','Refund note','btn-ghost'],
+    };
+    const RK = { low:'Low fraud risk', med:'Medium risk', high:'High risk: call first' };
+    const data = [
+      { id:'10482', name:'Nusrat Jahan', phone:'01711-223344', date:'12 Dec, 6:42 pm', item:'Cotton panjabi, Navy', variant:'Size: L  ·  Qty: 2', more:'', total:'৳2,450', pay:'Cash on delivery', status:'pending', hint:'Call to confirm before 13 Dec', risk:'low' },
+      { id:'10481', name:'Tanvir Ahmed', phone:'01819-554433', date:'12 Dec, 5:10 pm', item:'Bluetooth earbuds', variant:'Colour: Black  ·  Qty: 1', more:'', total:'৳1,890', pay:'bKash (paid)', status:'shipped', hint:'Steadfast CN 8841223, due 14 Dec', risk:'low' },
+      { id:'10480', name:'Sadia Islam', phone:'01915-889900', date:'12 Dec, 3:25 pm', item:'Leather wallet', variant:'Colour: Brown  ·  Qty: 1', more:'+1 more item', total:'৳3,200', pay:'Cash on delivery', status:'confirmed', hint:'Book a courier today', risk:'med' },
+      { id:'10479', name:'Mehedi Hasan', phone:'01611-002244', date:'11 Dec, 9:05 pm', item:'Steel water bottle', variant:'Colour: Green  ·  Qty: 3', more:'', total:'৳960', pay:'Cash on delivery', status:'delivered', hint:'Delivered 12 Dec, COD collected', risk:'low' },
+      { id:'10478', name:'Farzana Rahman', phone:'01511-776655', date:'11 Dec, 7:48 pm', item:'Table lamp', variant:'Colour: Black  ·  Qty: 2', more:'', total:'৳4,100', pay:'Cash on delivery', status:'returned', hint:'Returned 12 Dec, customer refused', risk:'high' },
+      { id:'10477', name:'Rashed Karim', phone:'01311-445566', date:'11 Dec, 2:30 pm', item:'Running shoes', variant:'Size: 42  ·  Qty: 1', more:'', total:'৳3,850', pay:'Cash on delivery', status:'ready', hint:'Label printed, waiting pickup', risk:'low' },
+      { id:'10476', name:'Jannatul Ferdous', phone:'01922-334455', date:'10 Dec, 11:15 am', item:'Cotton panjabi, White', variant:'Size: M  ·  Qty: 1', more:'', total:'৳1,250', pay:'Nagad (paid)', status:'processing', hint:'Being packed', risk:'low' },
+      { id:'10475', name:'Abu Sayed', phone:'01715-667788', date:'10 Dec, 10:02 am', item:'Wireless mouse', variant:'Colour: Grey  ·  Qty: 1', more:'', total:'৳780', pay:'Cash on delivery', status:'hold', hint:'Customer asked to wait until 20 Dec', risk:'med' },
+      { id:'10474', name:'Sumaiya Akter', phone:'01816-990011', date:'9 Dec, 8:20 pm', item:'Phone cover', variant:'Model: A54  ·  Qty: 2', more:'', total:'৳640', pay:'Cash on delivery', status:'failed', hint:'2 delivery attempts failed', risk:'high' },
+      { id:'10473', name:'Imran Hossain', phone:'01911-223388', date:'9 Dec, 4:44 pm', item:'Desk organiser', variant:'Colour: Walnut  ·  Qty: 1', more:'', total:'৳1,150', pay:'Cash on delivery', status:'cancelled', hint:'Cancelled by customer on call', risk:'low' },
+    ];
+    const counts = { all:248, pending:12, hold:3, confirmed:18, processing:9, ready:7, shipped:25, delivered:140, cancelled:14, failed:4, returned:6 };
+    const q = this.state.q.trim().toLowerCase();
+    const list = data.filter(o => (this.state.tab === 'all' || o.status === this.state.tab) && (!q || (o.name + o.phone + o.id).toLowerCase().includes(q)));
+    const keys = ['all','pending','hold','confirmed','processing','ready','shipped','delivered','cancelled','failed','returned'];
+    const sel = this.state.sel;
+    const selCount = Object.keys(sel).filter(k => sel[k]).length;
+    return {
+      isDark: dark, themeClass: dark ? 'dark' : '',
+      toggle: () => this.setState({ dark: !dark }),
+      tabs: keys.map(k => ({ label: k === 'all' ? 'All orders' : L[k], n: counts[k], on: this.state.tab === k, cls: this.state.tab === k ? 'on' : '', pick: () => this.setState({ tab: k }) })),
+      rows: list.map(o => ({ ...o, letter: o.item[0], statusLabel: L[o.status], riskLabel: RK[o.risk], primary: ACT[o.status][0], secondary: ACT[o.status][1], secCls: ACT[o.status][2], sel: !!sel[o.id], pick: () => this.setState({ sel: { ...sel, [o.id]: !sel[o.id] } }) })),
+      empty: list.length === 0, shown: list.length,
+      q: this.state.q, onSearch: (e) => this.setState({ q: e.target.value }),
+      hasSel: selCount > 0, selCount, clearSel: () => this.setState({ sel: {} }),
+      toggleAll: (e) => { const m = {}; if (e.target.checked) list.forEach(o => m[o.id] = true); this.setState({ sel: m }); },
+    };
+  }
+}
+</script>
+
+
+</body></html>

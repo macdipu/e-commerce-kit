@@ -1,0 +1,215 @@
+<?php
+
+namespace App\Domain\Cart;
+
+use App\Domain\Cart\Models\Cart;
+use App\Domain\Cart\Models\CartItem;
+use App\Domain\Catalog\Models\Product;
+use App\Domain\Catalog\Models\ProductVariant;
+use App\Domain\Customers\CustomerAccounts;
+use App\Domain\Landing\LandingOffers;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Cookie;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use InvalidArgumentException;
+
+/**
+ * The visitor's cart, identified by a random cookie token (works for guests).
+ * Lines store product + variation + quantity only; prices are computed from
+ * the catalog every time (lines()), so a tampered request cannot change them.
+ */
+class CartService
+{
+    public const COOKIE = 'hs_cart';
+
+    public const MAX_QUANTITY = 50;
+
+    public const MAX_LINES = 30;
+
+    private ?Cart $cart = null;
+
+    public function token(): ?string
+    {
+        $token = request()->cookie(self::COOKIE);
+
+        return is_string($token) && preg_match('/^[A-Za-z0-9]{40}$/', $token) ? $token : null;
+    }
+
+    /** The current cart, or null if the visitor has none (no DB write). */
+    public function current(): ?Cart
+    {
+        if ($this->cart) {
+            return $this->cart;
+        }
+        $token = $this->token();
+
+        return $this->cart = $token ? Cart::query()->where('token', $token)->first() : null;
+    }
+
+    /** The current cart, creating it (and its cookie) if needed. */
+    public function currentOrCreate(): Cart
+    {
+        if ($cart = $this->current()) {
+            return $cart;
+        }
+
+        $this->cart = Cart::query()->create([
+            'token' => Str::random(40),
+            'customer_id' => app(CustomerAccounts::class)->current()?->id,
+            'expires_at' => now()->addDays(30),
+        ]);
+        Cookie::queue(Cookie::make(self::COOKIE, $this->cart->token, 60 * 24 * 30, httpOnly: true, sameSite: 'lax'));
+
+        return $this->cart;
+    }
+
+    public function add(Product $product, ?ProductVariant $variant, int $quantity, ?int $landingPageId = null): CartItem
+    {
+        $this->assertPurchasable($product, $variant);
+        $quantity = max(1, min($quantity, self::MAX_QUANTITY));
+        $cart = $this->currentOrCreate();
+        if (! $cart->customer_id && ($customer = app(CustomerAccounts::class)->current())) {
+            $cart->forceFill(['customer_id' => $customer->id])->save();
+        }
+
+        return DB::transaction(function () use ($cart, $product, $variant, $quantity, $landingPageId) {
+            $item = CartItem::query()->where('cart_id', $cart->id)
+                ->where('product_id', $product->id)
+                ->where('product_variant_id', $variant?->id)
+                ->lockForUpdate()->first();
+
+            if ($item) {
+                $item->quantity = min($item->quantity + $quantity, self::MAX_QUANTITY);
+                if ($landingPageId) {
+                    $item->landing_page_id = $landingPageId;
+                }
+                $item->save();
+
+                return $item;
+            }
+
+            if (CartItem::query()->where('cart_id', $cart->id)->count() >= self::MAX_LINES) {
+                throw new InvalidArgumentException(__('Your cart is full.'));
+            }
+
+            return CartItem::query()->create([
+                'cart_id' => $cart->id,
+                'product_id' => $product->id,
+                'product_variant_id' => $variant?->id,
+                'quantity' => $quantity,
+                'landing_page_id' => $landingPageId,
+            ]);
+        });
+    }
+
+    /** Set an exact quantity (0 removes). Only lines of the visitor's own cart can be changed. */
+    public function update(int $itemId, int $quantity): void
+    {
+        $cart = $this->current();
+        if (! $cart) {
+            return;
+        }
+        $item = CartItem::query()->where('cart_id', $cart->id)->find($itemId);
+        if (! $item) {
+            return;
+        }
+        if ($quantity <= 0) {
+            $item->delete();
+
+            return;
+        }
+        $item->update(['quantity' => min($quantity, self::MAX_QUANTITY)]);
+    }
+
+    public function remove(int $itemId): void
+    {
+        $this->update($itemId, 0);
+    }
+
+    public function clear(): void
+    {
+        $this->current()?->items()->delete();
+    }
+
+    public function count(): int
+    {
+        $cart = $this->current();
+
+        return $cart ? (int) $cart->items()->sum('quantity') : 0;
+    }
+
+    /**
+     * Priced lines from the database. Hidden/deleted products are marked
+     * not purchasable so the cart page can show them and checkout can refuse.
+     *
+     * @return Collection<int, CartLine>
+     */
+    public function lines(): Collection
+    {
+        $cart = $this->current();
+        if (! $cart) {
+            return collect();
+        }
+
+        $items = $cart->items()->with([
+            'product' => fn ($q) => $q->withTrashed()->with(['primaryImage', 'bundleItems.component', 'bundleItems.componentVariant']),
+            'variant',
+        ])->get();
+
+        return $items->map(fn (CartItem $item) => self::price($item->product, $item->variant, $item->quantity, $item->id, $item->landing_page_id))->values();
+    }
+
+    public function subtotal(): int
+    {
+        return (int) $this->lines()->sum(fn (CartLine $l) => $l->total());
+    }
+
+    /**
+     * Price one product/variation from the catalog. When $landingPageId is given
+     * and that landing page is live and offers this item, its offer price is used.
+     */
+    public static function price(Product $product, ?ProductVariant $variant, int $quantity, ?int $itemId = null, ?int $landingPageId = null): CartLine
+    {
+        $offer = $landingPageId ? LandingOffers::offerPrice($landingPageId, $product->id, $variant?->id) : null;
+
+        $purchasable = ! $product->trashed() && $product->isVisible()
+            && (! $product->isVariable() || ($variant && $variant->is_active && $variant->product_id === $product->id))
+            && ($product->isVariable() || ! $variant)
+            && ! $product->isWaitlist();
+
+        if ($variant) {
+            $available = $product->sellsWithoutStock() ? null : max(0, $variant->stock);
+        } else {
+            $available = $product->availableStock();
+        }
+
+        return new CartLine(
+            itemId: $itemId,
+            product: $product,
+            variant: $variant,
+            quantity: $quantity,
+            unitPrice: $offer ?? ($variant->price ?? $product->price),
+            compareAtPrice: $offer !== null ? ($variant->price ?? $product->price) : ($variant ? $variant->compare_at_price : $product->compare_at_price),
+            available: $available,
+            purchasable: $purchasable,
+            landingPageId: $offer !== null ? $landingPageId : null,
+        );
+    }
+
+    private function assertPurchasable(Product $product, ?ProductVariant $variant): void
+    {
+        if ($product->trashed() || ! $product->isVisible()) {
+            throw new InvalidArgumentException(__('This product is not available.'));
+        }
+        if ($product->isVariable() && (! $variant || $variant->product_id !== $product->id || ! $variant->is_active)) {
+            throw new InvalidArgumentException(__('Please choose an option.'));
+        }
+        if (! $product->isVariable() && $variant) {
+            throw new InvalidArgumentException(__('This product is not available.'));
+        }
+        if ($product->isWaitlist()) {
+            throw new InvalidArgumentException(__('This product is coming soon. Join the waitlist to hear when you can order.'));
+        }
+    }
+}

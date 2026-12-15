@@ -1,0 +1,47 @@
+<?php
+
+namespace App\Domain\Cart;
+
+use App\Domain\Catalog\Models\Product;
+use App\Domain\Catalog\Models\ProductVariant;
+
+/** A priced cart line, built from the database (never from browser input). */
+final class CartLine
+{
+    public function __construct(
+        public readonly ?int $itemId,
+        public readonly Product $product,
+        public readonly ?ProductVariant $variant,
+        public readonly int $quantity,
+        public readonly int $unitPrice,
+        public readonly ?int $compareAtPrice,
+        public readonly ?int $available,   // null = unlimited
+        public readonly bool $purchasable,  // false if hidden/deleted/inactive variant
+        public readonly ?int $landingPageId = null, // priced with a landing-page offer
+    ) {}
+
+    public function total(): int
+    {
+        return $this->unitPrice * $this->quantity;
+    }
+
+    public function name(): string
+    {
+        return $this->product->name;
+    }
+
+    public function variantTitle(): ?string
+    {
+        return $this->variant?->title;
+    }
+
+    public function hasEnoughStock(): bool
+    {
+        return $this->available === null || $this->available >= $this->quantity;
+    }
+
+    public function key(): string
+    {
+        return $this->product->id.':'.($this->variant->id ?? 0);
+    }
+}

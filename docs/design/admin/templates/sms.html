@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<title>SMS</title>
+<script src="e5134c2e-1b1e-4f2b-8cf0-c4237a294bbe"></script>
+
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+
+
+</helmet>
+<div class="hs hs-root {{themeClass}}" style="display:flex;flex-wrap:wrap;min-height:1300px">
+  <dc-import name="Sidebar" active="set_sms" dark="{{isDark}}" open="{{menuOpen}}" hint-size="256px,1300px"></dc-import>
+  <div style="flex:999 1 560px;min-width:0;display:flex;flex-direction:column">
+    <dc-import name="Topbar" dark="{{isDark}}" on-toggle="{{toggle}}" on-menu="{{toggleMenu}}" hint-size="100%,72px"></dc-import>
+    <main style="padding:24px;display:flex;flex-direction:column;gap:20px">
+<div style="display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:flex-end"><div style="display:flex;flex-direction:column;gap:4px"><h1 class="h1">SMS</h1><p class="sub">Messages sent to customers about their orders.</p></div><div style="display:flex;gap:12px;flex-wrap:wrap"></div></div><div style="display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start"><div style="flex:1 1 480px;min-width:0;display:flex;flex-direction:column;gap:20px"><section class="card " style=""><div class="card-h">SMS provider</div><div style="padding:20px;display:flex;flex-direction:column;gap:16px"><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px"><label class="field" style=""><span>Provider</span><sc-raw-select class="input"><option>BulkSMSBD</option><option>Alpha SMS</option><option>Custom API</option></sc-raw-select></label><label class="field" style=""><span>Sender ID</span><input class="input" type="text" value="DEMOSHOP" placeholder=""></label></div><label class="field" style=""><span>API key</span><input class="input" type="password" value="••••••••••••" placeholder=""></label><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><span class="chip c-active">Connected</span><span class="sub">Balance: <b>2,310 SMS</b></span></div></div></section><section class="card " style=""><div class="card-h">Template: order confirmed</div><div style="padding:20px;display:flex;flex-direction:column;gap:16px"><label class="field" style=""><span>Message</span><textarea class="input" rows="3">Hi {name}, your order {order} is confirmed. Total ৳{total}. Thank you for shopping with Demo Shop.</textarea><span class="help">Tags in curly brackets are filled in automatically.</span></label><div style="display:flex;gap:12px;flex-wrap:wrap"><label class="field" style="flex:1 1 200px"><span>Send a test to</span><input class="input" type="text" value="01711-000000" placeholder="" inputmode="tel"></label><div style="align-self:flex-end"><button type="button" class="btn btn-outline"><svg class="i" width="18" height="18" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"></path></svg> Send test</button></div></div></div></section></div><div style="flex:0 1 340px;min-width:0;display:flex;flex-direction:column;gap:20px"><section class="card " style=""><div class="card-h">Send SMS when</div><div style="padding:16px;display:flex;flex-direction:column;gap:16px"><div class="row"><div style="min-width:0"><p class="v">Order placed</p></div><label class="swl"><input type="checkbox" checked="" aria-label="Order placed"><span class="sw"></span></label></div><div class="row"><div style="min-width:0"><p class="v">Order confirmed</p></div><label class="swl"><input type="checkbox" checked="" aria-label="Order confirmed"><span class="sw"></span></label></div><div class="row"><div style="min-width:0"><p class="v">Shipped with tracking ID</p></div><label class="swl"><input type="checkbox" checked="" aria-label="Shipped with tracking ID"><span class="sw"></span></label></div><div class="row"><div style="min-width:0"><p class="v">Delivered</p></div><label class="swl"><input type="checkbox" aria-label="Delivered"><span class="sw"></span></label></div><div class="row"><div style="min-width:0"><p class="v">Cancelled</p></div><label class="swl"><input type="checkbox" checked="" aria-label="Cancelled"><span class="sw"></span></label></div></div></section></div></div><div class="card" style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:14px 20px"><span class="sub">Changes apply to your shop right away.</span><span style="margin-left:auto;display:flex;gap:12px;flex-wrap:wrap"><button type="button" class="btn btn-ghost">Discard</button><button type="button" class="btn btn-primary">Save changes</button></span></div>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script="" data-props="{&quot;theme&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;default&quot;:&quot;light&quot;,&quot;options&quot;:[&quot;dark&quot;,&quot;light&quot;],&quot;section&quot;:&quot;Theme&quot;},&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:1300}}">
+class Component extends DCLogic {
+  renderVals() {
+    const dark = this.state.dark ?? (this.props.theme === 'dark');
+    return { menuOpen: !!this.state.menu, toggleMenu: () => this.setState({ menu: !this.state.menu }), isDark: dark, themeClass: dark ? 'dark' : '', toggle: () => this.setState({ dark: !dark }), noop: (e) => { if (e) e.preventDefault(); } };
+  }
+}
+</script>
+
+
+</body></html>

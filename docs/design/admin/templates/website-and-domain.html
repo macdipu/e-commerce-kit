@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<title>Website &amp; domain</title>
+<script src="5a2d1e5e-9ac6-4d2d-9255-2936104f443b"></script>
+
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+
+
+</helmet>
+<div class="hs hs-root {{themeClass}}" style="display:flex;flex-wrap:wrap;min-height:1300px">
+  <dc-import name="Sidebar" active="set_website" dark="{{isDark}}" open="{{menuOpen}}" hint-size="256px,1300px"></dc-import>
+  <div style="flex:999 1 560px;min-width:0;display:flex;flex-direction:column">
+    <dc-import name="Topbar" dark="{{isDark}}" on-toggle="{{toggle}}" on-menu="{{toggleMenu}}" hint-size="100%,72px"></dc-import>
+    <main style="padding:24px;display:flex;flex-direction:column;gap:20px">
+<div style="display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:flex-end"><div style="display:flex;flex-direction:column;gap:4px"><h1 class="h1">Website &amp; domain</h1><p class="sub">Where customers find your shop.</p></div><div style="display:flex;gap:12px;flex-wrap:wrap"></div></div><div style="display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start"><div style="flex:1 1 480px;min-width:0;display:flex;flex-direction:column;gap:20px"><section class="card " style=""><div class="card-h">Domain</div><div style="padding:20px;display:flex;flex-direction:column;gap:16px"><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><span class="v" style="font-size:17px">demoshop.com.bd</span><span class="chip c-active">Connected</span><span class="chip c-delivered">SSL on</span></div><label class="field" style=""><span>Add or change domain</span><input class="input" type="text" value="demoshop.com.bd" placeholder=""></label><div><button type="button" class="btn btn-outline"><svg class="i" width="18" height="18" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path><path d="m9 12 2 2 4-4"></path></svg> Check connection</button></div></div></section><section class="card" style="overflow:hidden;"><div class="card-h">DNS records</div><div class="scroll-x"><sc-raw-table class="tbl" style="min-width:520px"><sc-raw-thead><sc-raw-tr><sc-raw-th scope="col" style="width:16%">Type</sc-raw-th><sc-raw-th scope="col" style="width:16%">Name</sc-raw-th><sc-raw-th scope="col" style="width:44%">Value</sc-raw-th><sc-raw-th scope="col" style="width:24%">Status</sc-raw-th></sc-raw-tr></sc-raw-thead><sc-raw-tbody><sc-raw-tr><sc-raw-td><span class="code">A</span></sc-raw-td><sc-raw-td>@</sc-raw-td><sc-raw-td>203.0.113.10</sc-raw-td><sc-raw-td><span class="chip c-delivered">Verified</span></sc-raw-td></sc-raw-tr><sc-raw-tr><sc-raw-td><span class="code">CNAME</span></sc-raw-td><sc-raw-td>www</sc-raw-td><sc-raw-td>shops.hellosquare.app</sc-raw-td><sc-raw-td><span class="chip c-delivered">Verified</span></sc-raw-td></sc-raw-tr></sc-raw-tbody></sc-raw-table></div></section><section class="card " style=""><div class="card-h">Search engines</div><div style="padding:20px;display:flex;flex-direction:column;gap:16px"><label class="field" style=""><span>Shop title</span><input class="input" type="text" value="Demo Shop | Clothing in Bangladesh" placeholder=""></label><label class="field" style=""><span>Description</span><textarea class="input" rows="2">Everyday clothing delivered across Bangladesh.</textarea></label><div class="row"><div style="min-width:0"><p class="v">Let search engines index the shop</p></div><label class="swl"><input type="checkbox" checked="" aria-label="Let search engines index the shop"><span class="sw"></span></label></div></div></section></div><div style="flex:0 1 340px;min-width:0;display:flex;flex-direction:column;gap:20px"><section class="card " style=""><div class="card-h">Shop status</div><div style="padding:20px;display:flex;flex-direction:column;gap:16px"><div class="row"><div style="min-width:0"><p class="v">Shop is open</p><p class="help">Turn off to show a "Coming soon" page</p></div><label class="swl"><input type="checkbox" checked="" aria-label="Shop is open"><span class="sw"></span></label></div><label class="field" style=""><span>Coming soon message</span><input class="input" type="text" value="We are getting ready. Back soon!" placeholder=""></label></div></section></div></div><div class="card" style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:14px 20px"><span class="sub">Changes apply to your shop right away.</span><span style="margin-left:auto;display:flex;gap:12px;flex-wrap:wrap"><button type="button" class="btn btn-ghost">Discard</button><button type="button" class="btn btn-primary">Save changes</button></span></div>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script="" data-props="{&quot;theme&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;default&quot;:&quot;light&quot;,&quot;options&quot;:[&quot;dark&quot;,&quot;light&quot;],&quot;section&quot;:&quot;Theme&quot;},&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:1300}}">
+class Component extends DCLogic {
+  renderVals() {
+    const dark = this.state.dark ?? (this.props.theme === 'dark');
+    return { menuOpen: !!this.state.menu, toggleMenu: () => this.setState({ menu: !this.state.menu }), isDark: dark, themeClass: dark ? 'dark' : '', toggle: () => this.setState({ dark: !dark }), noop: (e) => { if (e) e.preventDefault(); } };
+  }
+}
+</script>
+
+
+</body></html>

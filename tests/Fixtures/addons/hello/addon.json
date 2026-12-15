@@ -1,0 +1,8 @@
+{
+    "slug": "hello",
+    "name": "Hello (test add-on)",
+    "tier": "free",
+    "version": "1.0.0",
+    "namespace": "HelloSquare\\Addons\\Hello\\",
+    "provider": "HelloSquare\\Addons\\Hello\\HelloServiceProvider"
+}

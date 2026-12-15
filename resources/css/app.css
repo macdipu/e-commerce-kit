@@ -1,0 +1,380 @@
+@import 'tailwindcss';
+@import './admin.css';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../views';
+@source '../../app/Livewire';
+
+/*
+ * Design tokens.
+ * Brand colours are set at runtime from Admin → Settings → Business
+ * (see components/brand-style.blade.php), so a shop owner can rebrand
+ * without rebuilding CSS. Shades are derived with color-mix().
+ */
+@theme inline {
+    /* Open Sans for Latin text; Bangla characters fall through to Hind Siliguri. */
+    --font-sans: var(--font-open, 'Open Sans'), var(--font-hind, 'Hind Siliguri'), ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+    --color-brand: var(--brand, #0d5652);
+    --color-brand-50: color-mix(in oklab, var(--brand, #0d5652) 7%, white);
+    --color-brand-100: color-mix(in oklab, var(--brand, #0d5652) 14%, white);
+    --color-brand-200: color-mix(in oklab, var(--brand, #0d5652) 30%, white);
+    --color-brand-600: var(--brand, #0d5652);
+    --color-brand-700: color-mix(in oklab, var(--brand, #0d5652) 85%, black);
+    --color-brand-800: color-mix(in oklab, var(--brand, #0d5652) 70%, black);
+    --color-brand-900: color-mix(in oklab, var(--brand, #0d5652) 38%, black);
+
+    --color-accent: var(--accent, #f2852a);
+    --color-accent-50: color-mix(in oklab, var(--accent, #f2852a) 10%, white);
+    --color-accent-700: color-mix(in oklab, var(--accent, #f2852a) 75%, black);
+}
+
+@layer base {
+    html {
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+        @apply bg-stone-50 text-stone-900 antialiased;
+        text-rendering: optimizeLegibility;
+    }
+
+    /* Bangla glyphs read better with slightly more line height. */
+    :lang(bn) body {
+        line-height: 1.65;
+    }
+
+    [x-cloak] {
+        display: none !important;
+    }
+}
+
+@layer components {
+    /* ---- Form controls ---------------------------------------------- */
+    .hs-label {
+        @apply mb-1.5 block text-sm font-medium text-stone-700;
+    }
+
+    .hs-input {
+        @apply block w-full rounded-lg border border-stone-300 bg-white px-3 py-2.5 text-[15px] text-stone-900 shadow-xs
+            placeholder:text-stone-400 focus:border-brand focus:ring-3 focus:ring-brand-100 focus:outline-none
+            disabled:cursor-not-allowed disabled:bg-stone-100;
+    }
+
+    .hs-input[aria-invalid='true'] {
+        @apply border-red-500 focus:border-red-500 focus:ring-red-100;
+    }
+
+    .hs-error {
+        @apply mt-1.5 text-sm text-red-600;
+    }
+
+    .hs-help {
+        @apply mt-1.5 text-sm text-stone-500;
+    }
+
+    .hs-checkbox {
+        @apply size-4 rounded border-stone-300 text-brand focus:ring-brand-200;
+        accent-color: var(--brand, #0d5652);
+    }
+
+    /* ---- Buttons ---------------------------------------------------- */
+    .hs-btn,
+    .hs-btn-primary,
+    .hs-btn-secondary,
+    .hs-btn-danger,
+    .hs-btn-ghost {
+        @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold whitespace-nowrap
+            transition focus-visible:ring-3 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60;
+    }
+
+    .hs-btn-primary {
+        @apply bg-brand text-white shadow-sm hover:bg-brand-700 focus-visible:ring-brand-200;
+    }
+
+    .hs-btn-secondary {
+        @apply border border-stone-300 bg-white text-stone-800 shadow-xs hover:bg-stone-50 focus-visible:ring-stone-200;
+    }
+
+    .hs-btn-danger {
+        @apply bg-red-600 text-white shadow-sm hover:bg-red-700 focus-visible:ring-red-200;
+    }
+
+    .hs-btn-ghost {
+        @apply text-stone-700 hover:bg-stone-100 focus-visible:ring-stone-200;
+    }
+
+    /* ---- Surfaces --------------------------------------------------- */
+    .hs-card {
+        @apply rounded-xl border border-stone-200 bg-white shadow-xs;
+    }
+
+    .hs-badge {
+        @apply inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium;
+    }
+
+    /* ---- Tables ----------------------------------------------------- */
+    .hs-table {
+        @apply min-w-full divide-y divide-stone-200 text-sm;
+    }
+
+    .hs-table th {
+        @apply bg-stone-50 px-4 py-3 text-left text-xs font-semibold tracking-wide text-stone-500 uppercase;
+    }
+
+    .hs-table td {
+        @apply px-4 py-3 align-middle text-stone-700;
+    }
+
+    .hs-table tbody tr {
+        @apply hover:bg-stone-50/70;
+    }
+}
+
+
+/* Fraud check: a short shake when the number looks risky (phones also vibrate). */
+@keyframes hs-shake {
+    0%, 100% { transform: translateX(0); }
+    15% { transform: translateX(-9px) rotate(-0.4deg); }
+    30% { transform: translateX(8px) rotate(0.4deg); }
+    45% { transform: translateX(-6px); }
+    60% { transform: translateX(5px); }
+    75% { transform: translateX(-3px); }
+    90% { transform: translateX(2px); }
+}
+.hs-shake { animation: hs-shake 0.6s cubic-bezier(.36, .07, .19, .97) both; }
+@media (prefers-reduced-motion: reduce) {
+    .hs-shake { animation: none; outline: 3px solid #dc2626; outline-offset: -3px; }
+}
+
+/* Two-handle price slider (category page): the tracks are drawn by HTML, inputs only show their handles. */
+.hs-range {
+    pointer-events: none;
+    appearance: none;
+    background: transparent;
+}
+.hs-range::-webkit-slider-thumb {
+    pointer-events: auto;
+    appearance: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 9999px;
+    background: var(--accent, #f2852a);
+    border: 3px solid #fff;
+    box-shadow: 0 0 0 1px var(--accent, #f2852a);
+    cursor: pointer;
+}
+.hs-range::-moz-range-thumb {
+    pointer-events: auto;
+    width: 14px;
+    height: 14px;
+    border-radius: 9999px;
+    background: var(--accent, #f2852a);
+    border: 3px solid #fff;
+    box-shadow: 0 0 0 1px var(--accent, #f2852a);
+    cursor: pointer;
+}
+
+/* Category bar pinned to the top while scrolling (desktop). */
+.hs-pinned {
+    position: fixed;
+    inset-inline: 0;
+    top: 0;
+    z-index: 45;
+    box-shadow: 0 0 10px 1px rgb(0 0 0 / 0.1);
+    animation: hs-pin-in 0.4s ease;
+}
+@keyframes hs-pin-in {
+    from { transform: translateY(-100%); }
+    to { transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .hs-pinned { animation: none; }
+}
+
+/*
+ * Phones and touch screens: typing in a box must not zoom or hide the box.
+ * - iPhones zoom the whole page when a box's text is under 16px, so boxes use 16px there
+ *   (desktop keeps the design's 14px). Boxes styled bigger keep their size.
+ * - While the keyboard is open (html.hs-kb, set in app.js) bars fixed to the bottom of the
+ *   screen step aside so they do not sit on top of the box being typed in.
+ */
+@media (pointer: coarse), (max-width: 767px) {
+    input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']):not([type='color']):not([type='hidden']):not([class*='text-lg']):not([class*='text-xl']):not([class*='text-2xl']),
+    select,
+    textarea {
+        font-size: 16px;
+    }
+
+    html.hs-kb [data-kb-hide] {
+        display: none !important;
+    }
+}
+
+/*
+ * Floating-label sign-in boxes (components/float-field.blade.php), like Instagram's sign-in:
+ * the label sits inside the box and slides up small (and takes the brand colour) on tap or when filled.
+ * Shop colours by default; inside the admin kit (.hs) the admin tokens, so light and dark both work.
+ */
+.fl {
+    --fl-accent: var(--color-accent);
+    --fl-line: #dcdcdc;
+    --fl-bg: #fff;
+    --fl-ink: #232930;
+    --fl-muted: #8a8f98;
+    --fl-bad: #dc2626;
+    position: relative;
+}
+.hs .fl {
+    --fl-accent: var(--link);
+    --fl-line: var(--line);
+    --fl-bg: var(--surface-2);
+    --fl-ink: var(--ink);
+    --fl-muted: var(--muted);
+    --fl-bad: var(--bad);
+}
+.fl-input {
+    display: block;
+    width: 100%;
+    height: 56px;
+    padding: 22px 14px 6px;
+    border: 1px solid var(--fl-line);
+    border-radius: 12px;
+    background: var(--fl-bg);
+    color: var(--fl-ink);
+    font: inherit;
+    font-size: 16px;
+    line-height: 1.25;
+    outline: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.fl-input::placeholder { color: transparent; transition: color 0.15s ease; }
+.fl-input:focus::placeholder { color: var(--fl-muted); }
+.fl-input:focus { border-color: var(--fl-accent); box-shadow: 0 0 0 1px var(--fl-accent); }
+.fl-input[aria-invalid='true'] { border-color: var(--fl-bad); }
+.fl-input[aria-invalid='true']:focus { box-shadow: 0 0 0 1px var(--fl-bad); }
+.fl-label {
+    position: absolute;
+    left: 15px;
+    right: 15px;
+    top: 28px;
+    transform: translateY(-50%);
+    font-size: 16px;
+    line-height: 1.2;
+    color: var(--fl-muted);
+    pointer-events: none;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transition: top 0.15s ease, font-size 0.15s ease, color 0.15s ease;
+}
+.fl-input:focus ~ .fl-label,
+.fl-input:not(:placeholder-shown) ~ .fl-label { top: 15px; font-size: 12px; }
+.fl-input:-webkit-autofill ~ .fl-label { top: 15px; font-size: 12px; }
+.fl-input:focus ~ .fl-label { color: var(--fl-accent); }
+.fl-input[aria-invalid='true'] ~ .fl-label { color: var(--fl-bad); }
+.fl-has-icon .fl-input { padding-left: 46px; }
+.fl-has-icon .fl-label { left: 47px; }
+.fl-icon { position: absolute; left: 15px; top: 28px; width: 20px; height: 20px; transform: translateY(-50%); color: var(--fl-accent); pointer-events: none; }
+.fl-has-end .fl-input { padding-right: 50px; }
+.fl-has-end .fl-label { right: 50px; }
+.fl-end {
+    position: absolute;
+    right: 6px;
+    top: 28px;
+    transform: translateY(-50%);
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 999px;
+    color: var(--fl-muted);
+    background: none;
+    border: 0;
+    cursor: pointer;
+}
+.fl-end:hover { color: var(--fl-ink); }
+/* The × shows only while typing in a box that has something in it. */
+.fl-clear { display: none; }
+.fl:focus-within .fl-input:not(:placeholder-shown) ~ .fl-clear { display: grid; }
+.fl-err { margin-top: 6px; font-size: 13px; color: var(--fl-bad); }
+@media (prefers-reduced-motion: reduce) {
+    .fl-input, .fl-label, .fl-input::placeholder { transition: none; }
+}
+
+/* Dropdown list for every <select> (resources/js/app.js). Admin colours inside the admin
+   (light and dark), the shop's accent colour on the shop. */
+.hs-sel-pop {
+    --sp-surface: var(--surface, #fff); --sp-line: var(--line, #e7e5e4); --sp-ink: var(--ink, #232930);
+    --sp-muted: var(--muted, #6b7280); --sp-hover: var(--hover, #f5f5f4);
+    --sp-on: var(--active, color-mix(in oklab, var(--accent, #f2852a) 10%, white));
+    --sp-on-ink: var(--link, color-mix(in oklab, var(--accent, #f2852a) 75%, black));
+    position: fixed; z-index: 90; display: flex; flex-direction: column; overflow: hidden;
+    background: var(--sp-surface); color: var(--sp-ink); border: 1px solid var(--sp-line); border-radius: 10px;
+    box-shadow: var(--pop-shadow, 0 12px 32px rgba(0, 0, 0, .14)); padding: 6px; font-size: 14px; line-height: 1.4;
+    animation: hs-sel-in .1s ease-out;
+}
+.hs-sel-search {
+    flex: none; width: 100%; height: 36px; margin-bottom: 6px; padding: 0 10px; border: 1px solid var(--sp-line);
+    border-radius: 6px; background: var(--sp-surface); color: var(--sp-ink); font: inherit; outline: none;
+}
+.hs-sel-search:focus { border-color: var(--brand, var(--accent, #f2852a)); }
+.hs-sel-list { overflow-y: auto; overscroll-behavior: contain; min-height: 0; }
+.hs-sel-row {
+    display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 10px; border-radius: 6px;
+    text-align: left; color: var(--sp-ink); background: none; border: 0; font: inherit; cursor: pointer; white-space: nowrap;
+}
+.hs-sel-row > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.hs-sel-row > svg { flex: none; }
+.hs-sel-row.is-active { background: var(--sp-hover); }
+.hs-sel-row.is-chosen { background: var(--sp-on); color: var(--sp-on-ink); font-weight: 600; }
+.hs-sel-row:disabled { color: var(--sp-muted); cursor: default; opacity: .6; }
+.hs-sel-row[hidden], .hs-sel-empty[hidden] { display: none; }
+.hs-sel-empty { padding: 10px; color: var(--sp-muted); }
+@media (pointer: coarse) { .hs-sel-row { padding: 11px 12px; } }
+@keyframes hs-sel-in { from { opacity: 0; transform: translateY(-2px); } }
+@media (prefers-reduced-motion: reduce) { .hs-sel-pop { animation: none; } }
+
+/* ---- Landing page blocks (resources/views/landing) ------------------------------------ */
+/* White text on a dark background: grey text colours turn light; white cards keep dark text. */
+.lp-dark {
+    color: #fff;
+    --color-stone-900: #fff;
+    --color-stone-800: rgb(255 255 255 / .95);
+    --color-stone-700: rgb(255 255 255 / .9);
+    --color-stone-600: rgb(255 255 255 / .82);
+    --color-stone-500: rgb(255 255 255 / .7);
+    --color-stone-400: rgb(255 255 255 / .6);
+    --color-stone-300: rgb(255 255 255 / .35);
+    --color-stone-200: rgb(255 255 255 / .25);
+    --color-brand-700: #fff;
+}
+.lp-dark .bg-white, .lp-dark .bg-stone-50 {
+    color: oklch(21.6% 0.006 56.043);
+    --color-stone-900: oklch(21.6% 0.006 56.043);
+    --color-stone-800: oklch(26.8% 0.007 34.298);
+    --color-stone-700: oklch(37.4% 0.01 67.558);
+    --color-stone-600: oklch(44.4% 0.011 73.639);
+    --color-stone-500: oklch(55.3% 0.013 58.071);
+    --color-stone-400: oklch(70.9% 0.01 56.259);
+    --color-stone-300: oklch(86.9% 0.005 56.366);
+    --color-stone-200: oklch(92.3% 0.003 48.717);
+    --color-brand-700: color-mix(in oklab, var(--brand, #0d5652) 85%, black);
+}
+.lp-tight > section { padding-top: 1rem; padding-bottom: 1rem; }
+
+/* Scrolling offer strip */
+.lp-marquee { overflow: hidden; white-space: nowrap; }
+.lp-marquee-track { display: inline-flex; animation: lp-marquee 22s linear infinite; }
+@keyframes lp-marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) { .lp-marquee-track { animation: none; } }
+
+/* Inside the admin builder's live preview: show which block a click will open. */
+.lp-builder [data-lp-index] { position: relative; cursor: pointer; }
+.lp-builder [data-lp-index]:hover { outline: 2px dashed color-mix(in oklab, #3b5bdb 70%, transparent); outline-offset: -2px; }
+.lp-builder [data-lp-index].lp-picked { outline: 3px solid #3b5bdb; outline-offset: -3px; }
+.lp-builder [data-lp-index]:hover::after, .lp-builder [data-lp-index].lp-picked::after {
+    content: attr(data-lp-label); position: absolute; top: 6px; left: 6px; z-index: 5;
+    background: #3b5bdb; color: #fff; font: 600 12px/1 Inter, system-ui, sans-serif; padding: 5px 8px; border-radius: 6px;
+}

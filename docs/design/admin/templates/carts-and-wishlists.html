@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<title>Carts and wishlists</title>
+<script src="8efa7f28-dfe3-4fa3-83a5-4013d70f546a"></script>
+
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+
+
+</helmet>
+<div class="hs hs-root {{themeClass}}" style="display:flex;flex-wrap:wrap;min-height:1100px">
+  <dc-import name="Sidebar" active="carts" dark="{{isDark}}" open="{{menuOpen}}" hint-size="256px,1100px"></dc-import>
+  <div style="flex:999 1 560px;min-width:0;display:flex;flex-direction:column">
+    <dc-import name="Topbar" dark="{{isDark}}" on-toggle="{{toggle}}" on-menu="{{toggleMenu}}" hint-size="100%,72px"></dc-import>
+    <main style="padding:24px;display:flex;flex-direction:column;gap:20px">
+<div style="display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:flex-end"><div style="display:flex;flex-direction:column;gap:4px"><h1 class="h1">Carts &amp; wishlists</h1><p class="sub">What people are holding in their carts and saving for later. Use it to decide what to restock.</p></div><div style="display:flex;gap:12px;flex-wrap:wrap"></div></div><div class="tabs" role="tablist"><button type="button" role="tab" class="tab on" aria-selected="true">Active carts (14)</button><button type="button" role="tab" class="tab" aria-selected="false">Wishlists (63)</button></div><section class="card" style="overflow:hidden;"><div class="card-h">Active carts</div><div class="scroll-x"><sc-raw-table class="tbl" style="min-width:700px"><sc-raw-thead><sc-raw-tr><sc-raw-th scope="col" style="width:24%">Customer</sc-raw-th><sc-raw-th scope="col" style="width:34%">Items</sc-raw-th><sc-raw-th scope="col" style="width:12%">Value</sc-raw-th><sc-raw-th scope="col" style="width:14%">Updated</sc-raw-th><sc-raw-th scope="col" style="width:16%"></sc-raw-th></sc-raw-tr></sc-raw-thead><sc-raw-tbody><sc-raw-tr><sc-raw-td><span style="display:flex;align-items:center;gap:10px"><span class="ava">NJ</span><span style="display:flex;flex-direction:column;line-height:1.3"><span class="v">Nusrat Jahan</span><span class="k">01711-223344</span></span></span></sc-raw-td><sc-raw-td>Cotton panjabi, Navy x2</sc-raw-td><sc-raw-td>৳2,500</sc-raw-td><sc-raw-td>Today</sc-raw-td><sc-raw-td><button type="button" class="btn btn-outline btn-sm"><svg class="i" width="18" height="18" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"></path></svg> Message</button></sc-raw-td></sc-raw-tr><sc-raw-tr><sc-raw-td><span style="display:flex;align-items:center;gap:10px"><span class="ava">G(</span><span style="display:flex;flex-direction:column;line-height:1.3"><span class="v">Guest (Chrome, Dhaka)</span></span></span></sc-raw-td><sc-raw-td>Table lamp x1</sc-raw-td><sc-raw-td>৳2,050</sc-raw-td><sc-raw-td>Today</sc-raw-td><sc-raw-td></sc-raw-td></sc-raw-tr><sc-raw-tr><sc-raw-td><span style="display:flex;align-items:center;gap:10px"><span class="ava">IK</span><span style="display:flex;flex-direction:column;line-height:1.3"><span class="v">Imran Khan</span><span class="k">01922-110022</span></span></span></sc-raw-td><sc-raw-td>Running shoes x1, socks x2</sc-raw-td><sc-raw-td>৳4,120</sc-raw-td><sc-raw-td>Yesterday</sc-raw-td><sc-raw-td><button type="button" class="btn btn-outline btn-sm"><svg class="i" width="18" height="18" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"></path></svg> Message</button></sc-raw-td></sc-raw-tr></sc-raw-tbody></sc-raw-table></div></section><section class="card" style="overflow:hidden;"><div class="card-h">Most wished products</div><div class="scroll-x"><sc-raw-table class="tbl" style="min-width:700px"><sc-raw-thead><sc-raw-tr><sc-raw-th scope="col" style="width:24%">Saved by</sc-raw-th><sc-raw-th scope="col" style="width:30%">Product</sc-raw-th><sc-raw-th scope="col" style="width:12%">Price</sc-raw-th><sc-raw-th scope="col" style="width:14%">Stock</sc-raw-th><sc-raw-th scope="col" style="width:20%">Status</sc-raw-th></sc-raw-tr></sc-raw-thead><sc-raw-tbody><sc-raw-tr><sc-raw-td><span style="display:flex;align-items:center;gap:10px"><span class="ava">NJ</span><span style="display:flex;flex-direction:column;line-height:1.3"><span class="v">Nusrat Jahan</span><span class="k">01711-223344</span></span></span></sc-raw-td><sc-raw-td>Smart watch X2</sc-raw-td><sc-raw-td>৳6,490</sc-raw-td><sc-raw-td>In stock</sc-raw-td><sc-raw-td><span class="chip c-delivered">Available</span></sc-raw-td></sc-raw-tr><sc-raw-tr><sc-raw-td><span style="display:flex;align-items:center;gap:10px"><span class="ava">RA</span><span style="display:flex;flex-direction:column;line-height:1.3"><span class="v">Rima Akter</span><span class="k">01766-300400</span></span></span></sc-raw-td><sc-raw-td>Leather handbag</sc-raw-td><sc-raw-td>৳3,200</sc-raw-td><sc-raw-td>Low stock</sc-raw-td><sc-raw-td><span class="chip c-hold">Only 2 left</span></sc-raw-td></sc-raw-tr><sc-raw-tr><sc-raw-td><span style="display:flex;align-items:center;gap:10px"><span class="ava">SA</span><span style="display:flex;flex-direction:column;line-height:1.3"><span class="v">Sabbir Ahmed</span><span class="k">01833-202020</span></span></span></sc-raw-td><sc-raw-td>Bluetooth speaker</sc-raw-td><sc-raw-td>৳2,750</sc-raw-td><sc-raw-td>Out of stock</sc-raw-td><sc-raw-td><span class="chip c-cancelled">Sold out</span></sc-raw-td></sc-raw-tr></sc-raw-tbody></sc-raw-table></div></section>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script="" data-props="{&quot;theme&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;default&quot;:&quot;light&quot;,&quot;options&quot;:[&quot;dark&quot;,&quot;light&quot;],&quot;section&quot;:&quot;Theme&quot;},&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:1100}}">
+class Component extends DCLogic {
+  renderVals() {
+    const dark = this.state.dark ?? (this.props.theme === 'dark');
+    return { menuOpen: !!this.state.menu, toggleMenu: () => this.setState({ menu: !this.state.menu }), isDark: dark, themeClass: dark ? 'dark' : '', toggle: () => this.setState({ dark: !dark }), noop: (e) => { if (e) e.preventDefault(); } };
+  }
+}
+</script>
+
+
+</body></html>

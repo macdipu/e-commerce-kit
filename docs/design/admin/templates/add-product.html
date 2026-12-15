@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<title>Add product</title>
+<script src="762a7f87-825c-4cfe-9350-7d9b946c0fc6"></script>
+
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+
+
+</helmet>
+<div class="hs hs-root {{themeClass}}" style="display:flex;flex-wrap:wrap;min-height:1900px">
+  <dc-import name="Sidebar" active="products" dark="{{isDark}}" open="{{menuOpen}}" hint-size="256px,1900px"></dc-import>
+  <div style="flex:999 1 560px;min-width:0;display:flex;flex-direction:column">
+    <dc-import name="Topbar" dark="{{isDark}}" on-toggle="{{toggle}}" on-menu="{{toggleMenu}}" hint-size="100%,72px"></dc-import>
+    <main style="padding:24px;display:flex;flex-direction:column;gap:20px">
+      <nav class="crumb" aria-label="Breadcrumb"><a href="Dashboard.dc.html">Home</a><svg class="i i-sm" width="16" height="16" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg><a href="Products.dc.html">Products</a><svg class="i i-sm" width="16" height="16" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg><b>Add product</b></nav>
+      <div style="display:flex;flex-direction:column;gap:4px"><h1 class="h1">Add product</h1><p class="sub">Fill in each section. You can save a draft any time.</p></div>
+      <div style="display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start">
+        <nav class="card" style="flex:0 1 240px;min-width:200px" aria-label="Sections">
+          <div class="card-h">Quick navigation</div>
+          <div style="display:flex;flex-direction:column;padding:8px">
+            <a href="#info" class="nav-i on">Product information</a><a href="#media" class="nav-i">Photos &amp; video</a><a href="#price" class="nav-i">Pricing &amp; stock</a><a href="#variants" class="nav-i">Variations</a><a href="#ship" class="nav-i">Delivery charge</a>
+          </div>
+        </nav>
+        <div style="flex:1 1 520px;min-width:0;display:flex;flex-direction:column;gap:20px">
+          <section id="info" class="card"><div class="card-h">Product information</div>
+            <div style="padding:20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px">
+              <label class="field"><span>Product title</span><input class="input" type="text" value="Cotton panjabi, Navy"></label>
+              <label class="field"><span>Brand</span><input class="input" type="text" placeholder="Optional"></label>
+              <label class="field"><span>Category</span><sc-raw-select class="input"><option>Men</option><option>Women</option><option>Home</option></sc-raw-select></label>
+              <label class="field"><span>Sub category</span><sc-raw-select class="input"><option>Panjabi</option><option>Shirts</option></sc-raw-select></label>
+              <div class="field" style="grid-column:1/-1"><label for="pf-d">Description</label>
+                <div style="border:1px solid var(--line);border-radius:8px;overflow:hidden">
+                  <div style="display:flex;gap:4px;padding:6px;background:var(--surface-2);border-bottom:1px solid var(--line)"><button type="button" class="btn btn-sm btn-ghost" style="width:32px;padding:0;font-weight:700" aria-label="Bold">B</button><button type="button" class="btn btn-sm btn-ghost" style="width:32px;padding:0;font-style:italic" aria-label="Italic">I</button><button type="button" class="btn btn-sm btn-ghost" style="width:32px;padding:0;text-decoration:underline" aria-label="Underline">U</button><span class="help" style="margin-left:auto;align-self:center;padding-right:6px">220 letters</span></div>
+                  <textarea id="pf-d" class="input" rows="5" style="border:0;border-radius:0;background:var(--surface)">Soft cotton panjabi with a regular fit and hidden button placket. Machine washable.</textarea></div></div>
+              <div class="field" style="grid-column:1/-1"><span>Tags <span class="help">(up to 10)</span></span><div style="display:flex;gap:8px;flex-wrap:wrap"><span class="tag">panjabi <svg class="i i-sm" width="16" height="16" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></span><span class="tag">eid <svg class="i i-sm" width="16" height="16" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></span><span class="tag">cotton <svg class="i i-sm" width="16" height="16" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></span></div></div>
+            </div></section>
+          <section id="media" class="card"><div class="card-h">Photos &amp; video</div>
+            <div style="padding:20px;display:flex;flex-direction:column;gap:16px">
+              <div class="drop"><span class="tile t-soft"><svg class="i" width="18" height="18" sc-camel-view-box="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="9" cy="9" r="2"></circle><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"></path></svg></span><span>Drop your images here or <span class="link">browse files</span></span><span class="help">First image is the cover. JPG or PNG, up to 4 MB each.</span></div>
+              <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:12px">
+                <div class="thumb" style="width:100%;height:88px;position:relative;background:#E7ECFE;color:#02061D">Cover</div><div class="thumb" style="width:100%;height:88px">2</div><div class="thumb" style="width:100%;height:88px">3</div><div class="thumb" style="width:100%;height:88px">4</div>
+              </div>
+              <label class="field"><span>Video link <span class="help">(optional, YouTube or Facebook)</span></span><input class="input" type="url" placeholder="https://"></label>
+            </div></section>
+          <section id="price" class="card"><div class="card-h">Pricing &amp; stock</div>
+            <div style="padding:20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px">
+              <label class="field"><span>Selling price (৳)</span><input class="input" type="text" inputmode="numeric" value="1,250"></label>
+              <label class="field"><span>Compare-at price (৳)</span><input class="input" type="text" inputmode="numeric" value="1,450"><span class="help">Shown struck through</span></label>
+              <label class="field"><span>Cost per item (৳)</span><input class="input" type="text" inputmode="numeric" placeholder="Only you see this"></label>
+              <label class="field"><span>SKU</span><input class="input" type="text" value="PJ-001"></label>
+              <label class="field"><span>Stock quantity</span><input class="input" type="text" inputmode="numeric" value="34"></label>
+              <label class="field"><span>Low-stock alert at</span><input class="input" type="text" inputmode="numeric" value="5"></label>
+            </div></section>
+          <section id="variants" class="card"><div class="card-h">Variations <button type="button" class="btn btn-outline btn-sm sp"><svg class="i i-sm" width="16" height="16" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg> Add option</button></div>
+            <div style="padding:20px;display:flex;flex-direction:column;gap:14px">
+              <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><b class="v" style="width:70px">Size</b><span class="tag">M</span><span class="tag">L</span><span class="tag">XL</span></div>
+              <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><b class="v" style="width:70px">Colour</b><span class="tag">Navy</span><span class="tag">White</span></div>
+              <p class="help">6 combinations. Set price and stock for each one after saving.</p>
+            </div></section>
+          <section id="ship" class="card"><div class="card-h">Delivery charge</div>
+            <div style="padding:20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px">
+              <label class="card" style="padding:14px;display:flex;gap:12px;border-color:var(--brand)"><input type="radio" name="ship" checked="" class="cb" style="border-radius:50%"><span><span class="v" style="display:block">Use shop default</span><span class="help">Dhaka ৳60, outside ৳120</span></span></label>
+              <label class="card" style="padding:14px;display:flex;gap:12px"><input type="radio" name="ship" class="cb" style="border-radius:50%"><span><span class="v" style="display:block">Free delivery</span><span class="help">For this product only</span></span></label>
+              <label class="card" style="padding:14px;display:flex;gap:12px"><input type="radio" name="ship" class="cb" style="border-radius:50%"><span><span class="v" style="display:block">Fixed charge</span><span class="help">Same fee everywhere</span></span></label>
+            </div></section>
+        </div>
+        <aside class="card" style="flex:0 1 280px;min-width:240px" aria-label="Shop preview">
+          <div class="card-h">Shop preview</div>
+          <div style="padding:16px;display:flex;flex-direction:column;gap:10px">
+            <div class="thumb" style="width:100%;height:200px;font-size:40px;background:#E7ECFE;color:#02061D">C</div>
+            <span class="k">Men · Panjabi</span><span class="v" style="font-size:16px">Cotton panjabi, Navy</span>
+            <span><b style="font-size:18px">৳1,250</b> <span class="k" style="text-decoration:line-through">৳1,450</span></span><span class="chip c-delivered">In stock</span>
+          </div>
+        </aside>
+      </div>
+      <div class="card" style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:14px 20px">
+        <span class="sub">Product completion</span><span class="chip c-confirmed">70%</span>
+        <span style="margin-left:auto;display:flex;gap:12px;flex-wrap:wrap"><button type="button" class="btn btn-ghost" style="color:var(--good-ink)">Save as draft</button><a href="Products.dc.html" class="btn btn-outline">Cancel</a><button type="button" class="btn btn-primary">Publish product</button></span>
+      </div>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script="" data-props="{&quot;theme&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;default&quot;:&quot;light&quot;,&quot;options&quot;:[&quot;dark&quot;,&quot;light&quot;],&quot;section&quot;:&quot;Theme&quot;},&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:1900}}">
+class Component extends DCLogic {
+  renderVals() {
+    const dark = this.state.dark ?? (this.props.theme === 'dark');
+    return { isDark: dark, themeClass: dark ? 'dark' : '', toggle: () => this.setState({ dark: !dark }), x:0 };
+  }
+}
+</script>
+
+
+</body></html>

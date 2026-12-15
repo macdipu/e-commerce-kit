@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<title>Fraud rules</title>
+<script src="e1080aa5-e380-4c8c-bb83-2b58f1014298"></script>
+
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+
+
+</helmet>
+<div class="hs hs-root {{themeClass}}" style="display:flex;flex-wrap:wrap;min-height:1300px">
+  <dc-import name="Sidebar" active="set_fraudrules" dark="{{isDark}}" open="{{menuOpen}}" hint-size="256px,1300px"></dc-import>
+  <div style="flex:999 1 560px;min-width:0;display:flex;flex-direction:column">
+    <dc-import name="Topbar" dark="{{isDark}}" on-toggle="{{toggle}}" on-menu="{{toggleMenu}}" hint-size="100%,72px"></dc-import>
+    <main style="padding:24px;display:flex;flex-direction:column;gap:20px">
+<div style="display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:flex-end"><div style="display:flex;flex-direction:column;gap:4px"><h1 class="h1">Fraud rules</h1><p class="sub">Catch risky orders before you ship them.</p></div><div style="display:flex;gap:12px;flex-wrap:wrap"></div></div><div style="display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start"><div style="flex:1 1 480px;min-width:0;display:flex;flex-direction:column;gap:20px"><section class="card " style=""><div class="card-h">Risk rules</div><div style="padding:20px;display:flex;flex-direction:column;gap:16px"><div class="row"><div style="min-width:0"><p class="v">Check courier history of every new order</p><p class="help">Uses the success ratio of the phone number</p></div><label class="swl"><input type="checkbox" checked="" aria-label="Check courier history of every new order"><span class="sw"></span></label></div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px"><label class="field" style=""><span>Mark as high risk below (%)</span><input class="input" type="text" value="60" placeholder="" inputmode="numeric"></label><label class="field" style=""><span>Hold the order below (%)</span><input class="input" type="text" value="40" placeholder="" inputmode="numeric"></label></div><div class="row"><div style="min-width:0"><p class="v">Require advance payment for high-risk orders</p></div><label class="swl"><input type="checkbox" checked="" aria-label="Require advance payment for high-risk orders"><span class="sw"></span></label></div><div class="row"><div style="min-width:0"><p class="v">Block numbers that returned 3+ parcels</p></div><label class="swl"><input type="checkbox" checked="" aria-label="Block numbers that returned 3+ parcels"><span class="sw"></span></label></div></div></section></div><div style="flex:0 1 340px;min-width:0;display:flex;flex-direction:column;gap:20px"><section class="card " style=""><div class="card-h">Blocked numbers</div><div style="padding:20px;display:flex;flex-direction:column;gap:16px"><div style="display:flex;gap:8px;flex-wrap:wrap"><span class="tag">01511-776655 <svg class="i i-sm" width="16" height="16" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></span><span class="tag">01922-000111 <svg class="i i-sm" width="16" height="16" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></span></div><label class="field" style=""><span>Add a number</span><input class="input" type="text" value="" placeholder="01XXXXXXXXX" inputmode="tel"></label><div><button type="button" class="btn btn-outline btn-sm"><svg class="i" width="18" height="18" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg> Block number</button></div></div></section><section class="card " style=""><div class="card-h">Block by</div><div style="padding:20px;display:flex;flex-direction:column;gap:16px"><div class="row"><div style="min-width:0"><p class="v">Same phone number</p></div><label class="swl"><input type="checkbox" checked="" aria-label="Same phone number"><span class="sw"></span></label></div><div class="row"><div style="min-width:0"><p class="v">Same device</p></div><label class="swl"><input type="checkbox" aria-label="Same device"><span class="sw"></span></label></div><div class="row"><div style="min-width:0"><p class="v">Same IP address</p></div><label class="swl"><input type="checkbox" aria-label="Same IP address"><span class="sw"></span></label></div></div></section></div></div><div class="card" style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:14px 20px"><span class="sub">Changes apply to your shop right away.</span><span style="margin-left:auto;display:flex;gap:12px;flex-wrap:wrap"><button type="button" class="btn btn-ghost">Discard</button><button type="button" class="btn btn-primary">Save changes</button></span></div>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script="" data-props="{&quot;theme&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;default&quot;:&quot;dark&quot;,&quot;options&quot;:[&quot;dark&quot;,&quot;light&quot;],&quot;section&quot;:&quot;Theme&quot;},&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:1300}}">
+class Component extends DCLogic {
+  renderVals() {
+    const dark = this.state.dark ?? (this.props.theme === 'dark');
+    return { menuOpen: !!this.state.menu, toggleMenu: () => this.setState({ menu: !this.state.menu }), isDark: dark, themeClass: dark ? 'dark' : '', toggle: () => this.setState({ dark: !dark }), noop: (e) => { if (e) e.preventDefault(); } };
+  }
+}
+</script>
+
+
+</body></html>

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<title>Email</title>
+<script src="b23966e0-cae6-4686-8279-387a55a911b5"></script>
+
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+
+
+</helmet>
+<div class="hs hs-root {{themeClass}}" style="display:flex;flex-wrap:wrap;min-height:1300px">
+  <dc-import name="Sidebar" active="set_email" dark="{{isDark}}" open="{{menuOpen}}" hint-size="256px,1300px"></dc-import>
+  <div style="flex:999 1 560px;min-width:0;display:flex;flex-direction:column">
+    <dc-import name="Topbar" dark="{{isDark}}" on-toggle="{{toggle}}" on-menu="{{toggleMenu}}" hint-size="100%,72px"></dc-import>
+    <main style="padding:24px;display:flex;flex-direction:column;gap:20px">
+<div style="display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:flex-end"><div style="display:flex;flex-direction:column;gap:4px"><h1 class="h1">Email</h1><p class="sub">Sender details for order emails.</p></div><div style="display:flex;gap:12px;flex-wrap:wrap"></div></div><div style="display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start"><div style="flex:1 1 480px;min-width:0;display:flex;flex-direction:column;gap:20px"><section class="card " style=""><div class="card-h">Sender</div><div style="padding:20px;display:flex;flex-direction:column;gap:16px"><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px"><label class="field" style=""><span>From name</span><input class="input" type="text" value="Demo Shop" placeholder=""></label><label class="field" style=""><span>From email</span><input class="input" type="email" value="orders@demoshop.com.bd" placeholder=""></label></div><label class="field" style=""><span>Reply-to</span><input class="input" type="email" value="hello@demoshop.com.bd" placeholder=""></label></div></section><section class="card " style=""><div class="card-h">SMTP</div><div style="padding:20px;display:flex;flex-direction:column;gap:16px"><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px"><label class="field" style=""><span>Host</span><input class="input" type="text" value="smtp.mailgun.org" placeholder=""></label><label class="field" style=""><span>Port</span><input class="input" type="text" value="587" placeholder="" inputmode="numeric"></label><label class="field" style=""><span>Username</span><input class="input" type="text" value="postmaster@demoshop.com.bd" placeholder=""></label><label class="field" style=""><span>Password</span><input class="input" type="password" value="••••••••" placeholder=""></label><label class="field" style=""><span>Encryption</span><sc-raw-select class="input"><option>TLS</option><option>SSL</option><option>None</option></sc-raw-select></label></div><div><button type="button" class="btn btn-outline"><svg class="i" width="18" height="18" sc-camel-view-box="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"></rect><path d="m22 7-10 5L2 7"></path></svg> Send test email</button></div></div></section></div><div style="flex:0 1 340px;min-width:0;display:flex;flex-direction:column;gap:20px"><section class="card " style=""><div class="card-h">Customer emails</div><div style="padding:16px;display:flex;flex-direction:column;gap:16px"><div class="row"><div style="min-width:0"><p class="v">Order confirmation</p></div><label class="swl"><input type="checkbox" checked="" aria-label="Order confirmation"><span class="sw"></span></label></div><div class="row"><div style="min-width:0"><p class="v">Shipping update</p></div><label class="swl"><input type="checkbox" checked="" aria-label="Shipping update"><span class="sw"></span></label></div><div class="row"><div style="min-width:0"><p class="v">Review request after delivery</p></div><label class="swl"><input type="checkbox" aria-label="Review request after delivery"><span class="sw"></span></label></div></div></section></div></div><div class="card" style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:14px 20px"><span class="sub">Changes apply to your shop right away.</span><span style="margin-left:auto;display:flex;gap:12px;flex-wrap:wrap"><button type="button" class="btn btn-ghost">Discard</button><button type="button" class="btn btn-primary">Save changes</button></span></div>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script="" data-props="{&quot;theme&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;default&quot;:&quot;dark&quot;,&quot;options&quot;:[&quot;dark&quot;,&quot;light&quot;],&quot;section&quot;:&quot;Theme&quot;},&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:1300}}">
+class Component extends DCLogic {
+  renderVals() {
+    const dark = this.state.dark ?? (this.props.theme === 'dark');
+    return { menuOpen: !!this.state.menu, toggleMenu: () => this.setState({ menu: !this.state.menu }), isDark: dark, themeClass: dark ? 'dark' : '', toggle: () => this.setState({ dark: !dark }), noop: (e) => { if (e) e.preventDefault(); } };
+  }
+}
+</script>
+
+
+</body></html>

@@ -1,0 +1,30 @@
+{{--
+    Web setup page (shared hosting). No database, settings or brand components here: none exist
+    yet, so the brand colour is the HelloSquare default. Same kit and light/dark switch as the admin.
+--}}
+<!DOCTYPE html>
+<html lang="en" class="hs">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+    <meta name="robots" content="noindex, nofollow">
+    <title>{{ $title ?? 'Set up your shop' }} · HelloSquare</title>
+    {{-- Light or dark before the first paint: the saved choice, else the device setting. --}}
+    <script>(function(){try{var t=localStorage.getItem('hs-theme');var d=t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.classList.toggle('dark',d);}catch(e){}})();</script>
+    @fonts
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+</head>
+<body>
+<div style="min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;background:var(--bg)"
+     x-data="{ dark: document.documentElement.classList.contains('dark'), toggle() { this.dark = !this.dark; document.documentElement.classList.toggle('dark', this.dark); try { localStorage.setItem('hs-theme', this.dark ? 'dark' : 'light'); } catch (e) {} } }">
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:16px 24px"><span style="display:flex;align-items:center;gap:10px"><span class="logo"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2" fill="#fff"></rect><rect x="13" y="3" width="8" height="8" rx="2" fill="#fff" opacity=".6"></rect><rect x="3" y="13" width="8" height="8" rx="2" fill="#fff" opacity=".6"></rect><rect x="13" y="13" width="8" height="8" rx="2" fill="#fff"></rect></svg></span><b style="font-size:17px;color:var(--link)">HelloSquare</b></span>
+        <button type="button" class="icon-btn" aria-label="Switch light or dark theme" title="Light or dark" :aria-pressed="dark" @click="toggle()"><x-admin.lucide name="sun" x-show="dark" /><x-admin.lucide name="moon" x-show="!dark" x-cloak /></button></div>
+    <main style="flex:1;display:grid;place-items:center;padding:24px 16px">
+        {{ $slot }}
+    </main>
+
+    {{-- Licence attribution (NOTICE, AGPL-3.0 section 7(b)): keep. --}}
+    <x-attribution class="k" style="text-align:center;padding:16px" />
+</div>
+</body>
+</html>

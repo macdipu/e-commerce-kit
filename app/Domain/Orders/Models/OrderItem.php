@@ -1,0 +1,56 @@
+<?php
+
+namespace App\Domain\Orders\Models;
+
+use App\Domain\Catalog\Models\Product;
+use App\Domain\Catalog\Models\ProductVariant;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+/**
+ * Snapshot of a purchased product (name/price are copied so later catalog
+ * edits never change past orders).
+ *
+ * @property int $id
+ * @property int $order_id
+ * @property int|null $product_id
+ * @property int|null $product_variant_id
+ * @property string $name
+ * @property string|null $variant_title
+ * @property string|null $sku
+ * @property int $unit_price
+ * @property int $quantity
+ * @property int $discount_amount
+ * @property int $line_total
+ * @property list<array{product_id: int, variant_id: int|null, name: string, quantity: int}>|null $bundle_components
+ */
+class OrderItem extends Model
+{
+    protected $guarded = ['*'];
+
+    protected function casts(): array
+    {
+        return [
+            'unit_price' => 'integer', 'quantity' => 'integer', 'discount_amount' => 'integer',
+            'line_total' => 'integer', 'bundle_components' => 'array',
+        ];
+    }
+
+    /** @return BelongsTo<Order, $this> */
+    public function order(): BelongsTo
+    {
+        return $this->belongsTo(Order::class);
+    }
+
+    /** @return BelongsTo<Product, $this> */
+    public function product(): BelongsTo
+    {
+        return $this->belongsTo(Product::class)->withTrashed();
+    }
+
+    /** @return BelongsTo<ProductVariant, $this> */
+    public function variant(): BelongsTo
+    {
+        return $this->belongsTo(ProductVariant::class, 'product_variant_id');
+    }
+}

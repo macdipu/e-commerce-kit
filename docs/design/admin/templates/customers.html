@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<title>Customers</title>
+<script src="53c1919d-686b-4fa3-a07c-530e0f3c04c2"></script>
+
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+
+
+</helmet>
+<div class="hs hs-root {{themeClass}}" style="display:flex;flex-wrap:wrap;min-height:1200px">
+  <dc-import name="Sidebar" active="customers" dark="{{isDark}}" open="{{menuOpen}}" hint-size="256px,1200px"></dc-import>
+  <div style="flex:999 1 560px;min-width:0;display:flex;flex-direction:column">
+    <dc-import name="Topbar" dark="{{isDark}}" on-toggle="{{toggle}}" on-menu="{{toggleMenu}}" hint-size="100%,72px"></dc-import>
+    <main style="padding:24px;display:flex;flex-direction:column;gap:20px">
+      <div style="display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:flex-end">
+        <div style="display:flex;flex-direction:column;gap:4px"><h1 class="h1">Customers</h1><p class="sub">Everyone who has ordered or signed up, with how reliable they are.</p></div>
+        <button type="button" class="btn btn-outline"><svg class="i" width="18" height="18" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><path d="m7 10 5 5 5-5"></path><path d="M12 15V3"></path></svg> Export list</button>
+      </div>
+      <section style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px">
+        <div class="card" style="padding:16px 20px"><p class="sub">Total customers</p><p class="num">3,482</p></div>
+        <div class="card" style="padding:16px 20px"><p class="sub">New this month</p><p class="num">214</p></div>
+        <div class="card" style="padding:16px 20px"><p class="sub">Repeat buyers</p><p class="num">38%</p></div>
+        <div class="card" style="padding:16px 20px"><p class="sub">Blocked numbers</p><p class="num">17</p></div>
+      </section>
+      <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center">
+        <div class="search" style="flex:1 1 280px;max-width:420px"><label for="c-s" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Search customers</label><input id="c-s" class="input" type="search" placeholder="Search by name, phone or email" value="{{q}}" sc-camel-on-input="{{onSearch}}"><svg class="i" width="18" height="18" sc-camel-view-box="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg></div>
+        <span style="margin-left:auto;display:flex;gap:12px;flex-wrap:wrap"><button type="button" class="select">Sort by: <b>Default</b> <svg class="i i-sm" width="16" height="16" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button><button type="button" class="select"><b>Filter</b> <svg class="i i-sm" width="16" height="16" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="M3 6h18M7 12h10M10 18h4"></path></svg></button></span>
+      </div>
+      <section class="card" style="overflow:hidden">
+        <div class="scroll-x">
+          <sc-raw-table class="tbl" style="min-width:900px">
+            <sc-raw-thead><sc-raw-tr><sc-raw-th scope="col" style="width:5%"><input type="checkbox" class="cb" aria-label="Select all customers"></sc-raw-th><sc-raw-th scope="col" style="width:30%">Customer</sc-raw-th><sc-raw-th scope="col" style="width:14%">Joined</sc-raw-th><sc-raw-th scope="col" style="width:9%">Orders</sc-raw-th><sc-raw-th scope="col" style="width:13%">Spent</sc-raw-th><sc-raw-th scope="col" style="width:13%">Return rate</sc-raw-th><sc-raw-th scope="col" style="width:10%">Status</sc-raw-th><sc-raw-th scope="col" style="width:6%"><br></sc-raw-th></sc-raw-tr></sc-raw-thead>
+            <sc-raw-tbody>
+              <sc-for list="{{rows}}" as="c" hint-placeholder-count="8">
+                <sc-raw-tr><sc-raw-td><input type="checkbox" class="cb" aria-label="Select {{c.name}}"></sc-raw-td>
+                  <sc-raw-td><a href="CustomerDetails.dc.html" style="display:flex;gap:12px;align-items:center"><span class="ava">{{c.ini}}</span><div><div class="v">{{c.name}}</div><div class="k">{{c.phone}}</div></div></a></sc-raw-td>
+                  <sc-raw-td>{{c.joined}}</sc-raw-td><sc-raw-td>{{c.orders}}</sc-raw-td><sc-raw-td>{{c.spent}}</sc-raw-td><sc-raw-td><span class="risk {{c.risk}}">{{c.rr}}</span></sc-raw-td>
+                  <sc-raw-td><span class="chip c-{{c.st}}">{{c.stLabel}}</span></sc-raw-td><sc-raw-td><button type="button" class="icon-btn" aria-label="Row actions"><svg class="i" width="18" height="18" sc-camel-view-box="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1"></circle><circle cx="12" cy="12" r="1"></circle><circle cx="12" cy="19" r="1"></circle></svg></button></sc-raw-td></sc-raw-tr>
+              </sc-for>
+            </sc-raw-tbody>
+          </sc-raw-table>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script="" data-props="{&quot;theme&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;default&quot;:&quot;dark&quot;,&quot;options&quot;:[&quot;dark&quot;,&quot;light&quot;],&quot;section&quot;:&quot;Theme&quot;},&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:1200}}">
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { q: '' }; }
+  renderVals() {
+    const dark = this.state.dark ?? (this.props.theme !== 'light');
+    const all = [
+      ['Nusrat Jahan','01711-223344','12 Dec 2026',4,'৳9,820','0%','low','active'],
+      ['Tanvir Ahmed','01819-554433','02 Dec 2026',2,'৳3,780','0%','low','active'],
+      ['Sadia Islam','01915-889900','28 Nov 2026',6,'৳14,200','8%','low','active'],
+      ['Mehedi Hasan','01611-002244','21 Nov 2026',1,'৳960','0%','low','active'],
+      ['Farzana Rahman','01511-776655','14 Nov 2026',5,'৳11,450','40%','high','blocked'],
+      ['Rashed Karim','01311-445566','09 Nov 2026',3,'৳7,300','12%','med','active'],
+      ['Jannatul Ferdous','01922-334455','30 Oct 2026',8,'৳21,900','0%','low','active'],
+      ['Abu Sayed','01715-667788','18 Oct 2026',2,'৳1,560','25%','med','active'],
+      ['Sumaiya Akter','01816-990011','03 Oct 2026',3,'৳2,420','50%','high','blocked'],
+    ];
+    const q = this.state.q.trim().toLowerCase();
+    return { isDark: dark, themeClass: dark ? 'dark' : '', toggle: () => this.setState({ dark: !dark }),
+      q: this.state.q, onSearch: (e) => this.setState({ q: e.target.value }),
+      rows: all.filter(r => !q || (r[0] + r[1]).toLowerCase().includes(q)).map(r => ({ name:r[0], ini:r[0].split(' ').map(s=>s[0]).join(''), phone:r[1], joined:r[2], orders:r[3], spent:r[4], rr:r[5], risk:r[6], st:r[7], stLabel: r[7]==='active'?'Active':'Blocked' })) };
+  }
+}
+</script>
+
+
+</body></html>

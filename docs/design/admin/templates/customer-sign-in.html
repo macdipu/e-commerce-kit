@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<title>Customer sign-in</title>
+<script src="a9784212-0dbb-43b8-b603-0d6734896cb8"></script>
+
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+
+
+</helmet>
+<div class="hs hs-root {{themeClass}}" style="display:flex;flex-wrap:wrap;min-height:1300px">
+  <dc-import name="Sidebar" active="set_signin" dark="{{isDark}}" open="{{menuOpen}}" hint-size="256px,1300px"></dc-import>
+  <div style="flex:999 1 560px;min-width:0;display:flex;flex-direction:column">
+    <dc-import name="Topbar" dark="{{isDark}}" on-toggle="{{toggle}}" on-menu="{{toggleMenu}}" hint-size="100%,72px"></dc-import>
+    <main style="padding:24px;display:flex;flex-direction:column;gap:20px">
+<div style="display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:flex-end"><div style="display:flex;flex-direction:column;gap:4px"><h1 class="h1">Customer sign-in</h1><p class="sub">How customers create and use accounts.</p></div><div style="display:flex;gap:12px;flex-wrap:wrap"></div></div><div style="display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start"><div style="flex:1 1 480px;min-width:0;display:flex;flex-direction:column;gap:20px"><section class="card " style=""><div class="card-h">Sign-in options</div><div style="padding:20px;display:flex;flex-direction:column;gap:16px"><div class="row"><div style="min-width:0"><p class="v">Phone number with OTP</p><p class="help">Customers get a 6-digit code by SMS</p></div><label class="swl"><input type="checkbox" checked="" aria-label="Phone number with OTP"><span class="sw"></span></label></div><div class="row"><div style="min-width:0"><p class="v">Email and password</p></div><label class="swl"><input type="checkbox" checked="" aria-label="Email and password"><span class="sw"></span></label></div><div class="row"><div style="min-width:0"><p class="v">Google sign-in</p></div><label class="swl"><input type="checkbox" checked="" aria-label="Google sign-in"><span class="sw"></span></label></div><div class="row"><div style="min-width:0"><p class="v">Allow guest checkout</p></div><label class="swl"><input type="checkbox" checked="" aria-label="Allow guest checkout"><span class="sw"></span></label></div></div></section><section class="card " style=""><div class="card-h">Google sign-in</div><div style="padding:20px;display:flex;flex-direction:column;gap:16px"><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px"><label class="field" style=""><span>Client ID</span><input class="input" type="text" value="••••••.apps.googleusercontent.com" placeholder=""></label><label class="field" style=""><span>Client secret</span><input class="input" type="password" value="••••••••" placeholder=""></label></div></div></section></div><div style="flex:0 1 340px;min-width:0;display:flex;flex-direction:column;gap:20px"><section class="card " style=""><div class="card-h">Accounts</div><div style="padding:16px;display:flex;flex-direction:column;gap:16px"><div class="row"><div style="min-width:0"><p class="v">Customers can see order history</p></div><label class="swl"><input type="checkbox" checked="" aria-label="Customers can see order history"><span class="sw"></span></label></div><div class="row"><div style="min-width:0"><p class="v">Ask phone number at sign-up</p></div><label class="swl"><input type="checkbox" checked="" aria-label="Ask phone number at sign-up"><span class="sw"></span></label></div><label class="field" style=""><span>OTP valid for (minutes)</span><input class="input" type="text" value="5" placeholder="" inputmode="numeric"></label></div></section></div></div><div class="card" style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:14px 20px"><span class="sub">Changes apply to your shop right away.</span><span style="margin-left:auto;display:flex;gap:12px;flex-wrap:wrap"><button type="button" class="btn btn-ghost">Discard</button><button type="button" class="btn btn-primary">Save changes</button></span></div>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script="" data-props="{&quot;theme&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;default&quot;:&quot;dark&quot;,&quot;options&quot;:[&quot;dark&quot;,&quot;light&quot;],&quot;section&quot;:&quot;Theme&quot;},&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:1300}}">
+class Component extends DCLogic {
+  renderVals() {
+    const dark = this.state.dark ?? (this.props.theme === 'dark');
+    return { menuOpen: !!this.state.menu, toggleMenu: () => this.setState({ menu: !this.state.menu }), isDark: dark, themeClass: dark ? 'dark' : '', toggle: () => this.setState({ dark: !dark }), noop: (e) => { if (e) e.preventDefault(); } };
+  }
+}
+</script>
+
+
+</body></html>

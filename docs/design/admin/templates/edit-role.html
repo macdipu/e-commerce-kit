@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<title>Edit role</title>
+<script src="084c3c85-46d4-4fed-9c56-88f50c2d05d1"></script>
+
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+
+
+</helmet>
+<div class="hs hs-root {{themeClass}}" style="display:flex;flex-wrap:wrap;min-height:1200px">
+  <dc-import name="Sidebar" active="roles" dark="{{isDark}}" open="{{menuOpen}}" hint-size="256px,1200px"></dc-import>
+  <div style="flex:999 1 560px;min-width:0;display:flex;flex-direction:column">
+    <dc-import name="Topbar" dark="{{isDark}}" on-toggle="{{toggle}}" on-menu="{{toggleMenu}}" hint-size="100%,72px"></dc-import>
+    <main style="padding:24px;display:flex;flex-direction:column;gap:20px">
+<div style="display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:flex-end"><div style="display:flex;flex-direction:column;gap:4px"><h1 class="h1">Edit role</h1><p class="sub">Order manager</p></div><div style="display:flex;gap:12px;flex-wrap:wrap"><a href="Roles.dc.html" class="btn btn-ghost">Cancel</a><button type="button" class="btn btn-primary">Save role</button></div></div><nav class="crumb" aria-label="Breadcrumb"><a href="Roles.dc.html">Roles &amp; permissions</a><svg class="i i-sm" width="16" height="16" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg><b>Order manager</b></nav><section class="card " style=""><div class="card-h">Role details</div><div style="padding:20px;display:flex;flex-direction:column;gap:16px"><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px"><label class="field" style=""><span>Role name</span><input class="input" type="text" value="Order manager" placeholder=""></label><label class="field" style=""><span>Short description</span><input class="input" type="text" value="Handles orders and couriers" placeholder=""></label></div></div></section><section class="card" style="overflow:hidden"><div class="card-h">Permissions<span class="sp"><button type="button" class="btn btn-ghost btn-sm">Select all</button></span></div><div class="scroll-x"><div style="min-width:520px"><div class="pm"><div class="hd">Area</div><div class="hd ctr">View</div><div class="hd ctr">Create</div><div class="hd ctr">Edit</div><div class="hd ctr">Delete</div><div class="hd ctr">Export</div><div class="v">Orders</div><div class="ctr"><input type="checkbox" class="cb" checked="" aria-label="Orders View"></div><div class="ctr"><input type="checkbox" class="cb" checked="" aria-label="Orders Create"></div><div class="ctr"><input type="checkbox" class="cb" checked="" aria-label="Orders Edit"></div><div class="ctr"><input type="checkbox" class="cb" checked="" aria-label="Orders Delete"></div><div class="ctr"><input type="checkbox" class="cb" aria-label="Orders Export"></div><div class="v">Products</div><div class="ctr"><input type="checkbox" class="cb" checked="" aria-label="Products View"></div><div class="ctr"><input type="checkbox" class="cb" aria-label="Products Create"></div><div class="ctr"><input type="checkbox" class="cb" aria-label="Products Edit"></div><div class="ctr"><input type="checkbox" class="cb" aria-label="Products Delete"></div><div class="ctr"><input type="checkbox" class="cb" aria-label="Products Export"></div><div class="v">Customers</div><div class="ctr"><input type="checkbox" class="cb" checked="" aria-label="Customers View"></div><div class="ctr"><input type="checkbox" class="cb" aria-label="Customers Create"></div><div class="ctr"><input type="checkbox" class="cb" checked="" aria-label="Customers Edit"></div><div class="ctr"><input type="checkbox" class="cb" aria-label="Customers Delete"></div><div class="ctr"><input type="checkbox" class="cb" aria-label="Customers Export"></div><div class="v">Marketing</div><div class="ctr"><input type="checkbox" class="cb" aria-label="Marketing View"></div><div class="ctr"><input type="checkbox" class="cb" aria-label="Marketing Create"></div><div class="ctr"><input type="checkbox" class="cb" aria-label="Marketing Edit"></div><div class="ctr"><input type="checkbox" class="cb" aria-label="Marketing Delete"></div><div class="ctr"><input type="checkbox" class="cb" aria-label="Marketing Export"></div><div class="v">Settings</div><div class="ctr"><input type="checkbox" class="cb" aria-label="Settings View"></div><div class="ctr"><input type="checkbox" class="cb" aria-label="Settings Create"></div><div class="ctr"><input type="checkbox" class="cb" aria-label="Settings Edit"></div><div class="ctr"><input type="checkbox" class="cb" aria-label="Settings Delete"></div><div class="ctr"><input type="checkbox" class="cb" aria-label="Settings Export"></div></div></div></div></section><div class="banner-note"><svg class="i" width="18" height="18" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path></svg><span>Employees with this role will see only the menu items they have permission for.</span></div>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script="" data-props="{&quot;theme&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;default&quot;:&quot;dark&quot;,&quot;options&quot;:[&quot;dark&quot;,&quot;light&quot;],&quot;section&quot;:&quot;Theme&quot;},&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:1200}}">
+class Component extends DCLogic {
+  renderVals() {
+    const dark = this.state.dark ?? (this.props.theme === 'dark');
+    return { menuOpen: !!this.state.menu, toggleMenu: () => this.setState({ menu: !this.state.menu }), isDark: dark, themeClass: dark ? 'dark' : '', toggle: () => this.setState({ dark: !dark }), noop: (e) => { if (e) e.preventDefault(); } };
+  }
+}
+</script>
+
+
+</body></html>

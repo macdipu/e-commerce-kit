@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<title>Employees</title>
+<script src="56225401-932d-4239-b90f-7dde4ee1bab9"></script>
+
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+
+
+</helmet>
+<div class="hs hs-root {{themeClass}}" style="display:flex;flex-wrap:wrap;min-height:1000px">
+  <dc-import name="Sidebar" active="employees" dark="{{isDark}}" open="{{menuOpen}}" hint-size="256px,1000px"></dc-import>
+  <div style="flex:999 1 560px;min-width:0;display:flex;flex-direction:column">
+    <dc-import name="Topbar" dark="{{isDark}}" on-toggle="{{toggle}}" on-menu="{{toggleMenu}}" hint-size="100%,72px"></dc-import>
+    <main style="padding:24px;display:flex;flex-direction:column;gap:20px">
+<div style="display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:flex-end"><div style="display:flex;flex-direction:column;gap:4px"><h1 class="h1">Employees</h1><p class="sub">People who can sign in to this admin panel.</p></div><div style="display:flex;gap:12px;flex-wrap:wrap"><a href="EmployeeForm.dc.html" class="btn btn-primary"><svg class="i" width="18" height="18" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg> Add employee</a></div></div><div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center"><div class="search" style="flex:1 1 260px;max-width:420px"><input class="input" type="search" placeholder="Search employees" aria-label="Search employees"><svg class="i" width="18" height="18" sc-camel-view-box="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg></div></div><section class="card" style="overflow:hidden;"><div class="card-h">Team (4)</div><div class="scroll-x"><sc-raw-table class="tbl" style="min-width:700px"><sc-raw-thead><sc-raw-tr><sc-raw-th scope="col" style="width:30%">Employee</sc-raw-th><sc-raw-th scope="col" style="width:18%">Role</sc-raw-th><sc-raw-th scope="col" style="width:20%">Last sign in</sc-raw-th><sc-raw-th scope="col" style="width:14%">Status</sc-raw-th><sc-raw-th scope="col" style="width:18%"></sc-raw-th></sc-raw-tr></sc-raw-thead><sc-raw-tbody><sc-raw-tr><sc-raw-td><span style="display:flex;align-items:center;gap:10px"><span class="ava">RA</span><span style="display:flex;flex-direction:column;line-height:1.3"><span class="v">Rafiq Ahmed</span><span class="k">rafiq@demoshop.com.bd</span></span></span></sc-raw-td><sc-raw-td>Owner</sc-raw-td><sc-raw-td>Today, 9:12 am</sc-raw-td><sc-raw-td><span class="chip c-active">Active</span></sc-raw-td><sc-raw-td></sc-raw-td></sc-raw-tr><sc-raw-tr><sc-raw-td><span style="display:flex;align-items:center;gap:10px"><span class="ava">SA</span><span style="display:flex;flex-direction:column;line-height:1.3"><span class="v">Sumaiya Akter</span><span class="k">sumaiya@demoshop.com.bd</span></span></span></sc-raw-td><sc-raw-td>Order manager</sc-raw-td><sc-raw-td>Today, 8:40 am</sc-raw-td><sc-raw-td><span class="chip c-active">Active</span></sc-raw-td><sc-raw-td><a href="EmployeeForm.dc.html" class="btn btn-ghost btn-sm"><svg class="i" width="18" height="18" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"></path></svg> Edit</a></sc-raw-td></sc-raw-tr><sc-raw-tr><sc-raw-td><span style="display:flex;align-items:center;gap:10px"><span class="ava">TH</span><span style="display:flex;flex-direction:column;line-height:1.3"><span class="v">Tanvir Hasan</span><span class="k">tanvir@demoshop.com.bd</span></span></span></sc-raw-td><sc-raw-td>Packing staff</sc-raw-td><sc-raw-td>Yesterday</sc-raw-td><sc-raw-td><span class="chip c-active">Active</span></sc-raw-td><sc-raw-td><a href="EmployeeForm.dc.html" class="btn btn-ghost btn-sm"><svg class="i" width="18" height="18" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"></path></svg> Edit</a></sc-raw-td></sc-raw-tr><sc-raw-tr><sc-raw-td><span style="display:flex;align-items:center;gap:10px"><span class="ava">LC</span><span style="display:flex;flex-direction:column;line-height:1.3"><span class="v">Lamia Chowdhury</span><span class="k">lamia@demoshop.com.bd</span></span></span></sc-raw-td><sc-raw-td>Support</sc-raw-td><sc-raw-td>3 days ago</sc-raw-td><sc-raw-td><span class="chip c-blocked">Suspended</span></sc-raw-td><sc-raw-td><a href="EmployeeForm.dc.html" class="btn btn-ghost btn-sm"><svg class="i" width="18" height="18" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"></path></svg> Edit</a></sc-raw-td></sc-raw-tr></sc-raw-tbody></sc-raw-table></div></section>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script="" data-props="{&quot;theme&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;default&quot;:&quot;light&quot;,&quot;options&quot;:[&quot;dark&quot;,&quot;light&quot;],&quot;section&quot;:&quot;Theme&quot;},&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:1000}}">
+class Component extends DCLogic {
+  renderVals() {
+    const dark = this.state.dark ?? (this.props.theme === 'dark');
+    return { menuOpen: !!this.state.menu, toggleMenu: () => this.setState({ menu: !this.state.menu }), isDark: dark, themeClass: dark ? 'dark' : '', toggle: () => this.setState({ dark: !dark }), noop: (e) => { if (e) e.preventDefault(); } };
+  }
+}
+</script>
+
+
+</body></html>

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<title>Courier records</title>
+<script src="e4e4e10e-09a1-4f9e-a51b-a0a7f1742dba"></script>
+
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+
+
+</helmet>
+<div class="hs hs-root {{themeClass}}" style="display:flex;flex-wrap:wrap;min-height:1300px">
+  <dc-import name="Sidebar" active="set_courierrec" dark="{{isDark}}" open="{{menuOpen}}" hint-size="256px,1300px"></dc-import>
+  <div style="flex:999 1 560px;min-width:0;display:flex;flex-direction:column">
+    <dc-import name="Topbar" dark="{{isDark}}" on-toggle="{{toggle}}" on-menu="{{toggleMenu}}" hint-size="100%,72px"></dc-import>
+    <main style="padding:24px;display:flex;flex-direction:column;gap:20px">
+<div style="display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:flex-end"><div style="display:flex;flex-direction:column;gap:4px"><h1 class="h1">Courier records</h1><p class="sub">Parcels you sent, and what the courier reports back.</p></div><div style="display:flex;gap:12px;flex-wrap:wrap"></div></div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px"><div class="card" style="padding:16px 20px;display:flex;gap:14px;align-items:center"><span class="tile t-brand"><svg class="i" width="18" height="18" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"></path><path d="M15 18H9"></path><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.62l-3.48-4.35A1 1 0 0 0 17.52 8H14"></path><circle cx="17" cy="18" r="2"></circle><circle cx="7" cy="18" r="2"></circle></svg></span><div><p class="sub">Sent this month</p><p class="num">184</p></div></div><div class="card" style="padding:16px 20px;display:flex;gap:14px;align-items:center"><span class="tile t-green"><svg class="i" width="18" height="18" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></span><div><p class="sub">Delivered</p><p class="num">87%</p></div></div><div class="card" style="padding:16px 20px;display:flex;gap:14px;align-items:center"><span class="tile t-orange"><svg class="i" width="18" height="18" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"></path><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"></path></svg></span><div><p class="sub">COD to collect</p><p class="num">৳1.2 lakh</p></div></div></div><div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center"><div class="search" style="flex:1 1 260px;max-width:420px"><input class="input" type="search" placeholder="Search tracking ID or order" aria-label="Search tracking ID or order"><svg class="i" width="18" height="18" sc-camel-view-box="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg></div><span style="margin-left:auto;display:flex;gap:12px"><button type="button" class="select">Courier: <b>All</b> <svg class="i i-sm" width="16" height="16" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button><button type="button" class="select">Status: <b>All</b> <svg class="i i-sm" width="16" height="16" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button></span></div><section class="card" style="overflow:hidden;"><div class="card-h">Parcels<span class="sp"><button type="button" class="btn btn-outline btn-sm"><svg class="i" width="18" height="18" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="M3 7v6h6"></path><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"></path></svg> Sync now</button></span></div><div class="scroll-x"><sc-raw-table class="tbl" style="min-width:640px"><sc-raw-thead><sc-raw-tr><sc-raw-th scope="col" style="width:18%">Tracking ID</sc-raw-th><sc-raw-th scope="col" style="width:12%">Order</sc-raw-th><sc-raw-th scope="col" style="width:16%">Courier</sc-raw-th><sc-raw-th scope="col" style="width:14%">COD</sc-raw-th><sc-raw-th scope="col" style="width:20%">Status</sc-raw-th><sc-raw-th scope="col" style="width:20%">Sent</sc-raw-th></sc-raw-tr></sc-raw-thead><sc-raw-tbody><sc-raw-tr><sc-raw-td><span class="code">SF-88213</span></sc-raw-td><sc-raw-td>#10482</sc-raw-td><sc-raw-td>Steadfast</sc-raw-td><sc-raw-td>৳6,540</sc-raw-td><sc-raw-td><span class="chip c-shipped">In transit</span></sc-raw-td><sc-raw-td>12 Dec</sc-raw-td></sc-raw-tr><sc-raw-tr><sc-raw-td><span class="code">SF-88190</span></sc-raw-td><sc-raw-td>#10475</sc-raw-td><sc-raw-td>Steadfast</sc-raw-td><sc-raw-td>৳2,050</sc-raw-td><sc-raw-td><span class="chip c-delivered">Delivered</span></sc-raw-td><sc-raw-td>11 Dec</sc-raw-td></sc-raw-tr><sc-raw-tr><sc-raw-td><span class="code">PT-44102</span></sc-raw-td><sc-raw-td>#10470</sc-raw-td><sc-raw-td>Pathao</sc-raw-td><sc-raw-td>৳3,850</sc-raw-td><sc-raw-td><span class="chip c-returned">Returned</span></sc-raw-td><sc-raw-td>10 Dec</sc-raw-td></sc-raw-tr><sc-raw-tr><sc-raw-td><span class="code">SF-88061</span></sc-raw-td><sc-raw-td>#10462</sc-raw-td><sc-raw-td>Steadfast</sc-raw-td><sc-raw-td>৳1,470</sc-raw-td><sc-raw-td><span class="chip c-failed">Failed</span></sc-raw-td><sc-raw-td>9 Dec</sc-raw-td></sc-raw-tr></sc-raw-tbody></sc-raw-table></div></section><div class="card" style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:14px 20px"><span class="sub">Changes apply to your shop right away.</span><span style="margin-left:auto;display:flex;gap:12px;flex-wrap:wrap"><button type="button" class="btn btn-ghost">Discard</button><button type="button" class="btn btn-primary">Save changes</button></span></div>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script="" data-props="{&quot;theme&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;default&quot;:&quot;light&quot;,&quot;options&quot;:[&quot;dark&quot;,&quot;light&quot;],&quot;section&quot;:&quot;Theme&quot;},&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:1300}}">
+class Component extends DCLogic {
+  renderVals() {
+    const dark = this.state.dark ?? (this.props.theme === 'dark');
+    return { menuOpen: !!this.state.menu, toggleMenu: () => this.setState({ menu: !this.state.menu }), isDark: dark, themeClass: dark ? 'dark' : '', toggle: () => this.setState({ dark: !dark }), noop: (e) => { if (e) e.preventDefault(); } };
+  }
+}
+</script>
+
+
+</body></html>
