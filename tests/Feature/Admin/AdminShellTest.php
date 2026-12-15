@@ -16,6 +16,19 @@ it('shows the new admin shell with the menu, theme switch and alerts', function 
         ->assertSee('Powered by HelloSquare');
 });
 
+it('shows the Support HelloSquare link, and hides it when the address is empty', function () {
+    config(['hellosquare.support_url' => 'https://example.com/support/']);
+    $this->actingAs(staff(Role::Admin))->get(route('admin.dashboard'))
+        ->assertOk()
+        ->assertSee('Support HelloSquare')
+        ->assertSee('href="https://example.com/support/"', false);
+
+    config(['hellosquare.support_url' => '']);
+    $this->actingAs(staff(Role::Admin))->get(route('admin.dashboard'))
+        ->assertOk()
+        ->assertDontSee('Support HelloSquare');
+});
+
 it('hides alerts the user has no permission for', function () {
     $moderator = staff(Role::Moderator);
     $keys = array_keys(Attention::for($moderator)->counts());

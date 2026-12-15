@@ -6,6 +6,8 @@ in the admin panel, and start taking orders. No monthly platform fee, no commiss
 
 Nothing business-specific is built in: every shop uses its own name, logo, phone, keys and pixel IDs.
 
+[![Support Bazario: buy us a tea](https://img.shields.io/badge/Support_Bazario-buy_us_a_tea-ffc928?style=for-the-badge&labelColor=151515)](https://jahidsinha.com/cha/)
+
 ## What the free version includes
 
 - 🇧🇩 **Built for Bangladesh**: the shop layout Bangladeshi shoppers already know, Bangla and English,
@@ -63,6 +65,15 @@ Bazario is free, but running a shop well takes time. The author's team offers:
 
 - WhatsApp: [@jahidsinha1](https://wa.me/message/LFYDJEJ2CGN4D1)
 - Facebook: [facebook.com/jahidsinha1](https://www.facebook.com/jahidsinha1)
+
+## Support the project
+
+Bazario is free and stays free. If it saves you time or money, you can buy the team a cup of tea at
+**[jahidsinha.com/cha](https://jahidsinha.com/cha/)** (bKash, or Bangla QR from any bank or mobile wallet app).
+Starring the repository and reporting bugs helps too.
+
+The admin panel has the same "Support Bazario" link at the bottom of the menu. Shop owners can hide it by
+setting `BAZARIO_SUPPORT_URL=` (empty) in `.env`.
 
 ## Status
 

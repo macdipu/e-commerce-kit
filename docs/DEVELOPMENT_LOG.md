@@ -2,6 +2,11 @@
 
 Newest entries at the top.
 
+## 2026-12-16 — Support HelloSquare link
+- Admin menu (bottom, above "View store"): "Support HelloSquare" opens the project's tea support page in a new tab.
+  Address from `config('hellosquare.support_url')` / `HELLOSQUARE_SUPPORT_URL`; empty hides it. Test in AdminShellTest.
+- README: support badge at the top and a "Support the project" section.
+
 ## 2026-12-15 — Public launch
 New public repository `Jahid15/hellosquare` started from one clean commit (no earlier history); release v1.1.0 with
 the ready-to-run ZIP and checksum, so the one-line installer and in-app updates work. Secret scanning, push

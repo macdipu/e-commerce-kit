@@ -34,6 +34,9 @@
 </nav>
 <div style="padding:12px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px">
     <a href="{{ route('admin.profile') }}" wire:navigate @class(['nav-i', 'on' => request()->routeIs('admin.profile')]) @if (request()->routeIs('admin.profile')) aria-current="page" @endif title="My profile"><x-admin.lucide name="user" /><span class="lbl">My profile</span></a>
+    @if (filled($supportUrl = config('hellosquare.support_url')))
+        <a href="{{ $supportUrl }}" target="_blank" rel="noopener" class="nav-i" title="Support HelloSquare: buy the team a tea"><x-admin.lucide name="coffee" /><span class="lbl">Support HelloSquare</span><span class="lbl" style="margin-left:auto;display:flex"><x-admin.lucide name="external" class="i i-sm" width="14" height="14" /></span></a>
+    @endif
     <a href="{{ url('/') }}" target="_blank" rel="noopener" class="btn btn-primary" style="width:100%" title="View store"><x-admin.lucide name="store" /><span class="lbl">View store</span></a>
     {{-- Licence attribution (NOTICE, AGPL-3.0 section 7(b)): keep. --}}
     <x-attribution class="credit k" style="text-align:center;padding-top:4px" />

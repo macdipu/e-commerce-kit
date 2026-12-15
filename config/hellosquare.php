@@ -26,6 +26,10 @@ return [
     // (and a developer) can check moving between pages inside two drawers. Never set on a real shop.
     'test_menu' => (bool) env('HS_TEST_MENU', false),
 
+    // "Support HelloSquare" link at the bottom of the admin menu (opens the project's support page in a new tab).
+    // Set HELLOSQUARE_SUPPORT_URL= (empty) in .env to hide it.
+    'support_url' => env('HELLOSQUARE_SUPPORT_URL', 'https://jahidsinha.com/cha/'),
+
     // URL path of the admin panel, e.g. https://shop.com/admin
     'admin_path' => trim(env('ADMIN_PATH', 'admin'), '/') ?: 'admin',
 
