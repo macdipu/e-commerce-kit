@@ -4,6 +4,14 @@ All notable changes are documented here. Format: [Keep a Changelog](https://keep
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-15
+
+### Security
+- Laravel 13.47: fixes six medium advisories (query operator injection in `whereRelation()`/`wherePivot()`/`whereNot()`, `X-Forwarded-Prefix` URL and password-reset link injection behind trusted proxies, memory use in validation messages).
+
+### Fixed
+- Automated tests run on a fresh copy (the add-ons folder is now part of the repository, empty).
+
 ## [1.1.0] - 2026-12-15
 
 ### Added
