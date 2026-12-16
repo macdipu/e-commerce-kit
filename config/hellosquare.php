@@ -15,6 +15,10 @@ return [
     // are refused. See docs/DECISIONS.md D-009.
     'mode' => env('APP_MODE', 'production'),
 
+    // Public demo (only with APP_MODE=demo): the admin login is shown to everyone, so risky
+    // actions are refused (App\Domain\Settings\PublicDemo) and the sign-in page shows the login.
+    'public_demo' => (bool) env('HELLOSQUARE_PUBLIC_DEMO', false),
+
     // True only on a fresh copy before the web setup has finished (written by bootstrap/first-run.php).
     // Every page then goes to /setup and nothing touches the database.
     'setup' => (bool) env('HELLOSQUARE_SETUP', false),

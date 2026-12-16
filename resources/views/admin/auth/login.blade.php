@@ -3,6 +3,15 @@
     @if (session('status'))
         <div class="banner-note good" role="status"><x-admin.lucide name="check-circle" style="color:var(--good-ink)" /> <span>{{ session('status') }}</span></div>
     @endif
+    @if (\App\Domain\Settings\PublicDemo::enabled())
+        @php $demoEmail = \App\Domain\Settings\PublicDemo::LOGIN; $demoPassword = \App\Domain\Settings\PublicDemo::PASSWORD; @endphp
+        <div class="banner-note" role="note" style="flex-direction:column;align-items:flex-start;gap:6px">
+            <strong>Admin demo: for demo purposes, sign in with</strong>
+            <span>ID: <code>{{ $demoEmail }}</code> &nbsp; Password: <code>{{ $demoPassword }}</code></span>
+            <button type="button" class="btn btn-sm" onclick="document.getElementById('email').value=@js($demoEmail);document.getElementById('password').value=@js($demoPassword);">Fill in the demo login</button>
+            <span class="help">Sample data only. Everything resets every few hours.</span>
+        </div>
+    @endif
     <form method="POST" action="{{ route('login') }}" style="display:flex;flex-direction:column;gap:16px" novalidate>
         @csrf
         <x-float-field kit="admin" id="email" :label="__('Email')" type="email" name="email" :value="old('email')" required autofocus autocomplete="username" :error="$errors->first('email')" />

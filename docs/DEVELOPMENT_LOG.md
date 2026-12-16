@@ -2,6 +2,12 @@
 
 Newest entries at the top.
 
+## 2026-12-16 — Public demo
+- `HELLOSQUARE_PUBLIC_DEMO=true` (only with `APP_MODE=demo`): sign-in page shows the admin / admin login with a
+  "Fill in" button; the shop shows a demo bar; risky admin actions are refused on the server (D-063,
+  `App\Domain\Settings\PublicDemo`, `PublicDemoLock` middleware). The demo seeder adds the `admin` login.
+- README: "Live demo" section with shop and admin links. Tests: tests/Feature/Security/PublicDemoTest.php.
+
 ## 2026-12-16 — Support HelloSquare link
 - Admin menu (bottom, above "View store"): "Support HelloSquare" opens the project's tea support page in a new tab.
   Address from `config('hellosquare.support_url')` / `HELLOSQUARE_SUPPORT_URL`; empty hides it. Test in AdminShellTest.

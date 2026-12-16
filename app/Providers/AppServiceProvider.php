@@ -17,6 +17,7 @@ use App\Domain\Orders\Events\OrderStatusChanged;
 use App\Domain\OrderSync\Listeners\QueueOrderSync;
 use App\Domain\Payments\Events\PaymentReceived;
 use App\Domain\Payments\Events\RefundIssued;
+use App\Domain\Settings\PublicDemo;
 use App\Domain\Settings\SettingsRepository;
 use App\Domain\Settings\SiteSettings;
 use App\Domain\Support\CanonicalUrl;
@@ -33,6 +34,8 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 use Livewire\Livewire;
+
+use function Livewire\on;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -59,6 +62,15 @@ class AppServiceProvider extends ServiceProvider
     {
         // @addons('slot.name', [...]): views that add-ons place in core pages (App\Addons\Hooks::slot).
         Blade::directive('addons', fn (string $args) => "<?php echo app(\\App\\Addons\\Hooks::class)->render({$args}); ?>");
+
+        // Public demo: actions on locked admin pages (updates, staff, roles, own account,
+        // outside integrations) are refused on the server; the pages still open.
+        on('call', function ($component, string $method, $params, $context, $returnEarly) {
+            if (PublicDemo::blocksCall($component, $method)) {
+                $component->dispatch('hs-toast', message: PublicDemo::MESSAGE, error: true);
+                $returnEarly();
+            }
+        });
 
         // Super Admin passes every permission check (but policies may still
         // add business rules, e.g. "cannot delete yourself").

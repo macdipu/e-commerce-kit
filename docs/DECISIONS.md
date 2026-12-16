@@ -392,3 +392,12 @@ and the private repository. First split: the office phone (D-057), five designed
 fashion, gadget, beauty, story) and 26 invoice/sticker designs became Pro add-ons. Everything a single shop needs
 to take and deliver orders stays free, including fraud checks, courier booking, payments, server-side tracking and
 the EcomDrive connector. Free in the core: 5 landing templates, 4 invoice and 5 sticker designs.
+
+**D-063 — Public demo: shared admin / admin login, risky actions view-only, data reset every few hours** (2026-12-16, asked by owner)
+The README links a demo shop and its admin with the login `admin` / `admin`. It runs as its own copy (own folder,
+database, Linux user and PHP pool) with `APP_MODE=demo` and `HELLOSQUARE_PUBLIC_DEMO=true`, never on a real shop.
+`App\Domain\Settings\PublicDemo` refuses, on the server, every Livewire action on pages that could hurt the server
+or lock visitors out (updates, staff, roles, own profile and password, AI, email, SMS, Telegram, payments,
+couriers, courier records, order management, tracking, website/domain) and the Fortify account routes; the pages
+still open. Visitors can try everything else. The `admin` login counts as a demo account, so it can never sign in
+on a live shop. The sign-in page shows the login and the shop shows a "sample data, don't enter real details" bar.

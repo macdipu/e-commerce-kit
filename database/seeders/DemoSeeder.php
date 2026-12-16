@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Domain\Access\Role;
 use App\Domain\Settings\AppMode;
+use App\Domain\Settings\PublicDemo;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 
@@ -45,6 +46,16 @@ class DemoSeeder extends Seeder
             $user->email_verified_at = now();
             $user->save();
             $user->syncRoles([$role->value]);
+        }
+
+        // Public demo: one easy shared login (admin / admin) shown on the sign-in page.
+        if (PublicDemo::enabled()) {
+            $user = User::query()->firstOrNew(['email' => PublicDemo::LOGIN]);
+            $user->fill(['name' => 'Demo Admin', 'password' => PublicDemo::PASSWORD]);
+            $user->is_active = true;
+            $user->email_verified_at = now();
+            $user->save();
+            $user->syncRoles([Role::SuperAdmin->value]);
         }
 
         $this->call(Demo\DemoCatalogSeeder::class);

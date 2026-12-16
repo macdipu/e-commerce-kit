@@ -6,6 +6,19 @@ in the admin panel, and start taking orders. No monthly platform fee, no commiss
 
 Nothing business-specific is built in: every shop uses its own name, logo, phone, keys and pixel IDs.
 
+## Live demo
+
+Try it in your browser, nothing to install:
+
+| | Link | Login |
+|---|---|---|
+| 🛒 **Shop** | [demo.147-139-190-202.sslip.io](https://demo.147-139-190-202.sslip.io) | none needed |
+| ⚙️ **Admin panel** | [demo.147-139-190-202.sslip.io/admin](https://demo.147-139-190-202.sslip.io/admin) | ID `admin` · password `admin` |
+
+The demo uses sample products and fake payments and couriers, so nothing real is charged or sent. Everyone
+shares it, so please don't enter your real phone number or address. Settings that could lock other visitors
+out (staff, passwords, updates, outside services) are view-only, and all data resets every few hours.
+
 [![Support Bazario: buy us a tea](https://img.shields.io/badge/Support_Bazario-buy_us_a_tea-ffc928?style=for-the-badge&labelColor=151515)](https://jahidsinha.com/cha/)
 
 ## What the free version includes

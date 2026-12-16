@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Domain\Settings\AppMode;
+use App\Domain\Settings\PublicDemo;
 use Database\Factories\UserFactory;
 use Database\Seeders\DemoSeeder;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -38,7 +39,10 @@ class User extends Authenticatable
     /** A demo-store staff account (public password); never usable on a live shop. */
     public function isDemoAccount(): bool
     {
-        return str_ends_with(strtolower((string) $this->email), '@'.DemoSeeder::DEMO_EMAIL_DOMAIN);
+        $email = strtolower((string) $this->email);
+
+        // The public demo login ("admin") counts too, so it can never sign in on a live shop.
+        return $email === PublicDemo::LOGIN || str_ends_with($email, '@'.DemoSeeder::DEMO_EMAIL_DOMAIN);
     }
 
     /** Active, and not a demo account on a live shop. Checked at login and on every admin request. */

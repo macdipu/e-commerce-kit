@@ -96,6 +96,14 @@
     </div>
 @endif
 
+{{-- Public demo: tell visitors the shop is sample data and where the admin is. --}}
+@if (\App\Domain\Settings\PublicDemo::enabled())
+    <div class="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 bg-[#fef3c7] px-3 py-2 text-center text-[13px] text-[#78350f]" role="note" data-demo-bar>
+        <span>{{ __('Demo shop: sample products, no real orders or payments. Please do not enter your real phone number or address.') }}</span>
+        <a href="{{ route('login') }}" class="font-semibold underline">{{ __('Try the admin') }}</a>
+    </div>
+@endif
+
 {{-- Announcement bar (Admin → Banners → Announcement bar). The link was checked when saved: /path or http(s) only. --}}
 @if (settings('storefront.announcement_enabled', true) && ($announcement = settings('storefront.announcement')))
     @php $announcementLink = settings('storefront.announcement_link'); @endphp
