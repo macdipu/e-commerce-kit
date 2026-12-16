@@ -8,7 +8,7 @@
         <div class="banner-note" role="note" style="flex-direction:column;align-items:flex-start;gap:6px">
             <strong>Admin demo: for demo purposes, sign in with</strong>
             <span>ID: <code>{{ $demoEmail }}</code> &nbsp; Password: <code>{{ $demoPassword }}</code></span>
-            <button type="button" class="btn btn-sm" onclick="document.getElementById('email').value=@js($demoEmail);document.getElementById('password').value=@js($demoPassword);">Fill in the demo login</button>
+            <button type="button" class="btn btn-ghost btn-sm" onclick="[['email', @js($demoEmail)], ['password', @js($demoPassword)]].forEach(([id, v]) => { const f = document.getElementById(id); f.value = v; f.dispatchEvent(new Event('input', { bubbles: true })); });">Fill in the demo login</button>
             <span class="help">Sample data only. Everything resets every few hours.</span>
         </div>
     @endif
