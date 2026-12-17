@@ -14,6 +14,10 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Livewire\Livewire;
 
+// "Today" figures depend on the clock: run every test at midday so
+// "an hour ago" never falls on the day before.
+beforeEach(fn () => $this->travelTo(now()->setTime(12, 0)));
+
 function dashOrder(string $number, string $status, array $extra = []): Order
 {
     $customer = Customer::query()->firstOrCreate(['phone' => '01712345678'], ['name' => 'Rahima Akter']);
