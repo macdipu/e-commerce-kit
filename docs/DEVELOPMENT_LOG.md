@@ -1030,6 +1030,11 @@ repository or its history, shopper-to-admin XSS. Fixed:
 - Not tested against real accounts: no pixel, token or test event code has been given yet. Meta offers its own Ads MCP server (hosted by Meta, sign-in with the ad account owner's Facebook login and a Meta app id); it can read dataset quality, so it is the tool for the live check, once the owner connects it.
 - Not built: Google Ads offline conversion upload for orders confirmed later (Data Manager API); select_item on product cards; sign-up through Google sign-in is not reported as CompleteRegistration.
 
+### 2026-12-22 — Release 1.2.1, README screenshots
+- `laravel/fortify` 1.45 and `phpseclib` 4.0.5 (dependency advisories); `composer audit` clean again.
+- Fortify's password-confirm and e-mail verification limits get their own counters (`config/fortify.php`), so S-130 holds.
+- README: Screenshots section, images in `docs/screenshots/` (taken from the demo shop).
+
 ### 2026-12-22 — Browser suite run, request limits, release 1.2.0
 - The Playwright suite was run for the first time in this check: 19 of 40 failed. Causes: the suite expects the Bangla shop but ran in the developer's language (now `APP_LOCALE=bn` in `playwright.config.js`); the order button had no Bangla text; the review test still expected the form for visitors (reviews need sign-in now); the menu test did not allow a menu held at the edge of a phone screen. Two workers, because one small PHP server answers every test.
 - **Real defect found by it:** "Too many attempts" on the thank-you page. Every `throttle:N,M` route shared one counter per visitor address (or per signed-in staff member), so the dashboard beat, wishlist, search suggestions and account pages used up the allowance of the thank-you and payment pages. Each of the 31 limited routes now names its own counter (`throttle:N,M,name`); thank-you and payment allow 60 a minute. Test S-130 fails if a limited route has no counter of its own.
