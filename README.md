@@ -19,6 +19,32 @@ The demo uses sample products and fake payments and couriers, so nothing real is
 shares it, so please don't enter your real phone number or address. Settings that could lock other visitors
 out (staff, passwords, updates, outside services) are view-only, and all data resets every few hours.
 
+## Screenshots
+
+**The shop**
+
+| Home | Product | Checkout |
+|---|---|---|
+| ![Shop home page](docs/screenshots/shop-home.jpg) | ![Product page](docs/screenshots/shop-product.jpg) | ![Checkout page](docs/screenshots/shop-checkout.jpg) |
+
+**On a phone**
+
+| Home | Product | Checkout |
+|---|---|---|
+| <img src="docs/screenshots/mobile-home.jpg" alt="Home page on a phone" width="250"> | <img src="docs/screenshots/mobile-product.jpg" alt="Product page on a phone" width="250"> | <img src="docs/screenshots/mobile-checkout.jpg" alt="Checkout on a phone" width="250"> |
+
+**The admin panel**
+
+| Dashboard | Orders |
+|---|---|
+| ![Admin dashboard](docs/screenshots/admin-dashboard.jpg) | ![Orders table](docs/screenshots/admin-orders.jpg) |
+
+**Landing pages**
+
+| Build with blocks | Or design with your own AI | The finished page |
+|---|---|---|
+| ![Landing page builder](docs/screenshots/admin-landing-builder.jpg) | ![Landing page designed with your own AI](docs/screenshots/admin-landing-own-ai.jpg) | ![A finished landing page](docs/screenshots/landing-page.jpg) |
+
 [![Support Bazario: buy us a tea](https://img.shields.io/badge/Support_Bazario-buy_us_a_tea-ffc928?style=for-the-badge&labelColor=151515)](https://jahidsinha.com/cha/)
 
 ## What the free version includes
