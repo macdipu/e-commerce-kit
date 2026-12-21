@@ -4,6 +4,12 @@ All notable changes are documented here. Format: [Keep a Changelog](https://keep
 
 ## [Unreleased]
 
+## [1.2.1] - 2026-12-22
+
+### Security
+- Updated the sign-in and encryption libraries to their fixed versions (dependency advisories).
+- The password-confirm and e-mail verification limits count on their own counters.
+
 ## [1.2.0] - 2026-12-22
 
 ### Added

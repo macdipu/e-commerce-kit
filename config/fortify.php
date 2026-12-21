@@ -119,6 +119,9 @@ return [
         'login' => 'login',
         'two-factor' => 'two-factor',
         'passkeys' => 'passkeys',
+        // Each of these counts on its own, apart from every other limited page.
+        'confirm-password' => '6,1,fortify.confirm-password',
+        'verification' => '6,1,fortify.verification',
     ],
 
     /*
