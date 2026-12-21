@@ -158,6 +158,7 @@ class Attention
             'checkouts' => ['label' => 'Incomplete checkouts', 'hint' => 'Call or SMS them', 'route' => 'admin.orders.index', 'params' => ['status' => 'incomplete'], 'tone' => 'brand', 'icon' => 'clock', 'can' => P::ManageIncompleteCheckouts],
             'risky' => ['label' => 'High fraud risk', 'hint' => 'Check before shipping', 'route' => 'admin.orders.index', 'params' => ['risk' => 'high'], 'tone' => 'bad', 'icon' => 'shield-check', 'can' => P::ManageOrders],
             'failed' => ['label' => 'Failed deliveries', 'hint' => 'Call and retry or return', 'route' => 'admin.orders.index', 'params' => ['status' => 'failed_delivery'], 'tone' => 'bad', 'icon' => 'truck', 'can' => P::ManageOrders],
+            'refunds' => ['label' => 'Money to give back', 'hint' => 'Paid twice or paid for a cancelled order', 'route' => 'admin.orders.index', 'params' => ['queue' => 'refund'], 'tone' => 'bad', 'icon' => 'banknotes', 'can' => P::ManageOrders],
             'low_stock' => ['label' => 'Low stock', 'hint' => 'Restock products', 'route' => 'admin.products.index', 'params' => ['tab' => 'low'], 'tone' => 'accent', 'icon' => 'cube', 'can' => P::ManageProducts],
             'reviews' => ['label' => 'Reviews to approve', 'hint' => 'Approve or reject', 'route' => 'admin.reviews.index', 'params' => [], 'tone' => 'accent', 'icon' => 'star', 'can' => P::ManageReviews],
             'questions' => ['label' => 'Unanswered questions', 'hint' => 'Answer on the product page', 'route' => 'admin.questions.index', 'params' => [], 'tone' => 'accent', 'icon' => 'question', 'can' => P::ManageQuestions],
@@ -203,6 +204,9 @@ class Attention
         }
         if (isset($want['failed'])) {
             $add('failed', Order::query()->where('status', 'failed_delivery'), 'updated_at');
+        }
+        if (isset($want['refunds'])) {
+            $add('refunds', Order::query()->owedRefund(), 'updated_at');
         }
         if (isset($want['checkouts'])) {
             // Fresh ones only: a checkout older than a week is no longer worth a call.

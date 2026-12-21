@@ -74,6 +74,11 @@ class Edit extends Component
 
     public string $buttonColor = '';
 
+    /** Top bar with the logo and phone: its colour (#rrggbb, empty = the shop colour) and whether it shows. */
+    public string $headerBg = '';
+
+    public bool $showHeader = true;
+
     /** Which card the middle column shows: block | products | page */
     public string $tab = 'block';
 
@@ -99,6 +104,10 @@ class Edit extends Component
 
     public function mount(LandingPage $landingPage): void
     {
+        // A page drawn from the owner's own design has no blocks to edit: open on its products.
+        if ($landingPage->usesOwnDesign()) {
+            $this->tab = 'products';
+        }
         $this->authorize(P::ManageLandingPages->value);
         $page = $landingPage->load(['sections', 'products']);
 
@@ -118,6 +127,8 @@ class Edit extends Component
         $this->endsAt = $page->ends_at?->format('Y-m-d\TH:i') ?? '';
         $this->pageBg = (string) $page->setting('page_bg', '');
         $this->buttonColor = (string) $page->setting('button_color', '');
+        $this->headerBg = (string) $page->setting('header_bg', '');
+        $this->showHeader = (bool) $page->setting('show_header', true);
 
         $this->products = $page->products->map(fn (LandingPageProduct $p) => [
             'product_id' => $p->product_id,
@@ -288,6 +299,8 @@ class Edit extends Component
             'endsAt' => ['nullable', 'date', 'after:startsAt'],
             'pageBg' => ['nullable', 'regex:'.SectionTypes::COLOR_PATTERN],
             'buttonColor' => ['nullable', 'regex:'.SectionTypes::COLOR_PATTERN],
+            'headerBg' => ['nullable', 'regex:'.SectionTypes::COLOR_PATTERN],
+            'showHeader' => ['boolean'],
             'products' => ['array', 'max:20'],
             'products.*.product_id' => ['required', 'integer', Rule::exists('products', 'id')->whereNull('deleted_at')],
             'products.*.variant_id' => ['nullable', 'integer', Rule::exists('product_variants', 'id')],
@@ -311,6 +324,7 @@ class Edit extends Component
                 'slug.regex' => 'Use only lowercase English letters, numbers and dashes.',
                 'pageBg.regex' => 'Choose a colour.',
                 'buttonColor.regex' => 'Choose a colour.',
+                'headerBg.regex' => 'Choose a colour.',
                 'sections.*.data.design.bg_image.required_if' => 'Add the background photo, or choose another background.',
             ]);
         } catch (ValidationException $e) {
@@ -324,7 +338,7 @@ class Edit extends Component
                 $this->panel = ($m[2] ?? '') !== '' ? 'design' : 'content';
             } elseif (collect($keys)->contains(fn ($k) => str_starts_with($k, 'products.'))) {
                 $this->tab = 'products';
-            } elseif (array_intersect($keys, ['title', 'slug', 'seoTitle', 'seoDescription', 'couponCode', 'buttonText', 'startsAt', 'endsAt', 'pageBg', 'buttonColor']) !== []) {
+            } elseif (array_intersect($keys, ['title', 'slug', 'seoTitle', 'seoDescription', 'couponCode', 'buttonText', 'startsAt', 'endsAt', 'pageBg', 'buttonColor', 'headerBg']) !== []) {
                 $this->tab = 'page';
             }
             throw $e;
@@ -360,21 +374,33 @@ class Edit extends Component
                     'preorder_advance_percent' => $this->preorderMode === 'preorder' ? (int) $this->preorderAdvancePercent : null,
                     'page_bg' => $this->pageBg !== '' ? strtolower($this->pageBg) : null,
                     'button_color' => $this->buttonColor !== '' ? strtolower($this->buttonColor) : null,
+                    'header_bg' => $this->headerBg !== '' ? strtolower($this->headerBg) : null,
+                    'show_header' => $this->showHeader ? null : false,
                 ], fn ($v) => $v !== null),
             ])->save();
 
-            $page->products()->delete();
+            // A product that stays on the page keeps its row: shoppers who have the page open hold
+            // these row numbers in their order form, so a save must not change them.
+            $rows = $page->products()->get();
+            $keptRows = [];
             foreach (array_values($this->products) as $i => $row) {
-                $page->products()->create([
-                    'product_id' => (int) $row['product_id'],
-                    'product_variant_id' => $row['variant_id'] ? (int) $row['variant_id'] : null,
+                $productId = (int) $row['product_id'];
+                $variantId = $row['variant_id'] ? (int) $row['variant_id'] : null;
+                $model = $rows->first(fn (LandingPageProduct $p) => ! in_array($p->id, $keptRows, true) && $p->product_id === $productId && $p->product_variant_id === $variantId)
+                    ?? new LandingPageProduct(['landing_page_id' => $page->id]);
+                $model->fill([
+                    'landing_page_id' => $page->id,
+                    'product_id' => $productId,
+                    'product_variant_id' => $variantId,
                     'label' => trim((string) $row['label']) ?: null,
                     'offer_price' => $row['offer_price'] !== '' && $row['offer_price'] !== null ? Money::toPoisha((string) $row['offer_price']) : null,
                     'default_quantity' => (int) $row['default_quantity'],
                     'is_preselected' => (bool) $row['is_preselected'],
                     'position' => $i,
-                ]);
+                ])->save();
+                $keptRows[] = $model->id;
             }
+            $page->products()->whereNotIn('id', $keptRows)->delete();
 
             $keep = [];
             foreach (array_values($this->sections) as $i => $section) {
@@ -440,7 +466,7 @@ class Edit extends Component
         return [
             'title' => $this->title,
             'slug' => $this->slug,
-            'settings' => ['button_text' => $this->buttonText, 'button_color' => $this->buttonColor, 'page_bg' => $this->pageBg, 'free_delivery' => $this->freeDelivery, 'preorder_mode' => $this->preorderMode],
+            'settings' => ['button_text' => $this->buttonText, 'button_color' => $this->buttonColor, 'page_bg' => $this->pageBg, 'header_bg' => $this->headerBg, 'show_header' => $this->showHeader, 'free_delivery' => $this->freeDelivery, 'preorder_mode' => $this->preorderMode],
             'sections' => $this->sections,
             'products' => $this->products,
         ];

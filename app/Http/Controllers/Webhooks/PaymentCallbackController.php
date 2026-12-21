@@ -56,14 +56,14 @@ class PaymentCallbackController extends Controller
                 ->when($ref['gateway_payment_id'] ?? null, fn ($q, $v) => $q->orWhere('gateway_payment_id', $v)))
             ->first() : null;
 
-        if (! $this->record($payment, $gateway, 'ipn', $request)) {
-            return response()->json(['ok' => true, 'duplicate' => true]);
-        }
+        // The notice is stored once; a repeat is still checked with the gateway while the payment is
+        // not settled, because the first delivery may have failed half-way (process() is idempotent).
+        $new = $this->record($payment, $gateway, 'ipn', $request);
         if ($payment) {
             $payments->process($payment, $request, 'ipn');
         }
 
-        return response()->json(['ok' => true]);
+        return response()->json($new ? ['ok' => true] : ['ok' => true, 'duplicate' => true]);
     }
 
     /** Store the raw callback once (replay protection). Returns false for a duplicate. */

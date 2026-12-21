@@ -9,7 +9,7 @@
             <strong>Admin demo: for demo purposes, sign in with</strong>
             <span>ID: <code>{{ $demoEmail }}</code> &nbsp; Password: <code>{{ $demoPassword }}</code></span>
             <button type="button" class="btn btn-ghost btn-sm" onclick="[['email', @js($demoEmail)], ['password', @js($demoPassword)]].forEach(([id, v]) => { const f = document.getElementById(id); f.value = v; f.dispatchEvent(new Event('input', { bubbles: true })); });">Fill in the demo login</button>
-            <span class="help">Sample data only. Everything resets every few hours.</span>
+            <span class="help">Sample data only. The demo admin is view only: you can look around, but changes are turned off.</span>
         </div>
     @endif
     <form method="POST" action="{{ route('login') }}" style="display:flex;flex-direction:column;gap:16px" novalidate>

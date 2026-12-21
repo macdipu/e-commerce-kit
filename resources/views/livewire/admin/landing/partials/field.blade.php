@@ -30,6 +30,7 @@
             <div style="display:flex;gap:8px;align-items:center">
                 <input id="{{ $id }}" type="color" wire:model.live.debounce.300ms="{{ $path }}" style="width:44px;height:38px;padding:2px;border:1px solid var(--line);border-radius:8px;background:var(--surface);cursor:pointer">
                 <input type="text" wire:model.live.debounce.600ms="{{ $path }}" class="input" style="font-family:var(--mono,monospace);max-width:120px" maxlength="7" aria-label="{{ $field['label'] }} code" @error($path) aria-invalid="true" @enderror>
+                @if (($field['clearable'] ?? false) && filled($value))<button type="button" class="btn btn-ghost btn-sm" wire:click="$set('{{ $path }}', '')">Clear</button>@endif
             </div>
             @break
         @case('datetime')

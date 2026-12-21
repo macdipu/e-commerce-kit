@@ -32,6 +32,9 @@ use Illuminate\Support\Str;
  */
 class PaymentService
 {
+    /** Statuses a gateway-confirmed payment may be recorded from (see Payment::REVIVABLE). */
+    private const PAYABLE = [...Payment::OPEN, ...Payment::REVIVABLE];
+
     public function __construct(
         private PaymentManager $gateways,
         private OrderStatusService $orders,
@@ -63,7 +66,7 @@ class PaymentService
     {
         $gateway = $this->gateways->enabled()[$gatewayKey] ?? throw new PaymentException(__('This payment method is not available.'));
         $amount = $this->amountFor($order, $purpose);
-        if ($amount <= 0) {
+        if ($amount <= 0 || ! $order->acceptsOnlinePayment()) {
             throw new PaymentException(__('Nothing to pay for this order.'));
         }
 
@@ -91,18 +94,26 @@ class PaymentService
      */
     public function process(Payment $payment, ?Request $request, string $kind): Payment
     {
-        if (! $payment->isOpen()) {
+        // A gateway's own notice may still turn an attempt closed as "not paid" into a paid one:
+        // the money counts whenever the gateway confirms it, also after an early "failed" answer.
+        $late = fn (Payment $p): bool => $kind !== 'reconcile' && $p->mayStillSucceed();
+        if (! $payment->isOpen() && ! $late($payment)) {
             return $payment;
         }
 
-        return Cache::lock('pay:'.$payment->id, 60)->block(20, function () use ($payment, $request, $kind) {
+        return Cache::lock('pay:'.$payment->id, 60)->block(20, function () use ($payment, $request, $kind, $late) {
             $payment->refresh();
-            if (! $payment->isOpen()) {
+            if (! $payment->isOpen() && ! $late($payment)) {
                 return $payment;
             }
 
             $gateway = $this->gateways->driver($payment->gateway);
             $result = $kind === 'reconcile' || ! $request ? $gateway->query($payment) : $gateway->confirm($payment, $request);
+
+            if (! $payment->isOpen()) {
+                // Already closed as not paid: only a confirmed payment changes anything.
+                return $result->status === Confirmation::PAID ? $this->paid($payment, $result) : $payment;
+            }
 
             return match ($result->status) {
                 Confirmation::PAID => $this->paid($payment, $result),
@@ -129,12 +140,12 @@ class PaymentService
         if ($problems) {
             Log::warning('Payment needs review', ['payment' => $payment->id, 'problems' => $problems]);
 
-            return $this->mark($payment, 'needs_review', 'Gateway reported '.implode(', ', $problems), $r->raw);
+            return $this->mark($payment, 'needs_review', 'Gateway reported '.implode(', ', $problems), $r->raw, self::PAYABLE);
         }
 
         try {
             DB::transaction(function () use ($payment, $r) {
-                $affected = Payment::query()->whereKey($payment->id)->whereIn('status', Payment::OPEN)->update([
+                $affected = Payment::query()->whereKey($payment->id)->whereIn('status', self::PAYABLE)->update([
                     'status' => 'paid',
                     'gateway_trx_id' => $r->trxId,
                     'risk_flag' => $r->riskFlag,
@@ -149,7 +160,7 @@ class PaymentService
             });
         } catch (UniqueConstraintViolationException) {
             // The same gateway transaction was already used for another attempt: replay attempt.
-            return $this->mark($payment, 'needs_review', 'Transaction id '.$r->trxId.' was already used by another payment');
+            return $this->mark($payment, 'needs_review', 'Transaction id '.$r->trxId.' was already used by another payment', [], self::PAYABLE);
         }
 
         return $payment->refresh();
@@ -165,12 +176,24 @@ class PaymentService
             'payment_status' => $paid >= $order->total ? 'paid' : 'partial',
         ])->save();
 
+        // Money that has to go back: the order will never be sent, or more arrived than it costs
+        // (two payment pages paid). It is recorded as received, and staff are told to refund it
+        // (Order::refundDue(), the bell and the "money to give back" order list).
+        $giveBack = match (true) {
+            in_array($order->status->value, Order::NEVER_SENT, true) => ' — the order is '.strtolower($order->status->label()).': give this money back to the customer',
+            $paid > $order->total => ' — '.Money::format($paid - $order->total).' more than the order total: give the extra back to the customer',
+            default => '',
+        };
+        if ($giveBack !== '') {
+            Log::warning('Payment received that must be refunded', ['order' => $order->order_number, 'payment' => $payment->id, 'refund_due' => $order->refundDue()]);
+        }
+
         (new OrderStatusHistory)->forceFill([
             'order_id' => $order->id,
             'from_status' => $order->status,
             'to_status' => $order->status,
             'user_id' => $by?->id,
-            'note' => 'Payment received: '.Money::format($payment->amount).' via '.$payment->gateway.($riskFlag ? ' (gateway flagged as high risk)' : ''),
+            'note' => 'Payment received: '.Money::format($payment->amount).' via '.$payment->gateway.($riskFlag ? ' (gateway flagged as high risk)' : '').$giveBack,
         ])->save();
 
         // Orders waiting for this payment continue to the normal confirmation queue
@@ -207,9 +230,10 @@ class PaymentService
         return $this->mark($payment, $r->status === Confirmation::CANCELLED ? 'cancelled' : 'failed', $r->message, $r->raw);
     }
 
-    private function mark(Payment $payment, string $status, ?string $note = null, array $raw = []): Payment
+    /** @param list<string> $from statuses the attempt may be in (open ones unless told otherwise) */
+    private function mark(Payment $payment, string $status, ?string $note = null, array $raw = [], array $from = Payment::OPEN): Payment
     {
-        Payment::query()->whereKey($payment->id)->whereIn('status', Payment::OPEN)->update(array_filter([
+        Payment::query()->whereKey($payment->id)->whereIn('status', $from)->update(array_filter([
             'status' => $status,
             'note' => $note ? mb_substr($note, 0, 250) : null,
             'raw' => $raw ? json_encode($raw) : null,

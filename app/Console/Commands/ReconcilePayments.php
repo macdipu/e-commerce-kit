@@ -43,13 +43,13 @@ class ReconcilePayments extends Command
 
         $hours = max(1, (int) settings('payments.unpaid_cancel_hours', 24));
         $cancelled = 0;
-        Order::query()->whereIn('status', [OrderStatus::PaymentPending->value, OrderStatus::OnHold->value])->where('paid_amount', 0)
-            ->where('placed_at', '<', now()->subHours($hours))
-            // Orders that wait for an online payment, and pre-orders whose advance was never paid
-            // (a pre-order's history note is worded differently, so it is matched by its own flag).
-            ->where(fn ($w) => $w
-                ->whereHas('history', fn ($q) => $q->where('note', 'like', '%waiting for online payment%'))
-                ->orWhere(fn ($p) => $p->where('is_preorder', true)->where('status', OrderStatus::PaymentPending->value)))
+        $cutoff = now()->subHours($hours);
+        // "Waiting for payment" is the status itself (also for pre-orders waiting for their advance).
+        // The waiting time counts from when the order last entered that status, so an old order that
+        // staff moved there today still gets its full time. Orders held for a risk check are not touched.
+        Order::query()->where('status', OrderStatus::PaymentPending->value)->where('paid_amount', 0)
+            ->where('placed_at', '<', $cutoff)
+            ->whereDoesntHave('history', fn ($q) => $q->where('to_status', OrderStatus::PaymentPending->value)->where('created_at', '>=', $cutoff))
             ->whereDoesntHave('payments', fn ($q) => $q->whereIn('status', ['initiated', 'pending', 'needs_review']))
             ->limit(50)->get()
             ->each(function (Order $order) use ($orders, &$cancelled) {

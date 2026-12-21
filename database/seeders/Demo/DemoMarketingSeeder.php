@@ -3,7 +3,10 @@
 namespace Database\Seeders\Demo;
 
 use App\Domain\Catalog\Models\Product;
+use App\Domain\Catalog\Models\ProductVariant;
+use App\Domain\Landing\Design\DesignChecker;
 use App\Domain\Landing\Models\LandingPage;
+use App\Domain\Landing\Models\LandingPageDesign;
 use App\Domain\Landing\SectionTypes;
 use App\Domain\Promotions\Models\Coupon;
 use App\Domain\Promotions\Models\Promotion;
@@ -90,6 +93,44 @@ class DemoMarketingSeeder extends Seeder
             'min_subtotal' => 50000,
             'per_phone_limit' => 1,
             'is_active' => true,
+        ]);
+
+        $this->ownDesignPage($honey, $honey500);
+    }
+
+    /**
+     * A second landing page, designed the way an owner's own AI would write it (Landing pages →
+     * "Design it with your own AI"): the sample file goes through the same check as an uploaded
+     * one, and its photo places are filled with the product's photos.
+     */
+    private function ownDesignPage(Product $honey, ?ProductVariant $variant): void
+    {
+        $report = DesignChecker::check((string) file_get_contents(__DIR__.'/files/own-design-sample.html'));
+        if (! $report->ok()) {
+            return;
+        }
+        $page = LandingPage::query()->create([
+            'title' => 'সুন্দরবনের খাঁটি মধু — নিজের AI দিয়ে ডিজাইন করা পেজ',
+            'slug' => 'sundarban-honey-own-design',
+            'status' => 'active',
+            'settings' => ['button_text' => 'অর্ডার কনফার্ম করুন'],
+        ]);
+        $page->products()->create(['product_id' => $honey->id, 'product_variant_id' => $variant?->id, 'offer_price' => 60000, 'default_quantity' => 1, 'is_preselected' => true, 'position' => 0]);
+
+        $images = $honey->images()->orderBy('position')->pluck('id')->map(fn ($id) => 'p:'.$id)->all();
+        $photos = [];
+        foreach ($report->slots as $slot) {
+            if ($images !== []) {
+                $photos[$slot['name']] = $slot['kind'] === 'photos' ? array_slice($images, 0, 4) : [$images[0]];
+            }
+        }
+        $page->design()->create([
+            'html' => $report->html,
+            'css' => $report->css,
+            'signature' => LandingPageDesign::sign($report->html, $report->css),
+            'slots' => $report->slots,
+            'photos' => $photos,
+            'answers' => ['product_photos' => 4, 'colour_photos' => 0, 'review_photos' => 3, 'has_video' => false],
         ]);
     }
 }

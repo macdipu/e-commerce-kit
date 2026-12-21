@@ -195,11 +195,17 @@ it('ignores tampered quantities for products not on the landing page', function 
     $page = LandingPage::query()->create(['title' => 'Offer', 'slug' => 'offer2', 'status' => 'active']);
     $page->products()->create(['product_id' => $this->oil->id, 'offer_price' => 40000, 'default_quantity' => 1, 'is_preselected' => true]);
 
-    Livewire::test(LandingOrder::class, ['pageId' => $page->id])
+    $form = Livewire::test(LandingOrder::class, ['pageId' => $page->id])
         ->set('quantities.999999', 5)
         ->set('name', 'A B')->set('phone', '01812345678')->set('address', 'House 5')->set('districtId', $this->dhakaId)
         ->call('placeOrder');
 
+    // A product that is not on the page is dropped and the shopper is asked to look again
+    // (the same happens when the owner takes a product off the page while it is open).
+    expect(Order::query()->count())->toBe(0)
+        ->and($form->get('quantities'))->not->toHaveKey(999999);
+
+    $form->call('placeOrder');
     expect(Order::query()->firstOrFail()->items()->count())->toBe(1);
 });
 

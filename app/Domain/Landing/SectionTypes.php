@@ -33,6 +33,11 @@ final class SectionTypes
 
     public const COLOR_PATTERN = '/^#[0-9a-fA-F]{6}$/';
 
+    /** Photo shapes. Photos are cut to the shape (except "natural") so a row of them lines up. */
+    public const SHAPES = ['square' => 'Square', 'portrait' => 'Tall', 'wide' => 'Wide', 'natural' => 'As it is (not cut)'];
+
+    public const SHAPE_CLASSES = ['square' => 'aspect-square object-cover', 'portrait' => 'aspect-[4/5] object-cover', 'wide' => 'aspect-video object-cover', 'natural' => ''];
+
     /** Icons of the trust block. */
     public const TRUST_ICONS = [
         'cash' => 'Cash on delivery',
@@ -91,11 +96,27 @@ final class SectionTypes
                     'heading' => ['type' => 'text', 'label' => 'Heading', 'max' => 200],
                     'display' => ['type' => 'select', 'label' => 'Show photos as', 'options' => ['grid' => 'Grid', 'carousel' => 'Sliding carousel', 'stacked' => 'Full width, one under another', 'single' => 'One big photo']],
                     'columns' => ['type' => 'select', 'label' => 'Photos per row (grid)', 'options' => ['3' => '3', '2' => '2', '4' => '4']],
+                    'shape' => ['type' => 'select', 'label' => 'Photo shape (grid and carousel)', 'options' => self::SHAPES, 'help' => 'Photos are cut to this shape so they line up. “As it is” never cuts.'],
+                    'autoplay' => ['type' => 'select', 'label' => 'Carousel slides by itself', 'options' => ['4' => 'Every 4 seconds', '2' => 'Every 2 seconds', '6' => 'Every 6 seconds', '0' => 'No, only when swiped']],
                     'use_product_photos' => ['type' => 'toggle', 'label' => 'Use the product photos when none are added', 'default' => true],
                     'images' => ['type' => 'list', 'label' => 'Photos', 'max_items' => 20, 'fields' => [
                         'image' => ['type' => 'image', 'label' => 'Photo', 'required' => true],
                         'caption' => ['type' => 'text', 'label' => 'Caption', 'max' => 160],
                     ]],
+                ],
+            ],
+            'image_text' => [
+                'label' => 'Photo with text',
+                'group' => 'media',
+                'description' => 'A photo on one side and a heading with text on the other. Good for explaining one benefit at a time.',
+                'fields' => [
+                    'image' => ['type' => 'image', 'label' => 'Photo', 'help' => 'Leave empty to use the photo of the first product.'],
+                    'heading' => ['type' => 'text', 'label' => 'Heading', 'required' => true, 'max' => 200],
+                    'text' => ['type' => 'textarea', 'label' => 'Text', 'max' => 1500],
+                    'side' => ['type' => 'select', 'label' => 'Photo position', 'options' => ['left' => 'Photo on the left', 'right' => 'Photo on the right']],
+                    'shape' => ['type' => 'select', 'label' => 'Photo shape', 'options' => ['natural' => 'As it is (not cut)', 'square' => 'Square', 'portrait' => 'Tall', 'wide' => 'Wide']],
+                    'show_button' => ['type' => 'toggle', 'label' => 'Show an order button'],
+                    'button_text' => ['type' => 'text', 'label' => 'Button text', 'max' => 60],
                 ],
             ],
             'video' => [
@@ -131,6 +152,22 @@ final class SectionTypes
                     'heading' => ['type' => 'text', 'label' => 'Heading', 'max' => 200],
                     'subheading' => ['type' => 'textarea', 'label' => 'Text', 'max' => 500],
                     'layout' => ['type' => 'select', 'label' => 'Layout', 'options' => ['grid' => 'Cards', 'list' => 'One per row, big photo']],
+                ],
+            ],
+            'swatches' => [
+                'label' => 'Colours and sizes',
+                'group' => 'sell',
+                'description' => 'Shows the colours, sizes or flavours the product comes in, with a photo or a colour dot.',
+                'fields' => [
+                    'heading' => ['type' => 'text', 'label' => 'Heading', 'max' => 200],
+                    'text' => ['type' => 'textarea', 'label' => 'Text', 'max' => 400],
+                    'style' => ['type' => 'select', 'label' => 'Show as', 'options' => ['photos' => 'Photo cards', 'dots' => 'Colour dots with names']],
+                    'items' => ['type' => 'list', 'label' => 'Choices', 'max_items' => 16, 'fields' => [
+                        'name' => ['type' => 'text', 'label' => 'Name (e.g. লাল, XL)', 'required' => true, 'max' => 60],
+                        'color' => ['type' => 'color', 'label' => 'Colour', 'clearable' => true],
+                        'image' => ['type' => 'image', 'label' => 'Photo'],
+                    ]],
+                    'show_button' => ['type' => 'toggle', 'label' => 'Show an order button', 'default' => true],
                 ],
             ],
             'order_form' => [
@@ -203,6 +240,22 @@ final class SectionTypes
                     ]],
                 ],
             ],
+            'testimonials' => [
+                'label' => 'Testimonials',
+                'group' => 'trust',
+                'description' => 'What your customers told you, typed in by you, with their name and photo.',
+                'fields' => [
+                    'heading' => ['type' => 'text', 'label' => 'Heading', 'max' => 200],
+                    'display' => ['type' => 'select', 'label' => 'Show as', 'options' => ['cards' => 'Cards', 'carousel' => 'Sliding carousel']],
+                    'items' => ['type' => 'list', 'label' => 'Testimonials', 'max_items' => 12, 'fields' => [
+                        'name' => ['type' => 'text', 'label' => 'Customer name', 'required' => true, 'max' => 80],
+                        'place' => ['type' => 'text', 'label' => 'Place (e.g. মিরপুর, ঢাকা)', 'max' => 80],
+                        'rating' => ['type' => 'select', 'label' => 'Stars', 'options' => ['5' => '5 stars', '4' => '4 stars', '3' => '3 stars', '0' => 'No stars']],
+                        'text' => ['type' => 'textarea', 'label' => 'What they said', 'required' => true, 'max' => 600],
+                        'photo' => ['type' => 'image', 'label' => 'Customer photo (optional)'],
+                    ]],
+                ],
+            ],
             'trust' => [
                 'label' => 'Trust badges',
                 'group' => 'trust',
@@ -226,6 +279,20 @@ final class SectionTypes
                         'question' => ['type' => 'text', 'label' => 'Question', 'required' => true, 'max' => 200],
                         'answer' => ['type' => 'textarea', 'label' => 'Answer', 'required' => true, 'max' => 1000],
                     ]],
+                ],
+            ],
+            'headline' => [
+                'label' => 'Headline',
+                'group' => 'text',
+                'description' => 'A big line of text with a smaller line above and below. Some words can be highlighted.',
+                'fields' => [
+                    'eyebrow' => ['type' => 'text', 'label' => 'Small line above', 'max' => 120],
+                    'heading' => ['type' => 'text', 'label' => 'Headline', 'required' => true, 'max' => 240],
+                    'highlight' => ['type' => 'text', 'label' => 'Words to highlight', 'max' => 120, 'help' => 'Type words exactly as they are in the headline. They get the button colour.'],
+                    'subheading' => ['type' => 'textarea', 'label' => 'Text below', 'max' => 600],
+                    'size' => ['type' => 'select', 'label' => 'Size', 'options' => ['large' => 'Large', 'normal' => 'Normal', 'huge' => 'Very large']],
+                    'align' => ['type' => 'select', 'label' => 'Alignment', 'options' => ['center' => 'Centre', 'left' => 'Left']],
+                    'underline' => ['type' => 'toggle', 'label' => 'Short line under the headline'],
                 ],
             ],
             'rich_text' => [
@@ -258,7 +325,14 @@ final class SectionTypes
             'bg_angle' => ['type' => 'select', 'label' => 'Direction', 'options' => ['diagonal' => 'Diagonal', 'down' => 'Top to bottom', 'right' => 'Left to right']],
             'bg_image' => ['type' => 'image', 'label' => 'Background photo'],
             'overlay' => ['type' => 'select', 'label' => 'Darken the photo', 'options' => ['50' => 'Medium', '0' => 'No', '30' => 'A little', '70' => 'A lot']],
-            'text' => ['type' => 'select', 'label' => 'Text colour', 'options' => ['auto' => 'Automatic', 'dark' => 'Dark text', 'light' => 'White text']],
+            'text' => ['type' => 'select', 'label' => 'Text colour', 'options' => ['auto' => 'Automatic', 'dark' => 'Dark text', 'light' => 'White text', 'custom' => 'A colour']],
+            'text_color' => ['type' => 'color', 'label' => 'Text colour code', 'default' => '#1c1917'],
+            'heading_color' => ['type' => 'color', 'label' => 'Heading colour', 'clearable' => true, 'help' => 'Empty: same as the text.'],
+            'font' => ['type' => 'select', 'label' => 'Font', 'options' => LandingFonts::options()],
+            'heading_size' => ['type' => 'select', 'label' => 'Heading size', 'options' => ['normal' => 'Normal', 'small' => 'Small', 'large' => 'Large', 'xlarge' => 'Very large']],
+            'text_size' => ['type' => 'select', 'label' => 'Text size', 'options' => ['normal' => 'Normal', 'small' => 'Small', 'large' => 'Large', 'xlarge' => 'Very large']],
+            'align' => ['type' => 'select', 'label' => 'Alignment', 'options' => ['auto' => 'As designed', 'left' => 'Left', 'center' => 'Centre', 'right' => 'Right']],
+            'animate' => ['type' => 'select', 'label' => 'Animation when it comes into view', 'options' => ['none' => 'None', 'fade' => 'Fade in', 'up' => 'Slide up', 'zoom' => 'Zoom in', 'left' => 'Slide from the left', 'right' => 'Slide from the right']],
             'spacing' => ['type' => 'select', 'label' => 'Space around', 'options' => ['normal' => 'Normal', 'small' => 'Small', 'large' => 'Large']],
             'show_on' => ['type' => 'select', 'label' => 'Show on', 'options' => ['all' => 'Phones and computers', 'phone' => 'Phones only', 'computer' => 'Computers only']],
         ];

@@ -6,8 +6,8 @@ use App\Domain\Landing\LandingDesign;
 use App\Domain\Landing\LandingTemplates;
 use App\Domain\Landing\Models\LandingPage;
 use App\Domain\Reviews\Models\Review;
+use App\Livewire\Admin\Landing\Create as LandingCreate;
 use App\Livewire\Admin\Landing\Edit as LandingEdit;
-use App\Livewire\Admin\Landing\Index as LandingIndex;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -96,8 +96,8 @@ it('shows unsaved edits in the live preview, only to staff who manage landing pa
 
 it('creates a working page from every template, with the product filling the photos and price', function () {
     foreach (array_keys(LandingTemplates::all()) as $key) {
-        Livewire::actingAs(staff(Role::Manager))->test(LandingIndex::class)
-            ->call('startCreate')->set('newTitle', 'T '.$key)->set('template', $key)->call('create')->assertHasNoErrors();
+        Livewire::actingAs(staff(Role::Manager))->test(LandingCreate::class)
+            ->set('title', 'T '.$key)->set('template', $key)->call('create')->assertHasNoErrors();
         $page = LandingPage::query()->where('title', 'T '.$key)->sole();
         $page->products()->create(['product_id' => $this->product->id, 'default_quantity' => 1, 'is_preselected' => true]);
 
@@ -155,4 +155,97 @@ it('uploads a landing video in pieces and refuses anything that is not a video',
         ->call('addSection', 'video')->set('sections.0.data.source', 'upload')->set('sections.0.data.video_file', $path)
         ->call('save')->assertHasNoErrors();
     $this->get('/landing/'.$this->page->slug)->assertOk()->assertSee('<video', false);
+});
+
+it('colours the top bar with the shop colour, or the page\'s own, and can hide it (LND-020)', function () {
+    settings()->set('business.primary_color', '#123456');
+    app()->forgetScopedInstances();
+
+    $this->get('/landing/'.$this->page->slug)->assertOk()
+        ->assertSee('data-lp-header', false)
+        ->assertSee('background-color: #123456', false);
+
+    Livewire::actingAs(staff(Role::Manager))->test(LandingEdit::class, ['landingPage' => $this->page])
+        ->set('headerBg', 'red;x')
+        ->call('save')
+        ->assertHasErrors(['headerBg'])
+        ->set('headerBg', '#FFCC00')
+        ->call('save')
+        ->assertHasNoErrors();
+
+    expect($this->page->fresh()->setting('header_bg'))->toBe('#ffcc00');
+    $this->get('/landing/'.$this->page->slug)->assertSee('background-color: #ffcc00', false);
+
+    Livewire::actingAs(staff(Role::Manager))->test(LandingEdit::class, ['landingPage' => $this->page->fresh()])
+        ->assertSet('headerBg', '#ffcc00')
+        ->set('showHeader', false)
+        ->call('save')
+        ->assertHasNoErrors();
+
+    $this->get('/landing/'.$this->page->slug)->assertOk()->assertDontSee('data-lp-header', false);
+});
+
+it('styles a block: font, sizes, colours, alignment and animation, and loads only the fonts used (LND-021)', function () {
+    Livewire::actingAs(staff(Role::Manager))->test(LandingEdit::class, ['landingPage' => $this->page])
+        ->call('addSection', 'headline')
+        ->set('sections.0.data.heading', 'খাঁটি সরিষার তেল <b>আজই</b>')
+        ->set('sections.0.data.highlight', 'সরিষার তেল')
+        ->set('sections.0.data.design.font', 'galada')
+        ->set('sections.0.data.design.heading_size', 'xlarge')
+        ->set('sections.0.data.design.text_size', 'large')
+        ->set('sections.0.data.design.align', 'right')
+        ->set('sections.0.data.design.animate', 'up')
+        ->set('sections.0.data.design.text', 'custom')
+        ->set('sections.0.data.design.text_color', '#AA0000')
+        ->set('sections.0.data.design.heading_color', 'red;}body{display:none')
+        ->call('save')
+        ->assertHasErrors(['sections.0.data.design.heading_color'])
+        ->set('sections.0.data.design.heading_color', '#00aa00')
+        ->call('save')
+        ->assertHasNoErrors();
+
+    $html = $this->get('/landing/'.$this->page->slug)->assertOk()
+        ->assertSee('<span class="text-accent">সরিষার তেল</span>', false)
+        ->assertSee('&lt;b&gt;আজই&lt;/b&gt;', false)
+        ->assertSee("font-family:'Galada'", false)
+        ->assertSee('galada-bengali-400-normal.woff2', false)
+        ->assertDontSee('tiro-bangla', false)
+        ->assertSee('--lp-ink:#aa0000;', false)
+        ->assertSee('--lp-hc:#00aa00;', false)
+        ->assertSee('data-lp-anim="up"', false)
+        ->getContent();
+
+    expect($html)->toContain('lp-h-xlarge')->toContain('lp-t-large')->toContain('lp-al-right')->toContain('lp-ink');
+
+    // A design value that was never offered falls back to the plain look.
+    $look = LandingDesign::wrap(['font' => 'x"; }', 'animate' => 'spin', 'align' => 'justify', 'heading_color' => 'url(x)']);
+    expect($look['animate'])->toBe('')->and($look['style'])->toBe('')->and($look['class'])->toBe('');
+});
+
+it('shows testimonials, colour choices and a photo with text (LND-022)', function () {
+    Storage::fake(config('hellosquare.media_disk'));
+
+    Livewire::actingAs(staff(Role::Manager))->test(LandingEdit::class, ['landingPage' => $this->page])
+        ->call('addSection', 'testimonials')
+        ->set('sections.0.data.items.0.name', 'রহিমা বেগম')
+        ->set('sections.0.data.items.0.place', 'মিরপুর, ঢাকা')
+        ->set('sections.0.data.items.0.text', 'তেলটা একদম খাঁটি।')
+        ->set('sections.0.data.items.0.photo', 'https://example.com/x.png')
+        ->call('addSection', 'swatches')
+        ->set('sections.1.data.items.0.name', 'লাল')
+        ->set('sections.1.data.items.0.color', '#CC0000')
+        ->set('sections.1.data.style', 'dots')
+        ->call('addSection', 'image_text')
+        ->set('sections.2.data.heading', 'ঘানিতে ভাঙা')
+        ->set('sections.2.data.text', 'কোনো ভেজাল নেই')
+        ->call('save')
+        ->assertHasErrors(['sections.0.data.items.0.photo'])
+        ->set('sections.0.data.items.0.photo', '')
+        ->call('save')
+        ->assertHasNoErrors();
+
+    $this->get('/landing/'.$this->page->slug)->assertOk()
+        ->assertSee('রহিমা বেগম')->assertSee('মিরপুর, ঢাকা')->assertSee('তেলটা একদম খাঁটি।')
+        ->assertSee('লাল')->assertSee('background-color: #cc0000', false)
+        ->assertSee('ঘানিতে ভাঙা')->assertSee('কোনো ভেজাল নেই');
 });

@@ -35,6 +35,12 @@ class Payment extends Model
 
     public const TERMINAL = ['paid', 'failed', 'cancelled', 'expired', 'needs_review', 'refunded'];
 
+    /**
+     * Closed as "not paid", yet the gateway may still report the money later (a customer who
+     * paid after an early "failed" answer). A gateway's own confirmation may re-open these.
+     */
+    public const REVIVABLE = ['failed', 'cancelled', 'expired'];
+
     protected $guarded = ['*'];
 
     protected function casts(): array
@@ -58,6 +64,14 @@ class Payment extends Model
     public function refunds(): HasMany
     {
         return $this->hasMany(Refund::class);
+    }
+
+    /** A closed attempt the gateway may still confirm as paid: online gateways only, for two days. */
+    public function mayStillSucceed(): bool
+    {
+        return in_array($this->status, self::REVIVABLE, true)
+            && $this->gateway !== 'manual'
+            && $this->created_at !== null && $this->created_at->gt(now()->subDays(2));
     }
 
     public function isOpen(): bool

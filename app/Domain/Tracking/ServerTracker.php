@@ -62,11 +62,11 @@ class ServerTracker
      * Copy a browser event to the Meta Conversions API (same event id: Meta keeps one).
      * Purchase is not copied here: it has its own saved, retried path (purchase()).
      *
-     * @param  array{value?: float|int|null, items?: list<array<string, mixed>>, order_id?: string, search_term?: string}  $data  same shape as hsTrack()
+     * @param  array{value?: float|int|null, items?: list<array<string, mixed>>, order_id?: string, search_term?: string, category?: string, method?: string}  $data  same shape as hsTrack()
      */
     public function mirror(string $name, array $data, string $eventId): void
     {
-        if ($name === 'Purchase' || ! Tracking::live() || ! Tracking::consentGranted() || Tracking::isBot()) {
+        if ($name === 'Purchase' || ! isset(Tracking::EVENTS[$name]) || ! Tracking::live() || ! Tracking::consentGranted() || Tracking::isBot()) {
             return;
         }
         $this->mirrorTikTok($name, $data, $eventId);
@@ -94,6 +94,7 @@ class ServerTracker
                 'content_ids' => $items !== [] ? array_map(fn ($i) => (string) ($i['id'] ?? ''), $items) : null,
                 'contents' => $items !== [] ? array_map(fn ($i) => array_filter(['id' => (string) ($i['id'] ?? ''), 'quantity' => (int) ($i['quantity'] ?? 1), 'item_price' => $i['price'] ?? null, 'title' => $i['name'] ?? null], fn ($v) => $v !== null), $items) : null,
                 'content_name' => count($items) === 1 ? ($items[0]['name'] ?? null) : null,
+                'content_category' => $data['category'] ?? $data['method'] ?? null,
                 'num_items' => $items !== [] ? array_sum(array_map(fn ($i) => (int) ($i['quantity'] ?? 1), $items)) : null,
                 'search_string' => $data['search_term'] ?? null,
                 'order_id' => $data['order_id'] ?? null,
@@ -109,15 +110,15 @@ class ServerTracker
      */
     private function mirrorTikTok(string $name, array $data, string $eventId): void
     {
-        if (! in_array($name, ['ViewContent', 'AddToCart', 'InitiateCheckout', 'AddPaymentInfo', 'Search'], true)
-            || ! Tracking::serverEnabled('tiktok') || ! settings('tracking.tiktok_events_all', true)) {
+        $tiktokName = Tracking::EVENTS[$name][2] ?? null;
+        if ($tiktokName === null || ! Tracking::serverEnabled('tiktok') || ! settings('tracking.tiktok_events_all', true)) {
             return;
         }
         $items = array_values(array_filter((array) ($data['items'] ?? []), 'is_array'));
         $get = request()->isMethod('GET');
 
         SendTikTokEvent::dispatch([
-            'event' => $name,
+            'event' => $tiktokName,
             'event_time' => now()->timestamp,
             'event_id' => $eventId,
             'user' => GoogleUserData::forTikTok(),
@@ -131,6 +132,7 @@ class ServerTracker
                 'content_type' => $items !== [] ? 'product' : null,
                 'contents' => $items !== [] ? array_map(fn ($i) => array_filter(['content_id' => (string) ($i['id'] ?? ''), 'content_name' => $i['name'] ?? null, 'quantity' => (int) ($i['quantity'] ?? 1), 'price' => $i['price'] ?? null], fn ($v) => $v !== null), $items) : null,
                 'query' => $data['search_term'] ?? null,
+                'description' => $data['category'] ?? $data['method'] ?? null,
             ], fn ($v) => $v !== null && $v !== ''),
         ])->afterResponse();
     }
@@ -260,7 +262,8 @@ class ServerTracker
             'event_source_id' => (string) settings('tracking.tiktok_pixel_id'),
             'data' => [[
                 'event' => (string) settings('tracking.tiktok_purchase_event', 'Purchase'),
-                'event_time' => now()->timestamp,
+                // When the shopper ordered, also for a Purchase that waits for confirmation (kept within a few days).
+                'event_time' => max(($order->placed_at ?? now())->timestamp, now()->subDays(6)->timestamp),
                 'event_id' => $eventId,
                 'user' => array_filter([
                     // E.164 with "+" (TikTok's exact rule is UNVERIFIED — docs/research/tracking.md)

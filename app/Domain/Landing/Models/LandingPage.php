@@ -4,6 +4,7 @@ namespace App\Domain\Landing\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Carbon;
 
 /**
@@ -24,6 +25,7 @@ use Illuminate\Support\Carbon;
  * @property int $views
  * @property Carbon|null $starts_at
  * @property Carbon|null $ends_at
+ * @property-read LandingPageDesign|null $design
  */
 class LandingPage extends Model
 {
@@ -44,6 +46,18 @@ class LandingPage extends Model
     public function products(): HasMany
     {
         return $this->hasMany(LandingPageProduct::class)->orderBy('position')->orderBy('id');
+    }
+
+    /** The owner's own design, when the page is drawn from an HTML file instead of blocks. @return HasOne<LandingPageDesign, $this> */
+    public function design(): HasOne
+    {
+        return $this->hasOne(LandingPageDesign::class);
+    }
+
+    /** Drawn from the owner's own design (a checked file exists) instead of blocks. */
+    public function usesOwnDesign(): bool
+    {
+        return (bool) $this->design?->isReady();
     }
 
     public function isLive(): bool

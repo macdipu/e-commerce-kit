@@ -169,6 +169,10 @@
                         @endif
                         <div class="sep"></div>
                         <div style="display:flex;justify-content:space-between;gap:12px;font-size:18px"><b>Collect from customer</b><b>{{ Money::format($due) }}</b></div>
+                        @if ($order->refundDue() > 0)
+                            <div data-refund-due role="alert" style="display:flex;justify-content:space-between;gap:12px;color:var(--bad)"><b>Give back to customer</b><b>{{ Money::format($order->refundDue()) }}</b></div>
+                            <p class="help" style="color:var(--bad)">{{ in_array($order->status->value, \App\Domain\Orders\Models\Order::NEVER_SENT, true) ? 'This order will not be sent, but it was paid online.' : 'More was paid online than the order costs.' }} Use Refund on the payment below.</p>
+                        @endif
                         <p class="help">Totals are recalculated on the server. Money is stored in poisha.</p>
                         <div style="display:flex;gap:8px;flex-wrap:wrap">@if ($canEdit && auth()->user()->can(\App\Domain\Access\Permission::GiveDiscounts->value))<button type="button" wire:click="startEdit" class="btn btn-ghost btn-sm">{{ $order->discount_amount > 0 ? 'Change discount' : 'Add discount' }}</button>@endif<a href="{{ route('admin.orders.invoices', ['ids' => $order->id]) }}" target="_blank" class="btn btn-ghost btn-sm">Print invoice</a></div>
 

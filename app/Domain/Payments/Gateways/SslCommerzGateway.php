@@ -114,7 +114,17 @@ class SslCommerzGateway implements PaymentGateway
             return Confirmation::unknown('SSLCommerz validation not reachable');
         }
 
-        return $this->fromValidation((array) $response->json());
+        $data = (array) $response->json();
+        if (! $response->successful() || $data === []) {
+            return Confirmation::unknown('SSLCommerz validation answered HTTP '.$response->status());
+        }
+        // The val_id came from the browser: when it does not validate, ask about OUR transaction
+        // instead of closing the payment on a value anybody could have typed.
+        if (! in_array($data['status'] ?? null, ['VALID', 'VALIDATED'], true)) {
+            return $this->query($payment);
+        }
+
+        return $this->fromValidation($data);
     }
 
     public function query(Payment $payment): Confirmation

@@ -7,6 +7,7 @@ use App\Domain\Cart\CartService;
 use App\Domain\Catalog\Models\Product;
 use App\Domain\Support\Money;
 use App\Domain\Support\Phone;
+use App\Domain\Tracking\Tracking;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\On;
 use Livewire\Component;
@@ -44,7 +45,11 @@ class CartDrawer extends Component
 
     public function remove(int $itemId, CartService $cart): void
     {
+        $track = Tracking::removalEvent($cart, $itemId);
         $this->change($cart, $itemId, 0);
+        if ($track) {
+            $this->dispatch('hs-track', ...$track);
+        }
     }
 
     private function change(CartService $cart, int $itemId, int $quantity): void

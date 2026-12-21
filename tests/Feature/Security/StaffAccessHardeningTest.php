@@ -139,3 +139,24 @@ it('lets the manager open the form and deactivate a target with no extra permiss
 
     expect($plain->fresh()->is_active)->toBeFalse();
 });
+
+it('ADM-140 does not let staff change their own e-mail or password from the employee form', function () {
+    $admin = staff(Role::Admin);
+    $oldHash = $admin->password;
+
+    Livewire::actingAs($admin)->test(EmployeeForm::class, ['user' => $admin])
+        ->set('password', 'A-new-password-91')->set('password_confirmation', 'A-new-password-91')
+        ->call('save')->assertHasErrors('password');
+
+    Livewire::actingAs($admin)->test(EmployeeForm::class, ['user' => $admin])
+        ->set('email', 'somebody-else@example.com')
+        ->call('save')->assertHasErrors('email');
+
+    expect($admin->fresh()->password)->toBe($oldHash)
+        ->and($admin->fresh()->email)->toBe($admin->email);
+
+    // Their name can still be corrected there.
+    Livewire::actingAs($admin)->test(EmployeeForm::class, ['user' => $admin])
+        ->set('name', 'New Name')->call('save')->assertHasNoErrors();
+    expect($admin->fresh()->name)->toBe('New Name');
+});

@@ -14,7 +14,7 @@ use Symfony\Component\HttpFoundation\Response;
  */
 class CaptureUtm
 {
-    private const KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'fbclid', 'gclid', 'ttclid'];
+    private const KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'fbclid', 'gclid', 'gbraid', 'wbraid', 'ttclid'];
 
     public function handle(Request $request, Closure $next): Response
     {

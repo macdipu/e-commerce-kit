@@ -2,6 +2,45 @@
 
 Newest entries at the top.
 
+## 2026-12-21 — "New landing page" is a page of its own
+- Marketing → Landing pages → New landing page opens `/landing-pages/new` (`App\Livewire\Admin\Landing\Create`)
+  instead of a popup: 1. page title and the product it sells, 2. choose a design (or copy one of your pages), then
+  the builder opens. The chosen product is put on the order form straight away: one line for a simple product, one
+  line per size or colour for a product with variations. "Copy a page" opens the same page with that choice made.
+- Creating and copying pages moved to `App\Domain\Landing\LandingPages`. Tests: LND-018, LND-019 in
+  tests/Feature/Marketing/LandingPagesAdminTest.php.
+
+## 2026-12-21 — Production check, first round: payments, landing order form, staff accounts, courier booking
+Baseline before the changes: 1153 Pest tests, Pint and PHPStan all pass.
+- **Payments.** A gateway notice that could not be confirmed is checked again when the gateway repeats it. A
+  payment the gateway confirms after an early "failed" answer is counted (online gateways, for two days). An
+  unreachable SSLCommerz check, or a made-up validation id, no longer closes a payment as failed. Money paid twice,
+  or paid for a cancelled / duplicate / fake order, is recorded and shown: "Give back to customer" on the order, a
+  "Money to give back" item in the bell, and the orders list `?queue=refund`; a refund clears it
+  (`Order::refundDue()`, `scopeOwedRefund`). No new online payment once an order is closed or with the courier
+  (`Order::acceptsOnlinePayment()`). Unpaid online orders are cancelled by status and time waited (counted from when
+  the order entered "Payment pending"), no longer by the wording of a history note; orders on hold are left alone.
+- **Landing order form.** Saving a landing page keeps the rows of products that stay, so shoppers who already have
+  the page open can still order. If a chosen product was taken off the page, the form shows the new list and asks
+  the shopper to look again. Draft or taken-down products are not offered. The order note box is shown.
+- **Staff accounts.** The employee form no longer changes your own e-mail or password (Profile does, with the
+  current password). "Forgot password" gives the same answer for known and unknown e-mails and allows five requests
+  per ten minutes per connection (`LimitPasswordResetLinks`, `ResetLinkRequested`).
+- **Courier booking.** If the courier accepts a parcel and updating the order fails, the parcel record is still
+  saved, so it cannot be booked twice.
+- Tests: tests/Feature/Payments/PaymentSafetyTest.php, tests/Feature/Marketing/LandingOrderSafetyTest.php, and new
+  cases in StaffAccessHardeningTest, StaffAccountRecoveryTest and CourierTest. Test names start with a case ID
+  (PAY-, LND-, ADM-, SHIP-).
+
+## 2026-12-20 — Public demo admin is view-only
+- On the public demo (`HELLOSQUARE_PUBLIC_DEMO=true`) the whole admin is now view-only (D-063 updated). Every admin
+  Livewire action is refused on the server unless it is on the view-only allow-list in
+  `PublicDemo::VIEW_ONLY_ACTIONS` (tabs, filters, pages, opening forms, CSV exports, storefront look preview). New
+  buttons are refused until added there. Uploads (`_finishUpload`) and admin form posts (print marks, video uploads)
+  are refused too; the bell's read markers still work. The shop keeps working for visitors.
+- Admin shows a "Demo admin: view only" notice; refused actions show "Sorry, this is the demo admin…". Tests in
+  tests/Feature/Security/PublicDemoTest.php.
+
 ## 2026-12-16 — Public demo
 - `HELLOSQUARE_PUBLIC_DEMO=true` (only with `APP_MODE=demo`): sign-in page shows the admin / admin login with a
   "Fill in" button; the shop shows a demo bar; risky admin actions are refused on the server (D-063,
@@ -944,3 +983,57 @@ repository or its history, shopper-to-admin XSS. Fixed:
 - Fix: staff with "Staff discounts & order prices" (`orders.discount`) can now change each product's price for that order only (the shop price stays). `OrderEditor` checks the permission and the amount on the server, works out totals again and writes the new prices into the order history. Others see the price read-only; a tampered value is refused.
 - The order page button is now "Edit products & price", and the payment card has an "Add discount" / "Change discount" button.
 - Tests: 3 new in `tests/Feature/Orders/OrderEditTest.php`; Orders + Security + Access 226/226.
+
+### 2026-12-21 — Landing page top bar: colour and on/off
+- The strip with the logo and phone number on a landing page was always white. It now takes the shop colour (Settings → Business) by default, and each page can set its own colour or switch the strip off: Landing pages → Edit → Page settings → "Top bar colour" and "Show the top bar".
+- Text on the strip turns white or dark by itself so it stays readable. The colour is checked on the server (`#rrggbb` only) and shows in the live preview.
+- Tests: LND-020 in `tests/Feature/Marketing/LandingBuilderTest.php`; Marketing 40/40.
+
+### 2026-12-21 — Landing builder: text style, animation and four new blocks
+- Every block's Design tab gained: font (six Bangla fonts served by the shop from `public/fonts/landing`, only the ones a page uses are loaded), heading size, text size, a custom text colour, a heading colour, alignment, and an animation when the block scrolls into view (fade, slide, zoom; off for visitors who ask for reduced motion, and blocks stay visible if the script does not run).
+- New blocks: **Headline** (highlighted words, small line above), **Testimonials** (name, place, stars, photo; cards or carousel), **Colours and sizes** (photo cards or colour dots), **Photo with text**.
+- Photos block: photo shape (square / tall / wide / as it is) and carousel speed.
+- All new values go through `SectionTypes` rules and `SectionData::clean`; `LandingDesign::wrap` checks them again before they reach the page.
+- Tests: LND-021, LND-022 in `tests/Feature/Marketing/LandingBuilderTest.php`; Marketing 42/42. Checked in a browser at 390 px and 1366 px: no sideways scroll, fonts load, animated blocks appear.
+
+### 2026-12-22 — Landing order form did not work in a browser (fixed)
+- Found while trying the new design screen in a real browser: on every landing page, pressing + changed the quantity but not the totals, and a typed name never reached the server.
+- Cause: the form's view began with a Blade `@if`, so Livewire adopted only the product list as the component. The fields, the totals and the order button sat outside it. In the code since the pre-order change of 2026-12-06; server-side tests could not see it.
+- Fix: one root element around the whole form. Regression test LND-066. Checked in a browser before and after.
+
+### 2026-12-22 — Landing page from the owner's own AI (D-064)
+- New start choice on "New landing page": **Design it with your own AI**. Screen `Admin\Landing\Design` (`/admin/landing-pages/{id}/design`, permission `landing.manage`), four steps: tell your AI (a few questions about photos, then a short prompt to copy), bring the file (choose the .html file or paste the code), add photos, preview and publish.
+- `App\Domain\Landing\Design`: `DesignPrompt` (the prompt), `DesignChecker` (the trial run: refuses a file with no or several `{{order_form}}`, unknown markers, no order button, too big, not HTML; removes scripts, handlers, forms, inputs, frames, SVG, outside pictures, outside links and outside files in CSS, and tells the owner; writes a message the owner can send back to their AI), `DesignRenderer` (photos into photo places, markers into the shop's real product name, price and phone), `DesignDom`, `DesignReport`. Table `landing_page_designs`.
+- Photos: the AI never places a photo. It leaves named photo places with a shape (square, tall, wide, as it is) and a description; the owner fills each one afterwards with an upload or a product photo. Empty places are hidden from shoppers (staff preview shows them as dashed boxes), and a heading left alone by an empty photo group is hidden too.
+- The design is drawn in a shadow root with `contain: layout paint`; the shop's real order form is shown through the design's slot, so ordering, prices, stock, tracking and checkout rules are the same as on any landing page.
+- The preview reports parts wider than the phone screen. A copied page copies its design.
+- Tests: `tests/Feature/Marketing/LandingOwnDesignTest.php` (LND-100 to LND-106). Full suite 1202/1202, PHPStan 0, Pint clean. Tried end to end in a browser (broken file, good file, photos, preview, publish, shopper on a 390 px phone: no sideways scroll, order link scrolls to the form, quantity changes the total).
+- Not done: a crop tool (photos are cut from the middle), choosing where the cut is centred, more than one video, and a try with real files from ChatGPT / Claude / Gemini (only a hand-written sample file was used).
+- Also: a recommendation test that failed by chance in long runs (a product id containing "500") now ignores ids.
+
+### 2026-12-22 — Own-AI landing design: safety pass (D-064)
+- A set of hostile files was run against the checker. No way to run code was found, but four real gaps were: styles written on an element could still load a file from another site; CSS escapes and `image-set()` got past the address filter; design CSS could make its box cover the whole page; and one crafted file took 13 seconds to check.
+- `DesignCss` (new): one cleaner for style sheets and for `style` attributes. Comments and backslash escapes are removed, every at-rule except `@media`, `@keyframes`, `@supports`, `@container` is switched off, and `url()` survives only for small inline pictures.
+- `DesignChecker`: allow-list of elements and attributes; markers only in text; contact links listed for the owner; limits on size, tags, depth and photo places; `<style>` and `<body>` found by plain search (no slow patterns). Photo notes are plain labels.
+- The order form left the design: `DesignRenderer::parts()` returns the design before and after the order place, each drawn in its own shadow root, with the real form between them. A guard rule in a cascade layer with a per-visit random name pins each piece.
+- The saved design is sealed (`landing_page_designs.signature`, HMAC with the app key). A row changed outside the check is not shown, and the screen asks for the file again. Checks are limited to 20 a minute per staff member. The public demo refuses the screen's actions.
+- Tests LND-107 to LND-110 (layout, 20 attack families and a hostile style sheet, 11 overload files, seal, rate limit, permission). Browser trial with a hostile design at 390 and 1366 px: both pieces stayed static with `contain: layout paint`, no request left the shop's address, no dialog, the order form kept its font and spacing and its first field was on top and usable.
+
+### 2026-12-22 — Ad tracking: every shop event, on Meta, Google and TikTok
+- Read against the platforms' current guides. What was already right: pixel + server event with one id, hashed phone / name / city / country / external ids, IP and browser, `_fbc` made by the server from the ad click and kept with the order, Purchase only for real orders, GA4 purchase inside the shopper's visit, Meta API version (v27.0 answers, checked).
+- Gaps closed: a landing page reported only ViewContent and Purchase (now InitiateCheckout when the form is started and Lead on a valid phone number); the shop had no Lead, AddToWishlist, CompleteRegistration, CustomizeProduct, ViewCategory, ViewCart, RemoveFromCart, AddShippingInfo or OrderPlaced; Contact was browser-only; TikTok got only five event names from the server and the pixel was never told who the shopper is; Google was not told about consent; `gbraid` / `wbraid` were not kept.
+- `Tracking::EVENTS` is the one list of events with their Meta / GA4 / TikTok names; the browser (`hsTrack`) and `ServerTracker::mirror` both read it. Meta names outside its standard set go as custom events.
+- `POST /shop-event` (`TrackEventController`, 40 a minute): events that begin in the browser (heart, call / WhatsApp / Messenger). Only those two names are accepted; product name and price come from the shop's records.
+- `Tracking::once()` sends an event once per visit and subject (Lead per phone number, InitiateCheckout per landing page, AddShippingInfo per cart, CustomizeProduct per product). `Tracking::nextPageEvent()` keeps the browser half of an event for the page after a redirect (sign-up).
+- TikTok Purchase now carries the time the order was placed. Table of all events in INTEGRATIONS.md.
+- Tests: `tests/Feature/Tracking/ShopEventsTest.php` (TRK-070 to TRK-076), with fake ids only.
+- Not tested against real accounts: no pixel, token or test event code has been given yet. Meta offers its own Ads MCP server (hosted by Meta, sign-in with the ad account owner's Facebook login and a Meta app id); it can read dataset quality, so it is the tool for the live check, once the owner connects it.
+- Not built: Google Ads offline conversion upload for orders confirmed later (Data Manager API); select_item on product cards; sign-up through Google sign-in is not reported as CompleteRegistration.
+
+### 2026-12-22 — Browser suite run, request limits, release 1.2.0
+- The Playwright suite was run for the first time in this check: 19 of 40 failed. Causes: the suite expects the Bangla shop but ran in the developer's language (now `APP_LOCALE=bn` in `playwright.config.js`); the order button had no Bangla text; the review test still expected the form for visitors (reviews need sign-in now); the menu test did not allow a menu held at the edge of a phone screen. Two workers, because one small PHP server answers every test.
+- **Real defect found by it:** "Too many attempts" on the thank-you page. Every `throttle:N,M` route shared one counter per visitor address (or per signed-in staff member), so the dashboard beat, wishlist, search suggestions and account pages used up the allowance of the thank-you and payment pages. Each of the 31 limited routes now names its own counter (`throttle:N,M,name`); thank-you and payment allow 60 a minute. Test S-130 fails if a limited route has no counter of its own.
+- Bangla texts added for the order button, pre-order messages, waitlist, Login / Register on checkout, "Sign in to review".
+- Demo data: a second landing page drawn from an own-AI design (`database/seeders/Demo/files/own-design-sample.html`, through the same check as an upload), so the public demo shows the design screen with every step; the demo refuses every action of it except moving between steps.
+- VERSION 1.2.0, CHANGELOG.
+

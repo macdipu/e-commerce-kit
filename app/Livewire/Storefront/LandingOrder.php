@@ -94,7 +94,31 @@ class LandingOrder extends Component
         return once(fn () => LandingPageProduct::query()->where('landing_page_id', $this->pageId)
             ->with(['product' => fn ($q) => $q->with(['primaryImage', 'bundleItems.component', 'bundleItems.componentVariant']), 'variant'])
             ->orderBy('position')->get()
-            ->filter(fn (LandingPageProduct $o) => $o->product !== null)->values());
+            // Only what a shopper can really buy: a product that is still a draft or was taken
+            // down would only end in "no longer available" after the form is filled in.
+            ->filter(fn (LandingPageProduct $o) => $o->product !== null && $o->product->isVisible()
+                && ($o->product_variant_id === null || $o->variant !== null))->values());
+    }
+
+    /**
+     * The owner may change the page while a shopper has it open. Bring the chosen quantities in
+     * line with the products the page sells now. True when something the shopper chose is gone.
+     */
+    private function syncQuantities(): bool
+    {
+        $ids = $this->offers()->pluck('id')->all();
+        $lost = false;
+        foreach ($this->quantities as $id => $quantity) {
+            if (! in_array((int) $id, $ids, true)) {
+                $lost = $lost || (int) $quantity > 0;
+                unset($this->quantities[$id]);
+            }
+        }
+        foreach ($ids as $id) {
+            $this->quantities[$id] ??= 0;
+        }
+
+        return $lost;
     }
 
     public function increment(int $offerId): void
@@ -116,6 +140,17 @@ class LandingOrder extends Component
         $this->thanaId = null;
     }
 
+    /** The shopper began to fill in the form: "InitiateCheckout", once per page and visit. */
+    public function updated(string $property): void
+    {
+        if (! in_array($property, ['name', 'phone', 'address', 'districtId'], true) || ! $this->page()->trackingEnabled()) {
+            return;
+        }
+        if ($track = Tracking::once('InitiateCheckout', 'landing:'.$this->pageId, fn () => Tracking::linesData($this->lines()))) {
+            $this->dispatch('hs-track', ...$track);
+        }
+    }
+
     public function updatedPhone(): void
     {
         $this->updatedPhoneForOtp();
@@ -125,6 +160,9 @@ class LandingOrder extends Component
         }
         RateLimiter::hit('incomplete-checkout:'.request()->ip(), 60);
         app(IncompleteCheckoutRecorder::class)->record($this->phone, $this->lines(), null, ['name' => $this->name], array_filter(session('utm', [])));
+        if ($this->page()->trackingEnabled() && ($track = Tracking::once('Lead', (string) Phone::normalize($this->phone), fn () => Tracking::linesData($this->lines())))) {
+            $this->dispatch('hs-track', ...$track);
+        }
     }
 
     /** @return Collection<int, CartLine> */
@@ -167,6 +205,11 @@ class LandingOrder extends Component
         $this->error = null;
         if ($this->page()->setting('preorder_mode') === Product::PREORDER_WAITLIST) {
             return; // coming soon: only the waitlist
+        }
+        if ($this->syncQuantities()) {
+            $this->error = __('This offer has just been updated. Please check your order and press the button again.');
+
+            return;
         }
         $key = 'checkout:'.request()->ip();
         if (RateLimiter::tooManyAttempts($key, 30)) { // generous: many BD mobile users share one carrier IP (CGNAT)

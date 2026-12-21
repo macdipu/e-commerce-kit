@@ -1,9 +1,38 @@
 # Next Steps
 
+## Production check (started 2026-12-21)
+Goal: the shop is safe to install for a paying shop owner. Done so far: baseline, and the first round of fixes
+(payments, landing order form, staff accounts, courier booking; see DEVELOPMENT_LOG).
+- Next, no accounts needed: generated price / delivery / coupon / stock combinations checked against fixed rules;
+  a random walk through the order life cycle that checks the books after every step; real parallel requests (last
+  unit of stock, last use of a coupon, double submit); every admin action as every role; browser journeys on
+  phone, tablet and desktop.
+- Landing pages, done 2026-12-22: new page as its own screen, top bar colour, fonts / sizes / colours / alignment /
+  animation per block, Headline / Testimonials / Colours and sizes / Photo with text blocks, and a page designed by
+  the owner's own AI (D-064). Still open: try D-064 with real files from ChatGPT, Claude and Gemini and tune the
+  prompt; a crop tool for photo places; package cards and a size / colour choice on the order form, an
+  "inside / outside Dhaka" delivery choice, a thank-you step per page; a cap on the quantity of one offer.
+- Own-AI design, safety pass done 2026-12-22 (see D-064 for the eight rules and the reason for each).
+- Ad tracking, done 2026-12-22: every shop event goes to Meta, GA4 / Google Ads and TikTok from the browser and the
+  server (table in INTEGRATIONS.md). Still open: a live check with the owner's Meta pixel, token and test event
+  code (then Google, then TikTok), reading Event Match Quality in Events Manager after a day of real traffic;
+  connecting Meta's own Ads MCP server for that check; Google Ads offline conversion upload for orders confirmed
+  later.
+- Browser journeys: the Playwright suite runs again (2026-12-22) and found a real defect (shared request limits).
+  It must run before every release. Still to add: an own-AI design journey, a landing order with quantity changes,
+  tablet size, English pass. Shoppers behind one mobile network address share request limits per route: watch
+  the 429 count in the web server log once a shop runs ads.
+- Needs the owner's accounts, one at a time: a real SMS, then Meta test events, a courier test parcel, e-mail,
+  an install on the kind of hosting a shop owner would use.
+- Open questions for the owner: should Pathao's webhook secret be required once a secret is saved (today a call
+  without the header is accepted); should outgoing e-mail and site address settings be Super Admin only; should
+  cash collected for cash-on-delivery orders be recorded; a "possible duplicate" mark for two orders from one
+  number within minutes.
+
 ## Open-core launch (D-061, D-062)
 - Done: WhatsApp and Facebook contact in README.md ("Not technical? We can set it up").
 - Done 2026-12-15: public repo `Jahid15/hellosquare` (fresh history), release v1.1.0 with the install ZIP, secret scanning + push protection, `main` protected. Development continues in a private repo; each public update goes through a secret and wording check first.
-- Public demo (D-063): move it to a HelloSquare domain later (README links + nginx + certificate); watch server memory with the second copy.
+- Public demo (D-063): admin made fully view-only 2026-12-20; deploy it to the demo copy on the VPS when the owner asks. Move it to a HelloSquare domain later (README links + nginx + certificate); watch server memory with the second copy.
 - Done: CLA check on pull requests (`.github/workflows/cla.yml`, signatures on the `cla-signatures` branch).
 - **Owner:** GitHub Actions did not start (account notice about billing); once fixed, CI and the release workflow run on their own.
 - Build an admin "Add-ons" page: upload a licensed add-on ZIP, turn add-ons on/off (today: copy the folder into `storage/app/addons/`).

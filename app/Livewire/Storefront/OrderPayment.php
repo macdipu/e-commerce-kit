@@ -69,7 +69,7 @@ class OrderPayment extends Component
         RateLimiter::hit('pay-start:'.$this->orderId, 60);
 
         $order = $this->order();
-        if ($order->amountDue() <= 0 || in_array($order->status->value, ['cancelled', 'returned', 'delivered'], true)) {
+        if (! $order->acceptsOnlinePayment()) {
             $this->error = __('This order does not need a payment.');
 
             return;

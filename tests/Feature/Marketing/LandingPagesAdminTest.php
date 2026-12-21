@@ -7,6 +7,7 @@ use App\Domain\Customers\Models\Customer;
 use App\Domain\Landing\Models\LandingPage;
 use App\Domain\Orders\Models\Order;
 use App\Domain\Shipping\Models\District;
+use App\Livewire\Admin\Landing\Create as LandingCreate;
 use App\Livewire\Admin\Landing\Edit as LandingEdit;
 use App\Livewire\Admin\Landing\Index as LandingIndex;
 use App\Livewire\Storefront\LandingOrder;
@@ -30,9 +31,8 @@ function landingPageFor(Product $product, array $attrs = []): LandingPage
 }
 
 it('creates a page from a ready-made template', function () {
-    Livewire::actingAs(staff(Role::Manager))->test(LandingIndex::class)
-        ->call('startCreate')
-        ->set('newTitle', 'Flash sale')
+    Livewire::actingAs(staff(Role::Manager))->test(LandingCreate::class)
+        ->set('title', 'Flash sale')
         ->set('template', 'flash')
         ->call('create')
         ->assertHasNoErrors()
@@ -43,12 +43,12 @@ it('creates a page from a ready-made template', function () {
         ->and($page->sections()->pluck('type')->all())->toBe(['notice', 'hero', 'countdown', 'products', 'order_form', 'cta'])
         ->and($page->sections()->where('type', 'countdown')->first()->data['ends_at'])->not->toBe('');
 
-    Livewire::actingAs(staff(Role::Manager))->test(LandingIndex::class)
-        ->set('newTitle', 'Coming soon')->set('template', 'preorder')->call('create')->assertHasNoErrors();
+    Livewire::actingAs(staff(Role::Manager))->test(LandingCreate::class)
+        ->set('title', 'Coming soon')->set('template', 'preorder')->call('create')->assertHasNoErrors();
     expect(LandingPage::query()->where('title', 'Coming soon')->sole()->setting('preorder_mode'))->toBe('waitlist');
 
-    Livewire::actingAs(staff(Role::Manager))->test(LandingIndex::class)
-        ->set('newTitle', 'Bad')->set('template', 'nope')->call('create')->assertHasErrors('template');
+    Livewire::actingAs(staff(Role::Manager))->test(LandingCreate::class)
+        ->set('title', 'Bad')->set('template', 'nope')->call('create')->assertHasErrors('template');
 });
 
 it('starts a new page as a copy of an existing one', function () {
@@ -56,8 +56,8 @@ it('starts a new page as a copy of an existing one', function () {
     $source->sections()->create(['type' => 'hero', 'data' => ['heading' => 'Big Eid offer'], 'position' => 0]);
     $source->forceFill(['views' => 500])->save();
 
-    Livewire::actingAs(staff(Role::Manager))->test(LandingIndex::class)
-        ->set('newTitle', 'Puja offer')->set('template', 'copy')->call('create')->assertHasErrors('copyFrom')
+    Livewire::actingAs(staff(Role::Manager))->test(LandingCreate::class)
+        ->set('title', 'Puja offer')->set('template', 'copy')->call('create')->assertHasErrors('copyFrom')
         ->set('copyFrom', $source->id)->call('create')->assertHasNoErrors();
 
     $copy = LandingPage::query()->where('title', 'Puja offer')->sole();
@@ -180,4 +180,44 @@ it('turns tracking off for one page: no pixels and no purchase event for its ord
 
     Livewire::actingAs(staff(Role::Manager))->test(LandingEdit::class, ['landingPage' => $page])
         ->set('tracking', 'maybe')->call('save')->assertHasErrors('tracking');
+});
+
+it('LND-018 opens "New landing page" as a page of its own, not a popup', function () {
+    $manager = staff(Role::Manager);
+
+    $this->actingAs($manager)->get(route('admin.landing.index'))->assertOk()
+        ->assertSee(route('admin.landing.create'), false)
+        ->assertDontSee('role="dialog"', false);
+    $this->actingAs($manager)->get(route('admin.landing.create'))->assertOk()
+        ->assertSee('New landing page')->assertSee('Choose a design');
+    // "Copy a page" opens the same page with that choice made.
+    $this->actingAs($manager)->get(route('admin.landing.create', ['start' => 'copy']))->assertOk()->assertSee('Page to copy');
+
+    $this->actingAs(staff(Role::Support))->get(route('admin.landing.create'))->assertForbidden();
+});
+
+it('LND-019 connects the chosen product when the page is created, one line per size or colour', function () {
+    $simple = Product::query()->create(['type' => 'simple', 'name' => 'Honey', 'slug' => 'honey-'.Str::lower(Str::random(4)), 'price' => 60000, 'status' => 'active', 'published_at' => now()->subDay()]);
+    $shirt = Product::query()->create(['type' => 'variable', 'name' => 'Panjabi', 'slug' => 'panjabi-'.Str::lower(Str::random(4)), 'price' => 150000, 'status' => 'active', 'published_at' => now()->subDay()]);
+    $red = $shirt->variants()->create(['title' => 'Red', 'price' => 150000]);
+    $blue = $shirt->variants()->create(['title' => 'Blue', 'price' => 150000]);
+
+    Livewire::actingAs(staff(Role::Manager))->test(LandingCreate::class)
+        ->set('title', 'Honey offer')->set('productId', $simple->id)->call('create')->assertHasNoErrors()->assertRedirect();
+    $rows = LandingPage::query()->where('title', 'Honey offer')->sole()->products;
+    expect($rows)->toHaveCount(1)
+        ->and($rows[0]->product_id)->toBe($simple->id)
+        ->and($rows[0]->is_preselected)->toBeTrue();
+
+    Livewire::actingAs(staff(Role::Manager))->test(LandingCreate::class)
+        ->set('title', 'Panjabi offer')->set('productId', $shirt->id)->call('create')->assertHasNoErrors();
+    $rows = LandingPage::query()->where('title', 'Panjabi offer')->sole()->products;
+    expect($rows->pluck('product_variant_id')->all())->toBe([$red->id, $blue->id])
+        ->and($rows->pluck('is_preselected')->all())->toBe([true, false]);
+
+    // A product that does not exist is refused; no product at all is fine.
+    Livewire::actingAs(staff(Role::Manager))->test(LandingCreate::class)
+        ->set('title', 'Nothing yet')->set('productId', 999999)->call('create')->assertHasErrors('productId')
+        ->set('productId', null)->call('create')->assertHasNoErrors();
+    expect(LandingPage::query()->where('title', 'Nothing yet')->sole()->products)->toHaveCount(0);
 });

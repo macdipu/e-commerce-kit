@@ -99,6 +99,13 @@ class ProductPurchase extends Component
         $this->selected[$optionId] = $value;
         $this->message = null;
         $this->added = false;
+        if ($track = Tracking::once('CustomizeProduct', 'product:'.$this->productId, function () {
+            $product = $this->product();
+
+            return ['items' => [Tracking::item(Tracking::itemIdFor($product), $product->name, $product->price)]];
+        })) {
+            $this->dispatch('hs-track', ...$track);
+        }
     }
 
     public function increment(): void

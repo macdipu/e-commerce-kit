@@ -502,9 +502,15 @@ class Index extends Component
         'book' => 'Orders to book with a courier',
         'failed' => 'Failed deliveries',
         'risky' => 'Risky orders (ask for an advance)',
+        'refund' => 'Orders with money to give back',
     ];
 
-    /** Same groups as the dashboard counts (DashboardStats), so the numbers match. */
+    /**
+     * Same groups as the dashboard counts (DashboardStats), so the numbers match.
+     *
+     * @param  Builder<Order>  $q
+     * @return Builder<Order>
+     */
     private function applyQueue(Builder $q): Builder
     {
         return match ($this->queue) {
@@ -513,6 +519,7 @@ class Index extends Component
             'book' => $q->whereIn('status', DashboardStats::BOOK),
             'failed' => $q->where('status', 'failed_delivery'),
             'risky' => $q->whereIn('status', [...DashboardStats::CONFIRM, ...DashboardStats::HOLD])->where('risk_score', '>=', DashboardStats::riskyFrom()),
+            'refund' => $q->owedRefund(),
             default => $q,
         };
     }

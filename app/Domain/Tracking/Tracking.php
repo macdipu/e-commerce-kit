@@ -3,6 +3,8 @@
 namespace App\Domain\Tracking;
 
 use App\Domain\Agents\AgentDetector;
+use App\Domain\Cart\CartLine;
+use App\Domain\Cart\CartService;
 use App\Domain\Catalog\Models\Product;
 use App\Domain\Catalog\Models\ProductVariant;
 use App\Domain\Catalog\SkuGenerator;
@@ -25,6 +27,36 @@ use Illuminate\Support\Carbon;
 final class Tracking
 {
     public const PLATFORMS = ['meta', 'ga4', 'gtm', 'gads', 'tiktok', 'clarity'];
+
+    /**
+     * Every shop event, with its name on each platform: [Meta, GA4 / GTM, TikTok]; null = not sent there.
+     * A Meta name that is not one of Meta's standard events (META_STANDARD) is sent as a custom event.
+     * The browser (hsTrack) and the server (ServerTracker) both read this one list.
+     *
+     * @var array<string, array{0: string|null, 1: string|null, 2: string|null}>
+     */
+    public const EVENTS = [
+        'PageView' => ['PageView', null, null],               // GA4 and TikTok count page views themselves
+        'ViewCategory' => ['ViewCategory', 'view_item_list', null],
+        'Search' => ['Search', 'search', 'Search'],
+        'ViewContent' => ['ViewContent', 'view_item', 'ViewContent'],
+        'CustomizeProduct' => ['CustomizeProduct', null, 'CustomizeProduct'],
+        'AddToWishlist' => ['AddToWishlist', 'add_to_wishlist', 'AddToWishlist'],
+        'AddToCart' => ['AddToCart', 'add_to_cart', 'AddToCart'],
+        'RemoveFromCart' => ['RemoveFromCart', 'remove_from_cart', null],
+        'ViewCart' => ['ViewCart', 'view_cart', null],
+        'InitiateCheckout' => ['InitiateCheckout', 'begin_checkout', 'InitiateCheckout'],
+        'Lead' => ['Lead', 'generate_lead', 'SubmitForm'],           // a valid phone number was typed
+        'AddShippingInfo' => ['AddShippingInfo', 'add_shipping_info', null],
+        'AddPaymentInfo' => ['AddPaymentInfo', 'add_payment_info', 'AddPaymentInfo'],
+        'OrderPlaced' => ['OrderPlaced', 'order_placed', null],      // placed, but not yet counted as a Purchase
+        'Purchase' => ['Purchase', 'purchase', 'Purchase'],
+        'CompleteRegistration' => ['CompleteRegistration', 'sign_up', 'CompleteRegistration'],
+        'Contact' => ['Contact', 'contact', 'Contact'],
+    ];
+
+    public const META_STANDARD = ['PageView', 'Search', 'ViewContent', 'CustomizeProduct', 'AddToWishlist', 'AddToCart', 'InitiateCheckout',
+        'Lead', 'AddPaymentInfo', 'Purchase', 'CompleteRegistration', 'Contact'];
 
     public static function live(): bool
     {
@@ -118,14 +150,108 @@ final class Tracking
      * @param  array<string, mixed>  $data
      * @return array{name: string, eventId: string, data: array<string, mixed>}
      */
-    public static function shopEvent(string $name, array $data): array
+    public static function shopEvent(string $name, array $data, ?string $eventId = null): array
     {
-        $eventId = self::newEventId(match ($name) {
+        $eventId ??= self::newEventId(match ($name) {
             'AddToCart' => 'atc', default => strtolower($name)
         });
         app(ServerTracker::class)->mirror($name, $data, $eventId);
 
         return ['name' => $name, 'eventId' => $eventId, 'data' => $data];
+    }
+
+    /** Are pixels on for this visitor right now (live shop, consent given, at least one platform)? */
+    public static function active(): bool
+    {
+        return self::live() && self::consentGranted() && self::anyBrowserPlatform();
+    }
+
+    /**
+     * One cart line as an event item.
+     *
+     * @return array<string, mixed>
+     */
+    public static function lineItem(CartLine $line): array
+    {
+        return self::item(self::itemIdFor($line->product, $line->variant), $line->name(), $line->unitPrice, $line->quantity, $line->variantTitle());
+    }
+
+    /**
+     * Value and items of some cart lines, the shape every event takes.
+     *
+     * @param  iterable<CartLine>  $lines
+     * @return array{value: float, items: list<array<string, mixed>>}
+     */
+    public static function linesData(iterable $lines): array
+    {
+        $items = [];
+        $total = 0;
+        foreach ($lines as $line) {
+            $items[] = self::lineItem($line);
+            $total += $line->total();
+        }
+
+        return ['value' => round($total / 100, 2), 'items' => $items];
+    }
+
+    /**
+     * A shop event whose browser half fires on the next page (after a redirect: sign-up).
+     * The server half is sent now, with the same id.
+     *
+     * @param  array<string, mixed>  $data
+     */
+    public static function nextPageEvent(string $name, array $data = []): void
+    {
+        if (! self::active()) {
+            return;
+        }
+        session()->push('hs_track_next', self::shopEvent($name, $data));
+    }
+
+    /**
+     * Has this event already been sent in this visit for this subject? Marks it as sent.
+     * Keeps "once" events (Lead per phone number, InitiateCheckout per landing page) from repeating.
+     */
+    public static function firstTime(string $name, string $subject): bool
+    {
+        $key = 'hs_once.'.$name.'.'.substr(hash('sha256', $subject), 0, 16);
+        if (session()->has($key)) {
+            return false;
+        }
+        session()->put($key, true);
+
+        return true;
+    }
+
+    /**
+     * An event that is sent once per visit for a subject (see firstTime()), or null when it is not
+     * due. The data is only worked out when the event is really sent.
+     *
+     * @param  callable(): array<string, mixed>  $data
+     * @return array{name: string, eventId: string, data: array<string, mixed>}|null
+     */
+    public static function once(string $name, string $subject, callable $data): ?array
+    {
+        if (! self::active() || self::isBot() || ! self::firstTime($name, $subject)) {
+            return null;
+        }
+
+        return self::shopEvent($name, $data());
+    }
+
+    /**
+     * "RemoveFromCart" for one cart line, made before the line is removed (null when pixels are off).
+     *
+     * @return array{name: string, eventId: string, data: array<string, mixed>}|null
+     */
+    public static function removalEvent(CartService $cart, int $itemId): ?array
+    {
+        if (! self::active() || self::isBot()) {
+            return null;
+        }
+        $line = $cart->lines()->first(fn (CartLine $l) => $l->itemId === $itemId);
+
+        return $line ? self::shopEvent('RemoveFromCart', self::linesData([$line])) : null;
     }
 
     /** New random id for browser-only events (ViewContent, AddToCart…). */

@@ -7,6 +7,7 @@ use App\Domain\Customers\Models\Customer;
 use App\Domain\Fraud\OtpException;
 use App\Domain\Fraud\OtpService;
 use App\Domain\Support\Phone;
+use App\Domain\Tracking\Tracking;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
@@ -91,6 +92,7 @@ class Register extends Component
         $customer->save();
 
         $accounts->signIn($customer);
+        Tracking::nextPageEvent('CompleteRegistration', ['method' => 'phone']);
         $this->redirectRoute('account');
     }
 

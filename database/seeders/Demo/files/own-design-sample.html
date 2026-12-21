@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>অফার</title>
+<style>
+  :root { --cream: #fff8e7; --ink: #2b1d0e; }
+  body { margin: 0; background: var(--cream); color: var(--ink); font-family: 'Anek Bangla', sans-serif; }
+  section { padding: 36px 18px; max-width: 720px; margin: 0 auto; }
+  .hero { text-align: center; background: linear-gradient(160deg, var(--brand), #14532d); color: #fff; max-width: none; }
+  .hero h1 { font-family: 'Galada', cursive; font-size: 40px; line-height: 1.2; margin: 0 0 8px; }
+  .badge { display: inline-block; background: #fde047; color: #422006; font-weight: 700; padding: 4px 14px; border-radius: 999px; font-size: 14px; animation: pulse 1.6s infinite; }
+  @keyframes pulse { 50% { transform: scale(1.06); } }
+  .price { font-size: 34px; font-weight: 700; margin: 14px 0; }
+  .price s { font-size: 20px; opacity: .7; font-weight: 400; margin-left: 8px; }
+  .hero img { width: min(320px, 80%); margin: 18px auto; border-radius: 24px; box-shadow: 0 18px 40px rgba(0,0,0,.35); }
+  .btn { display: inline-block; background: var(--accent); color: #fff; text-decoration: none; font-weight: 700; font-size: 20px; padding: 14px 34px; border-radius: 14px; box-shadow: 0 8px 20px rgba(0,0,0,.2); }
+  h2 { font-size: 28px; text-align: center; margin: 0 0 18px; }
+  .points { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+  .points li { background: #fff; border-radius: 14px; padding: 14px 16px; box-shadow: 0 2px 8px rgba(0,0,0,.06); font-size: 18px; }
+  .split { display: grid; gap: 18px; align-items: center; }
+  @media (min-width: 640px) { .split { grid-template-columns: 1fr 1fr; } }
+  .split img { width: 100%; border-radius: 18px; }
+  .cta { text-align: center; }
+  .call { display: block; margin-top: 14px; color: inherit; font-weight: 600; }
+</style>
+</head>
+<body>
+  <section class="hero">
+    <span class="badge">🔥 সীমিত সময়ের অফার</span>
+    <h1>{{product_name}}</h1>
+    <p>সরাসরি বাগান থেকে, কোনো ভেজাল ছাড়া</p>
+    <img data-photo="hero" data-shape="square" alt="পণ্যের সবচেয়ে সুন্দর ছবি">
+    <p class="price">{{price}} <s>{{old_price}}</s></p>
+    <a class="btn" href="#order">এখনই অর্ডার করুন</a>
+  </section>
+
+  <section data-animate="up">
+    <h2>কেন আমাদের পণ্য নেবেন?</h2>
+    <ul class="points">
+      <li>✅ ১০০% খাঁটি, ল্যাব টেস্ট করা</li>
+      <li>🚚 সারা দেশে হোম ডেলিভারি</li>
+      <li>💵 পণ্য হাতে পেয়ে টাকা দিন</li>
+    </ul>
+  </section>
+
+  <section class="split" data-animate="left">
+    <img data-photo="closeup" data-shape="portrait" alt="পণ্যের কাছ থেকে তোলা ছবি">
+    <div>
+      <h2>প্রতিটি দানা বাছাই করা</h2>
+      <p>আমরা নিজেরা বাছাই করে প্যাকেট করি, তাই প্রতিবার একই মান পাবেন।</p>
+    </div>
+  </section>
+
+  <section data-animate="fade">
+    <h2>পণ্যের আরও ছবি</h2>
+    <div data-photos="gallery" data-show="slider" data-shape="square" data-note="পণ্যের বিভিন্ন দিকের ছবি"></div>
+  </section>
+
+  <section data-animate="up">
+    <h2>ক্রেতারা যা বলছেন</h2>
+    <div data-photos="reviews" data-show="grid" data-shape="natural" data-note="ক্রেতার রিভিউর স্ক্রিনশট"></div>
+  </section>
+
+  <section class="cta" data-animate="zoom">
+    <h2>আজই অর্ডার করুন</h2>
+    <a class="btn" href="#order">অর্ডার করুন — {{price}}</a>
+    <a class="call" href="tel:{{phone}}">📞 কল করুন: {{phone}}</a>
+  </section>
+
+  {{order_form}}
+</body>
+</html>

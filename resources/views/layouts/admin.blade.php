@@ -233,6 +233,10 @@
             @if (! str_contains($slotHtml, 'data-page-head') && ! request()->routeIs('admin.dashboard') && isset($title))
                 <div style="display:flex;flex-direction:column;gap:4px"><h1 class="h1">{{ $title }}</h1></div>
             @endif
+            @if (\App\Domain\Settings\PublicDemo::enabled())
+                <div class="banner-note warn" role="note" data-demo-admin-note><x-admin.lucide name="eye" /> <span><strong>Demo admin: view only.</strong> You can open every page and look around, but saving, deleting and other changes are turned off.</span></div>
+                @error('demo')<div class="banner-note bad" role="alert"><x-admin.lucide name="alert" /> <span>{{ $message }}</span></div>@enderror
+            @endif
             @if (session('status'))
                 <div class="banner-note good" role="status"><x-admin.lucide name="check-circle" style="color:var(--good-ink)" /> <span>{{ session('status') }}</span></div>
             @endif

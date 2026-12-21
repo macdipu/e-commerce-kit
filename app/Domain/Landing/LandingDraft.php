@@ -112,12 +112,12 @@ final class LandingDraft
     /** Page look settings, checked (colours must be #rrggbb). @return array<string, mixed> */
     public static function settings(array $settings): array
     {
-        foreach (['button_color', 'page_bg'] as $key) {
+        foreach (['button_color', 'page_bg', 'header_bg'] as $key) {
             if (isset($settings[$key]) && ! preg_match(SectionTypes::COLOR_PATTERN, (string) $settings[$key])) {
                 unset($settings[$key]);
             }
         }
 
-        return array_intersect_key($settings, array_flip(['button_text', 'button_color', 'page_bg', 'free_delivery', 'preorder_mode', 'tracking']));
+        return array_intersect_key($settings, array_flip(['button_text', 'button_color', 'page_bg', 'header_bg', 'show_header', 'free_delivery', 'preorder_mode', 'tracking']));
     }
 }

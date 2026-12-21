@@ -3,6 +3,12 @@
     $sorts = ['popular' => __('Default Sorting'), 'newest' => __('Newest'), 'price_asc' => __('Price: low to high'), 'price_desc' => __('Price: high to low')];
 @endphp
 <x-layouts.store :title="$title" :description="$category?->seo_description ?: $category?->description" :canonical="$category ? route('categories.show', $category) : route('shop')">
+    @if ($products->count() > 0 && (int) request('page', 1) === 1)
+        <x-tracking.event name="ViewCategory" :data="[
+            'category' => $title,
+            'items' => collect($products->items())->take(10)->map(fn ($p) => \App\Domain\Tracking\Tracking::item(\App\Domain\Tracking\Tracking::itemIdFor($p), $p->name, $p->price))->values()->all(),
+        ]" />
+    @endif
     <x-slot:head>
         @if ($category)
             <script type="application/ld+json">{!! json_encode([

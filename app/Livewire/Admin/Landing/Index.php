@@ -4,15 +4,12 @@ namespace App\Livewire\Admin\Landing;
 
 use App\Domain\Access\AuditLogger;
 use App\Domain\Access\Permission as P;
-use App\Domain\Landing\LandingTemplates;
+use App\Domain\Landing\LandingPages;
 use App\Domain\Landing\Models\LandingPage;
 use App\Domain\Orders\Models\Order;
-use App\Domain\Support\Slugger;
 use App\Support\Export\CsvDownload;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\Rule;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
@@ -30,73 +27,16 @@ class Index extends Component
 {
     use WithPagination;
 
-    public bool $creating = false;
-
-    public string $newTitle = '';
-
-    /** A key of LandingTemplates, or "copy" to start from one of your pages. */
-    public string $template = LandingTemplates::DEFAULT;
-
-    public ?int $copyFrom = null;
-
     public function mount(): void
     {
         $this->authorize(P::ManageLandingPages->value);
-    }
-
-    public function startCreate(?string $template = null): void
-    {
-        $this->authorize(P::ManageLandingPages->value);
-        $this->reset('newTitle', 'copyFrom');
-        $this->template = $template !== null && ($template === 'copy' || LandingTemplates::exists($template)) ? $template : LandingTemplates::DEFAULT;
-        $this->resetValidation();
-        $this->creating = true;
-    }
-
-    public function cancelCreate(): void
-    {
-        $this->reset('creating', 'newTitle', 'copyFrom');
-        $this->template = LandingTemplates::DEFAULT;
-        $this->resetValidation();
-    }
-
-    public function create(AuditLogger $audit): void
-    {
-        $this->authorize(P::ManageLandingPages->value);
-        $this->validate([
-            'newTitle' => ['required', 'string', 'max:200'],
-            'template' => ['required', Rule::in([...array_keys(LandingTemplates::all()), 'copy'])],
-            'copyFrom' => [$this->template === 'copy' ? 'required' : 'nullable', 'integer', Rule::exists('landing_pages', 'id')],
-        ], ['copyFrom.required' => 'Choose the page to copy.'], ['newTitle' => 'page title']);
-
-        if ($this->template === 'copy') {
-            $page = $this->copyPage((int) $this->copyFrom, trim($this->newTitle));
-            $audit->log('landing.duplicated', $page, [], ['from' => $this->copyFrom]);
-        } else {
-            $page = DB::transaction(function () {
-                $page = LandingPage::query()->create([
-                    'title' => trim($this->newTitle),
-                    'slug' => Slugger::unique(LandingPage::class, $this->newTitle),
-                    'status' => 'draft',
-                    'settings' => array_merge(['free_delivery' => false, 'button_text' => 'অর্ডার করুন'], LandingTemplates::settings($this->template)),
-                ]);
-                foreach (LandingTemplates::sections($this->template) as $i => $section) {
-                    $page->sections()->create(['type' => $section['type'], 'data' => $section['data'], 'position' => $i]);
-                }
-
-                return $page;
-            });
-            $audit->log('landing.created', $page, [], ['title' => $page->title, 'template' => $this->template]);
-        }
-
-        $this->redirectRoute('admin.landing.edit', ['landingPage' => $page->id], navigate: true);
     }
 
     public function duplicate(int $id, AuditLogger $audit): void
     {
         $this->authorize(P::ManageLandingPages->value);
         $source = LandingPage::query()->findOrFail($id);
-        $copy = $this->copyPage($source->id, $source->title.' (copy)');
+        $copy = app(LandingPages::class)->copy($source, $source->title.' (copy)');
 
         $audit->log('landing.duplicated', $copy, [], ['from' => $source->id]);
         $this->dispatch('hs-toast', message: 'Page copied as a draft.');
@@ -135,28 +75,6 @@ class Index extends Component
         return $visits > 0 ? rtrim(rtrim(number_format($orders * 100 / $visits, 1, '.', ''), '0'), '.') : '0';
     }
 
-    private function copyPage(int $sourceId, string $title): LandingPage
-    {
-        $source = LandingPage::query()->with(['sections', 'products'])->findOrFail($sourceId);
-
-        return DB::transaction(function () use ($source, $title) {
-            $copy = $source->replicate(['views']);
-            $copy->title = $title;
-            $copy->slug = Slugger::unique(LandingPage::class, $source->slug.'-copy');
-            $copy->status = 'draft';
-            $copy->views = 0;
-            $copy->save();
-            foreach ($source->sections as $s) {
-                $copy->sections()->create($s->only(['type', 'data', 'position', 'is_visible']));
-            }
-            foreach ($source->products as $p) {
-                $copy->products()->create($p->only(['product_id', 'product_variant_id', 'label', 'offer_price', 'default_quantity', 'is_preselected', 'position']));
-            }
-
-            return $copy;
-        });
-    }
-
     /** @param Collection<int, int> $ids */
     private function orderStats(Collection $ids): Collection
     {
@@ -170,14 +88,14 @@ class Index extends Component
             ->with([
                 'sections' => fn ($q) => $q->where('type', 'hero'),
                 'products' => fn ($q) => $q->with('product:id,name', 'product.primaryImage'),
+                // Only whether a design exists; the file itself is not needed for the list.
+                'design' => fn ($q) => $q->select('id', 'landing_page_id', 'signature'),
             ])
             ->withCount('products')->latest('id')->paginate(12);
 
         return view('livewire.admin.landing.index', [
             'pages' => $pages,
             'orders' => $this->orderStats($pages->getCollection()->pluck('id')),
-            'templates' => LandingTemplates::all(),
-            'allPages' => $this->creating ? LandingPage::query()->orderBy('title')->get(['id', 'title']) : collect(),
         ]);
     }
 }

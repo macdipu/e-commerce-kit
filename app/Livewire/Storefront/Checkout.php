@@ -100,6 +100,11 @@ class Checkout extends Component
     {
         $this->thanaId = null;
         $this->recordIncomplete();
+        // The shopper chose where to deliver: once per cart.
+        $cart = app(CartService::class);
+        if ($this->districtId && ($track = Tracking::once('AddShippingInfo', (string) $cart->token(), fn () => Tracking::linesData($cart->lines()->filter(fn (CartLine $l) => $l->purchasable))))) {
+            $this->dispatch('hs-track', ...$track);
+        }
     }
 
     /** Keep the incomplete checkout up to date as the rest of the form is filled in (only once the phone is valid). */
@@ -153,6 +158,10 @@ class Checkout extends Component
             ['name' => $this->name, 'address' => $this->address, 'district_id' => $this->districtId, 'thana_id' => $this->thanaId],
             array_filter(session('utm', [])),
         );
+        // A real phone number is the first sign of a buyer: "Lead", once per number (never a Purchase).
+        if ($track = Tracking::once('Lead', (string) Phone::normalize($this->phone), fn () => Tracking::linesData($cart->lines()->filter(fn (CartLine $l) => $l->purchasable)))) {
+            $this->dispatch('hs-track', ...$track);
+        }
     }
 
     protected function rules(): array
@@ -242,8 +251,12 @@ class Checkout extends Component
 
     public function removeLine(int $itemId, CartService $cart): void
     {
+        $track = Tracking::removalEvent($cart, $itemId);
         $cart->remove($itemId);
         $this->dispatch('cart-updated', count: $cart->count(), subtotal: Money::format($cart->subtotal()));
+        if ($track) {
+            $this->dispatch('hs-track', ...$track);
+        }
     }
 
     public function placeOrder(PlaceOrder $placeOrder, CartService $cart): void

@@ -4,7 +4,9 @@ use App\Domain\Access\Role;
 use App\Livewire\Admin\Employees\Form;
 use App\Livewire\Admin\Profile;
 use App\Models\User;
+use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Password;
 use Livewire\Livewire;
 
@@ -160,4 +162,34 @@ it('asks for the password on the Fortify profile route too', function () {
 
     $this->actingAs($me)->put(route('user-profile-information.update'), ['name' => 'Me', 'email' => 'other@example.com', 'current_password' => 'password']);
     expect($me->fresh()->email)->toBe('other@example.com');
+});
+
+// ---- Forgot password: no hints, no flooding -----------------------------------------------
+
+it('ADM-125 answers a reset-link request the same way for a known and an unknown email', function () {
+    Notification::fake();
+    $user = staff(Role::Admin, ['email' => 'real@example.com']);
+
+    $known = $this->from(route('password.request'))->post(route('password.email'), ['email' => 'real@example.com']);
+    $unknown = $this->from(route('password.request'))->post(route('password.email'), ['email' => 'nobody@example.com']);
+
+    $known->assertSessionHasNoErrors()->assertSessionHas('status');
+    $unknown->assertSessionHasNoErrors()->assertSessionHas('status');
+    expect(session('status'))->toBe(__(Password::RESET_LINK_SENT));
+    Notification::assertSentTo($user, ResetPassword::class);
+    Notification::assertCount(1);
+});
+
+it('ADM-126 limits how many reset links one connection can ask for', function () {
+    Notification::fake();
+    foreach (range(1, 5) as $i) {
+        staff(Role::Sales, ['email' => "staff{$i}@example.com"]);
+        $this->post(route('password.email'), ['email' => "staff{$i}@example.com"]);
+    }
+    staff(Role::Sales, ['email' => 'staff6@example.com']);
+
+    // The sixth request in a short time looks the same to the visitor, but sends nothing.
+    $this->post(route('password.email'), ['email' => 'staff6@example.com'])->assertSessionHas('status');
+
+    Notification::assertCount(5);
 });

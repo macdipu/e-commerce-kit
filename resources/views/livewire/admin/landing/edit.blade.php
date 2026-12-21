@@ -34,6 +34,9 @@
     <div data-page-head style="display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:flex-end"><div style="display:flex;flex-direction:column;gap:4px;min-width:0"><h1 class="h1" style="overflow-wrap:anywhere">Edit landing page: {{ $title ?: 'Untitled page' }}</h1></div><div style="display:flex;gap:12px;flex-wrap:wrap"><a href="{{ route('admin.landing.index') }}" wire:navigate class="btn btn-ghost">Cancel</a><a href="{{ $previewUrl }}" target="_blank" rel="noopener" class="btn btn-outline"><svg class="i" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">{!! $eye !!}</svg> Preview</a>@if ($status === 'active')<button type="submit" form="lp-form" class="btn btn-primary" wire:loading.attr="disabled" wire:target="save,publish,upload">Save changes</button>@else<button type="submit" form="lp-form" class="btn btn-ghost" wire:loading.attr="disabled" wire:target="save,publish,upload">Save draft</button><button type="button" wire:click="publish" class="btn btn-primary" wire:loading.attr="disabled" wire:target="save,publish,upload">Save and publish</button>@endif</div></div>
     <nav class="crumb" aria-label="Breadcrumb"><a href="{{ route('admin.landing.index') }}" wire:navigate>Landing pages</a><svg class="i i-sm" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg><b>{{ $page->title }}</b></nav>
 
+    @if ($page->usesOwnDesign())
+        <div class="banner-note" role="note" data-own-design style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px"><span><b>This page uses your own design.</b> Visitors see that design, not the blocks here. Products, offer prices and page settings on this screen still apply.</span><a href="{{ route('admin.landing.design', $page->id) }}" wire:navigate class="btn btn-outline btn-sm">Open the design</a></div>
+    @endif
     @error('upload')<div class="banner-note bad" role="alert">{{ $message }}</div>@enderror
     @if ($errors->any())<div class="banner-note bad" role="alert">Please fix the highlighted fields. Blocks with a problem are marked in red.</div>@endif
     @if ($products === [])
@@ -159,7 +162,8 @@
                                     @include('livewire.admin.landing.partials.field', ['field' => $design['bg_image'], 'path' => "$base.bg_image", 'value' => $d['bg_image'] ?? ''])
                                     @include('livewire.admin.landing.partials.field', ['field' => $design['overlay'], 'path' => "$base.overlay", 'value' => $d['overlay'] ?? ''])
                                 @endif
-                                @foreach (['text', 'spacing', 'show_on'] as $name)
+                                @foreach (['text', 'text_color', 'heading_color', 'font', 'heading_size', 'text_size', 'align', 'animate', 'spacing', 'show_on'] as $name)
+                                    @continue($name === 'text_color' && ($d['text'] ?? 'auto') !== 'custom')
                                     @include('livewire.admin.landing.partials.field', ['field' => $design[$name], 'path' => "$base.$name", 'value' => $d[$name] ?? ''])
                                 @endforeach
                             </div>
@@ -259,9 +263,15 @@
                         </label>
                         @include('livewire.admin.landing.partials.field', ['field' => ['type' => 'color', 'label' => 'Button colour'], 'path' => 'buttonColor', 'value' => $buttonColor])
                         @include('livewire.admin.landing.partials.field', ['field' => ['type' => 'color', 'label' => 'Page background colour'], 'path' => 'pageBg', 'value' => $pageBg])
+                        @include('livewire.admin.landing.partials.field', ['field' => ['type' => 'color', 'label' => 'Top bar colour (logo and phone)', 'help' => 'Leave empty to use your shop colour.'], 'path' => 'headerBg', 'value' => $headerBg])
+                        <label class="opt" style="align-self:end">
+                            <input type="checkbox" class="cb" wire:model.live="showHeader">
+                            <span><span class="v block">Show the top bar</span><span class="help block">The strip with your logo and phone number. Switch off for a page that starts with your own banner.</span></span>
+                        </label>
                         <div style="grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap">
                             @if ($buttonColor !== '')<button type="button" class="btn btn-ghost btn-sm" wire:click="$set('buttonColor', '')">Use the shop’s button colour</button>@endif
                             @if ($pageBg !== '')<button type="button" class="btn btn-ghost btn-sm" wire:click="$set('pageBg', '')">White page background</button>@endif
+                            @if ($headerBg !== '')<button type="button" class="btn btn-ghost btn-sm" wire:click="$set('headerBg', '')">Shop colour for the top bar</button>@endif
                         </div>
                         <label class="field">
                             <span>Status</span>

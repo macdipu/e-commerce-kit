@@ -421,3 +421,16 @@ it('shows courier updates in the one order activity log, newest first, with See 
         ->and(substr_count($html, 'Steadfast: delivered'))->toBe(0)
         ->and($html)->toContain('tl-xp')->toContain('tl-more');
 });
+
+it('SHIP-018 keeps the parcel record when the order cannot be updated after the courier accepted it', function () {
+    // The courier says yes, then moving the order fails (e.g. the database drops for a moment).
+    $this->mock(OrderStatusService::class, fn ($mock) => $mock->shouldReceive('transition')->andThrow(new RuntimeException('connection lost')));
+
+    $shipment = app(ShipmentService::class)->book($this->order, 'mock', staff(Role::Admin));
+
+    // The parcel exists at the courier, so it must exist here too, and cannot be booked twice.
+    expect($shipment->exists)->toBeTrue()
+        ->and(Shipment::query()->where('order_id', $this->order->id)->where('is_active', true)->count())->toBe(1)
+        ->and($shipment->events()->count())->toBe(1);
+    expect(fn () => app(ShipmentService::class)->book($this->order->fresh(), 'mock'))->toThrow(CourierException::class, 'already has a parcel');
+});

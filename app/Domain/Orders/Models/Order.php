@@ -199,6 +199,41 @@ class Order extends Model
         return max(0, $this->total - $this->paid_amount);
     }
 
+    /** Order statuses that will never be sent: money paid for them belongs to the customer. */
+    public const NEVER_SENT = ['cancelled', 'duplicate', 'fraud'];
+
+    /** Statuses where the customer can no longer pay online: closed, or the courier already has the amount to collect. */
+    public const NO_ONLINE_PAYMENT = ['cancelled', 'duplicate', 'fraud', 'ready_to_ship', 'shipped', 'delivered', 'partial_delivered', 'failed_delivery', 'returning', 'returned'];
+
+    /**
+     * Money the shop holds and should give back (poisha): everything paid for an order that
+     * will never be sent, or whatever was paid above the order total (e.g. paid twice).
+     * Refunding it brings this back to zero.
+     */
+    public function refundDue(): int
+    {
+        return in_array($this->status->value, self::NEVER_SENT, true)
+            ? (int) $this->paid_amount
+            : max(0, (int) $this->paid_amount - (int) $this->total);
+    }
+
+    /**
+     * Orders with money to give back (same rule as refundDue()).
+     *
+     * @param  Builder<Order>  $query
+     */
+    public function scopeOwedRefund(Builder $query): void
+    {
+        $query->where('paid_amount', '>', 0)->where(fn (Builder $q) => $q
+            ->whereIn('status', self::NEVER_SENT)
+            ->orWhereColumn('paid_amount', '>', 'total'));
+    }
+
+    public function acceptsOnlinePayment(): bool
+    {
+        return $this->amountDue() > 0 && ! in_array($this->status->value, self::NO_ONLINE_PAYMENT, true);
+    }
+
     public function getRouteKeyName(): string
     {
         return 'order_number';

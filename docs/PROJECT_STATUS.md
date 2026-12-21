@@ -1,8 +1,8 @@
 # Project Status
 
-**Last updated:** 2026-12-16
+**Last updated:** 2026-12-22
 **Current phase:** v1.1.0 on `main` (storefront redesign, self-serve settings, in-app updates, Telegram alerts, customer sign-in choices, courier check, SMS code limits; deployed 2026-12-06) — 1–2 step installs built locally (VPS one command + shared-hosting web setup, not yet tried on real hosts); next: customise guide and `custom/` folder
-**Latest:** Public demo (D-063): README links a demo shop + admin (admin / admin) running as a separate demo-mode copy on the test server, risky actions view-only, data reset every few hours. Public launch 2026-12-15: open-source repo `Jahid15/hellosquare`, release v1.1.0. Open-core switch (D-061/D-062): AGPL-3.0-only licence with NOTICE, TRADEMARKS and CLA; README rewritten; add-on system (`app/Addons`, guide in docs/ADDONS.md); office phone, five designed landing templates and 26 print designs moved to private Pro add-ons (separate repo, not in this one). Earlier: admin redesign (1:1 design kit), bell read state, sign-out to admin login, phone-keyboard fix and floating-label sign-in boxes merged to `main` and deployed 2026-12-12 (879 Pest tests pass). Local, not committed (2026-12-14): storefront builder (D-054: drag-and-drop home sections, product page and footer options, custom CSS with safe mode) and the admin menu keeping its scroll place.
+**Latest:** Public demo (D-063): README links a demo shop + admin (admin / admin) running as a separate demo-mode copy on the test server, admin fully view-only since 2026-12-20 (only looking around, no saving), data reset every few hours. Public launch 2026-12-15: open-source repo `Jahid15/hellosquare`, release v1.1.0. Open-core switch (D-061/D-062): AGPL-3.0-only licence with NOTICE, TRADEMARKS and CLA; README rewritten; add-on system (`app/Addons`, guide in docs/ADDONS.md); office phone, five designed landing templates and 26 print designs moved to private Pro add-ons (separate repo, not in this one). Earlier: admin redesign (1:1 design kit), bell read state, sign-out to admin login, phone-keyboard fix and floating-label sign-in boxes merged to `main` and deployed 2026-12-12 (879 Pest tests pass). Local, not committed (2026-12-14): storefront builder (D-054: drag-and-drop home sections, product page and footer options, custom CSS with safe mode) and the admin menu keeping its scroll place.
 **Overall:** 🟢 v1.0.0 — all 14 phases done. Installer verified on a real VPS. Live integration accounts remain (owner action, see NEXT_STEPS.md).
 
 | Phase | Status |
@@ -23,6 +23,19 @@
 | 14. Installation, deployment, open-source release | ✅ Done — PR #13, v1.0.0; installer/updater verified on a real 1 GB Alibaba Cloud server (v1.0.1 fixes) |
 
 ## What exists right now
+- Committed on `feature/admin-redesign` (2026-12-22, not merged, not deployed): **own-AI landing design made safe**
+  (allow-list check, order form outside the design, sealed saved design, limits; D-064) and **ad tracking for every
+  shop event** on Meta, Google and TikTok (18 events, browser + server, table in INTEGRATIONS.md). Not yet checked
+  against real ad accounts. The production check is not finished: see NEXT_STEPS.
+- Committed on `feature/admin-redesign` (2026-12-22, not merged, not deployed): **landing pages, second round**.
+  The landing order form works in a browser again (it had not since 2026-12-06: totals did not follow the quantity
+  and typed details never reached the server). New: "New landing page" as its own screen, top bar colour, per-block
+  font / size / colour / alignment / animation, four new blocks, and a page designed by the owner's own AI with
+  photo places (D-064). 1202 Pest tests pass. The fix for the order form is not on `main` or the test server yet.
+- Committed on `feature/admin-redesign` (2026-12-21, not merged, not deployed): **production check, first round**.
+  Safer online payments (repeated gateway notices, late confirmations, "Money to give back" list and bell item,
+  unpaid orders cancelled by status), landing order form that keeps working while the page is edited, own sign-in
+  details only on Profile, "Forgot password" without hints, courier parcel record never lost. See the log.
 - Local, on `feature/admin-redesign` (not committed yet, 2026-12-15): **product page design + short links** (D-060).
   Products → product → "Design this product's page": text, picture, HTML code and order-button blocks, CSS, placement
   (instead of / under the description / under the photos), per-product hiding of reviews, related products etc.

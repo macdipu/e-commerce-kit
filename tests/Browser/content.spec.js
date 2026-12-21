@@ -1,18 +1,15 @@
 // Reviews, information pages and order tracking from a customer's point of view.
 import { test, expect } from '@playwright/test';
 
-test('product page shows sample reviews and accepts a new review', async ({ page }) => {
+test('product page shows sample reviews and asks a visitor to sign in to review', async ({ page }) => {
     await page.goto('/products/sundarbans-wild-honey');
     const reviews = page.locator('section[aria-labelledby="reviews-heading"]');
     await page.getByRole('tab', { name: /Customer Reviews|গ্রাহকের রিভিউ/ }).click();
     await expect(reviews).toContainText('নমুনা রিভিউ'); // "Sample review" badge in demo mode
 
-    await page.fill('#rv-name', 'Playwright Reviewer');
-    await page.fill('#rv-phone', '017' + String(Date.now()).slice(-8));
-    await page.fill('#rv-body', 'Lovely thick honey, arrived well packed.');
-    await reviews.getByRole('button', { name: /Submit Review|রিভিউ পাঠান/ }).click();
-    await expect(reviews.getByRole('status')).toContainText('ধন্যবাদ');
-    await expect(reviews).not.toContainText('Lovely thick honey'); // waits for moderation
+    // Reviews are written by signed-in customers: a visitor is asked to sign in.
+    await expect(reviews.getByRole('link', { name: /Sign in to review|রিভিউ দিতে সাইন ইন করুন/ })).toBeVisible();
+    await expect(page.locator('#rv-body')).toHaveCount(0);
 });
 
 test('footer links open information pages', async ({ page }) => {

@@ -15,6 +15,7 @@ use App\Http\Controllers\Storefront\ProductController;
 use App\Http\Controllers\Storefront\QuickAddController;
 use App\Http\Controllers\Storefront\SearchController;
 use App\Http\Controllers\Storefront\SeoController;
+use App\Http\Controllers\Storefront\TrackEventController;
 use App\Http\Controllers\Storefront\VisitBeatController;
 use App\Http\Controllers\Storefront\WishlistController;
 use App\Livewire\Setup\Wizard;
@@ -26,33 +27,33 @@ use Illuminate\Support\Facades\Route;
 
 // Lets Settings → Website check that a domain really reaches this shop (no secrets: a keyed hash).
 Route::get('/.well-known/hellosquare', fn () => response()->json(['app' => 'hellosquare', 'id' => SiteSettings::installationId()]))
-    ->middleware('throttle:30,1')->name('domain-check');
+    ->middleware('throttle:30,1,web.domain-check')->name('domain-check');
 
 // Update progress for the admin "Updates" screen (works during maintenance, so it is open to everyone:
 // only the status word and a fixed sentence. Error details and the version stay inside Admin → Updates).
 Route::get('/.well-known/hellosquare/update', fn (UpdateState $state) => response()->json($state->publicSummary())
-    ->header('Cache-Control', 'no-store'))->middleware('throttle:120,1')->name('update-status');
+    ->header('Cache-Control', 'no-store'))->middleware('throttle:120,1,web.update-status')->name('update-status');
 
 // Web setup for shared hosting (404 once setup is finished; see App\Http\Middleware\SetupMode).
-Route::get('/setup', Wizard::class)->middleware('throttle:60,1')->name('setup');
+Route::get('/setup', Wizard::class)->middleware('throttle:60,1,web.setup')->name('setup');
 
 Route::get('/', HomeController::class)->name('home');
 Route::get('/shop', [CategoryController::class, 'index'])->name('shop');
 Route::get('/category/{category:slug}', [CategoryController::class, 'show'])->name('categories.show');
 // The same product as plain Markdown, for AI assistants (linked from /llms.txt and the product page).
-Route::get('/products/{slug}.md', [SeoController::class, 'productMarkdown'])->where('slug', '[^/]+?')->middleware('throttle:120,1')->name('products.markdown');
+Route::get('/products/{slug}.md', [SeoController::class, 'productMarkdown'])->where('slug', '[^/]+?')->middleware('throttle:120,1,web.products.markdown')->name('products.markdown');
 Route::get('/products/{slug}', [ProductController::class, 'show'])->name('products.show');
 Route::get('/robots.txt', [SeoController::class, 'robots'])->name('seo.robots');
 Route::get('/llms.txt', [SeoController::class, 'llms'])->name('seo.llms');
 Route::get('/sitemap.xml', [SeoController::class, 'sitemap'])->name('seo.sitemap');
-Route::get('/feeds/products.xml', [SeoController::class, 'productFeed'])->middleware('throttle:30,1')->name('seo.product-feed');
+Route::get('/feeds/products.xml', [SeoController::class, 'productFeed'])->middleware('throttle:30,1,web.seo.product-feed')->name('seo.product-feed');
 Route::get('/pages/{slug}', [PageController::class, 'show'])->name('pages.show');
-Route::get('/search', SearchController::class)->middleware('throttle:60,1')->name('search');
-Route::get('/search/suggest', [SearchController::class, 'suggest'])->middleware('throttle:120,1')->name('search.suggest');
+Route::get('/search', SearchController::class)->middleware('throttle:60,1,web.search')->name('search');
+Route::get('/search/suggest', [SearchController::class, 'suggest'])->middleware('throttle:120,1,web.search.suggest')->name('search.suggest');
 
 // Cart & checkout (Livewire components inside Blade pages)
 Route::view('/cart', 'storefront.cart')->name('cart');
-Route::post('/cart/quick-add', QuickAddController::class)->middleware('throttle:30,1')->name('cart.quick-add');
+Route::post('/cart/quick-add', QuickAddController::class)->middleware('throttle:30,1,web.cart.quick-add')->name('cart.quick-add');
 // Ends a staff member's storefront preview (Settings → Storefront → Preview); only touches their own session.
 Route::post('/preview/exit', function () {
     StorefrontPreview::clear();
@@ -60,11 +61,11 @@ Route::post('/preview/exit', function () {
     return redirect()->route('home');
 })->name('storefront-preview.exit');
 Route::view('/checkout', 'storefront.checkout')->name('checkout');
-Route::view('/account', 'storefront.account')->middleware('throttle:60,1')->name('account');
-Route::view('/account/register', 'storefront.account-register')->middleware('throttle:60,1')->name('account.register');
-Route::view('/account/forgot-password', 'storefront.account-forgot')->middleware('throttle:60,1')->name('account.forgot');
-Route::get('/account/google', [GoogleSignInController::class, 'redirect'])->middleware('throttle:20,1')->name('account.google');
-Route::get('/account/google/callback', [GoogleSignInController::class, 'callback'])->middleware('throttle:20,1')->name('account.google.callback');
+Route::view('/account', 'storefront.account')->middleware('throttle:60,1,web.account')->name('account');
+Route::view('/account/register', 'storefront.account-register')->middleware('throttle:60,1,web.account.register')->name('account.register');
+Route::view('/account/forgot-password', 'storefront.account-forgot')->middleware('throttle:60,1,web.account.forgot')->name('account.forgot');
+Route::get('/account/google', [GoogleSignInController::class, 'redirect'])->middleware('throttle:20,1,web.account.google')->name('account.google');
+Route::get('/account/google/callback', [GoogleSignInController::class, 'callback'])->middleware('throttle:20,1,web.account.google.callback')->name('account.google.callback');
 Route::post('/account/logout', function (CustomerAccounts $accounts) {
     $accounts->guard()->logout();
     session()->regenerate();
@@ -73,14 +74,16 @@ Route::post('/account/logout', function (CustomerAccounts $accounts) {
     return redirect()->route('account');
 })->name('account.logout');
 Route::view('/wishlist', 'storefront.wishlist')->name('wishlist');
-Route::get('/wishlist/items', WishlistController::class)->middleware('throttle:60,1')->name('wishlist.items');
+Route::get('/wishlist/items', WishlistController::class)->middleware('throttle:60,1,web.wishlist.items')->name('wishlist.items');
 // Clicks and time on shop pages for the dashboard visitor cards (sent by the browser when a page is left).
-Route::post('/visit-beat', VisitBeatController::class)->middleware('throttle:60,1')->name('visit.beat');
-Route::post('/wishlist/sync', [WishlistController::class, 'sync'])->middleware('throttle:60,1')->name('wishlist.sync');
-Route::view('/track-order', 'storefront.track')->middleware('throttle:60,1')->name('orders.track');
-Route::get('/order/{order}/thank-you', [OrderController::class, 'thanks'])->middleware('throttle:30,1')->name('orders.thanks');
+Route::post('/visit-beat', VisitBeatController::class)->middleware('throttle:60,1,web.visit.beat')->name('visit.beat');
+Route::post('/wishlist/sync', [WishlistController::class, 'sync'])->middleware('throttle:60,1,web.wishlist.sync')->name('wishlist.sync');
+// Ad events that begin in the browser (wishlist heart, call / WhatsApp / Messenger taps).
+Route::post('/shop-event', TrackEventController::class)->middleware('throttle:40,1,web.shop.event')->name('shop.event');
+Route::view('/track-order', 'storefront.track')->middleware('throttle:60,1,web.orders.track')->name('orders.track');
+Route::get('/order/{order}/thank-you', [OrderController::class, 'thanks'])->middleware('throttle:60,1,web.orders.thanks')->name('orders.thanks');
 Route::get('/landing/{landingPage}', [LandingController::class, 'show'])->name('landing.show');
-Route::get('/order/{order}/pay', fn (string $order) => view('storefront.pay', ['orderNumber' => $order, 'key' => (string) request('key')]))->middleware('throttle:30,1')->name('orders.pay');
+Route::get('/order/{order}/pay', fn (string $order) => view('storefront.pay', ['orderNumber' => $order, 'key' => (string) request('key')]))->middleware('throttle:60,1,web.orders.pay')->name('orders.pay');
 
 // Demo payment gateway page (demo mode only)
 Route::get('/pay/demo/{attempt}', [DemoPaymentController::class, 'show'])->name('payments.mock');

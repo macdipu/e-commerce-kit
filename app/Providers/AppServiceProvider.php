@@ -63,10 +63,10 @@ class AppServiceProvider extends ServiceProvider
         // @addons('slot.name', [...]): views that add-ons place in core pages (App\Addons\Hooks::slot).
         Blade::directive('addons', fn (string $args) => "<?php echo app(\\App\\Addons\\Hooks::class)->render({$args}); ?>");
 
-        // Public demo: actions on locked admin pages (updates, staff, roles, own account,
-        // outside integrations) are refused on the server; the pages still open.
+        // Public demo: the admin is view-only. Every admin action that is not on the
+        // view-only list (PublicDemo::VIEW_ONLY_ACTIONS) is refused on the server.
         on('call', function ($component, string $method, $params, $context, $returnEarly) {
-            if (PublicDemo::blocksCall($component, $method)) {
+            if (PublicDemo::blocksCall($component, $method, is_array($params) ? $params : [])) {
                 $component->dispatch('hs-toast', message: PublicDemo::MESSAGE, error: true);
                 $returnEarly();
             }

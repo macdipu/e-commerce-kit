@@ -1,4 +1,6 @@
 @php use App\Domain\Support\Money; @endphp
+{{-- One root element for the whole form: Livewire only keeps what is inside the first element in step with the server. --}}
+<div data-landing-order>
 @if ($preorderMode === 'waitlist')
     {{-- Coming soon: join the waitlist instead of ordering. --}}
     <div class="space-y-5">
@@ -93,6 +95,13 @@
             <textarea id="lo-address" rows="2" wire:model.blur="address" placeholder="{{ __('House, road, area, landmark') }}" class="hs-input py-3" @error('address') aria-invalid="true" @enderror></textarea>
             @error('address')<p class="hs-error">{{ $message }}</p>@enderror
         </div>
+        @if (settings('checkout.show_note', true))
+        <div class="sm:col-span-2">
+            <label for="lo-note" class="hs-label">{{ __('Special notes') }} <span class="font-normal text-stone-500">({{ __('Optional') }})</span></label>
+            <textarea id="lo-note" rows="2" maxlength="500" wire:model.blur="note" class="hs-input py-3" @error('note') aria-invalid="true" @enderror></textarea>
+            @error('note')<p class="hs-error">{{ $message }}</p>@enderror
+        </div>
+        @endif
     </div>
 
     <div class="rounded-2xl border border-stone-200 bg-white p-5">
@@ -144,3 +153,4 @@
     </div>
 </form>
 @endif
+</div>

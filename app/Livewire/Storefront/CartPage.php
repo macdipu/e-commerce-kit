@@ -4,6 +4,7 @@ namespace App\Livewire\Storefront;
 
 use App\Domain\Cart\CartLine;
 use App\Domain\Cart\CartService;
+use App\Domain\Tracking\Tracking;
 use Illuminate\Contracts\View\View;
 use Livewire\Component;
 
@@ -29,8 +30,12 @@ class CartPage extends Component
 
     public function remove(int $itemId, CartService $cart): void
     {
+        $track = Tracking::removalEvent($cart, $itemId);
         $cart->remove($itemId);
         $this->dispatchCount($cart);
+        if ($track) {
+            $this->dispatch('hs-track', ...$track);
+        }
     }
 
     private function dispatchCount(CartService $cart): void

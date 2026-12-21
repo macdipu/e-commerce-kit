@@ -30,8 +30,7 @@ None open.
     opens `/setup` first can finish it. Asking for the key always would close this at the cost of one more step.
   - **Updates are not signed**: the checksum comes from the same GitHub release as the ZIP, and automatic install
     is on by default. Anyone who can publish a release controls every shop. Needs a signing key kept off GitHub.
-  - An early "failed" payment return makes a later real success for the same attempt be ignored (needs the
-    attempt ID only the payer has). Staff editing an old pre-order may still take all its lines below zero stock.
+  - Staff editing an old pre-order may still take all its lines below zero stock.
   - Admin-only outbound checks (Website "check address", AI base URL) can reach internal addresses.
   - `server-helper.sh` writes `http2 on;`, which needs nginx 1.25+; Debian 12 ships 1.22. Check HTTPS on Debian 12.
   - New server-script changes (helper, backup copy, automatic updates) are not yet tried on a real server.

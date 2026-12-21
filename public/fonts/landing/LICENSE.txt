@@ -1,0 +1,4 @@
+The font files in this folder (Noto Sans Bengali, Noto Serif Bengali, Baloo Da 2,
+Tiro Bangla, Anek Bangla, Galada) are licensed under the SIL Open Font License,
+Version 1.1 (https://openfontlicense.org). Each font is copyright its own authors.
+They are served from this shop so that visitors never load fonts from another site.

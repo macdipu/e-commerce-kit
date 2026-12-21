@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Storage;
  */
 final class LandingDesign
 {
-    /** @return array{class: string, style: string, dark: bool, hasBg: bool} */
+    /** @return array{class: string, style: string, dark: bool, hasBg: bool, animate: string, font: string} */
     public static function wrap(array $design): array
     {
         $d = SectionData::clean('spacer', ['design' => $design])['design'];
@@ -59,6 +59,25 @@ final class LandingDesign
             $dark = true;
         } elseif ($d['text'] === 'dark') {
             $dark = false;
+        } elseif ($d['text'] === 'custom') {
+            $dark = false;
+            $class[] = 'lp-ink';
+            $style .= '--lp-ink:'.$d['text_color'].';';
+        }
+        if ($d['heading_color'] !== '') {
+            $class[] = 'lp-hc';
+            $style .= '--lp-hc:'.$d['heading_color'].';';
+        }
+        if ($family = LandingFonts::family($d['font'])) {
+            $style .= 'font-family:'.$family.';';
+        }
+        foreach (['heading_size' => 'lp-h-', 'text_size' => 'lp-t-'] as $key => $prefix) {
+            if ($d[$key] !== 'normal') {
+                $class[] = $prefix.$d[$key];
+            }
+        }
+        if ($d['align'] !== 'auto') {
+            $class[] = 'lp-al-'.$d['align'];
         }
         if ($dark) {
             $class[] = 'lp-dark';
@@ -74,7 +93,7 @@ final class LandingDesign
             default => '',
         };
 
-        return ['class' => trim(implode(' ', array_filter($class))), 'style' => $style, 'dark' => $dark, 'hasBg' => $hasBg];
+        return ['class' => trim(implode(' ', array_filter($class))), 'style' => $style, 'dark' => $dark, 'hasBg' => $hasBg, 'animate' => $d['animate'] === 'none' ? '' : $d['animate'], 'font' => $d['font']];
     }
 
     /** Is a #rrggbb colour dark enough for white text? */

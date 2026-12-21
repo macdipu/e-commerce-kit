@@ -21,7 +21,7 @@ use Illuminate\Support\Facades\Route;
 
 // Top bar bell: read state. Each item's own permission is checked in AttentionController
 // (Attention::definitions), so a person can only mark or open what they may see.
-Route::middleware('throttle:60,1')->controller(AttentionController::class)->group(function () {
+Route::middleware('throttle:60,1,admin.r1')->controller(AttentionController::class)->group(function () {
     $keys = implode('|', array_keys(Attention::definitions()));
     Route::post('/attention/read', 'readAll')->name('attention.read-all');
     Route::post('/attention/{key}/read', 'read')->where('key', $keys)->name('attention.read');
@@ -57,16 +57,16 @@ Route::livewire('/orders/create', Admin\Orders\Create::class)
     ->middleware('can:'.P::CreateOrders->value)
     ->name('orders.create');
 Route::get('/orders/search', OrderSearchController::class)
-    ->middleware(['can:'.P::ManageOrders->value, 'throttle:120,1'])
+    ->middleware(['can:'.P::ManageOrders->value, 'throttle:120,1,admin.r2'])
     ->name('orders.search');
 Route::get('/orders/invoices', InvoiceController::class)
     ->middleware('can:'.P::ManageOrders->value)
     ->name('orders.invoices');
 Route::post('/orders/printed', [InvoiceController::class, 'printed'])
-    ->middleware(['can:'.P::ManageOrders->value, 'throttle:60,1'])
+    ->middleware(['can:'.P::ManageOrders->value, 'throttle:60,1,admin.r3'])
     ->name('orders.printed');
 Route::get('/print/preview', [InvoiceController::class, 'preview'])
-    ->middleware('throttle:300,1')
+    ->middleware('throttle:300,1,admin.r4')
     ->name('print.preview');
 Route::livewire('/settings/printing', Admin\Settings\Printing::class)
     ->middleware('can:'.P::ManageSettings->value)
@@ -99,9 +99,15 @@ Route::livewire('/settings/delivery', Admin\Settings\Delivery::class)
 Route::livewire('/landing-pages', Admin\Landing\Index::class)
     ->middleware('can:'.P::ManageLandingPages->value)
     ->name('landing.index');
+Route::livewire('/landing-pages/new', Admin\Landing\Create::class)
+    ->middleware('can:'.P::ManageLandingPages->value)
+    ->name('landing.create');
 Route::livewire('/landing-pages/{landingPage:id}/edit', Admin\Landing\Edit::class)
     ->middleware('can:'.P::ManageLandingPages->value)
     ->name('landing.edit');
+Route::livewire('/landing-pages/{landingPage:id}/design', Admin\Landing\Design::class)
+    ->middleware('can:'.P::ManageLandingPages->value)
+    ->name('landing.design');
 Route::middleware('can:'.P::ManageLandingPages->value)->group(function () {
     // The builder's live preview (unsaved edits of the person editing) and template previews.
     Route::get('/landing-pages/{landingPage:id}/live-preview', [LandingPreviewController::class, 'draft'])->name('landing.live-preview');
@@ -109,7 +115,7 @@ Route::middleware('can:'.P::ManageLandingPages->value)->group(function () {
         ->where('template', '[a-z_]+')->name('landing.template-preview');
     // Video upload in small pieces (see LandingVideoController).
     Route::post('/landing-pages/videos', [LandingVideoController::class, 'store'])
-        ->middleware('throttle:240,1')->name('landing.video');
+        ->middleware('throttle:240,1,admin.landing.video')->name('landing.video');
 });
 Route::livewire('/coupons', Admin\Marketing\Coupons::class)
     ->middleware('can:'.P::ManageCoupons->value)

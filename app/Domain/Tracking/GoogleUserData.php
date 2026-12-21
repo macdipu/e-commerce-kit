@@ -47,6 +47,18 @@ final class GoogleUserData
         ]);
     }
 
+    /**
+     * Hashed details for the TikTok pixel in the browser (ttq.identify), so pixel events match too.
+     *
+     * @return array<string, string>
+     */
+    public static function forTikTokBrowser(): array
+    {
+        $user = self::forTikTok();
+
+        return array_filter(['email' => $user['email'] ?? null, 'phone_number' => $user['phone'] ?? null, 'external_id' => $user['external_id'] ?? null]);
+    }
+
     /** @return array<string, string> */
     public static function forTikTok(): array
     {
@@ -59,7 +71,7 @@ final class GoogleUserData
             'email' => Tracking::hash(isset($known['email']) ? (string) $known['email'] : null),
             'external_id' => ! empty($known['customer_id']) ? Tracking::hash((string) $known['customer_id']) : null,
             'ttp' => Tracking::cookie('_ttp'),
-            'ttclid' => is_string($utm['ttclid'] ?? null) ? mb_substr($utm['ttclid'], 0, 500) : null,
+            'ttclid' => is_string($utm['ttclid'] ?? null) ? mb_substr($utm['ttclid'], 0, 500) : Tracking::cookie('ttclid'),
             'ip' => request()->ip(),
             'user_agent' => mb_substr((string) request()->userAgent(), 0, 400) ?: null,
         ]);

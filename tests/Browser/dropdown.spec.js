@@ -73,8 +73,10 @@ test('admin filter and row menus stay on screen', async ({ page }) => {
     await expect(pop).toBeVisible();
     const p = await inside(pop);
     const b = await filter.boundingBox();
-    // Lined up with one edge of the button.
-    expect(Math.min(Math.abs(p.x - b.x), Math.abs(p.x + p.width - (b.x + b.width)))).toBeLessThan(1.5);
+    // Lined up with one edge of the button, or, where that would push it off a narrow screen, held at the screen edge.
+    const lined = Math.min(Math.abs(p.x - b.x), Math.abs(p.x + p.width - (b.x + b.width))) < 1.5;
+    const held = p.x <= 16 || p.x + p.width >= vw - 16;
+    expect(lined || held, `menu at ${p.x}..${p.x + p.width}, button at ${b.x}..${b.x + b.width}, screen ${vw}`).toBe(true);
 
     // A coupon row menu: the whole menu can be seen (not cut off by the table).
     await page.goto(`${ADMIN}/coupons`);

@@ -27,10 +27,15 @@ class LandingController extends Controller
 
         $page->load([
             'sections' => fn ($q) => $q->where('is_visible', true),
-            'products.product.primaryImage', 'products.product.images', 'products.variant',
+            'products.product.primaryImage', 'products.product.images', 'products.variant', 'design',
         ]);
 
-        return view('landing.show', ['page' => $page, 'preview' => $preview]);
+        return view('landing.show', [
+            'page' => $page,
+            'preview' => $preview,
+            // Staff see empty photo places of an own design as labelled boxes; shoppers never do.
+            'showSlots' => $preview || ($request->boolean('slots') && (bool) $request->user()?->can(P::ManageLandingPages->value)),
+        ]);
     }
 
     /** Real shoppers only: no crawlers or link previews, no signed-in staff, no prefetch. */

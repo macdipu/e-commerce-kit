@@ -121,6 +121,13 @@ class Form extends Component
         if ($existing && ! $access->canManageUser($actor, $existing)) {
             abort(403);
         }
+        // Your own sign-in details change on the Profile page, which asks for the current password.
+        // Here they could be changed from a session somebody else left open.
+        if ($existing && $actor->is($existing) && ($data['email'] !== Str::lower((string) $existing->email) || filled($data['password']))) {
+            $this->addError(filled($data['password']) ? 'password' : 'email', 'Change your own e-mail and password on your Profile page.');
+
+            return;
+        }
         if ($existing && $existing->is_active && ! $data['isActive'] && $access->isSuperAdmin($existing) && $access->superAdminCount() <= 1) {
             $this->addError('isActive', 'At least one active Super Admin must remain.');
 

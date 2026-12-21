@@ -39,6 +39,15 @@ working, not a bug.
 demo photos), orders (through the real checkout rules) and reviews. It refuses to run unless
 `APP_MODE=demo`. Use it before performance or load tests.
 
+## Pricing matrix
+
+`tests/Feature/Matrix/PricingMatrixTest.php` places 300 seeded order combinations (product type,
+quantity, offer, coupon, area, product delivery rule, shop free-delivery limit, buyer) with the real
+checkout and checks totals, delivery, coupons, stock and repeat submissions. For many more:
+`APP_ENV=testing DB_DATABASE=hellosquare_test CACHE_STORE=array php artisan hellosquare:matrix --count=5000`
+(add `--seed=N` to repeat a run). It refuses any database whose name does not end in `_test` or `_e2e`,
+rolls every order back, and on the first broken rule prints the seed, the combination and the rule.
+
 ## Rules
 - Tests never call real APIs: use `Http::fake()` and the Mock drivers.
 - Purchase tracking tests must prove incomplete checkouts and unpaid prepaid orders never count.

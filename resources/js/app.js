@@ -1,19 +1,12 @@
 // Livewire 4 injects Alpine.js automatically. Small helpers live here.
 
 /**
- * hsTrack(name, data, eventId) — send one e-commerce event to every enabled
- * platform with the SAME event id the server uses (deduplication).
- * name: PageView | ViewContent | Search | AddToCart | InitiateCheckout | AddPaymentInfo | Purchase
- * data: { value, items: [{ id, name, price, quantity, variant }], order_id, search_term }
+ * hsTrack(name, data, eventId) — send one shop event to every enabled platform with the SAME
+ * event id the server uses (deduplication).
+ * name: any event of the shop's list (App\Domain\Tracking\Tracking::EVENTS), which also gives the
+ *       name each platform knows it by: cfg.events[name] = [Meta, GA4, TikTok], cfg.metaStandard.
+ * data: { value, items: [{ id, name, price, quantity, variant }], order_id, search_term, category, method }
  */
-const GA4_NAMES = {
-    ViewContent: 'view_item',
-    Search: 'search',
-    AddToCart: 'add_to_cart',
-    InitiateCheckout: 'begin_checkout',
-    AddPaymentInfo: 'add_payment_info',
-    Purchase: 'purchase',
-};
 
 window.hsTrack = function (name, data, eventId) {
     const cfg = window.HS_TRACKING;
@@ -22,21 +15,30 @@ window.hsTrack = function (name, data, eventId) {
     const items = data.items || [];
     const currency = cfg.currency || 'BDT';
 
-    if (cfg.meta && window.fbq) {
-        const params = { currency, value: data.value, content_type: 'product', content_ids: items.map((i) => i.id), contents: items.map((i) => ({ id: i.id, quantity: i.quantity, item_price: i.price })) };
+    const names = (cfg.events || {})[name];
+    if (!names) return;
+    const [metaName, gaName, ttBase] = names;
+    const hasValue = data.value !== undefined && data.value !== null;
+
+    if (cfg.meta && window.fbq && metaName) {
+        const params = { content_type: 'product', content_ids: items.map((i) => i.id), contents: items.map((i) => ({ id: i.id, quantity: i.quantity, item_price: i.price })) };
+        if (hasValue) { params.value = data.value; params.currency = currency; }
         if (name === 'Search') params.search_string = data.search_term;
         if (data.order_id) params.order_id = data.order_id;
-        if (data.method) params.content_category = data.method;
+        if (data.category || data.method) params.content_category = data.category || data.method;
         if (items.length === 1) params.content_name = items[0].name;
         if (items.length) params.num_items = items.reduce((n, i) => n + (i.quantity || 1), 0);
         if (!items.length) { delete params.content_type; delete params.content_ids; delete params.contents; }
-        window.fbq('track', name, params, { eventID: eventId });
+        window.fbq((cfg.metaStandard || []).includes(metaName) ? 'track' : 'trackCustom', metaName, params, { eventID: eventId });
     }
 
-    const gaName = GA4_NAMES[name];
     if (gaName) {
-        const gaParams = { currency, value: data.value, items: items.map((i) => ({ item_id: i.id, item_name: i.name, item_variant: i.variant, price: i.price, quantity: i.quantity })) };
+        const gaParams = { items: items.map((i, n) => ({ item_id: i.id, item_name: i.name, item_variant: i.variant, price: i.price, quantity: i.quantity, index: n, item_list_name: data.category })) };
+        if (hasValue) { gaParams.value = data.value; gaParams.currency = currency; }
+        if (!items.length) delete gaParams.items;
         if (name === 'Search') gaParams.search_term = data.search_term;
+        if (data.category) gaParams.item_list_name = data.category;
+        if (data.method) gaParams.method = data.method;
         if (data.order_id) gaParams.transaction_id = data.order_id;
         // A purchase the shop's server already reports to GA4 is not sent again from the browser.
         if (cfg.ga4 && window.gtag && (name !== 'Purchase' || cfg.ga4Purchase !== false)) window.gtag('event', gaName, gaParams);
@@ -50,12 +52,30 @@ window.hsTrack = function (name, data, eventId) {
         window.gtag('event', 'conversion', { send_to: cfg.gads, value: data.value, currency, transaction_id: data.order_id });
     }
 
-    if (cfg.tiktok && window.ttq) {
-        const ttName = name === 'Purchase' ? cfg.ttPurchase : name;
-        const ttParams = { currency, value: data.value, content_type: 'product', contents: items.map((i) => ({ content_id: i.id, content_name: i.name, quantity: i.quantity, price: i.price })) };
+    if (cfg.tiktok && window.ttq && ttBase) {
+        const ttName = name === 'Purchase' ? cfg.ttPurchase : ttBase;
+        const ttParams = { content_type: 'product', contents: items.map((i) => ({ content_id: i.id, content_name: i.name, quantity: i.quantity, price: i.price })) };
+        if (hasValue) { ttParams.value = data.value; ttParams.currency = currency; }
+        if (!items.length) { delete ttParams.content_type; delete ttParams.contents; }
         if (name === 'Search') ttParams.query = data.search_term;
+        if (data.category || data.method) ttParams.description = data.category || data.method;
         window.ttq.track(ttName, ttParams, { event_id: eventId });
     }
+};
+
+// An event that begins in the browser: the shop's server names the product and its price, sends
+// its own copy, and answers with the event to fire here (same id). body: { name, product, method, event_id }
+window.hsShopEvent = (body, fireFirst = false) => {
+    if (!window.HS_TRACKING) return;
+    if (fireFirst) window.hsTrack(body.name, { method: body.method }, body.event_id);
+    fetch('/shop-event', {
+        method: 'POST',
+        keepalive: true,
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '' },
+        body: JSON.stringify(body),
+    }).then((r) => (r.ok ? r.json() : null)).then((d) => {
+        if (!fireFirst && d && d.track) window.hsTrack(d.track.name, d.track.data, d.track.eventId);
+    }).catch(() => {});
 };
 
 // "Contact": a shopper taps a call, WhatsApp or Messenger link in the shop (Meta standard event).
@@ -64,7 +84,7 @@ document.addEventListener('click', (e) => {
     if (!a || !window.HS_TRACKING || location.pathname.startsWith('/admin')) return;
     const href = a.getAttribute('href') || '';
     const via = href.startsWith('tel:') ? 'call' : /wa\.me|api\.whatsapp\.com|whatsapp:/.test(href) ? 'whatsapp' : /m\.me\/|messenger\.com/.test(href) ? 'messenger' : null;
-    if (via) window.hsTrack('Contact', { method: via }, 'contact.' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8));
+    if (via) window.hsShopEvent({ name: 'Contact', method: via, event_id: 'contact.' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8) }, true);
 }, true);
 
 // Events sent from Livewire components: $this->dispatch('hs-track', name: ..., data: ..., eventId: ...)
@@ -171,6 +191,7 @@ document.addEventListener('alpine:init', () => {
         },
         has(id) { return this.ids.includes(id); },
         toggle(id) {
+            if (!this.has(id)) window.hsShopEvent({ name: 'AddToWishlist', product: id });
             this.ids = this.has(id) ? this.ids.filter((x) => x !== id) : [id, ...this.ids].slice(0, 60);
             localStorage.setItem(KEY, JSON.stringify(this.ids));
             sync(this.ids);

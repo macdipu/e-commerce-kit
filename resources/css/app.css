@@ -350,7 +350,7 @@
     --color-stone-200: rgb(255 255 255 / .25);
     --color-brand-700: #fff;
 }
-.lp-dark .bg-white, .lp-dark .bg-stone-50 {
+.lp-dark .bg-white, .lp-dark .bg-stone-50, .lp-ink .bg-white, .lp-ink .bg-stone-50 {
     color: oklch(21.6% 0.006 56.043);
     --color-stone-900: oklch(21.6% 0.006 56.043);
     --color-stone-800: oklch(26.8% 0.007 34.298);
@@ -363,6 +363,47 @@
     --color-brand-700: color-mix(in oklab, var(--brand, #0d5652) 85%, black);
 }
 .lp-tight > section { padding-top: 1rem; padding-bottom: 1rem; }
+
+/* A text colour chosen for one block; white cards inside keep dark text (rule above). */
+.lp-ink {
+    color: var(--lp-ink);
+    --color-stone-900: var(--lp-ink);
+    --color-stone-800: var(--lp-ink);
+    --color-stone-700: var(--lp-ink);
+    --color-stone-600: color-mix(in oklab, var(--lp-ink) 85%, transparent);
+    --color-stone-500: color-mix(in oklab, var(--lp-ink) 70%, transparent);
+}
+.lp-hc :is(h1, h2, h3) { color: var(--lp-hc); }
+
+/* Heading and text size of one block: the size steps the blocks use are scaled. */
+.lp-h-small { --lp-hs: .85; }
+.lp-h-large { --lp-hs: 1.25; }
+.lp-h-xlarge { --lp-hs: 1.5; }
+.lp-h-small, .lp-h-large, .lp-h-xlarge {
+    --text-2xl: calc(1.5rem * var(--lp-hs)); --text-3xl: calc(1.875rem * var(--lp-hs)); --text-4xl: calc(2.25rem * var(--lp-hs));
+    --text-5xl: calc(3rem * var(--lp-hs)); --text-6xl: calc(3.75rem * var(--lp-hs));
+}
+.lp-t-small { --lp-ts: .9; }
+.lp-t-large { --lp-ts: 1.15; }
+.lp-t-xlarge { --lp-ts: 1.3; }
+.lp-t-small, .lp-t-large, .lp-t-xlarge {
+    font-size: calc(1rem * var(--lp-ts));
+    --text-xs: calc(.75rem * var(--lp-ts)); --text-sm: calc(.875rem * var(--lp-ts)); --text-base: calc(1rem * var(--lp-ts));
+    --text-lg: calc(1.125rem * var(--lp-ts)); --text-xl: calc(1.25rem * var(--lp-ts));
+}
+.lp-al-left :is(h1, h2, h3, p, li, figcaption) { text-align: left !important; }
+.lp-al-center :is(h1, h2, h3, p, li, figcaption) { text-align: center !important; }
+.lp-al-right :is(h1, h2, h3, p, li, figcaption) { text-align: right !important; }
+
+/* Blocks that appear when they scroll into view (only with the page's own script running). */
+@media (prefers-reduced-motion: no-preference) {
+    .lp-js [data-lp-anim] { opacity: 0; transition: opacity .7s ease, transform .7s ease; will-change: opacity, transform; }
+    .lp-js [data-lp-anim='up'] { transform: translateY(28px); }
+    .lp-js [data-lp-anim='zoom'] { transform: scale(.94); }
+    .lp-js [data-lp-anim='left'] { transform: translateX(-40px); }
+    .lp-js [data-lp-anim='right'] { transform: translateX(40px); }
+    .lp-js [data-lp-anim].lp-in { opacity: 1; transform: none; }
+}
 
 /* Scrolling offer strip */
 .lp-marquee { overflow: hidden; white-space: nowrap; }

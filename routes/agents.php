@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Route;
 */
 
 Route::middleware(AgentDoor::class)->group(function () {
-    Route::middleware('throttle:120,1')->group(function () {
+    Route::middleware('throttle:120,1,agents.r1')->group(function () {
         Route::get('/agent/v1', [AgentApiController::class, 'info'])->name('agent.info');
         Route::get('/agent/v1/openapi.json', [AgentApiController::class, 'openapi'])->name('agent.openapi');
         Route::get('/agent/v1/products', [AgentApiController::class, 'products'])->name('agent.products');
@@ -22,7 +22,7 @@ Route::middleware(AgentDoor::class)->group(function () {
         Route::post('/agent/v1/quote', [AgentApiController::class, 'quote'])->name('agent.quote');
         Route::post('/agent/mcp', McpController::class)->name('agent.mcp');
     });
-    Route::middleware('throttle:20,1')->group(function () {
+    Route::middleware('throttle:20,1,agents.r2')->group(function () {
         Route::post('/agent/v1/orders', [AgentApiController::class, 'order'])->name('agent.orders');
         Route::post('/agent/v1/orders/verify', [AgentApiController::class, 'verify'])->name('agent.verify');
     });

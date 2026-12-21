@@ -401,3 +401,37 @@ or lock visitors out (updates, staff, roles, own profile and password, AI, email
 couriers, courier records, order management, tracking, website/domain) and the Fortify account routes; the pages
 still open. Visitors can try everything else. The `admin` login counts as a demo account, so it can never sign in
 on a live shop. The sign-in page shows the login and the shop shows a "sample data, don't enter real details" bar.
+Update 2026-12-20 (asked by owner, visitors were changing the whole demo): the admin is now fully view-only. Every
+admin Livewire action is refused unless it is on the allow-list `PublicDemo::VIEW_ONLY_ACTIONS` (tabs, filters,
+pages, opening forms, CSV exports, storefront look preview), so new buttons are refused by default. Admin form posts
+other than the bell's read markers are refused too. The shop itself still works so visitors can try ordering.
+
+**D-064 — Landing pages can be designed by the owner's own AI; photos go into "photo places"** (2026-12-22, asked by owner)
+The owner wants shop owners to get a custom landing page from the AI they already use (ChatGPT, Claude, Gemini, a
+coding agent) without any risk to ordering. We do not call an AI ourselves: the admin gives a short prompt with the
+rules, the owner brings back one HTML file, and `DesignChecker` decides whether it can be used. The design never
+contains the order form, the product name or the price: it writes the markers `{{order_form}}` (exactly once),
+`{{product_name}}`, `{{price}}`, `{{old_price}}`, `{{shop_name}}`, `{{phone}}`, and order buttons are links to
+`#order`. Photos: an AI cannot see the owner's photos or know which is tall or wide, so it never places one. It
+leaves photo places (`<img data-photo="name" data-shape="square|portrait|wide|natural" alt="what it shows">`, or
+`<div data-photos="name" data-show="slider|grid">` for a group, `<div data-video>` for the video) and the owner fills
+them afterwards, looking at the design; the photo is cut to the place's shape, so the layout holds whatever is
+uploaded. Safety is the same idea as D-060: no scripts, handlers, forms, inputs, frames or files from other sites
+survive the check, CSS cannot leave its style tag, and the page is drawn in a shadow root with
+`contain: layout paint`. The shop's own order form is never inside the design: the checked design is cut in two at
+the order place, each piece gets its own shadow root, and the real form stands between them as an ordinary part of
+the page, so the design cannot read, restyle, cover or move it. The safety rules, each for a stated reason:
+(1) allow-list, not deny-list: only named text and layout elements and named attributes are kept, so anything a
+browser may add later is refused by default; (2) nothing in a design can name an address: no `src`, no `url()`
+except small inline pictures, no `@import` / `@font-face` / `@layer` / `@property`, no CSS escapes, links only to
+`#id`, `tel:` and WhatsApp / Messenger, and those contacts are listed for the owner to confirm; (3) markers are
+filled only in text (and `tel:{{phone}}`), always escaped; (4) the design is stored as text in the database and
+printed as text: it is never saved as a file, never run as a template and never reaches PHP or SQL as code;
+(5) each piece is pinned in place by a rule in a cascade layer whose name is new on every visit, so design CSS
+cannot make a piece fixed, hidden or larger than its box; (6) the saved design carries a keyed seal, and a design
+changed outside the check is not shown; (7) size, element, depth and photo-place limits plus a rate limit keep a
+hostile file from costing server time; (8) only staff with `landing.manage` reach the screen, and the public demo
+refuses every action of it. What remains possible: a design can make its own two pieces ugly or empty (the order
+form still shows), and words on the page are the owner's responsibility. Animations and slideshows are run by the shop's own small
+script (`data-animate`), not by the design. A file with problems is not saved; the owner gets the list in plain words
+and a ready message to send to their AI.

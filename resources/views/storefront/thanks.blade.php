@@ -3,6 +3,9 @@
     {{-- No Purchase for orders from a landing page whose tracking is off (tracking_context.tracking_off). --}}
     @if (\App\Domain\Tracking\PurchaseRules::qualifies($order) && empty($order->tracking_context['tracking_off']))
         <x-tracking.event name="Purchase" :data="\App\Domain\Tracking\Tracking::orderData($order)" :event-id="\App\Domain\Tracking\Tracking::purchaseEventId($order)" />
+    @elseif (empty($order->tracking_context['tracking_off']) && ! $order->status->isVoid())
+        {{-- Waiting for staff to confirm, or for a payment: not a Purchase yet. A separate event says an order came in. --}}
+        <x-tracking.event name="OrderPlaced" :data="\App\Domain\Tracking\Tracking::orderData($order)" :event-id="'placed.'.$order->order_number" />
     @endif
     <div class="mx-auto max-w-2xl px-4 py-10 sm:py-14">
         <div class="text-center">

@@ -8,6 +8,7 @@ export default defineConfig({
     testDir: './tests/Browser',
     timeout: 60_000,
     retries: process.env.CI ? 1 : 0,
+    workers: 2, // one small PHP server answers every test
     reporter: process.env.CI ? 'github' : 'list',
     use: {
         baseURL: process.env.E2E_URL || 'http://127.0.0.1:8001',
@@ -27,6 +28,7 @@ export default defineConfig({
         timeout: 180_000,
         env: {
             APP_MODE: 'demo',
+            APP_LOCALE: 'bn', // the tests look for the Bangla labels
             HS_TEST_MENU: 'true', // second fold-out menu group for tests/Browser/sidebar.spec.js
             APP_URL: 'http://127.0.0.1:8001',
             DB_DATABASE: process.env.E2E_DB_DATABASE || 'hellosquare_e2e',

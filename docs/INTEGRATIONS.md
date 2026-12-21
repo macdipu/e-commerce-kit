@@ -52,6 +52,47 @@ Use each platform's **test event code** while checking, then remove it. "Purchas
 real orders: cash-on-delivery when placed (or when confirmed, your choice) and online payments only
 after verification. Server-side events and their status are listed on the same page.
 
+### What is reported, and to whom
+
+One list in code (`App\Domain\Tracking\Tracking::EVENTS`) names every shop event on each platform. The browser
+pixel and the shop's server both send the event with the same id, so each platform counts it once.
+
+| When | Meta | GA4 / GTM | TikTok |
+|---|---|---|---|
+| Any page opens | PageView | (counted by the tag) | (counted by the pixel) |
+| A category or the shop list opens | ViewCategory (custom) | view_item_list | — |
+| A search | Search | search | Search |
+| A product or landing page opens | ViewContent | view_item | ViewContent |
+| A size / colour is picked | CustomizeProduct | — | CustomizeProduct |
+| The heart is tapped | AddToWishlist | add_to_wishlist | AddToWishlist |
+| Add to cart (product page, card, bundle, "bought together") | AddToCart | add_to_cart | AddToCart |
+| A line is taken out of the cart | RemoveFromCart (custom) | remove_from_cart | — |
+| The cart page opens | ViewCart (custom) | view_cart | — |
+| Checkout opens, or a landing page order form is started | InitiateCheckout | begin_checkout | InitiateCheckout |
+| A valid phone number is typed (once per number) | Lead | generate_lead | SubmitForm |
+| The delivery district is chosen | AddShippingInfo (custom) | add_shipping_info | — |
+| The online payment page opens | AddPaymentInfo | add_payment_info | AddPaymentInfo |
+| An order is placed but does not count as a Purchase yet | OrderPlaced (custom) | order_placed | — |
+| A real order (see above) | Purchase | purchase (+ Google Ads conversion) | Purchase |
+| A refund | Refund (custom, server only) | refund | — |
+| A customer account is created | CompleteRegistration | sign_up | CompleteRegistration |
+| A call, WhatsApp or Messenger link is tapped | Contact | contact | Contact |
+
+- **Matching details (Meta "Event Match Quality").** Sent with every server event when known: phone (digits with
+  country code, `8801…`), e-mail, first and last name, district and thana as city, division as state, country,
+  the customer id and a per-browser id as external ids (all SHA-256 hashed), and, never hashed, the shopper's IP
+  address, browser, `_fbp` and `_fbc`. `_fbc` is made by the server the moment an ad click (`fbclid`) arrives and
+  is kept with the order, so a Purchase confirmed days later still carries the click.
+- **Google.** Consent is declared as given before the tag runs (the tag only loads after consent when the shop
+  asks for it). Enhanced-conversion details are set as hashes (phone as `+8801…`). `gclid`, `gbraid` and `wbraid`
+  are kept with the visit and the order.
+- **TikTok.** The pixel is told who the shopper is (`identify`, hashes only); `ttclid` and `_ttp` go with server
+  events.
+- **Not built:** uploading confirmed orders to Google Ads as offline conversions (Google's Data Manager API). Until
+  then, with "Purchase when confirmed", Google Ads should import the GA4 `purchase` key event, which the server
+  sends on confirmation inside the shopper's original visit.
+- A landing page whose tracking is switched off sends none of these.
+
 ## AI assistant (optional) — Settings → AI assistant
 
 - **Claude (Anthropic)**: an API key from console.anthropic.com. Leave "Model" empty for the default,

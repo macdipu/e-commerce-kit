@@ -4,6 +4,28 @@ All notable changes are documented here. Format: [Keep a Changelog](https://keep
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-22
+
+### Added
+- Landing pages: "New landing page" is its own screen with the product chosen up front; the top bar takes the shop colour and can be recoloured or hidden per page; every block has font, text size, colours, alignment and an entry animation; new blocks Headline, Testimonials, Colours and sizes, Photo with text; six Bangla fonts (self-hosted).
+- A landing page designed by the owner's own AI: the admin writes a short prompt, the owner brings back one HTML file, the shop checks it, the owner fills the photo places, previews and publishes. The order form, product name and price always come from the shop.
+- Ad tracking reports every shop event to Meta, GA4 / Google Ads and TikTok from the browser and the server with one id: category and cart views, wishlist, option choice, lead (a valid phone number), delivery step, order placed, sign-up, contact taps, next to the existing page view, product view, search, add to cart, checkout, payment and purchase. Table in `docs/INTEGRATIONS.md`.
+- A list of money to give back (payments that arrived for cancelled or already paid orders), with a bell item.
+- The public demo admin is view-only: every screen can be opened, nothing can be changed. Demo data has a second landing page drawn from an own-AI design.
+- Generated price, delivery, coupon and stock combinations in the test suite.
+
+### Fixed
+- The landing page order form did not work in a browser since 1.1.0: totals did not follow the quantity and the typed name, phone and address did not reach the server. Update if you use landing pages.
+- Online payments: repeated gateway notices, late confirmations and an unreachable gateway no longer mark a real payment as failed or count it twice; unpaid orders are cancelled by status.
+- A landing order form keeps working while its page is being edited.
+- A booked courier parcel is never lost when the order update fails.
+- Request limits: every limited page counted on one shared counter per visitor, so a shopper who browsed quickly (or several shoppers behind one mobile network address) could be shown "Too many attempts" on the thank-you or payment page after a real order. Each route now has its own counter; thank-you and payment pages allow 60 a minute.
+- Bangla shop: the order button, pre-order texts and sign-in links on checkout and landing order forms were shown in English.
+
+### Security
+- Staff change their own e-mail and password only on the Profile page; "Forgot password" gives no hints and cannot be flooded.
+- An own-AI landing design is checked against an allow-list, cannot load anything from another site, cannot cover or restyle the order form, is sealed when saved and is limited in size; see `docs/DECISIONS.md` D-064.
+
 ## [1.1.1] - 2026-12-15
 
 ### Security

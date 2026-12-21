@@ -111,7 +111,8 @@ it('asks Claude through the SDK with structured output and only candidate produc
         ->and($sent['output_config']['format']['type'])->toBe('json_schema')
         ->and($sent['output_config']['effort'])->toBe('low')
         ->and($sent['messages'][0]['content'])->toContain('id '.$this->honey->id.': Sundarbans Honey')
-        ->and($sent['messages'][0]['content'])->not->toContain('500'); // no prices sent
+        // No prices sent. Product ids are taken out first: in a long test run an id can itself contain "500".
+        ->and(preg_replace('/\bid \d+:/', '', $sent['messages'][0]['content']))->not->toContain('500');
 
     // Same question again: answered from cache, no second API call.
     app(ShoppingAssistant::class)->ask('Healthy  breakfast');
