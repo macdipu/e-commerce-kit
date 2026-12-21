@@ -23,16 +23,17 @@
 | 14. Installation, deployment, open-source release | ✅ Done — PR #13, v1.0.0; installer/updater verified on a real 1 GB Alibaba Cloud server (v1.0.1 fixes) |
 
 ## What exists right now
-- Committed on `feature/admin-redesign` (2026-12-22, not merged, not deployed): **own-AI landing design made safe**
+- **Release 1.2.0 (2026-12-22):** everything below up to the production check is on `main` and released; 1214 Pest and 37 browser tests pass.
+- 2026-12-22: **own-AI landing design made safe**
   (allow-list check, order form outside the design, sealed saved design, limits; D-064) and **ad tracking for every
   shop event** on Meta, Google and TikTok (18 events, browser + server, table in INTEGRATIONS.md). Not yet checked
   against real ad accounts. The production check is not finished: see NEXT_STEPS.
-- Committed on `feature/admin-redesign` (2026-12-22, not merged, not deployed): **landing pages, second round**.
+- 2026-12-22: **landing pages, second round**.
   The landing order form works in a browser again (it had not since 2026-12-06: totals did not follow the quantity
   and typed details never reached the server). New: "New landing page" as its own screen, top bar colour, per-block
   font / size / colour / alignment / animation, four new blocks, and a page designed by the owner's own AI with
-  photo places (D-064). 1202 Pest tests pass. The fix for the order form is not on `main` or the test server yet.
-- Committed on `feature/admin-redesign` (2026-12-21, not merged, not deployed): **production check, first round**.
+  photo places (D-064). The order-form fix is in 1.2.0.
+- 2026-12-21: **production check, first round**.
   Safer online payments (repeated gateway notices, late confirmations, "Money to give back" list and bell item,
   unpaid orders cancelled by status), landing order form that keeps working while the page is edited, own sign-in
   details only on Profile, "Forgot password" without hints, courier parcel record never lost. See the log.
@@ -71,13 +72,13 @@
   member from the Layout menu (source logo, product photos with quantities, area check, Hold, success ring with
   orders/cancelled/Pathao/reports). Pathao shows its parcel count beside its rating when the shop's Pathao
   account gets counts, else "Count not available" (2026-12-15).
-- Local, on branch `feature/admin-redesign` (from `feature/ecomdrive-connector`; not merged, not deployed):
+- Merged and released:
   **whole admin redesigned from the owner's design kit (D-050)** — every screen in the new look (light/dark,
   desktop/tablet/phone), plus the features the design showed: exports, trusted numbers, per-product delivery
   charge, staff SMS, checkout recovery tracking, landing templates, required two-step, signed-in devices,
   role descriptions/permission grid, shop closed mode, SEO/indexing, storefront options, auto-block, AI limits.
-  Try it at http://127.0.0.1:8080/admin. Owner decisions waiting: see NEXT_STEPS.md.
-- Local, on branch `feature/ecomdrive-connector` (not merged, not deployed): **EcomDrive connection (D-049)**.
+  Owner decisions waiting: see NEXT_STEPS.md.
+- Merged and released: **EcomDrive connection (D-049)**.
   Settings → EcomDrive: paste business ID + key, Connect (tested first). Orders go to EcomDrive's Web orders
   (online-payment ones once paid), incomplete checkouts as leads; EcomDrive's signed webhook plus an hourly
   catch-up move the status here; orders it runs are locked here (status, edit, courier); Purchase waits for its
