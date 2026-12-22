@@ -33,6 +33,8 @@ for (const [w, h] of [[390, 700], [820, 600], [1366, 600]]) {
         // Opens a page from the menu and checks the menu is shown where it was (or, when a drawer
         // closed or opened and the menu changed height, that the clicked item is in view, not the top).
         const go = async (name, url, sameHeight) => {
+            // A long, just opened drawer may leave the item below the screen: bring it into view first, as a person would.
+            await link(name).scrollIntoViewIfNeeded();
             const before = await top();
             const y = async () => (await link(name).boundingBox()).y;
             const yBefore = await y();
@@ -58,6 +60,7 @@ for (const [w, h] of [[390, 700], [820, 600], [1366, 600]]) {
 
         // 2. Settings drawer, then Telegram (the owner's case).
         await drawer('Settings').click();
+        await expect(link('Telegram')).toBeVisible();
         await side().evaluate((el) => { el.scrollTop = el.scrollHeight; });
         await go('Telegram', '**/settings/telegram**', true);
 

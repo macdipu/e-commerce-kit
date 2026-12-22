@@ -2,6 +2,18 @@
 
 Newest entries at the top.
 
+## 2026-12-22 — Product import (shop plan, step 5) and browser suite
+- Admin → Products → Import: CSV → preview (new, changes, mistakes per row, unused columns) → import in the background.
+  `ImportFile` reads, `ImportPlanner` decides (used by both the preview and the import), `ImportRunner` saves each
+  product in its own transaction together with the place in the file, so a repeated job never does one twice.
+- Matching is by SKU (products and variations). Empty cells change nothing. New variations of an existing product are
+  not added by file. The shop's own export can be read back.
+- Photos from web addresses: `RemotePhoto` allows public addresses only, pins the checked address, checks every redirect.
+- Needs manage + create + edit products; the stock column also needs manage inventory, new categories manage categories.
+- Playwright suite run before this step: mobile 17 passed, 3 skipped (desktop only); desktop 20 passed. Three failures on
+  the first run were timing in the tests (`sidebar`, `home-builder`), fixed there.
+- Tried in a browser with a queue worker: 2,000 products in about 40 seconds.
+
 ## 2026-12-22 — Own order labels, cancel reasons, top menu and home sections (step 4b, items 4–7)
 - Owner's wishes: no longer or harder setup, and nobody should feel stuck with the examples. The installer is unchanged.
   Settings → Shop setup puts “Make it your own” first; the examples are folded away and say they are only ideas.

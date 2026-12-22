@@ -45,8 +45,10 @@ test('preview shows unsaved changes only to the editor', async ({ browser }) => 
     await guest.close();
 
     // Close: the preview ends; nothing was saved.
+    const ended = page.waitForResponse((r) => r.request().method() === 'POST' && r.url().includes('/update'));
     await page.getByRole('button', { name: 'Close preview' }).click();
     await expect(page.locator('[data-preview-frame]')).toHaveCount(0);
+    await ended; // the server has ended the preview
     await page.goto('/');
     await expect(page.getByRole('heading', { name: 'শুধু প্রিভিউ' })).toHaveCount(0);
     await expect(page.locator('[data-preview-bar]')).toHaveCount(0);

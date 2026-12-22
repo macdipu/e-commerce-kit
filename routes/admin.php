@@ -39,6 +39,12 @@ Route::livewire('/products', Admin\Products\Index::class)
 Route::livewire('/products/create', Admin\Products\Form::class)
     ->middleware(['can:'.P::ManageProducts->value, 'can:'.P::CreateProducts->value])
     ->name('products.create');
+Route::livewire('/products/import', Admin\ProductImport\Create::class)
+    ->middleware(['can:'.P::ManageProducts->value, 'can:'.P::CreateProducts->value, 'can:'.P::EditProducts->value])
+    ->name('products.import');
+Route::livewire('/products/import/{import}', Admin\ProductImport\Show::class)
+    ->middleware(['can:'.P::ManageProducts->value, 'can:'.P::CreateProducts->value, 'can:'.P::EditProducts->value])
+    ->name('products.import.show');
 Route::livewire('/products/{product}/edit', Admin\Products\Form::class)
     ->middleware(['can:'.P::ManageProducts->value, 'can:'.P::EditProducts->value])
     ->name('products.edit');

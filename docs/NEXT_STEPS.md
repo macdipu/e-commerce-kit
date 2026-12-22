@@ -1,11 +1,33 @@
 # Next Steps
 
+## Start here next session (written 2026-12-22)
+State: shop plan steps 1–5 and 4b are committed on `main`, **not released**. Check `git status` for what is not pushed yet. 1,385 Pest tests pass.
+
+**Next to build: step 9, counter sales** ([SHOP_TYPES_PLAN.md](SHOP_TYPES_PLAN.md), Release C). Suggested order:
+1. A `counter` module, off by default, in `ShopTypes/Modules::LIST`, switched on in Settings → Shop setup. The
+   installation wizard asks nothing new. Off: no menu, page or permission is shown.
+2. How an order is handed over (courier, pickup, counter), so a walk-in sale needs no name, phone or address. Check
+   everything that expects them: couriers, SMS, fraud check, customer list, invoices, ad tracking, reports.
+3. Counter screen: search or scan an SKU, cart, discount, cash / bKash / card, change to give back, receipt. Prices,
+   discounts and stock are worked out on the server, from the same stock as the website.
+4. Counter money saved as payment records, as `PaymentService::recordCourierCash` does for couriers.
+5. Cash drawer: opened and closed by each cashier, with the difference shown. Then returns at the counter and barcode labels.
+
+Done when the same tests pass with the module on and off, and a counter sale lowers the website's stock at once.
+It needs internet; selling offline is a separate, bigger job. After it: steps 6, 7, 8, then 10–12.
+
+**Before a release:** back up; run the Playwright suite again (last run was before product import); try one real bKash
+notice, one real refund, and one real payout file from each courier.
+
+**Keep to these owner decisions:** setup stays short; examples are optional and nobody should feel stuck with them;
+one shop can sell mixed goods and add more kinds each year; everything the customer sees can be changed.
+
 ## Bugs first, then "a shop for any business" (added 2026-12-22)
-- B1–B11 in [KNOWN_ISSUES.md](KNOWN_ISSUES.md) fixed 2026-12-22, not released yet. Before the release: run the browser
-  tests, and try one bKash notice and one refund with the live account.
+- B1–B11 in [KNOWN_ISSUES.md](KNOWN_ISSUES.md) fixed 2026-12-22, not released yet. The browser tests passed 2026-12-22 (before
+  product import was added): run them again on the release version, and try one bKash notice and one refund with the live account.
 - [SHOP_TYPES_PLAN.md](SHOP_TYPES_PLAN.md): steps 1 (product details and filters), 2 (courier cash), 3 (better
   variations) and 4 (setup guide and switches) built 2026-12-22, not released, and step 4b (own questions, words, order labels, cancel reasons, top menu, home page sections).
-  Next: step 5, product import. Questions for the owner are at the
+  Step 5 (product import) built 2026-12-22, not released. Next: step 9, counter sales. Questions for the owner are at the
   end of the plan.
 - Courier cash: try one real payout file each from Steadfast, Pathao and Carrybee and add their column names to
   `PayoutList::WORDS`. Not covered: orders whose courier is booked in EcomDrive (no parcel is stored here).

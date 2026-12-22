@@ -6,6 +6,9 @@
             @if ($canExport)
                 <button type="button" wire:click="export" class="btn btn-outline" wire:loading.attr="disabled" wire:target="export"><svg class="i" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><path d="m7 10 5 5 5-5"></path><path d="M12 15V3"></path></svg> Export</button>
             @endif
+            @if ($canCreate && $canEdit)
+                <a href="{{ route('admin.products.import') }}" wire:navigate class="btn btn-outline">Import</a>
+            @endif
             @if ($canCreate)
                 <a href="{{ route('admin.products.create') }}" wire:navigate class="btn btn-primary"><svg class="i" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg> Add product</a>
             @endif

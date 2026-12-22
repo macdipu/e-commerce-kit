@@ -79,7 +79,7 @@ in Bangla and English, (4) own order labels on top of the fixed order steps, (5)
 (7) own home page sections. Fixed on purpose: totals, stock, refunds, payment checks, the main order steps and the
 “Powered by HelloSquare” credit.
 
-**5. Product import** (G2) — CSV with a preview and errors per row, then in the background. Updates by SKU. Stock changes
+**5. Product import** ✅ built 2026-12-22 (G2) — CSV with a preview and errors per row, then in the background. Updates by SKU. Stock changes
 only if the file has a stock column. Photo addresses inside the network are refused.
 
 ### Release C: sell at a counter too (module)

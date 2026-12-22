@@ -102,6 +102,23 @@ class SaveProduct
     private function syncDetails(Product $product, array $answers): void
     {
         $product->detailValues()->delete();
+        $this->addDetails($product, $answers);
+    }
+
+    /**
+     * Change only these details; the others stay (product import).
+     *
+     * @param  array<int, mixed>  $answers
+     */
+    public function changeDetails(Product $product, array $answers): void
+    {
+        $product->detailValues()->whereIn('product_detail_id', array_keys($answers))->delete();
+        $this->addDetails($product, $answers);
+    }
+
+    /** @param array<int, mixed> $answers */
+    private function addDetails(Product $product, array $answers): void
+    {
         foreach (ProductDetail::query()->with('choices')->findMany(array_keys($answers)) as $detail) {
             $answer = $answers[$detail->id];
             $rows = match ($detail->kind) {
@@ -119,7 +136,7 @@ class SaveProduct
     }
 
     /** @param list<string> $names */
-    private function syncTags(Product $product, array $names): void
+    public function syncTags(Product $product, array $names): void
     {
         $ids = collect($names)
             ->map(fn ($n) => trim((string) $n))->filter()->unique(fn ($n) => Str::lower($n))
@@ -191,7 +208,12 @@ class SaveProduct
             $gone->delete();
         }
 
-        // Denormalise cheapest active variant onto the product for listings and sorting.
+        $this->refreshFromVariants($product);
+    }
+
+    /** Copy the cheapest active variation and the total stock onto the product, for listings and sorting. */
+    public function refreshFromVariants(Product $product): void
+    {
         $active = ProductVariant::query()->where('product_id', $product->id)->where('is_active', true)->orderBy('price')->first()
             ?? ProductVariant::query()->where('product_id', $product->id)->orderBy('price')->first();
         $product->forceFill([
