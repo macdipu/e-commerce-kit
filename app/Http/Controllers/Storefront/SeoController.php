@@ -140,6 +140,9 @@ class SeoController extends Controller
         if (filled($product->brand)) {
             $out[] = '- Brand: '.self::md((string) $product->brand);
         }
+        foreach ($product->detailRows() as $name => $value) {
+            $out[] = '- '.self::md($name).': '.self::md($value);
+        }
         if ($product->categories->isNotEmpty()) {
             $out[] = '- Category: '.self::md($product->categories->pluck('name')->implode(', '));
         }
@@ -235,7 +238,7 @@ class SeoController extends Controller
                 .'<title>'.$this->x($brand).'</title><link>'.$this->x(url('/')).'</link><description>'.$this->x((string) settings('business.tagline', '')).'</description>'."\n";
 
             Product::query()->visible()
-                ->with(['images', 'variants' => fn ($q) => $q->where('is_active', true), 'bundleItems.component', 'bundleItems.componentVariant', 'categories:id,name'])
+                ->with(['images', 'variants' => fn ($q) => $q->where('is_active', true), 'bundleItems.component', 'bundleItems.componentVariant', 'categories:id,name', 'detailValues.detail', 'detailValues.choice'])
                 ->orderBy('id')
                 ->chunk(200, function ($products) use (&$out, $brand) {
                     foreach ($products as $product) {
@@ -257,6 +260,7 @@ class SeoController extends Controller
         }
         $description = Str::limit(trim(preg_replace('/\s+/', ' ', strip_tags($product->short_description ?: (string) $product->description))) ?: $product->name, 4900);
         $category = $product->categories->first()?->name;
+        $details = collect($product->detailRows())->map(fn (string $value, string $name) => '<g:product_detail><g:attribute_name>'.$this->x($name).'</g:attribute_name><g:attribute_value>'.$this->x($value).'</g:attribute_value></g:product_detail>')->implode('');
 
         $rows = [];
         if ($product->isVariable() && $product->variants->isNotEmpty()) {
@@ -300,7 +304,8 @@ class SeoController extends Controller
                 .'<g:price>'.$this->money($onSale ? $r['compare'] : $r['price']).'</g:price>'
                 .($onSale ? '<g:sale_price>'.$this->money($r['price']).'</g:sale_price>' : '')
                 .'<g:condition>new</g:condition>'
-                .'<g:brand>'.$this->x($brand).'</g:brand>'
+                .'<g:brand>'.$this->x($product->brand ?: $brand).'</g:brand>'
+                .$details
                 .($r['group'] ? '<g:item_group_id>'.$this->x($r['group']).'</g:item_group_id>' : '')
                 .($category ? '<g:product_type>'.$this->x($category).'</g:product_type>' : '')
                 .'<g:identifier_exists>no</g:identifier_exists>'

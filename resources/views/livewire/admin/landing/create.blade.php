@@ -24,7 +24,7 @@
             <div class="card-b" style="display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))">
                 <div class="field">
                     <label for="lp-title">Page title</label>
-                    <input id="lp-title" type="text" wire:model="title" class="input" placeholder="e.g. Mustard oil 5 litre offer" autofocus @error('title') aria-invalid="true" @enderror>
+                    <input id="lp-title" type="text" wire:model="title" class="input" placeholder="e.g. Eid offer: buy 2, free delivery" autofocus @error('title') aria-invalid="true" @enderror>
                     <p class="help">Customers see this in the browser tab. The link is made from it; you can change it later.</p>
                     @error('title')<p class="err">{{ $message }}</p>@enderror
                 </div>

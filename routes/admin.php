@@ -48,6 +48,9 @@ Route::livewire('/products/{product}/page', Admin\Products\PageDesign::class)
 Route::livewire('/categories', Admin\Categories\Index::class)
     ->middleware('can:'.P::ManageCategories->value)
     ->name('categories.index');
+Route::livewire('/product-details', Admin\ProductDetails\Index::class)
+    ->middleware('can:'.P::ManageCategories->value)
+    ->name('details.index');
 
 // Orders & customers
 Route::livewire('/orders', Admin\Orders\Index::class)

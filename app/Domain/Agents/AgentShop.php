@@ -426,6 +426,7 @@ class AgentShop
             'in_stock' => $p->inStock(),
             'summary' => $text($p->short_description, 400) ?: null,
             'description' => $full ? ($text($p->description, 6000) ?: null) : null,
+            'details' => $full ? ($p->detailRows() ?: null) : null,
             'image' => ($full ? $p->images->first() : $p->primaryImage)?->url('large'),
             'categories' => $p->categories->map(fn ($c) => $c->name)->values()->all() ?: null,
             'rating' => $p->review_count > 0 ? round($p->rating_avg / 100, 1) : null,

@@ -13,6 +13,7 @@
             ['label' => 'Fraud check', 'icon' => 'shield-check', 'route' => 'admin.customers.check', 'can' => P::CheckCourierRecords],
             ['label' => 'Products', 'icon' => 'package', 'route' => 'admin.products.index', 'match' => 'admin.products.*', 'can' => P::ManageProducts],
             ['label' => 'Categories', 'icon' => 'folder', 'route' => 'admin.categories.index', 'can' => P::ManageCategories],
+            ['label' => 'Product details', 'icon' => 'info', 'route' => 'admin.details.index', 'can' => P::ManageCategories],
         ]],
         ['label' => 'Customers', 'items' => [
             ['label' => 'Customers', 'icon' => 'users', 'route' => 'admin.customers.index', 'match' => ['admin.customers.index', 'admin.customers.show'], 'can' => P::ManageCustomers],

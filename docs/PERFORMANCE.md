@@ -12,7 +12,7 @@ Median of 5 requests per page.
 | Page | Time | Database queries | Peak PHP memory |
 |---|---|---|---|
 | Home | 56 ms | 18 | 44 MB |
-| Shop (all products) | 28 ms | 12 | 44 MB |
+| Shop (all products, before the detail filters) | 28 ms | 12 | 44 MB |
 | Search | 36 ms | 21 | 44 MB |
 | Product page | 36 ms | 27 | 46 MB |
 | Cart | 13 ms | 4 | 44 MB |
@@ -20,6 +20,10 @@ Median of 5 requests per page.
 | Order tracking | 17 ms | 10 | 46 MB |
 | sitemap.xml (cached) | 3 ms | 3 | 44 MB |
 | Product feed (cached) | 8 ms | 9 | 44 MB |
+
+With 5,000 products, 5 filterable details and 8 brands (2026-12-22, Docker on a laptop, second-fastest of 4 requests): shop 86 ms,
+category 93 ms, category with filters 91–112 ms, search 102 ms; 18 queries (search 21). Half of that is the one query
+that collects the details to offer.
 
 Query counts do not grow with the number of products on a page: `tests/Feature/Storefront/PageBudgetTest.php`
 fails the build if a page goes over its budget (home ≤ 25, shop ≤ 18, search ≤ 25, product ≤ 32).

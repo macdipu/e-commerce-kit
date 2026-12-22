@@ -2,9 +2,11 @@
 
 namespace App\Domain\Catalog\Actions;
 
+use App\Domain\Catalog\Enums\DetailKind;
 use App\Domain\Catalog\Enums\ProductType;
 use App\Domain\Catalog\Models\BundleItem;
 use App\Domain\Catalog\Models\Product;
+use App\Domain\Catalog\Models\ProductDetail;
 use App\Domain\Catalog\Models\ProductVariant;
 use App\Domain\Catalog\Models\Tag;
 use App\Domain\Catalog\Services\InventoryService;
@@ -29,6 +31,8 @@ use InvalidArgumentException;
  *   options: array<int, array{name: string, values: array<int, string>}>
  *   variants: array<int, array<string, mixed>> (id, title, sku, price, compare_at_price, stock, is_active, values)
  *   bundle_items: array<int, array{product_id: int, variant_id?: int|null, quantity: int}>
+ *   details: array<int, mixed> (optional) product detail id => list of choice ids, number, "1"/"0" or text;
+ *     replaces all details of the product
  *   paired_product_ids: list<int> "frequently bought together" picks, in order (optional)
  */
 class SaveProduct
@@ -65,6 +69,10 @@ class SaveProduct
                 $product->pairedProducts()->sync(collect($ids)->mapWithKeys(fn ($id, $i) => [$id => ['position' => $i]])->all());
             }
 
+            if (array_key_exists('details', $input)) {
+                $this->syncDetails($product, $input['details']);
+            }
+
             match ($type) {
                 ProductType::Variable => $this->syncVariants($product, $input['options'] ?? [], $input['variants'] ?? []),
                 ProductType::Bundle => $this->syncBundle($product, $input['bundle_items'] ?? [], $input['stock'] ?? null, $change),
@@ -85,6 +93,26 @@ class SaveProduct
             $this->inventory->set($product, $variant, $stock, 'manual', 'Set from product form');
         } elseif ($change !== 0) {
             $this->inventory->adjust($product, $variant, $change, 'manual', null, 'Changed in product form');
+        }
+    }
+
+    /** @param array<int, mixed> $answers */
+    private function syncDetails(Product $product, array $answers): void
+    {
+        $product->detailValues()->delete();
+        foreach (ProductDetail::query()->with('choices')->findMany(array_keys($answers)) as $detail) {
+            $answer = $answers[$detail->id];
+            $rows = match ($detail->kind) {
+                // Only choices that belong to this detail.
+                DetailKind::Choice => $detail->choices->whereIn('id', array_map('intval', (array) $answer))
+                    ->map(fn ($c) => ['product_detail_choice_id' => $c->id])->values()->all(),
+                DetailKind::Number => is_numeric($answer) ? [['number_value' => $answer]] : [],
+                DetailKind::YesNo => in_array((string) $answer, ['0', '1'], true) ? [['number_value' => (int) $answer]] : [],
+                DetailKind::Text => trim((string) $answer) !== '' ? [['text_value' => trim((string) $answer)]] : [],
+            };
+            foreach ($rows as $row) {
+                $product->detailValues()->create(['product_detail_id' => $detail->id] + $row);
+            }
         }
     }
 

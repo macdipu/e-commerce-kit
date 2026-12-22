@@ -269,6 +269,19 @@ class PlaceOrder
         return $order;
     }
 
+    /** What one unit costs the shop today, or null when it is not filled in. Never shown to customers. */
+    private static function costPrice(CartLine $line): ?int
+    {
+        $own = $line->variant->cost_price ?? $line->product->cost_price;
+        if ($own !== null || $line->product->bundleItems->isEmpty()) {
+            return $own;
+        }
+        // A bundle without its own cost costs what its parts cost, when all of them are known.
+        $parts = $line->product->bundleItems->map(fn ($b) => ($cost = $b->componentVariant->cost_price ?? $b->component?->cost_price) === null ? null : $cost * $b->quantity);
+
+        return $parts->contains(null) ? null : (int) $parts->sum();
+    }
+
     /**
      * Snapshot of a priced line for an order item (name and price are copied,
      * so later catalog edits never change the order). Also used when editing an order.
@@ -294,6 +307,7 @@ class PlaceOrder
             'variant_title' => $line->variant?->title,
             'sku' => $line->variant->sku ?? $line->product->sku,
             'unit_price' => $line->unitPrice,
+            'cost_price' => self::costPrice($line),
             'quantity' => $line->quantity,
             'discount_amount' => 0,
             'line_total' => $line->total(),

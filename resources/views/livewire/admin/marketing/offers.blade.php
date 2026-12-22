@@ -5,7 +5,7 @@
         <section class="card" style="overflow:hidden;">
             <div class="card-h">Bundles</div>
             @if ($offers->isEmpty())
-                <div class="empty"><x-icon name="bag" class="i-lg" /><p>No offers yet. Make a combo like “Oil + Honey for ৳1,600” or “Buy 3, save 10%”.</p></div>
+                <div class="empty"><x-icon name="bag" class="i-lg" /><p>No offers yet. Make a combo like “Shirt + Belt for ৳1,600” or “Buy 3, save 10%”.</p></div>
             @else
                 <div class="scroll-x">
                     <table class="tbl" style="min-width:720px">

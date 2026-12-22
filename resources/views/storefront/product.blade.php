@@ -186,6 +186,20 @@
                 <div x-show="tab === 'description'" class="mt-6"><x-product-design :design="$design" :product="$product" /></div>
             @endif
 
+            @if ($detailRows = $product->detailRows())
+                <section x-show="tab === 'description'" class="mt-6 rounded-md bg-white p-6 shadow-[0_2px_4px_rgba(0,0,0,.08)]" aria-labelledby="facts-heading" data-product-details>
+                    <h2 id="facts-heading" class="relative inline-block pb-2 text-[16px] font-bold text-[#232930] after:absolute after:bottom-0 after:left-0 after:h-[3px] after:w-[60px] after:bg-accent">{{ __('Product information') }}</h2>
+                    <dl class="mt-5 text-[14px] text-[#232930]">
+                        @foreach (array_filter([__('Brand') => $product->brand]) + $detailRows as $name => $value)
+                            <div class="flex gap-4 border-b border-stone-200 py-2.5">
+                                <dt class="w-2/5 shrink-0 text-[#646464] sm:w-1/3">{{ $name }}</dt>
+                                <dd class="min-w-0 break-words">{{ $value }}</dd>
+                            </div>
+                        @endforeach
+                    </dl>
+                </section>
+            @endif
+
             @if ($youtubeId)
                 {{-- Video card: shown under the description and on its own tab. The YouTube player loads only when played. --}}
                 <section x-show="tab === 'description' || tab === 'video'" class="mt-6 rounded-md bg-white p-4 shadow-[0_2px_4px_rgba(0,0,0,.08)] sm:px-6 sm:pt-8 sm:pb-6" aria-labelledby="video-heading">

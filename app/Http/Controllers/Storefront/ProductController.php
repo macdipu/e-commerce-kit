@@ -45,7 +45,7 @@ class ProductController extends Controller
         $product->load([
             'images', 'categories' => fn ($q) => $q->where('is_active', true),
             'options.values', 'variants' => fn ($q) => $q->where('is_active', true)->with('optionValues'),
-            'bundleItems.component.primaryImage', 'bundleItems.componentVariant', 'tags',
+            'bundleItems.component.primaryImage', 'bundleItems.componentVariant', 'tags', 'detailValues.detail', 'detailValues.choice',
         ]);
 
         // Not even looked up when the owner switched the row off (shop setting or this product's design).

@@ -9,7 +9,7 @@
 
         @if ($q === '')
             <p class="text-center text-stone-500">{{ __('Type a product name to search.') }}</p>
-        @elseif ($products->isEmpty())
+        @elseif ($products->isEmpty() && $filters->active() === 0)
             <div class="py-12 text-center">
                 <p class="text-lg font-semibold text-stone-800">{{ __('No products found for “:q”.', ['q' => $q]) }}</p>
                 <p class="mt-2 text-stone-500">{{ __('Try a shorter word, or browse all products.') }}</p>
@@ -17,13 +17,24 @@
             </div>
         @else
             <h1 class="mb-5 text-xl font-bold text-stone-900">{{ trans_choice(':count result for “:q”|:count results for “:q”', $products->total(), ['count' => $products->total(), 'q' => $q]) }}</h1>
-            @php $hsCols = (int) settings('storefront.cards_per_row', 4); @endphp
-            <div @class(['grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5', 'lg:grid-cols-3' => $hsCols === 3, 'lg:grid-cols-4' => $hsCols === 4, 'lg:grid-cols-5' => $hsCols === 5])>
-                @foreach ($products as $product)
-                    <x-product-card :product="$product" />
-                @endforeach
-            </div>
-            <div class="mt-8">{{ $products->links() }}</div>
+            <form method="get" x-data="{ filters: false }" x-ref="f" class="grid items-start gap-5 lg:grid-cols-[290px_1fr]">
+                <input type="hidden" name="q" value="{{ $q }}">
+                @include('storefront.partials.filters', ['children' => collect(), 'clearUrl' => route('search', ['q' => $q])])
+                <div class="min-w-0">
+                    <button type="button" x-on:click="filters = true" class="mb-4 inline-flex h-10 items-center gap-1.5 rounded-[4px] border border-stone-200 px-3 text-[13px] text-[#444] lg:hidden"><x-icon name="more" class="size-4" />{{ __('Filters') }}@if ($filters->active()) ({{ $filters->active() }})@endif</button>
+                    @if ($products->isEmpty())
+                        <p class="rounded-md bg-white py-20 text-center text-[#646464]">{{ __('No products match these filters.') }}</p>
+                    @else
+                        @php $hsCols = (int) settings('storefront.cards_per_row', 4); @endphp
+                        <div @class(['grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:gap-[18px]', 'xl:grid-cols-3' => $hsCols === 3, 'xl:grid-cols-4' => $hsCols === 4, 'xl:grid-cols-5' => $hsCols === 5])>
+                            @foreach ($products as $product)
+                                <x-product-card :product="$product" />
+                            @endforeach
+                        </div>
+                        <div class="mt-8">{{ $products->links() }}</div>
+                    @endif
+                </div>
+            </form>
         @endif
     </div>
 </x-layouts.store>

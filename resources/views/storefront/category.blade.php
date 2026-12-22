@@ -24,10 +24,7 @@
 
     @php
         $heading = $category?->name ?? (! empty($offers) ? __('Offer Zone') : __('All products'));
-        $cardTitle = 'relative mb-4 flex items-center justify-between border-b border-stone-200 pb-3 text-[13px] font-bold tracking-[0.08em] text-[#232930] uppercase';
-        $underline = 'absolute -bottom-px left-0 h-[2px] w-[148px] bg-accent';
-        $box = 'size-4 rounded-[3px] border-stone-300 accent-[var(--accent)]';
-        $active = count($filters['sub']) + count($filters['flag']) + ($filters['min'] !== null || $filters['max'] !== null ? 1 : 0);
+        $active = $filters->active();
     @endphp
     <div class="bg-[#f4f4f4] pb-14">
     <div class="mx-auto max-w-[1512px] px-4">
@@ -48,53 +45,7 @@
 
         <form method="get" x-data="{ filters: false }" class="grid items-start gap-5 lg:grid-cols-[290px_1fr]" x-ref="f">
             @if (! empty($offers))<input type="hidden" name="offers" value="1">@endif
-            {{-- Sidebar filters (drawer on phones) --}}
-            <div class="fixed inset-0 z-50 bg-black/40 lg:hidden" x-cloak x-show="filters" x-on:click="filters = false"></div>
-            <aside class="fixed inset-y-0 left-0 z-50 w-[85%] max-w-xs space-y-2.5 overflow-y-auto bg-[#f4f4f4] p-3 transition-transform lg:static lg:z-auto lg:w-auto lg:max-w-none lg:translate-x-0 lg:overflow-visible lg:bg-transparent lg:p-0"
-                   :class="filters ? 'translate-x-0' : '-translate-x-full'" aria-label="{{ __('Filters') }}">
-                @if ($children->isNotEmpty())
-                    <section x-data="{ open: true }" class="rounded-md bg-white px-3.5 py-4 shadow-[0_1px_4px_rgba(0,0,0,.05)]">
-                        <button type="button" x-on:click="open = !open" class="{{ $cardTitle }} w-full">{{ __('Filter by category') }}<span class="{{ $underline }}"></span><span class="text-[18px] leading-none text-[#646464]" x-text="open ? '−' : '+'"></span></button>
-                        <div x-show="open" class="space-y-2.5">
-                            @foreach ($children as $child)
-                                <label class="flex cursor-pointer items-center gap-2.5 text-[14px] text-[#444] hover:text-accent">
-                                    <input type="checkbox" name="sub[]" value="{{ $child->slug }}" @checked(in_array($child->slug, $filters['sub'], true)) x-on:change="$refs.f.submit()" class="{{ $box }}"> {{ $child->name }}
-                                </label>
-                            @endforeach
-                        </div>
-                    </section>
-                @endif
-
-                @if ($bounds['max'] > $bounds['min'])
-                    <section x-data="{ open: true, lo: {{ $filters['min'] ?? $bounds['min'] }}, hi: {{ $filters['max'] ?? $bounds['max'] }}, min: {{ $bounds['min'] }}, max: {{ $bounds['max'] }} }" class="rounded-md bg-white px-3.5 py-4 shadow-[0_1px_4px_rgba(0,0,0,.05)]">
-                        <button type="button" x-on:click="open = !open" class="{{ $cardTitle }} w-full">{{ __('Price range') }}<span class="{{ $underline }} !w-[94px]"></span><span class="text-[18px] leading-none text-[#646464]" x-text="open ? '−' : '+'"></span></button>
-                        <div x-show="open">
-                            <div class="flex justify-between px-1 text-[13px] text-[#232930]"><span>৳ <span x-text="lo"></span></span><span>৳ <span x-text="hi"></span></span></div>
-                            <div class="relative mx-2 mt-3 h-5">
-                                <div class="absolute top-1/2 h-1 w-full -translate-y-1/2 rounded bg-stone-200"></div>
-                                <div class="absolute top-1/2 h-1 -translate-y-1/2 rounded bg-accent" :style="`left:${(lo - min) / (max - min) * 100}%;right:${100 - (hi - min) / (max - min) * 100}%`"></div>
-                                <input type="range" name="min" :min="min" :max="max" x-model.number="lo" x-on:input="lo = Math.min(lo, hi)" x-on:change="$refs.f.submit()" aria-label="{{ __('Minimum price') }}" class="hs-range absolute inset-0 w-full">
-                                <input type="range" name="max" :min="min" :max="max" x-model.number="hi" x-on:input="hi = Math.max(hi, lo)" x-on:change="$refs.f.submit()" aria-label="{{ __('Maximum price') }}" class="hs-range absolute inset-0 w-full">
-                            </div>
-                        </div>
-                    </section>
-                @endif
-
-                <section x-data="{ open: true }" class="rounded-md bg-white px-3.5 py-4 shadow-[0_1px_4px_rgba(0,0,0,.05)]">
-                    <button type="button" x-on:click="open = !open" class="{{ $cardTitle }} w-full">{{ __('Product flag') }}<span class="{{ $underline }} !w-[106px]"></span><span class="text-[18px] leading-none text-[#646464]" x-text="open ? '−' : '+'"></span></button>
-                    <div x-show="open" class="space-y-2.5">
-                        @foreach (['best' => __('Best Selling'), 'new' => __('New Arrival'), 'offer' => __('Offered Items')] as $key => $label)
-                            <label class="flex cursor-pointer items-center gap-2.5 text-[14px] text-[#444] hover:text-accent">
-                                <input type="checkbox" name="flag[]" value="{{ $key }}" @checked(in_array($key, $filters['flag'], true)) x-on:change="$refs.f.submit()" class="{{ $box }}"> {{ $label }}
-                            </label>
-                        @endforeach
-                    </div>
-                </section>
-                @if ($active > 0)
-                    <a href="{{ url()->current() }}{{ ! empty($offers) ? '?offers=1' : '' }}" class="block rounded-md bg-white px-3.5 py-3 text-center text-[13px] font-semibold text-accent shadow-[0_1px_4px_rgba(0,0,0,.05)]">{{ __('Clear filters') }} ({{ $active }})</a>
-                @endif
-                <noscript><button type="submit" class="w-full rounded-md bg-accent py-2 text-white">{{ __('Apply') }}</button></noscript>
-            </aside>
+            @include('storefront.partials.filters', ['clearUrl' => url()->current().(! empty($offers) ? '?offers=1' : '')])
 
             {{-- Sort bar + grid --}}
             <div class="min-w-0">

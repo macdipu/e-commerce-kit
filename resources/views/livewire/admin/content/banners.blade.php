@@ -90,7 +90,7 @@
                     <div class="field"><label for="bn-btn">Button text <span class="muted font-normal">(optional)</span></label><input id="bn-btn" type="text" wire:model="buttonText" class="input" placeholder="Shop now">@error('buttonText')<p class="err">{{ $message }}</p>@enderror</div>
                     <div class="field">
                         <label for="bn-link">Link</label>
-                        <input id="bn-link" type="text" wire:model="link" class="input" placeholder="/category/honey or https://…" @error('link') aria-invalid="true" @enderror>
+                        <input id="bn-link" type="text" wire:model="link" class="input" placeholder="/category/new-arrivals or https://…" @error('link') aria-invalid="true" @enderror>
                         @error('link')<p class="err">{{ $message }}</p>@enderror
                     </div>
                     <div class="field"><label for="bn-start">Show from <span class="muted font-normal">(optional)</span></label><input id="bn-start" type="datetime-local" wire:model="startsAt" class="input">@error('startsAt')<p class="err">{{ $message }}</p>@enderror</div>

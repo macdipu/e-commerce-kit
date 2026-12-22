@@ -2,6 +2,19 @@
 
 Newest entries at the top.
 
+## 2026-12-22 — Product details and filters (step 1 of the shop types plan)
+- Admin → Product details (permission: categories): the owner defines details such as Age, Material or RAM (choices,
+  number with unit, yes / no, text), per category if wanted. The product form asks only for those of its categories.
+- Shown on the product page, in the Markdown page, the product feed (`g:product_detail`) and to AI agents. The feed's
+  `g:brand` is now the product's brand, with the shop name only when it has none.
+- `Catalog/ProductFilters`, shared by the category, shop and search pages: brand, variation options, details and in
+  stock, besides the old filters. Colour + size must match on the same variation. Values not offered are ignored.
+- `order_items.cost_price`: what a unit cost when sold (bundles: the sum of their parts). Hidden from output; older
+  orders stay empty.
+- Food-only hints made neutral. The new starter return policy only applies to new shops.
+- One migration, only adds. Measured with 5,000 products: 86–112 ms and 18–21 queries per list page.
+- 1265 Pest tests pass, PHPStan clean, phone and desktop pages checked in Chromium. Playwright suite not run.
+
 ## 2026-12-22 — Plan for any kind of shop
 - `docs/SHOP_TYPES_PLAN.md`: a map of everything a shop does, 12 steps (core first, then modules that can be switched
   on), and what is left out on purpose. No code changed.

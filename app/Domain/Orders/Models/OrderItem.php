@@ -19,6 +19,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string|null $variant_title
  * @property string|null $sku
  * @property int $unit_price
+ * @property int|null $cost_price what one unit cost the shop when sold (null = not known)
  * @property int $quantity
  * @property int $discount_amount
  * @property int $line_total
@@ -28,10 +29,13 @@ class OrderItem extends Model
 {
     protected $guarded = ['*'];
 
+    /** The shop's own cost never leaves the server by accident. */
+    protected $hidden = ['cost_price'];
+
     protected function casts(): array
     {
         return [
-            'unit_price' => 'integer', 'quantity' => 'integer', 'discount_amount' => 'integer',
+            'unit_price' => 'integer', 'cost_price' => 'integer', 'quantity' => 'integer', 'discount_amount' => 'integer',
             'line_total' => 'integer', 'bundle_components' => 'array',
         ];
     }

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Storefront;
 
 use App\Domain\Catalog\Models\Product;
+use App\Domain\Catalog\ProductFilters;
 use App\Domain\Support\Money;
 use App\Http\Controllers\Controller;
 use Illuminate\Contracts\View\View;
@@ -21,9 +22,14 @@ class SearchController extends Controller
     public function __invoke(Request $request): View
     {
         $q = self::term($request);
-        $products = $q === '' ? null : self::query($q)->forCards()->paginate(24)->withQueryString();
+        $products = $filters = null;
+        if ($q !== '') {
+            $query = self::query($q)->forCards();
+            $filters = ProductFilters::apply($query, $request, collect());
+            $products = $query->paginate(24)->withQueryString();
+        }
 
-        return view('storefront.search', ['q' => $q, 'products' => $products]);
+        return view('storefront.search', ['q' => $q, 'products' => $products, 'filters' => $filters]);
     }
 
     /** Top matches as JSON for the live search dropdown. */

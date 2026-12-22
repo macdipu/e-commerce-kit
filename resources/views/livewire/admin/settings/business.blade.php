@@ -71,7 +71,7 @@
                             <input id="f-currency_symbol" class="input" type="text" wire:model="form.currency_symbol" maxlength="4">
                         </x-admin.settings-field>
                     </div>
-                    <x-admin.settings-field label="Tagline" for="f-tagline" error="form.tagline" help="A short sentence under your name, e.g. “Pure food, delivered.”">
+                    <x-admin.settings-field label="Tagline" for="f-tagline" error="form.tagline" help="A short sentence under your name, e.g. “Quality you can trust, delivered.”">
                         <input id="f-tagline" class="input" type="text" wire:model="form.tagline">
                     </x-admin.settings-field>
                     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px">

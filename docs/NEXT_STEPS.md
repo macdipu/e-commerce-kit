@@ -3,8 +3,9 @@
 ## Bugs first, then "a shop for any business" (added 2026-12-22)
 - B1–B11 in [KNOWN_ISSUES.md](KNOWN_ISSUES.md) fixed 2026-12-22, not released yet. Before the release: run the browser
   tests, and try one bKash notice and one refund with the live account.
-- Then [SHOP_TYPES_PLAN.md](SHOP_TYPES_PLAN.md), starting with step 1 (product details and filters). Not started. The
-  questions for the owner are at its end.
+- [SHOP_TYPES_PLAN.md](SHOP_TYPES_PLAN.md): step 1 (product details and filters) built 2026-12-22, not released. Next is
+  step 2, courier cash matching: ask the owner for one real payout file per courier first. The other questions for the
+  owner are at the end of the plan.
 
 ## Production check (started 2026-12-21)
 Goal: the shop is safe to install for a paying shop owner. Done so far: baseline, and the first round of fixes

@@ -5,6 +5,7 @@ namespace App\Livewire\Admin\Products;
 use App\Domain\Access\AuditLogger;
 use App\Domain\Access\Permission as P;
 use App\Domain\Catalog\Actions\SaveProduct;
+use App\Domain\Catalog\Enums\DetailKind;
 use App\Domain\Catalog\Enums\ProductStatus;
 use App\Domain\Catalog\Enums\ProductType;
 use App\Domain\Catalog\Exceptions\InsufficientStock;
@@ -13,6 +14,8 @@ use App\Domain\Catalog\Jobs\NotifyProductAlerts;
 use App\Domain\Catalog\Models\Category;
 use App\Domain\Catalog\Models\Product;
 use App\Domain\Catalog\Models\ProductAlert;
+use App\Domain\Catalog\Models\ProductDetail;
+use App\Domain\Catalog\Models\ProductDetailValue;
 use App\Domain\Catalog\Models\ProductImage;
 use App\Domain\Catalog\ProductLinks;
 use App\Domain\Catalog\Services\ImageProcessor;
@@ -108,6 +111,13 @@ class Form extends Component
 
     public string $tags = '';
 
+    /**
+     * Product details by id: list of choice ids, a number, "1" / "0" (yes / no), or text.
+     *
+     * @var array<int, mixed>
+     */
+    public array $details = [];
+
     /** @var list<array{name: string, values: string}> */
     public array $options = [];
 
@@ -149,6 +159,38 @@ class Form extends Component
             $this->options = [['name' => 'Size', 'values' => '']];
         }
         $this->pairedIds = array_pad($this->pairedIds, FrequentlyBoughtTogether::MAX, '');
+        $this->fillDetails($product?->exists ? $product : null);
+    }
+
+    /** Every detail gets an (empty) answer, so the boxes on the page have something to fill. */
+    private function fillDetails(?Product $p): void
+    {
+        $saved = $p ? $p->detailValues->groupBy('product_detail_id') : collect();
+        foreach (ProductDetail::query()->get(['id', 'kind']) as $detail) {
+            $values = $saved->get($detail->id);
+            $this->details[$detail->id] = match ($detail->kind) {
+                DetailKind::Choice => $values?->pluck('product_detail_choice_id')->map(fn ($id) => (string) $id)->all() ?? [],
+                DetailKind::Number => $values ? ProductDetailValue::plainNumber($values->first()->number_value) : '',
+                DetailKind::YesNo => $values ? (string) (int) $values->first()->number_value : '',
+                DetailKind::Text => $values ? (string) $values->first()->text_value : '',
+            };
+        }
+    }
+
+    /**
+     * The details asked for in the chosen categories.
+     *
+     * @return Collection<int, ProductDetail>
+     */
+    private function askedDetails(): Collection
+    {
+        $all = ProductDetail::query()->ordered()->with(['choices', 'categories:id'])->get();
+        if ($all->isEmpty()) {
+            return $all;
+        }
+        $parentOf = Category::query()->pluck('parent_id', 'id');
+
+        return $all->filter(fn (ProductDetail $d) => $d->appliesTo(array_map('intval', $this->categoryIds), $parentOf))->values();
     }
 
     private function fillFrom(Product $p): void
@@ -311,7 +353,7 @@ class Form extends Component
             }
         }
         if (! $axes) {
-            $this->addError('options', 'Add an option name and at least one value, e.g. Size: 1 Ltr, 2 Ltr, 5 Ltr.');
+            $this->addError('options', 'Add an option name and at least one value, e.g. Size: S, M, L.');
 
             return;
         }
@@ -466,6 +508,19 @@ class Form extends Component
             'uploads.*' => UploadRules::photos(12)[1],
         ];
 
+        foreach ($this->askedDetails() as $detail) {
+            $key = 'details.'.$detail->id;
+            $rules[$key] = match ($detail->kind) {
+                DetailKind::Choice => ['nullable', 'array', 'max:'.ProductDetail::MAX_CHOICES],
+                DetailKind::Number => ['nullable', 'numeric', 'decimal:0,3', 'min:0', 'max:99999999'],
+                DetailKind::YesNo => ['nullable', Rule::in(['0', '1'])],
+                DetailKind::Text => ['nullable', 'string', 'max:255'],
+            };
+            if ($detail->kind === DetailKind::Choice) {
+                $rules[$key.'.*'] = ['integer', Rule::exists('product_detail_choices', 'id')->where('product_detail_id', $detail->id)];
+            }
+        }
+
         // Without the "Adjust stock" permission the stock values from the browser are
         // not used at all (see payload()), so they are not checked either.
         if (! $this->canAdjustStock()) {
@@ -498,7 +553,13 @@ class Form extends Component
 
     protected function validationAttributes(): array
     {
-        return ['variants.*.title' => 'variation name', 'variants.*.sku' => 'variation SKU', 'bundleItems.*.productId' => 'bundle product'];
+        $details = [];
+        foreach (ProductDetail::query()->pluck('name', 'id') as $id => $name) {
+            $details['details.'.$id] = $name;
+            $details['details.'.$id.'.*'] = $name;
+        }
+
+        return $details + ['variants.*.title' => 'variation name', 'variants.*.sku' => 'variation SKU', 'bundleItems.*.productId' => 'bundle product'];
     }
 
     /** "Save as draft": saved but hidden from the shop. */
@@ -653,6 +714,8 @@ class Form extends Component
             ],
             'category_ids' => array_map('intval', $this->categoryIds),
             'tags' => self::tagList($this->tags),
+            // Only what the form asked for: details of a category the product has left are dropped.
+            'details' => array_intersect_key($this->details, $this->askedDetails()->keyBy('id')->all()),
             'options' => collect($this->options)
                 ->filter(fn ($o) => trim((string) $o['name']) !== '')
                 ->map(fn ($o) => ['name' => trim($o['name']), 'values' => array_values(array_unique(array_filter(array_map('trim', explode(',', (string) $o['values'])))))])
@@ -718,6 +781,7 @@ class Form extends Component
         return view('livewire.admin.products.form', [
             'categories' => $categories,
             'pick' => $this->categoryPick($categories),
+            'detailFields' => $this->askedDetails(),
             'components' => $components,
             'pairable' => Product::query()->where('type', 'simple')->whereKeyNot($this->productId ?? 0)->orderBy('name')->get(['id', 'name']),
             'types' => ProductType::cases(),

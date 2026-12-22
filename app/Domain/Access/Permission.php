@@ -70,7 +70,7 @@ enum Permission: string
             self::EditProducts => 'Edit products',
             self::DeleteProducts => 'Delete / archive products',
             self::DesignProductPages => 'Design product pages (pictures, HTML & CSS)',
-            self::ManageCategories => 'Manage categories & tags',
+            self::ManageCategories => 'Manage categories, tags & product details',
             self::ManageInventory => 'Adjust stock',
             self::ManageOrders => 'Manage orders',
             self::UpdateOrderStatus => 'Update order status',

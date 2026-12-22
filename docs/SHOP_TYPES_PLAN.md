@@ -1,6 +1,6 @@
 # Plan: one system for any kind of shop
 
-Written 2026-12-22 from reading the code. **Nothing here is built yet.** It covers what a shop *sells* and how a shop is
+Written 2026-12-22 from reading the code. **Built so far: step 1.** It covers what a shop *sells* and how a shop is
 *run*. Gap numbers (G1–G8) are explained in [KNOWN_ISSUES.md](KNOWN_ISSUES.md#gaps-making-hellosquare-fit-any-kind-of-shop).
 
 ## 1. How one system can cover everything and stay simple
@@ -20,8 +20,8 @@ Written 2026-12-22 from reading the code. **Nothing here is built yet.** It cove
 
 | Area | ✅ Today | To come |
 |---|---|---|
-| **Products** | Variations, bundles, pre-orders, video, brand, page design | 🔨 Details such as age or RAM (1) · photo per colour, size charts (3) · CSV import (5) · 🧩 expiry dates, digital products, bookings (12) |
-| **Finding products** | Categories, search, price and offer filters | 🔨 Filters for age, size, colour, brand, in stock (1) |
+| **Products** | Variations, bundles, pre-orders, video, brand, page design, details such as age or RAM | 🔨 Photo per colour, size charts (3) · CSV import (5) · 🧩 expiry dates, digital products, bookings (12) |
+| **Finding products** | Categories, search, filters for price, brand, size, colour, age and other details, in stock | – |
 | **Selling** | Website, landing pages, phone orders, AI agents | 🧩 Counter sales (9) · restaurant (10) · wholesale (12) |
 | **Orders** | Confirmation calls, editing, holds, printing, fraud checks | 🔨 Customer cancels, returns, exchanges (8) |
 | **Delivery** | Steadfast, Pathao, Carrybee, tracking, charges by area | 🧩 Pickup, delivery slots, own delivery staff (10) |
@@ -38,7 +38,7 @@ Each is built with the first step that needs it, not before.
 
 | Decision | Why: what the code does today | First needed |
 |---|---|---|
-| **Save the cost price on each order line when it is sold** | It is not saved, so old profit can never be worked out. **Every day without it loses data** | 1 |
+| **Save the cost price on each order line when it is sold** | Done in step 1. Orders placed before it have no cost, so their profit stays unknown | 1 ✅ |
 | **Cash from couriers and the counter is a payment record**, like bKash | `paid_amount` is worked out from payments; adding cash another way would break refunds | 2 |
 | **A module switch in the admin** | Add-ons can only be switched off in `.env`, and have no hooks for cart, checkout or stock | 4 |
 | **An order says how it is handed over**: courier, pickup, counter or table | Every order needs a customer, phone and address, which a walk-in buyer does not give | 9 |
@@ -50,7 +50,7 @@ Each can be released alone. Steps 1–8 are core; 9–12 are modules. Step 9 is 
 early and the switch from step 4 is then ready. The numbers are only names.
 
 ### Release A: sell better, lose no money
-**1. Product details and filters** (G3, G4)
+**1. Product details and filters** (G3, G4) — ✅ built 2026-12-22, not released
 - The owner makes details (choice, number with unit, yes/no, text), per category if wanted, so toys do not ask for RAM.
 - A details table on the product page; filters on category, shop and search pages, showing only what matches something.
 - Filters use saved choices, so "Red" and "red" cannot become two filters.

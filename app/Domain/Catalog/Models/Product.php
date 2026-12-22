@@ -188,6 +188,32 @@ class Product extends Model
             ->withPivot('position')->withTimestamps()->orderByPivot('position');
     }
 
+    /** @return HasMany<ProductDetailValue, $this> */
+    public function detailValues(): HasMany
+    {
+        return $this->hasMany(ProductDetailValue::class);
+    }
+
+    /**
+     * The details to show ("Age: 3–5 years, 6–8 years"), in the owner's order.
+     * Load detailValues.detail and detailValues.choice first when there are many products.
+     *
+     * @return array<string, string> name => value
+     */
+    public function detailRows(): array
+    {
+        $this->loadMissing(['detailValues.detail', 'detailValues.choice']);
+
+        return $this->detailValues->filter(fn (ProductDetailValue $v) => $v->detail !== null)
+            ->sortBy([
+                fn (ProductDetailValue $a, ProductDetailValue $b) => [$a->detail?->position, $a->product_detail_id, $a->choice?->position, $a->id]
+                    <=> [$b->detail?->position, $b->product_detail_id, $b->choice?->position, $b->id],
+            ])
+            ->groupBy('product_detail_id')
+            ->mapWithKeys(fn ($values) => [$values->first()->detail->name => $values->map(fn (ProductDetailValue $v) => $v->display($v->detail))->filter(fn (string $s) => $s !== '')->implode(', ')])
+            ->filter(fn (string $value) => $value !== '')->all();
+    }
+
     /** @return HasMany<InventoryMovement, $this> */
     public function inventoryMovements(): HasMany
     {
@@ -261,6 +287,21 @@ class Product extends Model
     public function scopeOutOfStock(Builder $query): void
     {
         $query->stockCounted()->where('stock', '<=', 0);
+    }
+
+    /**
+     * Can be bought now (the "In stock" filter): has stock, or is sold without stock. A bundle
+     * that uses its parts' stock needs every part.
+     *
+     * @param  Builder<Product>  $query
+     */
+    public function scopeAvailable(Builder $query): void
+    {
+        $query->whereNot(fn (Builder $q) => $q->outOfStock())
+            ->whereNot(fn (Builder $q) => $q->where('type', ProductType::Bundle->value)->where('bundle_stock_mode', 'components')
+                ->whereHas('bundleItems', fn (Builder $item) => $item
+                    ->whereHas('component', fn (Builder $c) => $c->stockCounted())
+                    ->whereRaw('bundle_items.quantity > COALESCE((SELECT v.stock FROM product_variants v WHERE v.id = bundle_items.component_variant_id), (SELECT p.stock FROM products p WHERE p.id = bundle_items.component_product_id))')));
     }
 
     /**

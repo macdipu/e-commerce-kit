@@ -5,6 +5,7 @@
     $title = $productId ? 'Edit product' : 'Add product';
     $sections = array_filter([
         'info' => 'Product information',
+        'details' => $detailFields->isNotEmpty() ? 'Details' : null,
         'media' => 'Photos & video',
         'price' => 'Pricing & stock',
         'variants' => $type === 'bundle' ? null : 'Variations',
@@ -138,6 +139,35 @@
                         </label>
                     </div></section>
 
+                {{-- Details the owner defined (Admin → Product details) --}}
+                @if ($detailFields->isNotEmpty())
+                    <section id="details" class="card" style="scroll-margin-top:calc(var(--hs-topbar-h, 0px) + var(--hs-head-h, 0px) + 16px)"><div class="card-h">Details @can(\App\Domain\Access\Permission::ManageCategories->value)<a href="{{ route('admin.details.index') }}" wire:navigate class="link sp" style="font-size:13px;font-weight:500">Change the list</a>@endcan</div>
+                        <div style="padding:20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px">
+                            @foreach ($detailFields as $d)
+                                @php $key = 'details.'.$d->id; @endphp
+                                @if ($d->kind->value === 'choice')
+                                    <fieldset class="field" style="grid-column:1/-1;border:0;padding:0;margin:0" wire:key="detail-{{ $d->id }}"><legend style="margin-bottom:8px">{{ $d->name }}</legend>
+                                        <div style="display:flex;gap:8px 18px;flex-wrap:wrap">
+                                            @foreach ($d->choices as $c)
+                                                <label style="display:inline-flex;align-items:center;gap:8px;cursor:pointer" wire:key="choice-{{ $c->id }}"><input type="checkbox" class="cb" value="{{ $c->id }}" wire:model="{{ $key }}"> {{ $c->label }}</label>
+                                            @endforeach
+                                        </div>
+                                        @foreach ([$key, $key.'.*'] as $k)@error($k)<span class="err">{{ $message }}</span>@enderror @endforeach
+                                    </fieldset>
+                                @else
+                                    <label class="field" wire:key="detail-{{ $d->id }}"><span>{{ $d->name }}{{ $d->unit ? ' ('.$d->unit.')' : '' }}</span>
+                                        @if ($d->kind->value === 'yesno')
+                                            <select class="input" wire:model="{{ $key }}"><option value="">Not filled in</option><option value="1">Yes</option><option value="0">No</option></select>
+                                        @else
+                                            <input class="input" type="text" @if ($d->kind->value === 'number') inputmode="decimal" @endif maxlength="255" wire:model="{{ $key }}" @error($key) aria-invalid="true" @enderror>
+                                        @endif
+                                        @error($key)<span class="err">{{ $message }}</span>@enderror
+                                    </label>
+                                @endif
+                            @endforeach
+                        </div></section>
+                @endif
+
                 {{-- Photos & video --}}
                 <section id="media" class="card" style="scroll-margin-top:calc(var(--hs-topbar-h, 0px) + var(--hs-head-h, 0px) + 16px)"><div class="card-h">Photos &amp; video</div>
                     <div style="padding:20px;display:flex;flex-direction:column;gap:16px">
@@ -206,7 +236,7 @@
                             <label class="field"><span>Low-stock alert at</span><input id="lowStockThreshold" class="input" type="number" min="0" wire:model="lowStockThreshold">@error('lowStockThreshold')<span class="err">{{ $message }}</span>@enderror</label>
                         @endif
                         {{-- Extras --}}
-                        <label class="field"><span>Unit label</span><input id="unitLabel" class="input" type="text" wire:model="unitLabel" placeholder="5 Ltr"></label>
+                        <label class="field"><span>Unit label</span><input id="unitLabel" class="input" type="text" wire:model="unitLabel" placeholder="e.g. 1 piece, 500 g"></label>
                         <label class="field"><span>Weight (g)</span><input id="weightGrams" class="input" type="number" min="0" wire:model="weightGrams">@error('weightGrams')<span class="err">{{ $message }}</span>@enderror</label>
                         <div style="grid-column:1/-1;display:flex;flex-direction:column;gap:14px;border-top:1px solid var(--line);padding-top:16px">
                             <label style="display:flex;align-items:center;justify-content:space-between;gap:16px;cursor:pointer">
