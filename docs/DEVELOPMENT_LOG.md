@@ -2,6 +2,26 @@
 
 Newest entries at the top.
 
+## 2026-12-22 — Production check, second round: parallel orders, limits, permissions sweep, Resource usage
+- **Parallel orders.** `PlaceOrder` locks the products first (by id), then the customer, then the coupon, retries up
+  to five times and answers "the shop is very busy" if every try lost its turn. Database connections use READ
+  COMMITTED (`DB_ISOLATION_LEVEL`), so an order sees what others just saved. Order, stock and payment transactions
+  retry too. `Customer::lockByPhone()` keeps one customer per new number. Checked with eight real processes at once:
+  last stock, coupon limits, double submit, repeated callbacks, two payments, two staff, refunds, SMS codes.
+- **Random walk** (`OrderRandomWalkTest`, ORD-090): random order steps; stock, money and customer counters are
+  recalculated after every step. `WALK_SEEDS` and `WALK_STEPS` make it longer.
+- **Permissions sweep** (`AdminActionSweepTest`): every admin page for every role, and every action after the
+  permissions were taken away. A new action must check a permission or be listed as screen-only.
+- **Limits** (`AbuseLimitsTest`): temporary uploads only for signed-in people, webhook size, page calls per visitor,
+  SMS code counters in one step, stored gateway notices per payment, unfinished landing videos.
+- **Payments that need a review** can be settled on the order page (PAY-078, PAY-079).
+- **Resource usage** (`app/Domain/Resources`, permission `system.resources`): `MeasureUsage` adds each request to
+  ten-minute rows after the answer was sent; `hellosquare:resource-sample` notes load, memory, disk and queue every
+  five minutes. History is kept 35 days. The Admin role of an existing shop does not get the new permission by
+  itself: the Super Admin ticks it in Roles & permissions.
+- **Bangla**: all shop texts translated; `BanglaTextsTest` fails when one is missing.
+- Page times with 340 products and 61,000 orders on a desktop PC: most pages 40 to 170 ms, dashboard about 0.5 s.
+
 ## 2026-12-21 — "New landing page" is a page of its own
 - Marketing → Landing pages → New landing page opens `/landing-pages/new` (`App\Livewire\Admin\Landing\Create`)
   instead of a popup: 1. page title and the product it sells, 2. choose a design (or copy one of your pages), then

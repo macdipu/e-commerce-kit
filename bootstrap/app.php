@@ -5,6 +5,9 @@ use App\Http\Middleware\CaptureUtm;
 use App\Http\Middleware\CountStoreVisit;
 use App\Http\Middleware\EnsureStaffIsActive;
 use App\Http\Middleware\KeepCustomerSignedIn;
+use App\Http\Middleware\LimitPageCalls;
+use App\Http\Middleware\LimitWebhookSize;
+use App\Http\Middleware\MeasureUsage;
 use App\Http\Middleware\PublicDemoLock;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SetupMode;
@@ -25,7 +28,7 @@ return Application::configure(basePath: dirname(__DIR__))
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
         then: function () {
-            Route::middleware('api')
+            Route::middleware(['api', LimitWebhookSize::class])
                 ->prefix('webhooks')
                 ->group(base_path('routes/webhooks.php'));
 
@@ -43,7 +46,10 @@ return Application::configure(basePath: dirname(__DIR__))
         },
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->web(prepend: [SetupMode::class], append: [SecurityHeaders::class, PublicDemoLock::class, ShopClosed::class, CaptureUtm::class, TrackingCookies::class, KeepCustomerSignedIn::class, CountStoreVisit::class]);
+        $middleware->web(prepend: [SetupMode::class], append: [SecurityHeaders::class, LimitPageCalls::class, PublicDemoLock::class, ShopClosed::class, CaptureUtm::class, TrackingCookies::class, KeepCustomerSignedIn::class, CountStoreVisit::class]);
+
+        // Admin → Resource usage: what every request cost, noted after the answer was sent.
+        $middleware->append(MeasureUsage::class);
 
         // The update screen keeps reading progress while the shop shows "back soon".
         $middleware->preventRequestsDuringMaintenance(except: ['.well-known/hellosquare/update']);

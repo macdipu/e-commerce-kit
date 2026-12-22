@@ -51,8 +51,11 @@ class OtpService
             throw new OtpException(__('We cannot send verification codes right now. Please call us to order.'));
         }
 
-        RateLimiter::hit('otp-phone:'.$phone, 600);
-        RateLimiter::hit('otp-ip:'.request()->ip(), 3600);
+        // Counted and compared in one step, so requests sent at the same moment cannot all slip through.
+        if (RateLimiter::hit('otp-phone:'.$phone, 600) > OtpLimits::PER_PHONE_10_MIN
+            || RateLimiter::hit('otp-ip:'.request()->ip(), 3600) > OtpLimits::get('per_ip_hour')) {
+            throw new OtpException(__('Too many codes requested. Please try again in :minutes minutes.', ['minutes' => 10]));
+        }
 
         $code = (string) random_int(100000, 999999);
         OtpCode::query()->where('phone', $phone)->where('purpose', $purpose)->whereNull('consumed_at')->update(['consumed_at' => now()]);

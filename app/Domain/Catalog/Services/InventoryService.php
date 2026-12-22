@@ -95,7 +95,7 @@ class InventoryService
                 'user_id' => Auth::id(),
                 'note' => $note,
             ]);
-        });
+        }, attempts: 3);
     }
 
     /** Set an absolute stock level (records the difference in the ledger). */

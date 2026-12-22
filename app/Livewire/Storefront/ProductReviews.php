@@ -57,6 +57,12 @@ class ProductReviews extends Component
             return;
         }
 
+        if (! $customer->phone) { // signed in with Google, number not added yet
+            $this->addError('body', __('Please add your mobile number in My account first, then write your review.'));
+
+            return;
+        }
+
         $this->validate([
             'name' => ['required', 'string', 'max:80'],
             'rating' => ['required', 'integer', 'between:1,5'],

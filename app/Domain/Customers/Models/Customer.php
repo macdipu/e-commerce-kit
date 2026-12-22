@@ -3,6 +3,7 @@
 namespace App\Domain\Customers\Models;
 
 use App\Domain\Orders\Models\Order;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Support\Carbon;
@@ -51,6 +52,21 @@ class Customer extends Authenticatable
             'total_spent' => 'integer',
             'password' => 'hashed',
         ];
+    }
+
+    /**
+     * The customer with this (normalised) number, made when new, and locked for the transaction
+     * that asks. Two orders from a new number at the same moment end up on one customer.
+     */
+    public static function lockByPhone(string $phone): self
+    {
+        $find = fn (): ?self => self::query()->where('phone', $phone)->lockForUpdate()->first();
+        if ($found = $find()) {
+            return $found;
+        }
+        self::query()->insertOrIgnore(['phone' => $phone, 'created_at' => now(), 'updated_at' => now()]);
+
+        return $find() ?? throw (new ModelNotFoundException)->setModel(self::class);
     }
 
     /** @return HasMany<Order, $this> */

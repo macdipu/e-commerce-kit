@@ -5,6 +5,7 @@ namespace App\Domain\Checkout\Actions;
 use App\Domain\Cart\CartLine;
 use App\Domain\Cart\CartService;
 use App\Domain\Catalog\Exceptions\InsufficientStock;
+use App\Domain\Catalog\Models\BundleItem;
 use App\Domain\Catalog\Models\Product;
 use App\Domain\Catalog\Models\ProductVariant;
 use App\Domain\Checkout\CheckoutException;
@@ -30,8 +31,10 @@ use App\Domain\Shipping\Models\Thana;
 use App\Domain\Support\Money;
 use App\Domain\Support\Phone;
 use App\Domain\Tracking\Tracking;
+use Illuminate\Database\ConcurrencyErrorDetector;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
+use PDOException;
 
 /**
  * Turns a validated OrderRequest into an order. Safe against:
@@ -62,7 +65,7 @@ class PlaceOrder
         }
 
         try {
-            $order = DB::transaction(fn () => $this->create($request, $phone), attempts: 3);
+            $order = DB::transaction(fn () => $this->create($request, $phone), attempts: 5);
         } catch (UniqueConstraintViolationException $e) {
             // Two identical submissions raced; the other one won.
             if ($existing = Order::query()->where('checkout_token', $request->checkoutToken)->first()) {
@@ -74,6 +77,13 @@ class PlaceOrder
             throw new CheckoutException($e->available > 0
                 ? __('Only :count of “:name” left. Please reduce the quantity.', ['count' => $e->available, 'name' => $name])
                 : __('Sorry, “:name” just went out of stock.', ['name' => $name]));
+        } catch (PDOException $e) {
+            // Very many orders in the same second and every retry lost its turn: nothing was saved.
+            if (! app(ConcurrencyErrorDetector::class)->causedByConcurrencyError($e)) {
+                throw $e;
+            }
+            report($e);
+            throw new CheckoutException(__('The shop is very busy right now. Please press the order button again.'));
         }
 
         OrderPlaced::dispatch($order);
@@ -89,6 +99,8 @@ class PlaceOrder
 
     private function create(OrderRequest $request, string $phone): Order
     {
+        $this->lockProducts($request);
+
         // 1. Price every line from the catalog (fresh rows, inside the transaction).
         $lines = [];
         foreach ($request->items as $item) {
@@ -107,8 +119,7 @@ class PlaceOrder
         }
 
         // 2. Customer (one record per phone number).
-        $customer = Customer::query()->where('phone', $phone)->lockForUpdate()->first()
-            ?? Customer::query()->create(['phone' => $phone]);
+        $customer = Customer::lockByPhone($phone);
         if ($customer->is_blocked) {
             throw new CheckoutException(__('We could not place this order online. Please call us to order.'));
         }
@@ -267,6 +278,19 @@ class PlaceOrder
         $sessions()->update(['status' => 'converted', 'order_id' => $order->id, 'updated_at' => now()]);
 
         return $order;
+    }
+
+    /**
+     * Orders for the same product wait for each other from the first step. The rows are always
+     * locked in the same order (products by id, then customer, then coupon), so orders placed at
+     * the same moment queue up instead of blocking each other.
+     */
+    private function lockProducts(OrderRequest $request): void
+    {
+        $ids = array_map(fn (array $item) => (int) $item['product_id'], $request->items);
+        $components = BundleItem::query()->whereIn('bundle_product_id', $ids)->pluck('component_product_id')->all();
+
+        Product::query()->withTrashed()->whereKey(array_unique([...$ids, ...$components]))->orderBy('id')->lockForUpdate()->pluck('id');
     }
 
     /**

@@ -3,10 +3,9 @@
 ## Production check (started 2026-12-21)
 Goal: the shop is safe to install for a paying shop owner. Done so far: baseline, and the first round of fixes
 (payments, landing order form, staff accounts, courier booking; see DEVELOPMENT_LOG).
-- Next, no accounts needed: generated price / delivery / coupon / stock combinations checked against fixed rules;
-  a random walk through the order life cycle that checks the books after every step; real parallel requests (last
-  unit of stock, last use of a coupon, double submit); every admin action as every role; browser journeys on
-  phone, tablet and desktop.
+- Done 2026-12-22, second round: random walk, real parallel requests, every admin action without permission, abuse
+  limits, Bangla texts, speed with many orders, and the Resource usage page (see the log).
+- Resource usage, still open: see it on a real VPS and a real shared hosting account (load, memory and cron there).
 - Landing pages, done 2026-12-22: new page as its own screen, top bar colour, fonts / sizes / colours / alignment /
   animation per block, Headline / Testimonials / Colours and sizes / Photo with text blocks, and a page designed by
   the owner's own AI (D-064). Still open: try D-064 with real files from ChatGPT, Claude and Gemini and tune the

@@ -4,7 +4,20 @@ All notable changes are documented here. Format: [Keep a Changelog](https://keep
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-22
+
+### Added
+- Resource usage page in the admin: how full the hosting is, what uses the most, when it was busy with how many visitors, and plain advice. Works on shared hosting, cPanel and VPS.
+- Staff with the payments permission can settle an online payment that "needs a review": record the amount that arrived, or close it.
+- Bangla for 134 shop texts that were still English.
+
+### Fixed
+- Orders for the same product placed in the same second no longer fail with a database error; they wait for each other. Update if you run campaigns.
+- Two payments for one order confirmed at the same moment are both recorded.
+- A shopper who signed in with Google and has no number yet gets a message instead of an error when writing a review.
+
 ### Security
+- Limits on photo uploads before sign-in, on the size of webhook calls, on page calls per visitor and on SMS codes requested at the same moment. Old carts and unused uploads are deleted.
 - Updated the Markdown library to its fixed version (dependency advisory).
 
 ## [1.2.1] - 2026-12-22

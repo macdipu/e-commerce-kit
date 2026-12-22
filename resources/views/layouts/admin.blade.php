@@ -54,6 +54,7 @@
             ['label' => 'Customer sign-in', 'route' => 'admin.settings.sign-in', 'can' => P::ManageSettings],
             ['label' => 'AI assistant', 'route' => 'admin.settings.ai', 'can' => P::ManageSettings],
             ['label' => 'Tracking & pixels', 'route' => 'admin.settings.tracking', 'can' => P::ManageTracking],
+            ['label' => 'Resource usage', 'route' => 'admin.resources', 'can' => P::ViewResources],
             ['label' => 'Updates', 'route' => 'admin.updates', 'can' => P::ManageUpdates],
         ]],
     ];

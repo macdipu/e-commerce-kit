@@ -117,7 +117,7 @@ class OrderStatusService
             }
 
             return [$locked, $from];
-        });
+        }, attempts: 3);
 
         if ($from !== $to) {
             OrderStatusChanged::dispatch($updated, $from, $to);

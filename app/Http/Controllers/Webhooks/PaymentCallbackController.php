@@ -12,6 +12,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 /**
  * Gateway browser returns and IPNs. These routes have no session or CSRF
@@ -21,6 +22,9 @@ use Illuminate\Support\Facades\DB;
  */
 class PaymentCallbackController extends Controller
 {
+    /** Notices kept per payment; a gateway sends a handful, only a flood sends more. */
+    private const MAX_STORED = 50;
+
     private const SECRET_KEYS = ['store_passwd', 'signature_key', 'verify_sign', 'verify_key', 'app_secret', 'password', 'id_token'];
 
     /** Customer comes back from the gateway (GET for bKash, POST for SSLCommerz/aamarPay). */
@@ -58,21 +62,28 @@ class PaymentCallbackController extends Controller
 
         // The notice is stored once; a repeat is still checked with the gateway while the payment is
         // not settled, because the first delivery may have failed half-way (process() is idempotent).
-        $new = $this->record($payment, $gateway, 'ipn', $request);
-        if ($payment) {
-            $payments->process($payment, $request, 'ipn');
+        // A notice about a payment this shop never started is only noted in the log, not stored.
+        if (! $payment) {
+            Log::info('Payment notice for an unknown payment', ['gateway' => $gateway, 'ip' => $request->ip()]);
+
+            return response()->json(['ok' => true]);
         }
+        $new = $this->record($payment, $gateway, 'ipn', $request);
+        $payments->process($payment, $request, 'ipn');
 
         return response()->json($new ? ['ok' => true] : ['ok' => true, 'duplicate' => true]);
     }
 
     /** Store the raw callback once (replay protection). Returns false for a duplicate. */
-    private function record(?Payment $payment, string $gateway, string $kind, Request $request): bool
+    private function record(Payment $payment, string $gateway, string $kind, Request $request): bool
     {
+        if (DB::table('payment_events')->where('payment_id', $payment->id)->count() >= self::MAX_STORED) {
+            return true;
+        }
         $payload = Arr::except($request->all(), self::SECRET_KEYS);
         try {
             DB::table('payment_events')->insert([
-                'payment_id' => $payment?->id,
+                'payment_id' => $payment->id,
                 'gateway' => $gateway,
                 'kind' => $kind,
                 'payload_hash' => hash('sha256', $gateway.$kind.json_encode($request->all())),

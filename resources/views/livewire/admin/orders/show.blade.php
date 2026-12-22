@@ -196,6 +196,14 @@
                                             <button type="button" wire:click="rejectPayment({{ $p->id }})" wire:confirm="Reject this payment?" class="btn btn-danger btn-sm">Reject</button>
                                         </div>
                                         @error('approveTrxId')<p class="err">{{ $message }}</p>@enderror
+                                    @elseif ($p->status === 'needs_review' && $canRefund)
+                                        <p class="help">Look up this payment in your {{ $p->gateway }} account, then choose.</p>
+                                        <div style="display:flex;flex-wrap:wrap;gap:8px">
+                                            <input type="text" inputmode="decimal" wire:model="reviewAmount" placeholder="Amount ৳" class="input" style="width:110px;height:32px" aria-label="Amount that arrived">
+                                            <button type="button" wire:click="acceptReviewedPayment({{ $p->id }})" wire:confirm="Record this amount as received for the order?" class="btn btn-primary btn-sm">Money arrived</button>
+                                            <button type="button" wire:click="closeReviewedPayment({{ $p->id }})" wire:confirm="Close this payment as not received?" class="btn btn-danger btn-sm">No money arrived</button>
+                                        </div>
+                                        @error('reviewAmount')<p class="err">{{ $message }}</p>@enderror
                                     @elseif ($p->isOpen())
                                         <button type="button" wire:click="checkPayment({{ $p->id }})" class="btn btn-ghost btn-sm" style="align-self:flex-start">Check status with gateway</button>
                                     @endif

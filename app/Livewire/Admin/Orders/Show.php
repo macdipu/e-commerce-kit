@@ -252,6 +252,8 @@ class Show extends Component
 
     public string $refundAmount = '';
 
+    public string $reviewAmount = '';
+
     public string $refundReason = '';
 
     public function approvePayment(int $paymentId, PaymentService $payments): void
@@ -284,6 +286,33 @@ class Show extends Component
         $this->authorize(P::ManageOrders->value);
         $payment = Payment::query()->where('order_id', $this->orderId)->findOrFail($paymentId);
         $payments->process($payment, null, 'reconcile');
+    }
+
+    /** A payment that needs a review: the money (this amount) is in the gateway account. */
+    public function acceptReviewedPayment(int $paymentId, PaymentService $payments): void
+    {
+        $this->authorize(P::ManagePaymentGateways->value);
+        $this->validate(['reviewAmount' => ['required', 'regex:/^\d{1,7}(\.\d{1,2})?$/']], [], ['reviewAmount' => 'amount']);
+        $payment = Payment::query()->where('order_id', $this->orderId)->findOrFail($paymentId);
+        try {
+            $payments->acceptReviewed($payment, Money::toPoisha($this->reviewAmount), auth()->user());
+            $this->reset('reviewAmount');
+            session()->flash('status', 'Payment recorded.');
+        } catch (PaymentException $e) {
+            $this->addError('payment', $e->getMessage());
+        }
+    }
+
+    public function closeReviewedPayment(int $paymentId, PaymentService $payments): void
+    {
+        $this->authorize(P::ManagePaymentGateways->value);
+        $payment = Payment::query()->where('order_id', $this->orderId)->findOrFail($paymentId);
+        try {
+            $payments->closeReviewed($payment, auth()->user());
+            session()->flash('status', 'Payment closed as not received.');
+        } catch (PaymentException $e) {
+            $this->addError('payment', $e->getMessage());
+        }
     }
 
     public function refundPayment(int $paymentId, PaymentService $payments): void

@@ -199,6 +199,9 @@ Route::livewire('/roles/{role}', Admin\Roles\Edit::class)
 Route::livewire('/updates', Admin\System\Updates::class)
     ->middleware('can:'.P::ManageUpdates->value)
     ->name('updates');
+Route::livewire('/resources', Admin\System\Resources::class)
+    ->middleware('can:'.P::ViewResources->value)
+    ->name('resources');
 Route::livewire('/settings/website', Admin\Settings\Website::class)
     ->middleware('can:'.P::ManageSettings->value)
     ->name('settings.website');

@@ -157,7 +157,7 @@ class PaymentService
                 if ($affected === 1) {
                     $this->applyToOrder($payment->refresh(), $r->riskFlag);
                 }
-            });
+            }, attempts: 3);
         } catch (UniqueConstraintViolationException) {
             // The same gateway transaction was already used for another attempt: replay attempt.
             return $this->mark($payment, 'needs_review', 'Transaction id '.$r->trxId.' was already used by another payment', [], self::PAYABLE);
@@ -276,7 +276,7 @@ class PaymentService
                 if ($affected === 1) {
                     $this->applyToOrder($payment->refresh(), false, $by);
                 }
-            });
+            }, attempts: 3);
         } catch (UniqueConstraintViolationException) {
             throw new PaymentException('This transaction ID was already used for another payment.');
         }
@@ -293,6 +293,47 @@ class PaymentService
         $this->mark($payment, 'failed', 'Rejected by staff: '.$reason);
         $payment->forceFill(['reviewed_by' => $by->id])->save();
         $this->audit->log('payment.manual_rejected', $payment, [], ['reason' => $reason]);
+    }
+
+    // ---- Payments that need a review --------------------------------------
+
+    /**
+     * Staff looked in the gateway's own panel and record what really arrived (poisha) for a
+     * payment whose amount or transaction id did not match. Can be done once per payment.
+     *
+     * @throws PaymentException
+     */
+    public function acceptReviewed(Payment $payment, int $received, User $by): Payment
+    {
+        if ($received < 1) {
+            throw new PaymentException('Enter the amount that arrived.');
+        }
+        $asked = $payment->amount;
+
+        DB::transaction(function () use ($payment, $received, $by) {
+            $affected = Payment::query()->whereKey($payment->id)->where('status', 'needs_review')->update([
+                'status' => 'paid', 'amount' => $received, 'reviewed_by' => $by->id, 'verified_at' => now(), 'updated_at' => now(),
+            ]);
+            if ($affected !== 1) {
+                throw new PaymentException('This payment is not waiting for a review.');
+            }
+            $this->applyToOrder($payment->refresh(), false, $by);
+        }, attempts: 3);
+        $this->audit->log('payment.review_accepted', $payment, ['amount' => $asked], ['amount' => $received]);
+
+        return $payment->refresh();
+    }
+
+    /** Staff looked in the gateway's own panel and found no money for this payment. */
+    public function closeReviewed(Payment $payment, User $by): void
+    {
+        $affected = Payment::query()->whereKey($payment->id)->where('status', 'needs_review')->update([
+            'status' => 'failed', 'reviewed_by' => $by->id, 'updated_at' => now(),
+        ]);
+        if ($affected !== 1) {
+            throw new PaymentException('This payment is not waiting for a review.');
+        }
+        $this->audit->log('payment.review_closed', $payment, ['status' => 'needs_review'], ['status' => 'failed']);
     }
 
     // ---- Refunds ----------------------------------------------------------
@@ -339,11 +380,15 @@ class PaymentService
         DB::transaction(function () use ($payment, $amount, $already) {
             $order = Order::query()->whereKey($payment->order_id)->lockForUpdate()->firstOrFail();
             $paid = max(0, $order->paid_amount - $amount);
-            $order->forceFill(['paid_amount' => $paid, 'payment_status' => $paid === 0 ? 'refunded' : 'partial'])->save();
+            $order->forceFill(['paid_amount' => $paid, 'payment_status' => match (true) {
+                $paid === 0 => 'refunded',
+                $paid >= $order->total => 'paid', // only the extra of a double payment went back
+                default => 'partial',
+            }])->save();
             if ($already + $amount >= $payment->amount) {
                 $payment->forceFill(['status' => 'refunded'])->save();
             }
-        });
+        }, attempts: 3);
         $this->audit->log('payment.refunded', $payment, [], ['amount' => $amount, 'reason' => $reason, 'manual' => $refund->status === 'manual']);
         RefundIssued::dispatch($payment->order()->firstOrFail(), $amount, $refundRef);
 

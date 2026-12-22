@@ -52,6 +52,7 @@ enum Permission: string
     case ManageFraudRules = 'fraud-rules.manage';
     case ManageOrderSync = 'order-sync.manage';
     case ManageUpdates = 'system.updates';
+    case ViewResources = 'system.resources';
 
     // Download lists as CSV (the Export column in Roles & permissions).
     case ExportOrders = 'orders.export';
@@ -97,6 +98,7 @@ enum Permission: string
             self::ManageFraudRules => 'Manage fraud rules',
             self::ManageOrderSync => 'Manage the order management connection (EcomDrive)',
             self::ManageUpdates => 'Install updates & see system status',
+            self::ViewResources => 'See how much of the hosting the shop uses',
             self::ExportOrders => 'Export orders (CSV)',
             self::ExportProducts => 'Export products & categories (CSV)',
             self::ExportCustomers => 'Export customers & incomplete checkouts (CSV)',
@@ -119,7 +121,7 @@ enum Permission: string
             self::ManageEmployees, self::ManagePermissions, self::ViewAuditLog, self::ExportAuditLog => 'Team & security',
             self::ManageSettings, self::ManagePaymentGateways, self::ManageCourierIntegrations,
             self::ManageSms, self::ManageTracking, self::ManageFraudRules, self::ManageOrderSync,
-            self::ManageUpdates => 'Settings & integrations',
+            self::ManageUpdates, self::ViewResources => 'Settings & integrations',
         };
     }
 
