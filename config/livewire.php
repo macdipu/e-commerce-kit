@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Middleware\GuardTemporaryUploads;
+
 /*
 | Livewire settings that differ from the package defaults. Everything not
 | listed here keeps Livewire's own default.
@@ -18,7 +20,8 @@ return [
         // (App\Domain\Media\UploadRules; 8 MB, the browser shrinks photos first).
         'rules' => ['required', 'file', 'mimes:jpg,jpeg,png,webp', 'max:8192'],
         'directory' => null,
-        'middleware' => 'throttle:30,1',
+        // Signed-in people only, a few files an hour for shoppers, never on an almost full disk.
+        'middleware' => [GuardTemporaryUploads::class, 'throttle:30,1,livewire.upload'],
         'preview_mimes' => ['png', 'jpg', 'jpeg', 'webp'],
         'max_upload_time' => 5,
         'cleanup' => true,

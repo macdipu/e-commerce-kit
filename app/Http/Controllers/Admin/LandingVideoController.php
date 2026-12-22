@@ -22,6 +22,9 @@ class LandingVideoController extends Controller
 {
     public const TYPES = ['video/mp4' => 'mp4', 'video/webm' => 'webm'];
 
+    /** Videos one person may have half uploaded; starting another removes the oldest. */
+    public const MAX_UNFINISHED = 2;
+
     /** Bytes per piece: under the server's upload limit with room to spare, at most 4 MB. */
     public static function chunkBytes(): int
     {
@@ -54,6 +57,14 @@ class LandingVideoController extends Controller
         }
 
         File::ensureDirectoryExists(self::partsDir());
+        if ($expected === 0) {
+            @unlink($part); // left over from an upload that expired
+            $mine = glob(self::partsDir().'/'.$request->user()->id.'-*.part') ?: [];
+            usort($mine, fn (string $a, string $b) => filemtime($b) <=> filemtime($a));
+            foreach (array_slice($mine, self::MAX_UNFINISHED - 1) as $old) {
+                @unlink($old);
+            }
+        }
         $bytes = (string) file_get_contents($data['chunk']->getRealPath());
         if ((file_exists($part) ? filesize($part) : 0) + strlen($bytes) > $max) {
             @unlink($part);

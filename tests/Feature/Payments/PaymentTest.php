@@ -19,6 +19,7 @@ use App\Livewire\Storefront\Checkout;
 use App\Livewire\Storefront\ProductPurchase;
 use Database\Seeders\LocationSeeder;
 use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 use Livewire\Livewire;
@@ -236,8 +237,57 @@ it('confirms aamarPay with the search transaction API using our own id', functio
 });
 
 it('ignores duplicate IPN deliveries', function () {
-    $this->postJson(route('webhooks.payment.ipn', 'sslcommerz'), ['tran_id' => 'NOPE', 'val_id' => 'V'])->assertOk();
-    $this->postJson(route('webhooks.payment.ipn', 'sslcommerz'), ['tran_id' => 'NOPE', 'val_id' => 'V'])->assertOk()->assertJson(['duplicate' => true]);
+    settings()->set('payments.sslcommerz_store_id', 'testbox');
+    settings()->set('payments.sslcommerz_store_password', 'qwerty', secret: true);
+    settings()->set('payments.sslcommerz_enabled', true);
+    Http::fake([
+        'sandbox.sslcommerz.com/gwprocess/*' => Http::response(['status' => 'SUCCESS', 'GatewayPageURL' => 'https://sandbox.sslcommerz.com/pay/x', 'sessionkey' => 'SK1']),
+        '*' => Http::response(['status' => 'PENDING', 'APIConnect' => 'DONE', 'element' => []]),
+    ]);
+    $payment = app(PaymentService::class)->start(awaitingOrder(), 'sslcommerz')['payment'];
+    $notice = ['tran_id' => $payment->attempt_id, 'val_id' => 'V'];
+
+    $this->postJson(route('webhooks.payment.ipn', 'sslcommerz'), $notice)->assertOk()->assertJsonMissing(['duplicate' => true]);
+    $this->postJson(route('webhooks.payment.ipn', 'sslcommerz'), $notice)->assertOk()->assertJson(['duplicate' => true]);
+    expect(DB::table('payment_events')->where('payment_id', $payment->id)->count())->toBe(1);
+});
+
+/** A payment the gateway confirmed with a different amount than asked for. */
+function paymentToReview(Order $order): Payment
+{
+    $payment = app(PaymentService::class)->start($order, 'mock')['payment'];
+    $payment->forceFill(['status' => 'needs_review', 'note' => 'Gateway reported another amount'])->save();
+
+    return $payment;
+}
+
+it('PAY-078 lets staff record the amount that really arrived for a payment that needs a review', function () {
+    $order = awaitingOrder();
+    $payment = paymentToReview($order);
+
+    // Order staff without the payments permission cannot decide about money.
+    Livewire::actingAs(staff(Role::Sales))->test(Show::class, ['order' => $order])
+        ->set('reviewAmount', '500')->call('acceptReviewedPayment', $payment->id)->assertForbidden();
+
+    $page = Livewire::actingAs(staff(Role::Admin))->test(Show::class, ['order' => $order])->assertSee('Money arrived');
+    $page->set('reviewAmount', '')->call('acceptReviewedPayment', $payment->id)->assertHasErrors('reviewAmount');
+    $page->set('reviewAmount', '0')->call('acceptReviewedPayment', $payment->id)->assertHasErrors('payment');
+    $page->set('reviewAmount', '500')->call('acceptReviewedPayment', $payment->id)->assertHasNoErrors();
+    $page->set('reviewAmount', '500')->call('acceptReviewedPayment', $payment->id)->assertHasErrors('payment'); // once only
+
+    expect($payment->fresh())->status->toBe('paid')->amount->toBe(50000)
+        ->and($order->fresh())->paid_amount->toBe(50000)->payment_status->toBe('partial')->status->toBe(OrderStatus::Pending);
+    $this->assertDatabaseHas('audit_logs', ['action' => 'payment.review_accepted']);
+});
+
+it('PAY-079 lets staff close a payment that needs a review when no money arrived', function () {
+    $order = awaitingOrder();
+    $payment = paymentToReview($order);
+
+    Livewire::actingAs(staff(Role::Sales))->test(Show::class, ['order' => $order])->call('closeReviewedPayment', $payment->id)->assertForbidden();
+    Livewire::actingAs(staff(Role::Admin))->test(Show::class, ['order' => $order])->call('closeReviewedPayment', $payment->id)->assertHasNoErrors();
+
+    expect($payment->fresh()->status)->toBe('failed')->and($order->fresh()->paid_amount)->toBe(0);
 });
 
 it('lets staff approve a manual Send Money payment', function () {

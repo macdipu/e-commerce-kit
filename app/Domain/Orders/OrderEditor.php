@@ -159,7 +159,7 @@ class OrderEditor
             }
 
             return $locked;
-        });
+        }, attempts: 3);
     }
 
     /** @param  list<array{item_id: int|null, product_id: int, variant_id: int|null, quantity: int, unit_price?: int|null, answers?: array<int|string, mixed>}>  $items */
@@ -234,8 +234,8 @@ class OrderEditor
             $old->orders_count = max(0, $old->orders_count - 1);
             $old->save();
         }
-        $new = Customer::query()->where('phone', $phone)->lockForUpdate()->first()
-            ?? Customer::query()->create(['phone' => $phone, 'name' => $order->shipping_name]);
+        $new = Customer::lockByPhone($phone);
+        $new->name = $new->name ?: $order->shipping_name;
         $new->orders_count++;
         $new->save();
         $order->customer_id = $new->id;

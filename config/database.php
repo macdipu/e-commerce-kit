@@ -59,6 +59,9 @@ return [
             'prefix_indexes' => true,
             'strict' => true,
             'engine' => null,
+            // Each step of an order sees what other orders just saved (stock, coupon use) once it
+            // has its turn. Leave DB_ISOLATION_LEVEL empty to use the server's own setting.
+            'isolation_level' => env('DB_ISOLATION_LEVEL', 'READ COMMITTED') ?: null,
             'options' => extension_loaded('pdo_mysql') ? array_filter([
                 Mysql::ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
             ]) : [],
@@ -79,6 +82,9 @@ return [
             'prefix_indexes' => true,
             'strict' => true,
             'engine' => null,
+            // Each step of an order sees what other orders just saved (stock, coupon use) once it
+            // has its turn. Leave DB_ISOLATION_LEVEL empty to use the server's own setting.
+            'isolation_level' => env('DB_ISOLATION_LEVEL', 'READ COMMITTED') ?: null,
             'options' => extension_loaded('pdo_mysql') ? array_filter([
                 Mysql::ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
             ]) : [],

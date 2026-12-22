@@ -26,6 +26,7 @@
 - 2026-12-22: **bugs B1–B11 fixed** (stock on save, refunds, coupons, courier weight and more; KNOWN_ISSUES.md). Not released yet.
 - 2026-12-22 (before those fixes): **code scan, documents only**. 10 open bugs, 2 of them high (KNOWN_ISSUES.md), no serious security hole
   found, and a list of what is missing to suit any kind of shop (same file, "Gaps"). Nothing fixed or built yet.
+- **Release 1.3.0 (2026-12-22):** **production check, second round** (orders placed in the same second, abuse limits, permissions sweep, payments that need a review, all shop texts in Bangla) and the **Resource usage** page. See the log.
 - **Release 1.2.1 (2026-12-22):** 1.2.0 plus dependency security updates; README shows screenshots; the demo shop shows an own-AI landing page, view-only.
 - **Release 1.2.0 (2026-12-22):** everything below up to the production check is on `main` and released; 1214 Pest and 37 browser tests pass.
 - 2026-12-22: **own-AI landing design made safe**

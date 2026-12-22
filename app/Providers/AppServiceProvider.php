@@ -19,6 +19,8 @@ use App\Domain\Orders\Events\OrderStatusChanged;
 use App\Domain\OrderSync\Listeners\QueueOrderSync;
 use App\Domain\Payments\Events\PaymentReceived;
 use App\Domain\Payments\Events\RefundIssued;
+use App\Domain\Resources\Area;
+use App\Domain\Resources\UsageMeter;
 use App\Domain\Settings\PublicDemo;
 use App\Domain\Settings\SettingsRepository;
 use App\Domain\Settings\SiteSettings;
@@ -31,7 +33,12 @@ use Illuminate\Auth\Events\Login;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Contracts\Translation\Loader;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Events\QueryExecuted;
+use Illuminate\Queue\Events\JobExceptionOccurred;
+use Illuminate\Queue\Events\JobProcessed;
+use Illuminate\Queue\Events\JobProcessing;
 use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
@@ -54,6 +61,7 @@ class AppServiceProvider extends ServiceProvider
         // The owner's own words for the shop (Settings → Shop words).
         $this->app->extend('translation.loader', fn (Loader $files) => new ShopWords($files));
         $this->app->singleton(AccessManager::class);
+        $this->app->singleton(UsageMeter::class);
         // One cart instance per request (memoises the cart lookup).
         $this->app->scoped(CartService::class);
         $this->app->scoped(LandingOffers::class);
@@ -104,6 +112,14 @@ class AppServiceProvider extends ServiceProvider
         Event::listen(OrderPlaced::class, [QueueOrderSms::class, 'handle']);
         Event::listen(OrderStatusChanged::class, [QueueOrderSms::class, 'handle']);
         Event::listen(PaymentReceived::class, [QueueOrderSms::class, 'handle']);
+
+        // Admin → Resource usage: database time of every request, and what background jobs cost.
+        DB::listen(fn (QueryExecuted $query) => app(UsageMeter::class)->query($query->time));
+        if ($this->app->runningInConsole() && ! $this->app->runningUnitTests()) {
+            Event::listen(JobProcessing::class, fn () => app(UsageMeter::class)->start());
+            Event::listen(JobProcessed::class, fn () => app(UsageMeter::class)->record(Area::Background));
+            Event::listen(JobExceptionOccurred::class, fn () => app(UsageMeter::class)->record(Area::Background, error: true));
+        }
 
         // Staff alerts in the shop's Telegram group (queued).
         foreach ([OrderPlaced::class, OrderStatusChanged::class, PaymentReceived::class] as $event) {

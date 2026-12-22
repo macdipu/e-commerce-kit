@@ -61,6 +61,7 @@ final class PermissionGrid
                 'Fraud rules & courier records' => ['edit' => P::ManageFraudRules],
                 'Order management (EcomDrive)' => ['edit' => P::ManageOrderSync],
                 'Updates & system' => ['edit' => P::ManageUpdates],
+                'Resource usage' => ['view' => P::ViewResources],
             ],
         ];
     }
