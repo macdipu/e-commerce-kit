@@ -52,6 +52,18 @@ Route::livewire('/product-details', Admin\ProductDetails\Index::class)
     ->middleware('can:'.P::ManageCategories->value)
     ->name('details.index');
 
+// Cash the couriers collected and paid out
+Route::livewire('/courier-cash', Admin\CourierCash\Index::class)
+    ->middleware('can:'.P::ManageCourierPayouts->value)
+    ->name('courier-cash.index');
+Route::livewire('/courier-cash/new', Admin\CourierCash\Create::class)
+    ->middleware('can:'.P::ManageCourierPayouts->value)
+    ->name('courier-cash.create');
+Route::livewire('/courier-cash/{payout}', Admin\CourierCash\Show::class)
+    ->whereNumber('payout')
+    ->middleware('can:'.P::ManageCourierPayouts->value)
+    ->name('courier-cash.show');
+
 // Orders & customers
 Route::livewire('/orders', Admin\Orders\Index::class)
     ->middleware('can:'.P::ManageOrders->value)

@@ -31,6 +31,9 @@ use Illuminate\Support\Carbon;
  */
 class Payment extends Model
 {
+    /** `gateway` of cash on delivery that a courier paid out (Shipping\Cash\CourierCash). */
+    public const COURIER = 'courier';
+
     public const OPEN = ['initiated', 'pending'];
 
     public const TERMINAL = ['paid', 'failed', 'cancelled', 'expired', 'needs_review', 'refunded'];
@@ -70,7 +73,7 @@ class Payment extends Model
     public function mayStillSucceed(): bool
     {
         return in_array($this->status, self::REVIVABLE, true)
-            && $this->gateway !== 'manual'
+            && ! in_array($this->gateway, ['manual', self::COURIER], true)
             && $this->created_at !== null && $this->created_at->gt(now()->subDays(2));
     }
 
@@ -85,6 +88,7 @@ class Payment extends Model
             'advance_delivery' => __('Advance delivery charge'),
             'partial' => __('Advance payment'),
             'preorder' => __('Pre-order advance'),
+            'cod' => __('Cash on delivery'),
             default => __('Full payment'),
         };
     }

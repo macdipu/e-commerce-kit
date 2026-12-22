@@ -51,6 +51,12 @@ class Shipment extends Model
         return $this->belongsTo(Order::class);
     }
 
+    /** Lines of confirmed courier payouts: the cash that arrived for this parcel. @return HasMany<CourierPayoutLine, $this> */
+    public function cashLines(): HasMany
+    {
+        return $this->hasMany(CourierPayoutLine::class)->where('posted', true);
+    }
+
     /** @return HasMany<ShipmentEvent, $this> */
     public function events(): HasMany
     {

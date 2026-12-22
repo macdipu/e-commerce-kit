@@ -14,6 +14,7 @@ use App\Domain\Payments\Gateways\Confirmation;
 use App\Domain\Payments\Gateways\PaymentException;
 use App\Domain\Payments\Models\Payment;
 use App\Domain\Payments\Models\Refund;
+use App\Domain\Shipping\Models\Shipment;
 use App\Domain\Support\Money;
 use App\Models\User;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -295,6 +296,66 @@ class PaymentService
         $this->audit->log('payment.manual_rejected', $payment, [], ['reason' => $reason]);
     }
 
+    // ---- Cash collected by a courier --------------------------------------
+
+    /**
+     * Cash on delivery a courier paid out to the shop. Call it inside a transaction.
+     * Unlike an online payment it changes no order status and sends no alerts: the sale was
+     * counted when the order was placed, and one payout can hold hundreds of parcels.
+     *
+     * @param  string  $key  unique per payout and parcel, so the same cash is never recorded twice
+     */
+    public function recordCourierCash(Shipment $parcel, int $amount, string $key, string $courierName, ?string $reference, User $by): Payment
+    {
+        $order = Order::query()->whereKey($parcel->order_id)->lockForUpdate()->firstOrFail();
+        $payment = (new Payment)->forceFill([
+            'order_id' => $order->id,
+            'gateway' => Payment::COURIER,
+            'purpose' => 'cod',
+            'attempt_id' => 'CC'.$parcel->id.'-'.Str::upper(Str::random(10)),
+            'gateway_trx_id' => $key,
+            'amount' => $amount,
+            'status' => 'paid',
+            'payer_account' => mb_substr($courierName, 0, 30),
+            'note' => $reference ? 'Courier payout '.$reference : null,
+            'reviewed_by' => $by->id,
+            'verified_at' => now(),
+        ]);
+        $payment->save();
+
+        $paid = $order->paid_amount + $amount;
+        $order->forceFill(['paid_amount' => $paid, 'payment_status' => $paid >= $order->total ? 'paid' : 'partial'])->save();
+        $this->moneyNote($order, $by, 'Cash received from '.$courierName.': '.Money::format($amount).($reference ? ' (payout '.$reference.')' : ''));
+
+        return $payment;
+    }
+
+    /**
+     * A courier payout was entered wrongly: take its cash off the order again. Call it inside a transaction.
+     *
+     * @throws PaymentException
+     */
+    public function voidCourierCash(Payment $payment, User $by): void
+    {
+        $order = Order::query()->whereKey($payment->order_id)->lockForUpdate()->firstOrFail();
+        $payment = Payment::query()->whereKey($payment->id)->lockForUpdate()->firstOrFail();
+        if ($payment->gateway !== Payment::COURIER || $payment->status !== 'paid' || $payment->refunds()->where('status', '!=', 'failed')->exists()) {
+            throw new PaymentException('money of order '.$order->order_number.' was already given back to the customer, so this cannot be undone.');
+        }
+        // Without its key the payout can be corrected and confirmed again.
+        $payment->forceFill(['status' => 'cancelled', 'gateway_trx_id' => null, 'note' => 'Courier payout undone'])->save();
+        $paid = max(0, $order->paid_amount - $payment->amount);
+        $order->forceFill(['paid_amount' => $paid, 'payment_status' => match (true) {
+            $paid === 0 => 'unpaid', $paid >= $order->total => 'paid', default => 'partial',
+        }])->save();
+        $this->moneyNote($order, $by, 'Courier payout undone: '.Money::format($payment->amount).' taken off');
+    }
+
+    private function moneyNote(Order $order, User $by, string $note): void
+    {
+        (new OrderStatusHistory)->forceFill(['order_id' => $order->id, 'from_status' => $order->status, 'to_status' => $order->status, 'user_id' => $by->id, 'note' => $note])->save();
+    }
+
     // ---- Refunds ----------------------------------------------------------
 
     /** @throws PaymentException */
@@ -328,7 +389,8 @@ class PaymentService
         $refund = (new Refund)->forceFill(['payment_id' => $payment->id, 'refund_ref' => $refundRef, 'amount' => $amount, 'status' => 'processing', 'reason' => $reason, 'user_id' => $by->id]);
         $refund->save();
 
-        if ($manual || ! $this->gateways->driver($payment->gateway)->supportsRefund()) {
+        // Cash from a courier is given back by hand: there is no gateway to ask.
+        if ($manual || $payment->gateway === Payment::COURIER || ! $this->gateways->driver($payment->gateway)->supportsRefund()) {
             $refund->forceFill(['status' => 'manual'])->save();
         } else {
             try {

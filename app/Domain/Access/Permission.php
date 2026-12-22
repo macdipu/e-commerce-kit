@@ -30,6 +30,8 @@ enum Permission: string
     case GiveDiscounts = 'orders.discount';
     case ManageIncompleteCheckouts = 'checkouts.manage';
 
+    case ManageCourierPayouts = 'courier-payouts.manage';
+
     case ManageCustomers = 'customers.manage';
     case ViewCustomerPhone = 'customers.view-phone';
     case CheckCourierRecords = 'customers.courier-check';
@@ -78,6 +80,7 @@ enum Permission: string
             self::EditOrders => 'Edit orders (products, customer details, charges)',
             self::GiveDiscounts => 'Give a staff discount or change product prices when creating or editing an order',
             self::ManageIncompleteCheckouts => 'View incomplete checkouts',
+            self::ManageCourierPayouts => 'Match the cash couriers pay out (courier cash)',
             self::ManageCustomers => 'Manage customers',
             self::ViewCustomerPhone => 'View full customer phone numbers',
             self::CheckCourierRecords => 'Check the courier delivery record of a phone number',
@@ -112,7 +115,7 @@ enum Permission: string
             self::ManageProducts, self::CreateProducts, self::EditProducts,
             self::DeleteProducts, self::DesignProductPages, self::ManageCategories, self::ManageInventory, self::ExportProducts => 'Catalog',
             self::ManageOrders, self::UpdateOrderStatus, self::CreateOrders, self::EditOrders, self::GiveDiscounts,
-            self::ManageIncompleteCheckouts, self::ExportOrders => 'Orders',
+            self::ManageIncompleteCheckouts, self::ManageCourierPayouts, self::ExportOrders => 'Orders',
             self::ManageCustomers, self::ViewCustomerPhone, self::CheckCourierRecords, self::ExportCustomers => 'Customers',
             self::ManageCoupons, self::ManageLandingPages, self::ExportMarketing => 'Marketing',
             self::ManageReviews, self::ManageQuestions, self::ManageContent => 'Content',

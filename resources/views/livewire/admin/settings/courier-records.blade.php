@@ -38,7 +38,7 @@
                             @foreach ($parcels as $p)
                                 <tr wire:key="parcel-{{ $p->id }}">
                                     <td><span class="code">{{ $p->tracking_code ?: ($p->consignment_id ?: '—') }}</span></td>
-                                    <td>@if ($p->order)<a href="{{ route('admin.orders.show', $p->order_id) }}" wire:navigate>#{{ $p->order->order_number }}</a>@else — @endif</td>
+                                    <td>@if ($p->order)<a href="{{ route('admin.orders.show', $p->order->order_number) }}" wire:navigate>#{{ $p->order->order_number }}</a>@else — @endif</td>
                                     <td>{{ $parcelCouriers[$p->courier] ?? ucfirst($p->courier) }}</td>
                                     <td>{{ \App\Domain\Support\Money::format($p->cod_amount) }}</td>
                                     <td><span class="chip {{ \App\Livewire\Admin\Settings\CourierRecords::statusChip($p->status) }}">{{ $p->status->label() }}</span></td>

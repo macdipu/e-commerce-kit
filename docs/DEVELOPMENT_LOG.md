@@ -2,6 +2,17 @@
 
 Newest entries at the top.
 
+## 2026-12-22 — Courier cash matching (step 2 of the shop types plan)
+- Admin → Courier cash (new permission `courier-payouts.manage`, given to Super Admin and Admin): what each courier owes,
+  what is late (over 7 days), and the payouts. Setting `couriers.cash_from` leaves out parcels from before a chosen day.
+- A payout is typed, pasted from Excel or read from a CSV by the browser, compared with the parcels, then confirmed.
+  Only then is the cash recorded, as a `courier` payment on each order. It changes no order status and sends no alerts.
+- Unknown parcels and parcels paid before never count. If the totals differ, a note is required. A payout can be undone
+  unless money was already refunded. A short payment stays on the list until the rest arrives or staff accept it.
+- Fixed: order links on Settings → Courier records gave "not found" (id instead of order number).
+- One migration, only adds. 1,000 parcels confirm in 1 s; two overlapping payouts confirmed at the same moment recorded
+  each parcel once. 1289 Pest tests pass, PHPStan clean, screens checked in Chromium. Playwright suite not run.
+
 ## 2026-12-22 — Product details and filters (step 1 of the shop types plan)
 - Admin → Product details (permission: categories): the owner defines details such as Age, Material or RAM (choices,
   number with unit, yes / no, text), per category if wanted. The product form asks only for those of its categories.

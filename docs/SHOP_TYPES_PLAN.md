@@ -1,6 +1,6 @@
 # Plan: one system for any kind of shop
 
-Written 2026-12-22 from reading the code. **Built so far: step 1.** It covers what a shop *sells* and how a shop is
+Written 2026-12-22 from reading the code. **Built so far: steps 1 and 2.** It covers what a shop *sells* and how a shop is
 *run*. Gap numbers (G1–G8) are explained in [KNOWN_ISSUES.md](KNOWN_ISSUES.md#gaps-making-hellosquare-fit-any-kind-of-shop).
 
 ## 1. How one system can cover everything and stay simple
@@ -25,7 +25,7 @@ Written 2026-12-22 from reading the code. **Built so far: step 1.** It covers wh
 | **Selling** | Website, landing pages, phone orders, AI agents | 🧩 Counter sales (9) · restaurant (10) · wholesale (12) |
 | **Orders** | Confirmation calls, editing, holds, printing, fraud checks | 🔨 Customer cancels, returns, exchanges (8) |
 | **Delivery** | Steadfast, Pathao, Carrybee, tracking, charges by area | 🧩 Pickup, delivery slots, own delivery staff (10) |
-| **Taking money** | Cash on delivery, bKash, SSLCommerz, aamarPay, Send Money, refunds | 🔨 Courier cash matching (2) · 🧩 cash drawer (9) · due payments (12) |
+| **Taking money** | Cash on delivery, bKash, SSLCommerz, aamarPay, Send Money, refunds, courier cash matching | 🧩 cash drawer (9) · due payments (12) |
 | **Stock** | Counts, low-stock warning, back-in-stock SMS | 🔨 Stock history (3) · suppliers, purchases, stock count (6) · 🧩 barcode labels and scanning (9) · 🧩 branches (11) |
 | **Costs and profit** | Cost price is saved | 🔨 Expenses, profit, VAT (7) · ➡️ full accounting |
 | **Customers** | Accounts, history, reviews, questions, wishlists | 🔨 E-mails, warranty (8) · 🧩 points, store credit, groups (12) |
@@ -39,7 +39,7 @@ Each is built with the first step that needs it, not before.
 | Decision | Why: what the code does today | First needed |
 |---|---|---|
 | **Save the cost price on each order line when it is sold** | Done in step 1. Orders placed before it have no cost, so their profit stays unknown | 1 ✅ |
-| **Cash from couriers and the counter is a payment record**, like bKash | `paid_amount` is worked out from payments; adding cash another way would break refunds | 2 |
+| **Cash from couriers and the counter is a payment record**, like bKash | Done for couriers in step 2 (`PaymentService::recordCourierCash`). The counter must do the same | 2 ✅, 9 |
 | **A module switch in the admin** | Add-ons can only be switched off in `.env`, and have no hooks for cart, checkout or stock | 4 |
 | **An order says how it is handed over**: courier, pickup, counter or table | Every order needs a customer, phone and address, which a walk-in buyer does not give | 9 |
 | **A cart line is known by product + variation + choices** | The database allows one line per product and variation, so a gift-wrapped toy and the same toy unwrapped would merge | 8 |
@@ -58,7 +58,7 @@ early and the switch from step 4 is then ready. The numbers are only names.
 - *Done when:* a parent on a phone opens Toys, picks "3–5 years" and a brand, and sees only matching toys in stock;
   5,000 products stay inside the limits in PERFORMANCE.md.
 
-**2. Courier cash matching**
+**2. Courier cash matching** — ✅ built 2026-12-22, not released; not yet tried with a real payout file
 - Each parcel already stores the cash to collect and, when the courier returns it, the fee. New: enter or upload the
   courier's payout list, match it by parcel number, and see paid, short, late and unknown parcels.
 - A list "money couriers owe you", by courier and age. Nothing is marked paid without a payout line.
