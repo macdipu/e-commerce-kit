@@ -2,6 +2,12 @@
 
 Newest entries at the top.
 
+## 2026-12-22 — "Product details" renamed to "Specifications"
+- The owner found the page confusing next to variations (RAM, age or colour can be variations too). Renamed in the
+  admin menu, page, product form, Shop setup and import message; the URL (`/admin/product-details`) and code names stay.
+- The page now always shows "What is a specification?" with real examples (Organic, Origin, Fabric, Warranty). The shop's "Product information"
+  table is unchanged. Admin, Settings, Access and Catalog tests pass.
+
 ## 2026-12-22 — Product import (shop plan, step 5) and browser suite
 - Admin → Products → Import: CSV → preview (new, changes, mistakes per row, unused columns) → import in the background.
   `ImportFile` reads, `ImportPlanner` decides (used by both the preview and the import), `ImportRunner` saves each

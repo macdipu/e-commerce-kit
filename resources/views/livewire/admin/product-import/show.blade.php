@@ -26,7 +26,7 @@
                 @if ($counts['error'])<span class="chip c-cancelled">{{ $counts['error'] }} with a mistake</span>@endif
             </div>
             @if ($counts['error'])<p>Rows with a mistake are left out. You can correct them in your file and choose it again, before or after this import.</p>@endif
-            @if ($import->unused)<p>These columns are not used: <b>{{ implode(', ', $import->unused) }}</b>. If you need one, check its name against the sample file, or make it first in Product details.</p>@endif
+            @if ($import->unused)<p>These columns are not used: <b>{{ implode(', ', $import->unused) }}</b>. If you need one, check its name against the sample file, or make it first in Specifications.</p>@endif
             @if ($counts['create'])
                 <x-admin.settings-field label="New products without a Status" for="pi-status" error="newStatus">
                     <select id="pi-status" class="input" style="max-width:360px" wire:model.live="newStatus"><option value="draft">Keep them hidden, I will check them first</option><option value="active">Show them in the shop</option></select>

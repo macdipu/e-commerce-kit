@@ -6,22 +6,29 @@
 @endphp
 <div style="display:flex;flex-direction:column;gap:20px">
     <div data-page-head style="display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:flex-end">
-        <div style="display:flex;flex-direction:column;gap:4px"><h1 class="h1">Product details</h1></div>
+        <div style="display:flex;flex-direction:column;gap:4px"><h1 class="h1">Specifications</h1></div>
         <div style="display:flex;gap:12px;flex-wrap:wrap">
-            <button type="button" wire:click="create" class="btn btn-primary"><svg class="i" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">{!! $plus !!}</svg> Add detail</button>
+            <button type="button" wire:click="create" class="btn btn-primary"><svg class="i" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">{!! $plus !!}</svg> Add specification</button>
         </div>
     </div>
+
+<section class="card"><div class="card-h"><h2 class="h2">What is a specification?</h2></div>
+        <div style="padding:20px;display:flex;flex-direction:column;gap:6px">
+            <p class="help">A fact about a product that helps customers decide, such as where it comes from or what it is made of. You fill it in on each product. Customers see it in a table on the product page and can filter products by it.</p>
+            <p class="help">Examples: Organic: Yes · Origin: Sundarbans · Fabric: Cotton · Age: 3–5 years · Warranty: 1 year</p>
+        </div>
+    </section>
 
     @if ($rows->isEmpty())
         <div class="card empty">
             <x-icon name="tag" class="i-lg" />
-            <p class="v">No product details yet.</p>
-            <p class="help" style="max-width:460px">Details are facts about your products, such as Age for toys, Fabric for clothes or RAM for phones. You fill them in on each product. Customers see them on the product page and can filter by them.</p>
-            <button type="button" wire:click="create" class="btn btn-primary btn-sm" style="margin-top:8px"><x-icon name="plus" class="i i-sm" /> Add your first detail</button>
+            <p class="v">No specifications yet.</p>
+            <p class="help" style="max-width:460px">Add the facts you want on every product page, such as Organic, Origin or Fabric. You fill them in on each product.</p>
+            <button type="button" wire:click="create" class="btn btn-primary btn-sm" style="margin-top:8px"><x-icon name="plus" class="i i-sm" /> Add your first specification</button>
         </div>
     @else
         <section class="card" style="overflow:hidden"><div class="scroll-x"><table class="tbl" style="min-width:820px">
-            <thead><tr><th style="width:20%">Detail</th><th style="width:32%">Answers</th><th>Categories</th><th>Filter</th><th>Products</th><th style="width:130px"><span style="{{ $sr }}">Actions</span></th></tr></thead>
+            <thead><tr><th style="width:20%">Specification</th><th style="width:32%">Answers</th><th>Categories</th><th>Filter</th><th>Products</th><th style="width:130px"><span style="{{ $sr }}">Actions</span></th></tr></thead>
             <tbody>
                 @foreach ($rows as $d)
                     <tr wire:key="detail-{{ $d->id }}">
@@ -45,15 +52,15 @@
         @php $inUse = $detailId ? (int) ($used[$detailId] ?? 0) : 0; @endphp
         <div class="modal-bg" role="dialog" aria-modal="true" aria-labelledby="detail-title" wire:keydown.escape="cancel">
             <form wire:submit="save" class="card" style="width:100%;max-width:520px;box-shadow:0 24px 60px rgba(0,0,0,.4)">
-                <div class="card-h" style="font-size:18px"><span id="detail-title">{{ $detailId ? 'Edit detail' : 'Add detail' }}</span><button type="button" class="icon-btn sp" aria-label="Close" wire:click="cancel">{!! $xIcon !!}</button></div>
+                <div class="card-h" style="font-size:18px"><span id="detail-title">{{ $detailId ? 'Edit specification' : 'Add specification' }}</span><button type="button" class="icon-btn sp" aria-label="Close" wire:click="cancel">{!! $xIcon !!}</button></div>
                 <div style="padding:20px;display:flex;flex-direction:column;gap:16px">
                     @error('general')<div class="banner-note bad" role="alert">{{ $message }}</div>@enderror
-                    <label class="field"><span>Name</span><input id="d-name" class="input" type="text" wire:model="name" maxlength="60" placeholder="e.g. Age" autofocus @error('name') aria-invalid="true" @enderror>@error('name')<span class="err">{{ $message }}</span>@enderror</label>
+                    <label class="field"><span>Name</span><input id="d-name" class="input" type="text" wire:model="name" maxlength="60" placeholder="e.g. Origin" autofocus @error('name') aria-invalid="true" @enderror>@error('name')<span class="err">{{ $message }}</span>@enderror</label>
                     <label class="field"><span>How is it answered?</span>
                         <select id="d-kind" class="input" wire:model.live="kind" @disabled($inUse > 0)>
                             @foreach (DetailKind::cases() as $k)<option value="{{ $k->value }}">{{ $k->label() }}</option>@endforeach
                         </select>
-                        @if ($inUse > 0)<span class="help">{{ $inUse }} {{ $inUse === 1 ? 'product uses' : 'products use' }} this detail, so this cannot change.</span>@endif
+                        @if ($inUse > 0)<span class="help">{{ $inUse }} {{ $inUse === 1 ? 'product uses' : 'products use' }} this specification, so this cannot change.</span>@endif
                         @error('kind')<span class="err">{{ $message }}</span>@enderror
                     </label>
                     @if ($kind === 'choice')

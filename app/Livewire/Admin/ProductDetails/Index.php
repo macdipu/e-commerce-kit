@@ -19,7 +19,7 @@ use Livewire\Component;
 
 /** The shop's own product details ("Age", "Material", "RAM"): asked on the product form, shown and filtered in the shop. */
 #[Layout('layouts::admin')]
-#[Title('Product details')]
+#[Title('Specifications')]
 class Index extends Component
 {
     public bool $editing = false;

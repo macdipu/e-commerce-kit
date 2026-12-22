@@ -4,6 +4,9 @@ All notable changes are documented here. Format: [Keep a Changelog](https://keep
 
 ## [Unreleased]
 
+### Changed
+- Admin "Product details" is now "Specifications", with a short note on what a specification is.
+
 ## [1.2.1] - 2026-12-22
 
 ### Security

@@ -5,7 +5,7 @@
     $title = $productId ? 'Edit product' : 'Add product';
     $sections = array_filter([
         'info' => 'Product information',
-        'details' => $detailFields->isNotEmpty() ? 'Details' : null,
+        'details' => $detailFields->isNotEmpty() ? 'Specifications' : null,
         'media' => 'Photos & video',
         'price' => 'Pricing & stock',
         'variants' => $type === 'bundle' ? null : 'Variations',
@@ -139,9 +139,9 @@
                         </label>
                     </div></section>
 
-                {{-- Details the owner defined (Admin → Product details) --}}
+                {{-- Specifications the owner defined (Admin → Specifications) --}}
                 @if ($detailFields->isNotEmpty())
-                    <section id="details" class="card" style="scroll-margin-top:calc(var(--hs-topbar-h, 0px) + var(--hs-head-h, 0px) + 16px)"><div class="card-h">Details @can(\App\Domain\Access\Permission::ManageCategories->value)<a href="{{ route('admin.details.index') }}" wire:navigate class="link sp" style="font-size:13px;font-weight:500">Change the list</a>@endcan</div>
+                    <section id="details" class="card" style="scroll-margin-top:calc(var(--hs-topbar-h, 0px) + var(--hs-head-h, 0px) + 16px)"><div class="card-h">Specifications @can(\App\Domain\Access\Permission::ManageCategories->value)<a href="{{ route('admin.details.index') }}" wire:navigate class="link sp" style="font-size:13px;font-weight:500">Change the list</a>@endcan</div>
                         <div style="padding:20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px">
                             @foreach ($detailFields as $d)
                                 @php $key = 'details.'.$d->id; @endphp

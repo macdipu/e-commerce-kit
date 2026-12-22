@@ -9,7 +9,7 @@
         <x-admin.settings-card title="Make it your own" sub="Sell anything you like and use your own names. Do these in any order, skip what you do not need, and change them at any time.">
             @foreach ([
                 ['1. Categories', 'The groups customers browse, such as Shirts or Puzzles.', 'categories', 'admin.categories.index', null],
-                ['2. Product details', 'Facts you fill in on a product, such as Age, Fabric or RAM. Customers can filter by them.', 'details', 'admin.details.index', null],
+                ['2. Specifications', 'Facts customers read and filter by, such as Organic, Origin or Fabric.', 'details', 'admin.details.index', null],
                 ['3. Order questions', 'Ask customers something of your own, such as a name to print or a delivery time.', 'questions', 'admin.settings.order-questions', null],
                 ['4. Size charts', 'Only if you sell clothes or shoes.', 'size_charts', 'admin.size-charts.index', 'size-charts'],
             ] as [$label, $about, $part, $route, $module])
@@ -60,7 +60,7 @@
                     @else
                         <div style="display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap"><p class="help">Tick what you want to copy. You can rename or delete it later.</p><button type="button" class="btn btn-ghost btn-sm" wire:click="pickAll">Tick all</button></div>
                     @endif
-                    @foreach (['categories' => 'Categories', 'details' => 'Product details', 'size_charts' => 'Size charts'] as $part => $label)
+                    @foreach (['categories' => 'Categories', 'details' => 'Specifications', 'size_charts' => 'Size charts'] as $part => $label)
                         @if ($preview[$part])
                             <fieldset style="border:0;padding:0;margin:0"><legend class="v" style="margin-bottom:8px">{{ $label }}</legend><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px 16px">@foreach ($preview[$part] as $name)<label wire:key="ex-{{ $part }}-{{ $name }}" style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" class="cb" value="{{ $name }}" wire:model="picked.{{ $part }}"> {{ $name }}</label>@endforeach</div></fieldset>
                         @endif
