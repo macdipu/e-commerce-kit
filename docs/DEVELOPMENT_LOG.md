@@ -2,6 +2,13 @@
 
 Newest entries at the top.
 
+## 2026-12-22 — Code scan: gaps for any kind of shop, bugs, security
+- `docs/KNOWN_ISSUES.md`, new section "Gaps": what clothing, electronics, restaurant and other shops still miss, and an order to
+  build it in.
+- `docs/KNOWN_ISSUES.md`: bugs B1–B10 and the security result. B1–B7 were reproduced with a temporary test file, since
+  removed. No application code changed.
+- Before the scan: 1214 Pest tests pass. `composer audit`: one medium advisory (league/commonmark); `npm audit`: none.
+
 ## 2026-12-22 — Docker setup for local development
 - `compose.yaml`, `docker/dev/` and a `Makefile` (`make up`): PHP 8.4, MariaDB 11.4, Vite, queue and scheduler.
   Development only; production still installs natively and the release package leaves these files out.

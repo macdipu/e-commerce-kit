@@ -23,6 +23,8 @@
 | 14. Installation, deployment, open-source release | ✅ Done — PR #13, v1.0.0; installer/updater verified on a real 1 GB Alibaba Cloud server (v1.0.1 fixes) |
 
 ## What exists right now
+- 2026-12-22: **code scan, documents only**. 10 open bugs, 2 of them high (KNOWN_ISSUES.md), no serious security hole
+  found, and a list of what is missing to suit any kind of shop (same file, "Gaps"). Nothing fixed or built yet.
 - **Release 1.2.1 (2026-12-22):** 1.2.0 plus dependency security updates; README shows screenshots; the demo shop shows an own-AI landing page, view-only.
 - **Release 1.2.0 (2026-12-22):** everything below up to the production check is on `main` and released; 1214 Pest and 37 browser tests pass.
 - 2026-12-22: **own-AI landing design made safe**

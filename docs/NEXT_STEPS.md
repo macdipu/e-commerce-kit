@@ -1,5 +1,12 @@
 # Next Steps
 
+## Bugs first, then "a shop for any business" (added 2026-12-22)
+- Fix B1–B10 in [KNOWN_ISSUES.md](KNOWN_ISSUES.md), starting with B1 (stock put back when a product is saved) and B2
+  (stuck refunds). Each fix gets a test. Not started.
+- Then follow the suggested order in [KNOWN_ISSUES.md, "Gaps"](KNOWN_ISSUES.md#gaps-making-hellosquare-fit-any-kind-of-shop). Not started.
+- Questions for the owner: any business in Bangladesh, or any country? Should a cancelled order give the coupon back
+  (B4)? Should the minimum order amount apply to landing pages (B5)?
+
 ## Production check (started 2026-12-21)
 Goal: the shop is safe to install for a paying shop owner. Done so far: baseline, and the first round of fixes
 (payments, landing order form, staff accounts, courier booking; see DEVELOPMENT_LOG).
