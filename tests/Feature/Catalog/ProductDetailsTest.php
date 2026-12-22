@@ -204,7 +204,7 @@ it('needs no more database queries for more details and products', function () {
     }
     expect($count('/shop?d[age][]='.$this->small))->toBeLessThanOrEqual(18)
         ->and($count('/search?q=train'))->toBeLessThanOrEqual(25)
-        ->and($count('/products/train-1'))->toBeLessThanOrEqual(32);
+        ->and($count('/products/train-1'))->toBeLessThanOrEqual(34); // 2 of them record resource usage (1.3.0)
 });
 
 // ---- Cost at the moment of sale -------------------------------------------

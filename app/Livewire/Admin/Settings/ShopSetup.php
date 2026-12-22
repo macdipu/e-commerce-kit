@@ -47,6 +47,7 @@ class ShopSetup extends Component
 
     public function pickAll(ShopTypes $types): void
     {
+        $this->authorize(P::ManageSettings->value);
         if ($this->chosen !== null && in_array($this->chosen, ShopTypes::KEYS, true)) {
             $this->picked = $types->preview($this->chosen);
         }

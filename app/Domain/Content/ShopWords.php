@@ -9,7 +9,7 @@ use Throwable;
 
 /**
  * The owner's own words for the shop ("Add to cart" → "Order now"), per language.
- * Wraps Laravel's translation loader, so every __('...') in the shop uses them.
+ * Wraps Laravel's translation loader, so every __() call in the shop uses them.
  * Kept in the settings words.en and words.bn as original text => own text.
  */
 class ShopWords implements Loader

@@ -2,12 +2,14 @@
 
 use App\Domain\Access\Role;
 use App\Domain\Catalog\Models\Product;
+use App\Domain\Catalog\Models\ProductImport;
 use App\Domain\Checkout\Actions\PlaceOrder;
 use App\Domain\Checkout\Data\OrderRequest;
 use App\Domain\Content\Models\Page;
 use App\Domain\Customers\Models\Customer;
 use App\Domain\Landing\Models\LandingPage;
 use App\Domain\Orders\Models\Order;
+use App\Domain\Shipping\Models\CourierPayout;
 use App\Domain\Shipping\Models\District;
 use App\Models\User;
 use Database\Seeders\LocationSeeder;
@@ -50,10 +52,14 @@ function sweepRecords(): array
     $landing->save();
     $page = (new Page)->forceFill(['title' => 'About', 'slug' => 'about-sweep', 'body' => 'Text']);
     $page->save();
+    $payout = (new CourierPayout)->forceFill(['courier' => 'steadfast', 'reference' => 'SWEEP-1', 'paid_on' => now()->toDateString(), 'received_amount' => 100000]);
+    $payout->save();
+    $import = (new ProductImport)->forceFill(['file_name' => 'list.csv', 'items' => []]);
+    $import->save();
 
     return [
         Product::class => $product->refresh(), Order::class => $order, Customer::class => Customer::query()->findOrFail($order->customer_id),
-        LandingPage::class => $landing, Page::class => $page, User::class => staff(Role::Sales), RoleModel::class => RoleModel::findByName(Role::Sales->value),
+        LandingPage::class => $landing, Page::class => $page, CourierPayout::class => $payout, ProductImport::class => $import, User::class => staff(Role::Sales), RoleModel::class => RoleModel::findByName(Role::Sales->value),
     ];
 }
 
@@ -107,12 +113,14 @@ const SCREEN_ONLY = [
     'Landing\Edit' => ['addSection', 'insertSection', 'moveSection', 'sortSection', 'duplicateSection', 'removeSection', 'addListItem', 'removeListItem', 'setUploadTarget', 'addProduct', 'removeProduct', 'selectSection'],
     'Marketing\Coupons' => ['cancel'],
     'Marketing\Offers' => ['addItem', 'removeItem', 'addTier', 'removeTier', 'cancel'],
+    'OrderQuestions\Index' => ['cancel', 'addProduct', 'removeProduct'],
     'Orders\Create' => ['removeItem'],
     'Orders\Edit' => ['removeItem', 'autoDelivery'],
     'Orders\Index' => ['openSms', 'closeSms', 'sendSms', 'smsRecipient'],
     'Orders\ProductPicker' => ['close'],
     'Orders\Show' => ['stopEdit', 'cancelAsk'],
-    'Products\Form' => ['pickCategory', 'pickSubCategory', 'removeCategory', 'startVariations', 'addOption', 'removeOption', 'generateVariants', 'removeVariant', 'addBundleItem', 'removeBundleItem', 'removeImage', 'moveImage', 'removeUpload', 'completion'],
+    'ProductDetails\Index' => ['cancel', 'addPasted', 'addChoice', 'removeChoice', 'moveChoice'],
+    'Products\Form' => ['setColour', 'setPhotoFor', 'variantsWith', 'pickCategory', 'pickSubCategory', 'removeCategory', 'startVariations', 'addOption', 'removeOption', 'generateVariants', 'removeVariant', 'addBundleItem', 'removeBundleItem', 'removeImage', 'moveImage', 'removeUpload', 'completion'],
     'Products\Index' => ['setTab', 'closeStock'],
     'Products\PageDesign' => ['addBlock', 'moveBlock', 'duplicateBlock', 'removeBlock'],
     'Profile' => ['discard', 'saveProfile', 'removePhoto', 'changePassword', 'enableTwoFactor', 'confirmTwoFactor', 'regenerateRecoveryCodes', 'revealRecoveryCodes', 'disableTwoFactor', 'askSignOut', 'signOutDevices'], // the person's own account
@@ -121,7 +129,10 @@ const SCREEN_ONLY = [
     'Settings\CustomerSignIn' => ['useSuggestedLimits'],
     'Settings\Delivery' => ['addZone', 'removeZone'],
     'Settings\Fraud' => ['addBand', 'removeBand'],
-    'Settings\Storefront' => ['endPreview'],
+    'Settings\ShopSetup' => ['cancel'],
+    'Settings\Storefront' => ['endPreview', 'closeBlock', 'addBlockProduct', 'removeBlockProduct'],
+    'Settings\Words' => ['cancel'],
+    'SizeCharts\Index' => ['cancel', 'addColumn', 'removeColumn', 'addRow', 'removeRow'],
 ];
 
 dataset('admin components', function () {
