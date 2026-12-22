@@ -16,6 +16,7 @@ use App\Domain\OrderSync\Models\OrderSyncRecord;
 use App\Domain\OrderSync\OrderSync;
 use App\Domain\Payments\Gateways\PaymentException;
 use App\Domain\Payments\Models\Payment;
+use App\Domain\Payments\Models\Refund;
 use App\Domain\Payments\PaymentService;
 use App\Domain\Reports\DashboardStats;
 use App\Domain\Settings\AppMode;
@@ -295,9 +296,26 @@ class Show extends Component
         ]);
         $payment = Payment::query()->where('order_id', $this->orderId)->findOrFail($paymentId);
         try {
-            $payments->refund($payment, Money::toPoisha($this->refundAmount), trim($this->refundReason), auth()->user());
+            $refund = $payments->refund($payment, Money::toPoisha($this->refundAmount), trim($this->refundReason), auth()->user());
             $this->reset('refundAmount', 'refundReason');
-            session()->flash('status', 'Refund recorded.');
+            if ($refund->status === 'processing') {
+                $this->addError('payment', 'The gateway did not confirm this refund. Check its merchant panel, then mark the refund as sent or not sent below.');
+            } else {
+                session()->flash('status', 'Refund recorded.');
+            }
+        } catch (PaymentException $e) {
+            $this->addError('payment', $e->getMessage());
+        }
+    }
+
+    /** Staff looked an unclear refund up in the gateway's merchant panel. */
+    public function settleRefund(int $refundId, bool $sent, PaymentService $payments): void
+    {
+        $this->authorize(P::ManagePaymentGateways->value);
+        $refund = Refund::query()->whereHas('payment', fn ($q) => $q->where('order_id', $this->orderId))->findOrFail($refundId);
+        try {
+            $payments->settleRefund($refund, $sent, auth()->user());
+            session()->flash('status', $sent ? 'Refund recorded.' : 'Refund marked as not sent. You can try it again.');
         } catch (PaymentException $e) {
             $this->addError('payment', $e->getMessage());
         }

@@ -1,8 +1,5 @@
 @php
     $swatches = ['#3B59E4', '#0E9F6E', '#E5484D', '#FE974A', '#7C3AED', '#02061D'];
-    if (! isset($currencies[strtoupper($form['currency'] ?? '')]) && filled($form['currency'] ?? null)) {
-        $currencies[strtoupper($form['currency'])] = strtoupper($form['currency']).' ('.($form['currency_symbol'] ?? '').')';
-    }
     $tzHours = now()->getOffset() / 3600;
     $tzOffset = $tzHours == 0 ? '' : ($tzHours > 0 ? '+' : '-').rtrim(rtrim(number_format(abs($tzHours), 2), '0'), '.');
     $preview = preg_match('/^#[0-9a-fA-F]{6}$/', (string) ($form['primary_color'] ?? '')) ? $form['primary_color'] : null;
@@ -32,7 +29,7 @@
                         <textarea id="f-address" class="input" rows="2" wire:model="form.address"></textarea>
                     </x-admin.settings-field>
                     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px">
-                        <x-admin.settings-field label="Currency" for="f-currency" error="form.currency">
+                        <x-admin.settings-field label="Currency" for="f-currency" error="form.currency" help="Payments and couriers work in taka only.">
                             <select id="f-currency" class="input" wire:model="form.currency">
                                 @foreach ($currencies as $code => $name)
                                     <option value="{{ $code }}" wire:key="cur-{{ $code }}">{{ $name }}</option>

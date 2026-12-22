@@ -318,6 +318,9 @@ class PaymentService
     {
         $already = (int) $payment->refunds()->whereIn('status', ['refunded', 'processing', 'manual'])->sum('amount');
         if ($payment->status !== 'paid' || $amount < 1 || $amount + $already > $payment->amount) {
+            if ($payment->refunds()->where('status', 'processing')->exists()) {
+                throw new PaymentException('An earlier refund is still unclear. Check it in the gateway\'s merchant panel and mark it as sent or not sent first.');
+            }
             throw new PaymentException('The refund amount is not possible for this payment.');
         }
 
@@ -328,18 +331,32 @@ class PaymentService
         if ($manual || ! $this->gateways->driver($payment->gateway)->supportsRefund()) {
             $refund->forceFill(['status' => 'manual'])->save();
         } else {
-            $result = $this->gateways->driver($payment->gateway)->refund($payment, $amount, $refundRef, $reason);
+            try {
+                $result = $this->gateways->driver($payment->gateway)->refund($payment, $amount, $refundRef, $reason);
+            } catch (PaymentException $e) {
+                // Thrown only before anything was sent (e.g. the login failed): it can be tried again.
+                $refund->forceFill(['status' => 'failed'])->save();
+                $this->audit->log('payment.refund_failed', $payment, [], ['amount' => $amount, 'message' => $e->getMessage()]);
+                throw $e;
+            }
             $refund->forceFill(['status' => $result->status, 'gateway_refund_id' => $result->gatewayRefundId, 'raw' => $result->raw ?: null])->save();
             if ($result->status === 'failed') {
                 $this->audit->log('payment.refund_failed', $payment, [], ['amount' => $amount, 'message' => $result->message]);
                 throw new PaymentException('Refund failed: '.$result->message);
+            }
+            if ($result->status === 'processing') {
+                // Nobody knows yet whether the money left: the order keeps its paid amount until
+                // staff have looked it up (settleRefund). The amount stays reserved meanwhile.
+                $this->audit->log('payment.refund_unclear', $payment, [], ['amount' => $amount, 'message' => $result->message]);
+
+                return $refund;
             }
         }
 
         DB::transaction(function () use ($payment, $amount, $already) {
             $order = Order::query()->whereKey($payment->order_id)->lockForUpdate()->firstOrFail();
             $paid = max(0, $order->paid_amount - $amount);
-            $order->forceFill(['paid_amount' => $paid, 'payment_status' => $paid === 0 ? 'refunded' : 'partial'])->save();
+            $order->forceFill(['paid_amount' => $paid, 'payment_status' => self::statusAfterRefund($order, $paid)])->save();
             if ($already + $amount >= $payment->amount) {
                 $payment->forceFill(['status' => 'refunded'])->save();
             }
@@ -348,5 +365,61 @@ class PaymentService
         RefundIssued::dispatch($payment->order()->firstOrFail(), $amount, $refundRef);
 
         return $refund;
+    }
+
+    /**
+     * Staff looked up an unclear ("processing") refund in the gateway's merchant panel.
+     *
+     * @throws PaymentException
+     */
+    public function settleRefund(Refund $refund, bool $sent, User $by): Refund
+    {
+        $lock = Cache::lock('refund:'.$refund->payment_id, 120);
+        if (! $lock->get()) {
+            throw new PaymentException('Another refund for this payment is in progress. Try again in a moment.');
+        }
+
+        try {
+            [$order, $lowered] = DB::transaction(function () use ($refund, $sent) {
+                $payment = Payment::query()->findOrFail($refund->payment_id);
+                $order = Order::query()->whereKey($payment->order_id)->lockForUpdate()->firstOrFail();
+                if ($refund->refresh()->status !== 'processing') {
+                    throw new PaymentException('This refund is already settled.');
+                }
+                $refund->forceFill(['status' => $sent ? 'refunded' : 'failed'])->save();
+
+                // Worked out from the payments and refunds, not by subtracting: refunds from before
+                // 2026-12-22 were already taken off the order while they were still unclear.
+                $settled = ['refunded', 'manual'];
+                $received = (int) $order->payments()->whereIn('status', ['paid', 'refunded'])->sum('amount');
+                $returned = (int) Refund::query()->whereIn('payment_id', $order->payments()->select('id'))->whereIn('status', $settled)->sum('amount');
+                $before = $order->paid_amount;
+                $paid = max(0, $received - $returned);
+                $order->forceFill(['paid_amount' => $paid, 'payment_status' => self::statusAfterRefund($order, $paid)])->save();
+
+                $full = (int) $payment->refunds()->whereIn('status', $settled)->sum('amount') >= $payment->amount;
+                $payment->forceFill(['status' => $full ? 'refunded' : 'paid'])->save();
+
+                return [$order, $paid < $before];
+            });
+        } finally {
+            $lock->release();
+        }
+
+        $this->audit->log($sent ? 'payment.refunded' : 'payment.refund_failed', $refund->payment, [], ['amount' => $refund->amount, 'reason' => $refund->reason, 'checked_by_staff' => $by->id]);
+        if ($sent && $lowered) {
+            RefundIssued::dispatch($order, $refund->amount, $refund->refund_ref);
+        }
+
+        return $refund;
+    }
+
+    private static function statusAfterRefund(Order $order, int $paid): string
+    {
+        return match (true) {
+            $paid === 0 => 'refunded',
+            $paid >= $order->total => 'paid',
+            default => 'partial',
+        };
     }
 }

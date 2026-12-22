@@ -7,7 +7,7 @@
         <div class="col" style="gap:.3mm;width:48mm"><span><span class="mute">Invoice</span> <b>{{ $o->number }}</b></span><span><span class="mute">Date</span> {{ $k->date($o->date) }}</span><span><span class="mute">Payment</span> {{ $o->method }}</span></div>
         <div class="col" style="gap:.3mm;width:46mm"><span><span class="mute">Delivery partner</span> <b>{{ $o->courier ?? '—' }}</b></span><span><span class="mute">Delivery ID</span> <span class="mono">{{ $o->consignment ?? '—' }}</span></span><span><span class="mute">Weight</span> {{ $k->weight($o->weight()) }}</span></div>
     </div>
-    @include('print.parts.items', ['itRows' => $items, 'itCols' => array_merge(['sl', 'img', 'sku', 'name', 'weight', 'unit', 'qty', 'total'], ! empty($a5Compare) ? ['compare'] : []), 'itCls' => 'grid', 'itFrom' => $from, 'itLabels' => ['sl' => 'SL', 'unit' => 'Unit price ('.(settings('business.currency', 'BDT') ?: 'BDT').')', 'total' => 'Amount']])
+    @include('print.parts.items', ['itRows' => $items, 'itCols' => array_merge(['sl', 'img', 'sku', 'name', 'weight', 'unit', 'qty', 'total'], ! empty($a5Compare) ? ['compare'] : []), 'itCls' => 'grid', 'itFrom' => $from, 'itLabels' => ['sl' => 'SL', 'unit' => 'Unit price (BDT)', 'total' => 'Amount']])
     @include('print.parts.continued')
     <div style="flex:1"></div>
     @if ($last)

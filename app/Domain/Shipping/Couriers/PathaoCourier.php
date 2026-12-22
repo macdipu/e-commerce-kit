@@ -5,6 +5,7 @@ namespace App\Domain\Shipping\Couriers;
 use App\Domain\Orders\Models\Order;
 use App\Domain\Shipping\Enums\ShipmentStatus;
 use App\Domain\Shipping\Models\Shipment;
+use App\Domain\Shipping\ParcelWeight;
 use App\Domain\Support\Phone;
 use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Http\Client\ConnectionException;
@@ -237,7 +238,7 @@ class PathaoCourier implements CourierProvider
             'delivery_type' => 48,   // normal delivery (12 = on demand)
             'item_type' => 2,        // parcel (1 = document)
             'item_quantity' => $quantity,
-            'item_weight' => max(0.5, min(10, round($quantity * 0.5, 1))),
+            'item_weight' => max(0.5, min(10, ceil(ParcelWeight::grams($order) / 100) / 10)),
             'amount_to_collect' => (int) round($order->amountDue() / 100),
             'special_instruction' => Str::limit((string) $order->customer_note, 200, ''),
             'item_description' => Str::limit($order->items->map(fn ($i) => $i->quantity.'x '.$i->name)->implode(', '), 200, ''),

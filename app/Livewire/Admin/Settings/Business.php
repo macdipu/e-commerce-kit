@@ -58,6 +58,12 @@ class Business extends Component
         foreach (self::FIELDS as $field) {
             $this->form[$field] = (string) $settings->get('business.'.$field, '');
         }
+        // Payments, couriers and ad tracking work in taka only. A shop that once picked another
+        // currency is put right with its next save.
+        if (($this->form['currency'] ?? null) !== 'BDT') {
+            $this->form['currency'] = 'BDT';
+            $this->form['currency_symbol'] = '৳';
+        }
         $this->locale = (string) config('app.locale');
         $this->logoPath = $settings->get('business.logo_path');
         $this->faviconPath = $settings->get('business.favicon_path');
@@ -75,7 +81,7 @@ class Business extends Component
             'form.whatsapp' => ['nullable', 'string', 'regex:/^(?:\+?88)?01[3-9]\d{8}$/'],
             'form.email' => ['nullable', 'email:rfc', 'max:190'],
             'form.address' => ['nullable', 'string', 'max:300'],
-            'form.currency' => ['required', 'string', 'size:3', 'alpha'],
+            'form.currency' => ['required', Rule::in(['BDT'])],
             'form.currency_symbol' => ['required', 'string', 'max:4'],
             'form.primary_color' => ['required', 'regex:/^#[0-9a-fA-F]{6}$/'],
             'form.accent_color' => ['required', 'regex:/^#[0-9a-fA-F]{6}$/'],
@@ -174,7 +180,7 @@ class Business extends Component
     {
         return view('livewire.admin.settings.business', [
             'locales' => SiteSettings::LOCALES,
-            'currencies' => ['BDT' => 'Taka (৳)', 'USD' => 'US dollar ($)', 'INR' => 'Indian rupee (₹)', 'EUR' => 'Euro (€)', 'GBP' => 'Pound (£)'],
+            'currencies' => ['BDT' => 'Taka (৳)'],
         ]);
     }
 }

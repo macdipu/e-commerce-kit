@@ -200,6 +200,9 @@ class SslCommerzGateway implements PaymentGateway
         } catch (ConnectionException) {
             return new RefundResult('processing', message: 'SSLCommerz did not answer.');
         }
+        if ($response->serverError()) {
+            return new RefundResult('processing', message: 'SSLCommerz gave no clear answer (HTTP '.$response->status().').');
+        }
         $status = (string) $response->json('status');
 
         return match ($status) {

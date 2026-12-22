@@ -116,3 +116,14 @@ it('keeps the whole order form inside one Livewire root, so typed details and to
     expect($html)->toMatch('/<div wire:[^>]*data-landing-order|<div data-landing-order[^>]*wire:/')
         ->and(substr_count($html, 'data-landing-order'))->toBe(1);
 });
+
+it('applies the minimum order amount to landing page orders', function () {
+    settings()->set('checkout.min_order_amount', 60000);
+    $form = Livewire::test(LandingOrder::class, ['pageId' => $this->page->id])
+        ->set('name', 'Landing Buyer')->set('phone', '01812345678')->set('address', 'House 5')->set('districtId', $this->dhakaId)
+        ->call('placeOrder')->assertSee('The minimum order amount is');
+    expect(Order::query()->count())->toBe(0);
+
+    $form->call('increment', $this->oilOffer->id)->call('placeOrder')->assertSet('error', null);
+    expect(Order::query()->count())->toBe(1);
+});

@@ -22,6 +22,8 @@ use InvalidArgumentException;
  * Input keys:
  *   attributes: product columns (type, name, slug, sku, price, …)
  *   stock: int (simple products and bundles with their own stock)
+ *   stock_change: int (optional) for a product that exists: units to add or take off instead of
+ *     setting "stock", so units sold while the form was open stay sold. Also per variant.
  *   category_ids: list<int>
  *   tags: list<string>
  *   options: array<int, array{name: string, values: array<int, string>}>
@@ -37,6 +39,11 @@ class SaveProduct
     public function handle(?Product $product, array $input): Product
     {
         return DB::transaction(function () use ($product, $input) {
+            // Locked first, so orders placed during the save cannot make the totals below out of date.
+            if ($product?->exists) {
+                Product::withTrashed()->whereKey($product->id)->lockForUpdate()->first();
+            }
+            $change = $product?->exists ? ($input['stock_change'] ?? null) : null;
             $product ??= new Product;
             $attributes = $input['attributes'];
             $type = ProductType::from($attributes['type']);
@@ -60,16 +67,25 @@ class SaveProduct
 
             match ($type) {
                 ProductType::Variable => $this->syncVariants($product, $input['options'] ?? [], $input['variants'] ?? []),
-                ProductType::Bundle => $this->syncBundle($product, $input['bundle_items'] ?? [], $input['stock'] ?? null),
+                ProductType::Bundle => $this->syncBundle($product, $input['bundle_items'] ?? [], $input['stock'] ?? null, $change),
                 ProductType::Simple => $this->clearVariants($product),
             };
 
             if ($type === ProductType::Simple && array_key_exists('stock', $input)) {
-                $this->inventory->set($product, null, (int) $input['stock'], 'manual', 'Set from product form');
+                $this->setStock($product, null, (int) $input['stock'], $change);
             }
 
             return $product->refresh();
         });
+    }
+
+    private function setStock(Product $product, ?ProductVariant $variant, int $stock, ?int $change): void
+    {
+        if ($change === null) {
+            $this->inventory->set($product, $variant, $stock, 'manual', 'Set from product form');
+        } elseif ($change !== 0) {
+            $this->inventory->adjust($product, $variant, $change, 'manual', null, 'Changed in product form');
+        }
     }
 
     /** @param list<string> $names */
@@ -129,7 +145,7 @@ class SaveProduct
             }
             $variant->optionValues()->sync($ids);
 
-            $this->inventory->set($product, $variant, (int) ($data['stock'] ?? 0), 'manual', 'Set from product form');
+            $this->setStock($product, $variant, (int) ($data['stock'] ?? 0), $variant->wasRecentlyCreated ? null : ($data['stock_change'] ?? null));
             $keep[] = $variant->id;
         }
 
@@ -153,7 +169,7 @@ class SaveProduct
     }
 
     /** @param array<int, array{product_id: int, variant_id?: int|null, quantity: int}> $items */
-    private function syncBundle(Product $product, array $items, ?int $ownStock): void
+    private function syncBundle(Product $product, array $items, ?int $ownStock, ?int $change): void
     {
         $product->options()->each(fn ($o) => $o->delete());
         $product->variants()->delete();
@@ -184,7 +200,7 @@ class SaveProduct
         }
 
         if ($product->bundle_stock_mode === 'own' && $ownStock !== null) {
-            $this->inventory->set($product, null, $ownStock, 'manual', 'Set from product form');
+            $this->setStock($product, null, $ownStock, $change);
         }
     }
 }

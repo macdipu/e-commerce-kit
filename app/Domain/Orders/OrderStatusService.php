@@ -10,6 +10,7 @@ use App\Domain\Orders\Events\OrderStatusChanged;
 use App\Domain\Orders\Models\Order;
 use App\Domain\Orders\Models\OrderStatusHistory;
 use App\Domain\OrderSync\OrderSync;
+use App\Domain\Promotions\CouponUsage;
 use App\Models\User;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Carbon;
@@ -24,12 +25,14 @@ use InvalidArgumentException;
  *  - "Returned" asks whether the goods are fine (back to stock) or damaged
  *    (logged as a loss, stock unchanged),
  *  - puts stock back on cancel/return (once), takes it again on re-open,
+ *  - gives the coupon back when the order will never be sent, takes it again on re-open,
+ *  - keeps the products' sold units ("Best selling") without cancelled/returned orders,
  *  - keeps customer delivery counters for fraud checks,
  *  - writes status history + audit log, fires OrderStatusChanged after commit.
  */
 class OrderStatusService
 {
-    public function __construct(private StockAllocator $stock, private AuditLogger $audit) {}
+    public function __construct(private StockAllocator $stock, private AuditLogger $audit, private CouponUsage $coupons, private SalesCounter $sales) {}
 
     /** @throws InvalidArgumentException|InsufficientStock */
     public const RETURN_CONDITIONS = ['restock', 'damaged'];
@@ -60,6 +63,14 @@ class OrderStatusService
                 throw new InvalidArgumentException("An order cannot go from “{$from->label()}” to “{$to->label()}”.");
             }
 
+            // Coupon (before the stock: placing an order locks the coupon first too)
+            $dead = fn (OrderStatus $s) => in_array($s->value, Order::NEVER_SENT, true);
+            if ($dead($to) && ! $dead($from)) {
+                $this->coupons->release($locked);
+            } elseif ($dead($from) && ! $dead($to)) {
+                $this->coupons->retake($locked);
+            }
+
             // Stock
             if ($to->releasesStock() && ! $locked->stock_restored) {
                 if ($to === OrderStatus::Returned && $returnCondition === 'damaged') {
@@ -80,6 +91,10 @@ class OrderStatusService
                 }
                 $locked->stock_restored = false;
                 $locked->return_condition = null;
+            }
+
+            if ($to->isVoid() !== $from->isVoid()) {
+                $to->isVoid() ? $this->sales->remove($locked) : $this->sales->add($locked);
             }
 
             // Timestamps
@@ -117,7 +132,7 @@ class OrderStatusService
             }
 
             return [$locked, $from];
-        });
+        }, attempts: 3);
 
         if ($from !== $to) {
             OrderStatusChanged::dispatch($updated, $from, $to);

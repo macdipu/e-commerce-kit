@@ -434,3 +434,20 @@ it('SHIP-018 keeps the parcel record when the order cannot be updated after the 
         ->and($shipment->events()->count())->toBe(1);
     expect(fn () => app(ShipmentService::class)->book($this->order->fresh(), 'mock'))->toThrow(CourierException::class, 'already has a parcel');
 });
+
+it('sends the weight typed on the products to Pathao and Carrybee', function () {
+    $this->order->loadMissing('items.product');
+    $this->order->items->each(fn ($i) => $i->product->update(['weight_grams' => 1230]));
+    $this->order->unsetRelation('items');
+    Http::fake([
+        '*/issue-token' => Http::response(['access_token' => 'tok', 'expires_in' => 432000]),
+        'sandbox.carrybee.com/api/v2/orders' => Http::response(['error' => false, 'data' => ['order' => ['consignment_id' => 'FX12']]], 201),
+        '*/orders' => Http::response(['data' => ['consignment_id' => 'PT1', 'order_status' => 'Pending']]),
+    ]);
+
+    carrybee()->book($this->order);
+    pathaoSandbox()->book($this->order);
+
+    Http::assertSent(fn ($r) => ($r['item_weight'] ?? null) === 2460);
+    Http::assertSent(fn ($r) => ($r['item_weight'] ?? null) === 2.5); // kg, rounded up
+});

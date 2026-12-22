@@ -45,6 +45,10 @@ interface PaymentGateway
      */
     public function ipnReference(Request $request): ?array;
 
-    /** @throws PaymentException */
+    /**
+     * "processing" = the gateway may have sent the money, but did not say so.
+     *
+     * @throws PaymentException only when nothing was sent, so the refund can safely be tried again
+     */
     public function refund(Payment $payment, int $amount, string $refundRef, string $reason): RefundResult;
 }

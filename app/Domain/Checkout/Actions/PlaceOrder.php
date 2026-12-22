@@ -20,6 +20,7 @@ use App\Domain\Orders\Models\Order;
 use App\Domain\Orders\Models\OrderItem;
 use App\Domain\Orders\Models\OrderStatusHistory;
 use App\Domain\Orders\OrderNumberGenerator;
+use App\Domain\Orders\SalesCounter;
 use App\Domain\Orders\StockAllocator;
 use App\Domain\Payments\PaymentManager;
 use App\Domain\Promotions\Models\CouponRedemption;
@@ -46,6 +47,7 @@ class PlaceOrder
         private DeliveryCalculator $delivery,
         private OrderNumberGenerator $numbers,
         private StockAllocator $stock,
+        private SalesCounter $sales,
         private PricingEngine $pricing,
     ) {}
 
@@ -253,9 +255,7 @@ class PlaceOrder
         $customer->last_order_at = now();
         $customer->save();
 
-        foreach (array_map(fn ($l) => $l->product->id, $lines) as $productId) {
-            Product::query()->whereKey($productId)->increment('sold_count');
-        }
+        $this->sales->add($order);
 
         // The checkout becomes this order. It counts as "recovered" only when the
         // customer had left it first (abandoned, idle for hours or contacted by staff).

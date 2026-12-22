@@ -201,6 +201,13 @@
                                     @endif
                                     @foreach ($p->refunds as $r)
                                         <p class="k">Refund {{ Money::format($r->amount) }} — {{ $r->status }} ({{ $r->reason }})</p>
+                                        @if ($r->status === 'processing' && $canRefund)
+                                            <p class="help" style="color:var(--warn-ink)">Not confirmed yet. Look it up in the {{ $p->gateway }} merchant panel, then choose:</p>
+                                            <div style="display:flex;flex-wrap:wrap;gap:8px">
+                                                <button type="button" wire:click="settleRefund({{ $r->id }}, true)" wire:confirm="Did the merchant panel show that this refund was sent?" class="btn btn-ghost btn-sm">Money was sent</button>
+                                                <button type="button" wire:click="settleRefund({{ $r->id }}, false)" wire:confirm="Are you sure the money was not sent? The refund can then be tried again." class="btn btn-ghost btn-sm">Not sent</button>
+                                            </div>
+                                        @endif
                                     @endforeach
                                     @if ($p->status === 'paid' && $canRefund)
                                         <details>

@@ -142,3 +142,15 @@ it('forgets settings remembered from before the database was rebuilt when seedin
 it('shows the licence attribution on the storefront', function () {
     $this->get('/')->assertOk()->assertSee('Powered by HelloSquare')->assertSee('Jahid Ibna Sinha');
 });
+
+it('works in taka only, and puts a shop with another saved currency right', function () {
+    settings()->set('business.currency', 'USD');
+    settings()->set('business.currency_symbol', '$');
+
+    $page = Livewire::actingAs(staff(Role::SuperAdmin))->test(Business::class)
+        ->assertSet('form.currency', 'BDT')->assertSet('form.currency_symbol', '৳')->assertDontSee('US dollar');
+    $page->set('form.currency', 'USD')->set('form.phone', '01712345678')->call('save')->assertHasErrors('form.currency');
+    $page->set('form.currency', 'BDT')->call('save')->assertHasNoErrors();
+
+    expect(settings('business.currency'))->toBe('BDT');
+});

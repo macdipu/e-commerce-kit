@@ -2,6 +2,13 @@
 
 Newest entries at the top.
 
+## 2026-12-22 — Bugs B1–B11 fixed
+- All bugs from the code scan, plus B11 (unanswered refunds counted as sent). List and new behaviour: `docs/KNOWN_ISSUES.md`.
+- New: `CouponUsage`, `SalesCounter`, `ParcelWeight`, `PaymentService::settleRefund()` with two buttons on the order page.
+- Rules chosen: a cancelled order gives its coupon back; the minimum order amount also applies to landing pages.
+- No database change. New tests: `RefundSafetyTest`, `StockOnSaveTest`, `CancelledOrderBooksTest`, and one each in the
+  landing, courier and settings tests. Browser tests not run.
+
 ## 2026-12-22 — Code scan: gaps for any kind of shop, bugs, security
 - `docs/KNOWN_ISSUES.md`, new section "Gaps": what clothing, electronics, restaurant and other shops still miss, and an order to
   build it in.

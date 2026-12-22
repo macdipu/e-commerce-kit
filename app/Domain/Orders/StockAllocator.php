@@ -2,6 +2,7 @@
 
 namespace App\Domain\Orders;
 
+use App\Domain\Catalog\Enums\ProductType;
 use App\Domain\Catalog\Exceptions\InsufficientStock;
 use App\Domain\Catalog\Models\Product;
 use App\Domain\Catalog\Models\ProductVariant;
@@ -94,6 +95,9 @@ class StockAllocator
             $variant = $variantId ? ProductVariant::query()->find($variantId) : null;
             if ($variantId && ! $variant) {
                 continue; // variation deleted since the order; nothing to move
+            }
+            if (! $variant && $product->type === ProductType::Variable) {
+                continue; // same: deleting a variation empties the order line's link to it
             }
             $result[] = [$product, $variant, $qty, $lineProductId];
         }

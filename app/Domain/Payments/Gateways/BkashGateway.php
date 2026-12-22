@@ -5,6 +5,7 @@ namespace App\Domain\Payments\Gateways;
 use App\Domain\Orders\Models\Order;
 use App\Domain\Payments\Models\Payment;
 use App\Domain\Support\Money;
+use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\PendingRequest;
@@ -12,6 +13,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 
 /**
  * bKash Tokenized Checkout v2 (docs/research/payments.md §1).
@@ -21,7 +23,7 @@ use Illuminate\Support\Facades\Http;
  * - A paymentId can be executed ONCE. execute() is never retried; on timeout
  *   or error we ask query/payment instead.
  */
-class BkashGateway implements PaymentGateway
+class BkashGateway implements ConfirmsWebhookAddress, PaymentGateway
 {
     public const SANDBOX = 'https://tokenized.sandbox.bka.sh/v2/tokenized-checkout';
 
@@ -98,7 +100,7 @@ class BkashGateway implements PaymentGateway
         }
         $key = 'bkash-token:'.sha1($this->base().$this->config['app_key']);
 
-        return Cache::lock($key.':lock', 30)->block(20, function () use ($key) {
+        $login = function () use ($key) {
             $cached = $this->cachedTokens($key);
             if (is_array($cached) && $cached['expires_at'] > time() + 300) {
                 return $cached['id_token'];
@@ -131,7 +133,13 @@ class BkashGateway implements PaymentGateway
             ])), now()->addDays(29));
 
             return $idToken;
-        });
+        };
+
+        try {
+            return Cache::lock($key.':lock', 30)->block(20, $login);
+        } catch (LockTimeoutException) {
+            throw new PaymentException('bKash is busy right now. Try again in a moment.');
+        }
     }
 
     /** @return array{id_token: string, refresh_token: string|null, expires_at: int}|null */
@@ -243,10 +251,34 @@ class BkashGateway implements PaymentGateway
     public function ipnReference(Request $request): ?array
     {
         // bKash IPN arrives via AWS SNS (set up by bKash). The Message JSON carries merchantInvoiceNumber.
-        $message = json_decode((string) $request->input('Message', ''), true);
+        $message = $request->input('Message');
+        $message = is_string($message) ? json_decode($message, true) : $message;
         $invoice = is_array($message) ? ($message['merchantInvoiceNumber'] ?? null) : null;
 
         return is_string($invoice) ? ['attempt_id' => $invoice] : null;
+    }
+
+    /**
+     * Amazon SNS sends this once, when bKash adds the shop's address: opening the link switches the
+     * notices on. Only a link on Amazon's own SNS address is opened, and a notice never proves a
+     * payment by itself (every payment is checked with bKash).
+     */
+    public function confirmWebhookAddress(Request $request): bool
+    {
+        if ($request->input('Type') !== 'SubscriptionConfirmation') {
+            return false;
+        }
+        $url = $request->input('SubscribeURL');
+        if ($this->isConfigured() && is_string($url) && preg_match('#^https://sns\.[a-z0-9-]+\.amazonaws\.com/\?[^\s\#]+$#D', $url)) {
+            try {
+                $response = Http::timeout(10)->withoutRedirecting()->get($url);
+                Log::info('bKash notice address confirmed', ['ok' => $response->successful()]);
+            } catch (ConnectionException) {
+                Log::warning('bKash notice address could not be confirmed: Amazon SNS did not answer');
+            }
+        }
+
+        return true;
     }
 
     public function refund(Payment $payment, int $amount, string $refundRef, string $reason): RefundResult
@@ -263,6 +295,9 @@ class BkashGateway implements PaymentGateway
             return new RefundResult('processing', message: 'bKash did not answer — check the refund status before retrying.');
         }
         $data = $this->lower((array) $response->json());
+        if ($data === [] || $response->serverError()) {
+            return new RefundResult('processing', message: 'bKash gave no clear answer (HTTP '.$response->status().').');
+        }
 
         return isset($data['refundtrxid'])
             ? new RefundResult('refunded', (string) $data['refundtrxid'], array_intersect_key($data, array_flip(['refundtrxid', 'transactionstatus', 'amount'])))

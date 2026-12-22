@@ -18,21 +18,23 @@
 | R13 | Masking SMS sender ID needs registration (operators block unregistered IDs since 2025-09-08, per vendor guides) | SMS not delivered | Document requirement; non-masking default |
 
 ## Known bugs
-Found in the code scan of 2026-12-22. B1–B7 were each reproduced with a temporary test; B8–B10 come from reading the
-code or a tool report. None is fixed yet.
+None open. The code scan of 2026-12-22 found B1–B10; B11 was found while checking them. All were fixed the same day.
 
-| # | Level | Bug | Where | Fix idea |
-|---|---|---|---|---|
-| B1 | **High** | Saving a product puts back the stock number from when the page was opened. Open at 10, 3 are sold, save a new name: stock is 10 again, so the shop can oversell. Same code path for variations | `Admin/Products/Form::payload`, `SaveProduct` | Change stock only when staff edited that field, and apply the difference |
-| B2 | **High** | When a refund cannot start because the bKash login fails, it stays "processing" and blocks every later refund of that amount | `PaymentService::refundLocked` | Mark the refund failed when the gateway throws before sending it |
-| B3 | Medium | Cancelling an order whose variation was since removed adds its units to the product total, though no variation has them. The total is right again after the next stock change | `StockAllocator::movements` | Skip lines that had a variation which no longer exists |
-| B4 | Medium | A cancelled order still uses up its coupon: the customer cannot use a one-time code again, and usage limits fill up | `OrderStatusService`, `CouponRedemption` | Free the coupon on cancel, take it again on re-open (owner to confirm the rule) |
-| B5 | Medium | The minimum order amount is not checked on landing page orders | `Storefront/LandingOrder::placeOrder` | Same check as `Checkout` (owner to confirm it should apply) |
-| B6 | Medium | bKash notices (IPN) sent as `text/plain`, the way Amazon SNS sends them, are ignored. The return page and the 10-minute re-check still work. Not tried with live bKash | `BkashGateway::ipnReference` | Read the raw body; also handle the SNS subscription message |
-| B7 | Low | "Best selling" counts order lines, not units (3 shirts count as 1), and cancelled orders stay counted | `PlaceOrder` (`sold_count`) | Count units and take them off on cancel |
-| B8 | Medium | Pathao and Carrybee parcels are booked at 0.5 kg per item; the weight typed on the product is ignored, so the courier charge can be wrong | `PathaoCourier`, `CarrybeeCourier` | Use product weights, 0.5 kg only when empty |
-| B9 | Medium | Business settings offer USD, INR, EUR and GBP, but payments, ad tracking and the AI agent API always send BDT | `Settings/Business`, `ServerTracker`, `AgentShop`, gateways | Offer only BDT until other currencies really work |
-| B10 | Low | `league/commonmark` 2.10.12 has a medium advisory (GHSA-3jp3-hwvj-8g9p, memory use). Only used for release notes from GitHub in Admin → Updates | `composer.lock` | Update to 2.11.1 or newer |
+| # | What was wrong | Now |
+|---|---|---|
+| B1 | Saving a product put back the stock from when the page was opened | Only the difference staff typed is applied. If the stock can no longer be lowered that far, nothing is saved and the page says why |
+| B2 | A refund stayed "processing" after a failed bKash login and blocked the next one | It is marked failed and can be tried again |
+| B3 | Cancelling an order for a removed variation added its units to the product | Those lines are skipped |
+| B4 | A cancelled order still used up its coupon | The coupon comes back on Cancelled, Duplicate and Fraud, and is taken again on re-open. Returned orders keep it |
+| B5 | Landing pages ignored the minimum order amount | Same check as the checkout |
+| B6 | bKash notices sent as plain text were ignored | They are read, and the first Amazon SNS confirmation message is answered. **Not tried with live bKash** |
+| B7 | "Best selling" counted order lines and cancelled orders | Counts units, without cancelled, returned, duplicate and fake orders |
+| B8 | Pathao and Carrybee ignored product weights | The parcel weight comes from the products; 0.5 kg for a product without a weight |
+| B9 | Other currencies could be chosen but never worked | Only BDT is offered; a shop with another saved currency is put right with the next save of Business settings |
+| B10 | `league/commonmark` advisory GHSA-3jp3-hwvj-8g9p | Updated to 2.11.1 |
+| B11 | A refund the gateway never answered was taken off the order as if it was sent | The order keeps its paid amount until staff check the merchant panel and choose "Money was sent" or "Not sent" on the order page |
+
+Old data is left as it is: coupons of orders cancelled before the fix stay used, and earlier sales stay counted per order line.
 
 ### Security result of the same scan
 No serious hole found in the parts read: checkout, payments and webhooks, customer sign-in and SMS codes, staff roles,
@@ -92,8 +94,6 @@ to 3 options and 100 combinations, each with its own price, stock and SKU (Produ
 | G7 | Customers cannot cancel, return, exchange or reorder from their account | `Storefront/Account` |
 | G8 | No customer e-mails; order updates are SMS only | Settings → Email shows them as "Coming soon" |
 
-Courier weight and the currency setting are recorded as bugs B8 and B9 above.
-
 ### Clothing
 - Photo per colour: `product_variants.image_id` exists, but the product form cannot set it and the gallery does not
   switch when a colour is chosen.
@@ -114,7 +114,7 @@ would be a major rebuild. **Open question for the owner:** any business in Bangl
 with Bangladesh for now.
 
 ### Suggested order
-1. Fix the bugs above, and the food-only wording (part of G1).
+1. Fix the food-only wording (part of G1).
 2. Shop type at setup (Clothing, Food, Restaurant, Electronics, General): matching demo products and features (G1).
 3. Clothing pack, custom details and filters (G3, G4).
 4. CSV import, VAT, profit report, returns (G2, G5, G6, G7).

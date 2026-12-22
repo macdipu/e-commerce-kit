@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Webhooks;
 
+use App\Domain\Payments\Gateways\ConfirmsWebhookAddress;
 use App\Domain\Payments\Models\Payment;
 use App\Domain\Payments\PaymentManager;
 use App\Domain\Payments\PaymentService;
@@ -48,6 +49,14 @@ class PaymentCallbackController extends Controller
             $driver = $gateways->driver($gateway);
         } catch (\Throwable) {
             abort(404);
+        }
+
+        // Amazon SNS (bKash) sends JSON labelled as plain text, which Laravel does not read by itself.
+        if ($request->all() === [] && is_array($body = json_decode($request->getContent(), true))) {
+            $request->merge($body);
+        }
+        if ($driver instanceof ConfirmsWebhookAddress && $driver->confirmWebhookAddress($request)) {
+            return response()->json(['ok' => true]);
         }
 
         $ref = $driver->ipnReference($request);

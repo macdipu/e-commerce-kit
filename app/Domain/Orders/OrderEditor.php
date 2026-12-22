@@ -38,6 +38,7 @@ class OrderEditor
         private StockAllocator $stock,
         private DeliveryCalculator $delivery,
         private AuditLogger $audit,
+        private SalesCounter $sales,
     ) {}
 
     public static function isEditable(Order $order): bool
@@ -87,8 +88,10 @@ class OrderEditor
             if ($holdsStock) {
                 $this->stock->restore($locked, 'correction');
             }
+            $this->sales->remove($locked);
             $this->replaceItems($locked, $items, $by);
             $locked->unsetRelation('items');
+            $this->sales->add($locked);
             if ($holdsStock) {
                 $this->stock->deduct($locked, allowBelowZero: $locked->is_preorder); // InsufficientStock rolls everything back
             }

@@ -24,6 +24,7 @@ use App\Domain\Promotions\PricingEngine;
 use App\Domain\Shipping\DeliveryCalculator;
 use App\Domain\Shipping\Models\District;
 use App\Domain\Shipping\Models\Thana;
+use App\Domain\Support\Money;
 use App\Domain\Support\Phone;
 use App\Domain\Tracking\Tracking;
 use App\Livewire\Storefront\Concerns\GuardsCheckout;
@@ -248,6 +249,13 @@ class LandingOrder extends Component
         }
         if ($items === []) {
             $this->error = __('Please choose at least one product.');
+
+            return;
+        }
+
+        $min = (int) settings('checkout.min_order_amount', 0);
+        if ($min > 0 && $this->lines()->sum(fn (CartLine $l) => $l->total()) < $min) {
+            $this->error = __('The minimum order amount is :amount.', ['amount' => Money::format($min)]);
 
             return;
         }

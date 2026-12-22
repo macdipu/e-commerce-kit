@@ -7,13 +7,13 @@ use App\Domain\Access\Permission as P;
 use App\Domain\Catalog\Actions\SaveProduct;
 use App\Domain\Catalog\Enums\ProductStatus;
 use App\Domain\Catalog\Enums\ProductType;
+use App\Domain\Catalog\Exceptions\InsufficientStock;
 use App\Domain\Catalog\FeaturedProducts;
 use App\Domain\Catalog\Jobs\NotifyProductAlerts;
 use App\Domain\Catalog\Models\Category;
 use App\Domain\Catalog\Models\Product;
 use App\Domain\Catalog\Models\ProductAlert;
 use App\Domain\Catalog\Models\ProductImage;
-use App\Domain\Catalog\Models\ProductVariant;
 use App\Domain\Catalog\ProductLinks;
 use App\Domain\Catalog\Services\ImageProcessor;
 use App\Domain\Media\UploadRules;
@@ -117,6 +117,15 @@ class Form extends Component
     /** @var list<array{productId: int|string|null, variantId: int|string|null, quantity: int|string}> */
     public array $bundleItems = [];
 
+    /**
+     * The stock numbers this page showed when it was opened ("own" = the product itself, else the
+     * variation id). Only the difference staff typed is saved, so units sold meanwhile stay sold.
+     *
+     * @var array<int|string, int>
+     */
+    #[Locked]
+    public array $shownStock = [];
+
     /** "Frequently bought together": up to 3 product ids shown with this one (empty = automatic). */
     public array $pairedIds = [];
 
@@ -201,6 +210,13 @@ class Form extends Component
         $this->pairedIds = $p->pairedProducts->pluck('id')->map(fn ($id) => (string) $id)->pad(FrequentlyBoughtTogether::MAX, '')->all();
 
         $this->images = $p->images->map(fn (ProductImage $i) => ['id' => $i->id, 'url' => $i->url('thumb'), 'alt' => (string) $i->alt])->all();
+        $this->rememberStock();
+    }
+
+    private function rememberStock(): void
+    {
+        $this->shownStock = ['own' => (int) $this->stock]
+            + collect($this->variants)->filter(fn ($v) => ! empty($v['id']))->mapWithKeys(fn ($v) => [(int) $v['id'] => (int) $v['stock']])->all();
     }
 
     // ---- Category + sub category (the design's two selects) ------------------
@@ -559,7 +575,13 @@ class Form extends Component
             $this->addError('general', $e->getMessage());
 
             return;
+        } catch (InsufficientStock $e) {
+            $name = $e->variant ? ' of “'.$e->variant->title.'”' : '';
+            $this->addError('general', "The stock{$name} changed while this page was open: {$e->available} left now. Nothing was saved. Reload the page and enter the stock again.");
+
+            return;
         }
+        $this->rememberStock(); // a second click on Save must not apply the same change twice
 
         $this->syncImages($product, $processor);
         FrequentlyBoughtTogether::forget($product->id);
@@ -595,12 +617,9 @@ class Form extends Component
         // else the browser's stock values are ignored: the product keeps its stock, each
         // existing variation keeps its own, and new products/variations start at 0.
         $mayStock = $this->canAdjustStock();
-        $savedVariantStock = $mayStock || ! $this->productId
-            ? []
-            : ProductVariant::query()->where('product_id', $this->productId)->pluck('stock', 'id')->all();
-        $variantStock = fn (array $v): int => $mayStock
-            ? (int) $v['stock']
-            : (int) ($savedVariantStock[(int) ($v['id'] ?? 0)] ?? 0);
+        $change = fn (int|string $key, mixed $typed): int => $mayStock && isset($this->shownStock[$key])
+            ? (int) $typed - $this->shownStock[$key]
+            : 0;
 
         $payload = [
             'attributes' => [
@@ -645,7 +664,8 @@ class Form extends Component
                 'sku' => $v['sku'] ?? null,
                 'price' => Money::toPoisha($v['price']),
                 'compare_at_price' => $poisha((string) ($v['compareAtPrice'] ?? '')),
-                'stock' => $variantStock($v),
+                'stock' => $mayStock ? (int) $v['stock'] : 0,
+                'stock_change' => $change((int) ($v['id'] ?? 0), $v['stock'] ?? 0),
                 'is_active' => (bool) ($v['isActive'] ?? true),
             ], $this->type === 'variable' ? $this->variants : []),
             'bundle_items' => array_map(fn ($b) => [
@@ -659,6 +679,7 @@ class Form extends Component
         // SaveProduct leaves the product's own stock alone when no "stock" is given.
         if ($mayStock) {
             $payload['stock'] = (int) $this->stock;
+            $payload['stock_change'] = $change('own', $this->stock);
         }
 
         return $payload;
