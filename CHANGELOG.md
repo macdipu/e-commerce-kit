@@ -4,6 +4,9 @@ All notable changes are documented here. Format: [Keep a Changelog](https://keep
 
 ## [Unreleased]
 
+### Security
+- Updated the Markdown library to its fixed version (dependency advisory).
+
 ## [1.2.1] - 2026-12-22
 
 ### Security
