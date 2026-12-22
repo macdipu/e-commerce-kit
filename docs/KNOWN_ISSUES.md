@@ -77,6 +77,7 @@ to 3 options and 100 combinations, each with its own price, stock and SKU (Produ
 |---|---|---|
 | Packaged food, grocery | Yes | No expiry dates |
 | Clothing, shoes | Mostly | No photo per colour, no size filter |
+| Toys | Mostly | No age filter, brand filter or gift wrap |
 | Cosmetics, gifts | Mostly | No brand pages or brand filter |
 | Electronics | Partly | No specifications, warranty or serial numbers |
 | Restaurant | No | No add-ons, opening hours or pickup |
@@ -113,11 +114,5 @@ Phone numbers, districts, couriers, SMS and payment gateways are all Bangladeshi
 would be a major rebuild. **Open question for the owner:** any business in Bangladesh, or any country? Suggestion: stay
 with Bangladesh for now.
 
-### Suggested order
-1. Fix the food-only wording (part of G1).
-2. Shop type at setup (Clothing, Food, Restaurant, Electronics, General): matching demo products and features (G1).
-3. Clothing pack, custom details and filters (G3, G4).
-4. CSV import, VAT, profit report, returns (G2, G5, G6, G7).
-5. Restaurant mode as a module that can be switched on, so other shops never see it.
-
-Later, when someone needs them: digital products, bookings, several branches, suppliers and purchase orders.
+### Order to build it in
+See [SHOP_TYPES_PLAN.md](SHOP_TYPES_PLAN.md).

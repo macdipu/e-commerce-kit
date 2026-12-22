@@ -23,6 +23,7 @@
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Stack, diagram, folder structure, database schema, performance budget, upgrade path |
 | [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) | The 14 phases with scope, tests and acceptance criteria |
 | [DECISIONS.md](DECISIONS.md) | Why things were chosen (decision log) |
+| [SHOP_TYPES_PLAN.md](SHOP_TYPES_PLAN.md) | Plan to suit any kind of shop and every part of running it: a full map, 12 steps, modules |
 | [KNOWN_ISSUES.md](KNOWN_ISSUES.md) | Risks, limitations, known bugs, and what is missing to suit any kind of shop |
 | [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md) | Session-by-session history |
 | [ADDONS.md](ADDONS.md) | Add-ons: how optional features plug into the core without editing it |

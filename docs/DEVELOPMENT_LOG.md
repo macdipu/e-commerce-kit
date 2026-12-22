@@ -2,6 +2,10 @@
 
 Newest entries at the top.
 
+## 2026-12-22 — Plan for any kind of shop
+- `docs/SHOP_TYPES_PLAN.md`: a map of everything a shop does, 12 steps (core first, then modules that can be switched
+  on), and what is left out on purpose. No code changed.
+
 ## 2026-12-22 — Bugs B1–B11 fixed
 - All bugs from the code scan, plus B11 (unanswered refunds counted as sent). List and new behaviour: `docs/KNOWN_ISSUES.md`.
 - New: `CouponUsage`, `SalesCounter`, `ParcelWeight`, `PaymentService::settleRefund()` with two buttons on the order page.
