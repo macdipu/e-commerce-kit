@@ -50,6 +50,17 @@ class Index extends Component
     /** "Paste a list": one choice per line or separated by commas. */
     public string $paste = '';
 
+    /** @var array<int, string> Table: the headings */
+    public array $tableColumns = [];
+
+    /** @var array<int, array<int, string>> Table: the rows */
+    public array $tableRows = [];
+
+    public string $tableNote = '';
+
+    /** Table: a "Size chart" button beside the size choice. */
+    public bool $nearSizes = false;
+
     /** @var array<int, array<string, mixed>> rows edited in the browser: id (null = new), label */
     public array $choices = [];
 
@@ -83,6 +94,10 @@ class Index extends Component
         $this->required = $detail->required;
         $this->hint = (string) $detail->hint;
         $this->group = (string) $detail->group;
+        $this->tableColumns = $detail->standard_table['columns'] ?? [];
+        $this->tableRows = $detail->standard_table['rows'] ?? [];
+        $this->tableNote = (string) ($detail->standard_table['note'] ?? '');
+        $this->nearSizes = $detail->near_sizes;
         $this->choices = $detail->choices->map(fn ($c) => ['id' => $c->id, 'label' => $c->label])->values()->all();
         $this->categoryIds = $detail->categories->pluck('id')->map(fn ($id) => (string) $id)->all();
         $this->editing = true;
@@ -108,6 +123,49 @@ class Index extends Component
         }
         $this->choices = $rows;
         $this->paste = '';
+    }
+
+    /** A table starts as two headings and three empty rows. */
+    public function updatedKind(string $kind): void
+    {
+        if ($kind === DetailKind::Table->value && $this->tableColumns === []) {
+            $this->tableColumns = ['', ''];
+            $this->tableRows = array_fill(0, 3, ['', '']);
+        }
+    }
+
+    public function addColumn(): void
+    {
+        if (count($this->tableColumns) < ProductDetail::MAX_COLUMNS) {
+            $this->tableColumns[] = '';
+            $this->tableRows = array_map(fn ($row) => [...$row, ''], $this->tableRows);
+        }
+    }
+
+    public function removeColumn(int $index): void
+    {
+        if (count($this->tableColumns) < 2 || ! isset($this->tableColumns[$index])) {
+            return;
+        }
+        array_splice($this->tableColumns, $index, 1);
+        $this->tableRows = array_map(function ($row) use ($index) {
+            array_splice($row, $index, 1);
+
+            return $row;
+        }, $this->tableRows);
+    }
+
+    public function addRow(): void
+    {
+        if (count($this->tableRows) < ProductDetail::MAX_ROWS) {
+            $this->tableRows[] = array_fill(0, max(1, count($this->tableColumns)), '');
+        }
+    }
+
+    public function removeRow(int $index): void
+    {
+        unset($this->tableRows[$index]);
+        $this->tableRows = array_values($this->tableRows);
     }
 
     public function addChoice(): void
@@ -149,6 +207,13 @@ class Index extends Component
             'required' => ['boolean'],
             'hint' => ['nullable', 'string', 'max:120'],
             'group' => ['nullable', 'string', 'max:40'],
+            'tableColumns' => [$this->kind === DetailKind::Table->value ? 'required' : 'nullable', 'array', 'max:'.ProductDetail::MAX_COLUMNS],
+            'tableColumns.*' => [$this->kind === DetailKind::Table->value ? 'required' : 'nullable', 'string', 'max:40'],
+            'tableRows' => ['array', 'max:'.ProductDetail::MAX_ROWS],
+            'tableRows.*' => ['array', 'max:'.ProductDetail::MAX_COLUMNS],
+            'tableRows.*.*' => ['nullable', 'string', 'max:40'],
+            'tableNote' => ['nullable', 'string', 'max:500'],
+            'nearSizes' => ['boolean'],
             'choices' => [$this->kind === DetailKind::Choice->value ? 'required' : 'nullable', 'array', 'max:'.ProductDetail::MAX_CHOICES],
             'choices.*.label' => ['required', 'string', 'max:80', 'distinct:ignore_case'],
             'categoryIds' => ['array'],
@@ -157,6 +222,7 @@ class Index extends Component
             'name.unique' => 'There is already a specification with this name.',
             'choices.required' => 'Add at least one choice, e.g. 3–5 years.',
             'choices.*.label.distinct' => 'This choice is in the list twice.',
+            'tableColumns.*.required' => 'Every column needs a heading.',
         ], ['choices.*.label' => 'choice']);
 
         $detail = $this->detailId ? ProductDetail::query()->findOrFail($this->detailId) : new ProductDetail;
@@ -178,9 +244,19 @@ class Index extends Component
             return;
         }
 
+        $table = null;
+        if ($this->kind === DetailKind::Table->value) {
+            $table = ProductDetail::cleanTable(['columns' => $this->tableColumns, 'rows' => $this->tableRows, 'note' => $this->tableNote]);
+            if ($table === null) {
+                $this->addError('tableRows', 'Add at least one row, e.g. a size or a nutrient.');
+
+                return;
+            }
+        }
+
         $kind = DetailKind::from($this->kind);
         $old = $detail->exists ? $detail->only(['name', 'kind', 'multiple', 'is_filter', 'required', 'group']) : [];
-        DB::transaction(function () use ($detail, $kind) {
+        DB::transaction(function () use ($detail, $kind, $table) {
             $detail->fill([
                 'name' => $this->name,
                 // The filter link keeps working when the name changes.
@@ -192,6 +268,8 @@ class Index extends Component
                 'required' => $this->required,
                 'hint' => trim($this->hint) ?: null,
                 'group' => trim($this->group) ?: null,
+                'standard_table' => $table,
+                'near_sizes' => $table !== null && $this->nearSizes,
                 'position' => $detail->exists ? $detail->position : (int) ProductDetail::query()->max('position') + 1,
             ])->save();
             $detail->categories()->sync(array_map('intval', $this->categoryIds));
@@ -255,7 +333,7 @@ class Index extends Component
 
     private function resetForm(): void
     {
-        $this->reset(['editing', 'detailId', 'name', 'kind', 'unit', 'multiple', 'isFilter', 'required', 'hint', 'group', 'paste', 'choices', 'categoryIds']);
+        $this->reset(['editing', 'detailId', 'name', 'kind', 'unit', 'multiple', 'isFilter', 'required', 'hint', 'group', 'paste', 'tableColumns', 'tableRows', 'tableNote', 'nearSizes', 'choices', 'categoryIds']);
         $this->resetValidation();
     }
 

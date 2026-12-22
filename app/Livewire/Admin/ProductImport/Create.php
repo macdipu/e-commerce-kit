@@ -42,7 +42,7 @@ class Create extends Component
     public function sample(): StreamedResponse
     {
         abort_unless(ImportRunner::mayImport(auth()->user()), 403);
-        $details = ProductDetail::query()->ordered()->pluck('name')->map(fn ($n) => 'Detail: '.$n)->all();
+        $details = ProductDetail::query()->ordered()->where('kind', '!=', 'table')->pluck('name')->map(fn ($n) => 'Detail: '.$n)->all();
         $blank = array_fill(0, count($details), '');
 
         return CsvDownload::make('product-sample', [

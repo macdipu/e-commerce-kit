@@ -6,8 +6,10 @@ use App\Domain\Catalog\Import\ImportRunner;
 use App\Domain\Catalog\Models\Category;
 use App\Domain\Catalog\Models\Product;
 use App\Domain\Catalog\Models\ProductDetail;
+use App\Domain\Catalog\SizeChartTables;
 use App\Livewire\Admin\ProductDetails\Index;
 use App\Livewire\Admin\Products\Form;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Livewire\Livewire;
 
@@ -130,4 +132,62 @@ it('puts grouped specifications under their own heading on the product page', fu
     expect($phone->fresh()->detailGroups())->toBe(['' => ['Organic' => 'No'], 'Display' => ['Screen size' => '6.5 inch']])
         ->and($phone->fresh()->detailRows())->toBe(['Organic' => 'No', 'Screen size' => '6.5 inch']);
     $this->get('/products/phone')->assertSeeInOrder(['Organic', 'Display', 'Screen size']);
+});
+
+// ---- Tables ---------------------------------------------------------------
+
+it('lets each product fill in its own nutrition facts and shows them under the description', function () {
+    $nutrition = ProductDetail::query()->create(['name' => 'Nutrition facts', 'slug' => 'nutrition-facts', 'kind' => 'table',
+        'standard_table' => ['columns' => ['Nutrient', 'Per 100 g'], 'rows' => [['Energy (kcal)', ''], ['Protein (g)', '']], 'note' => null]]);
+    $honey = ($this->product)('Honey');
+    $this->get('/products/honey')->assertDontSee('data-spec-table', false); // no values yet
+
+    // Labels only: the form opens it ready to fill in.
+    $page = Livewire::actingAs($this->admin)->test(Form::class, ['product' => $honey])
+        ->assertSet('details.'.$nutrition->id.'.rows.0', ['Energy (kcal)', ''])
+        ->set('details.'.$nutrition->id.'.rows.0.1', '304')->set('details.'.$nutrition->id.'.rows.1.1', '0.3');
+    $page->call('save')->assertHasNoErrors();
+
+    $this->get('/products/honey')->assertSee('data-spec-table', false)->assertSeeInOrder(['Nutrition facts', 'Energy (kcal)', '304', 'Protein (g)', '0.3']);
+    expect(($this->product)('Ghee')->specTables())->toBe([]);
+
+    // Tables are no filter and cannot come from a product file.
+    $this->get('/category/food')->assertDontSee('nutrition-facts');
+    $this->actingAs(staff(Role::SuperAdmin));
+    $import = app(ImportRunner::class)->open("Name,Price,Nutrition facts\nOil,100,x\n", 'list.csv', auth()->user());
+    $planner = ImportRunner::planner(auth()->user(), 'draft')->prepare($import->items);
+    expect(collect($import->items)->flatMap(fn ($i) => $planner->plan($i)['errors'])->implode(' '))->toContain('filled in on the product page');
+});
+
+it('needs a filled-in table when it is required', function () {
+    $nutrition = ProductDetail::query()->create(['name' => 'Nutrition facts', 'slug' => 'nutrition-facts', 'kind' => 'table', 'required' => true,
+        'standard_table' => ['columns' => ['Nutrient', 'Per 100 g'], 'rows' => [['Energy (kcal)', '']], 'note' => null]]);
+    $page = Livewire::actingAs($this->admin)->test(Form::class, ['product' => ($this->product)('Honey')]);
+    $page->call('save')->assertHasErrors('details.'.$nutrition->id);
+    $page->set('details.'.$nutrition->id.'.rows.0.1', '304')->call('save')->assertHasNoErrors();
+});
+
+it('copies old size charts into Table specifications', function () {
+    $shirts = $this->food->replicate()->fill(['name' => 'Shirts', 'slug' => 'shirts']);
+    $shirts->save();
+    $chart = fn (string $name) => DB::table('size_charts')->insertGetId(['name' => $name, 'columns' => json_encode(['Size', 'Chest']), 'rows' => json_encode([['M', '38'], ['L', '40']]), 'note' => 'Flat', 'created_at' => now(), 'updated_at' => now()]);
+    $men = $chart('Men');
+    $loose = $chart('Loose'); // on one product only
+    DB::table('categories')->where('id', $shirts->id)->update(['size_chart_id' => $men]);
+    $tee = app(SaveProduct::class)->handle(null, ['attributes' => ['type' => 'simple', 'name' => 'Tee', 'slug' => 'tee', 'price' => 100, 'status' => 'active', 'published_at' => now()->subDay()], 'category_ids' => [$shirts->id], 'stock' => 1]);
+    $kurta = ($this->product)('Kurta');
+    DB::table('products')->where('id', $kurta->id)->update(['size_chart_id' => $loose]);
+    ProductDetail::query()->create(['name' => 'men', 'slug' => 'men', 'kind' => 'text']); // the name is taken
+
+    expect(SizeChartTables::copy())->toBe(2);
+    $copied = ProductDetail::query()->where('kind', 'table')->with('categories')->orderBy('id')->get();
+    expect($copied->pluck('name')->all())->toBe(['Men (size chart)', 'Loose'])
+        ->and($copied->every(fn ($d) => $d->near_sizes))->toBeTrue()
+        ->and($copied[0]->categories->pluck('id')->all())->toBe([$shirts->id]);
+
+    $sole = fn (Product $p) => collect($p->fresh()->specTables())->sole();
+    expect($sole($tee)['rows'])->toBe([['M', '38'], ['L', '40']])
+        ->and($sole($kurta)['rows'])->toBe([['M', '38'], ['L', '40']])
+        ->and(($this->product)('Ghee')->specTables())->toBe([]); // "Loose" asks everywhere but has no measurements of its own
+    $this->get('/products/tee')->assertSee('Flat');
 });

@@ -6,43 +6,40 @@ use App\Domain\Catalog\Actions\SaveProduct;
 use App\Domain\Catalog\Enums\DetailKind;
 use App\Domain\Catalog\Models\Category;
 use App\Domain\Catalog\Models\ProductDetail;
-use App\Domain\Catalog\Models\SizeChart;
 use App\Domain\ShopTypes\Modules;
 use App\Domain\ShopTypes\ShopTypes;
 use App\Livewire\Admin\Settings\ShopSetup;
 use Livewire\Livewire;
 
-/* | Shop setup: the guide, the examples to copy from, and the switches for parts of the shop. */
+/* | Shop setup: the guide and the examples to copy from. */
 
 beforeEach(function () {
     $this->admin = staff(Role::Admin);
     $this->types = app(ShopTypes::class);
-    $this->counts = fn (): array => [Category::query()->count(), ProductDetail::query()->count(), SizeChart::query()->count()];
+    $this->counts = fn (): array => [Category::query()->count(), ProductDetail::query()->count()];
 });
 
 it('has complete and correct files', function (string $key) {
     $type = ShopTypes::definition($key);
     $categories = collect($type['categories'])->flatMap(fn ($c) => [$c['name'], ...($c['children'] ?? [])]);
-    $charts = array_column($type['size_charts'], 'name');
     expect($categories->duplicates()->all())->toBe([])->and($type['name'])->not->toBe('')
-        ->and(array_diff(array_keys($type['modules']), array_keys(Modules::LIST)))->toBe([]);
-    foreach ($type['categories'] as $c) {
-        expect(! isset($c['size_chart']) || in_array($c['size_chart'], $charts, true))->toBeTrue();
-    }
+        ->and(array_diff(array_keys($type['modules'] ?? []), array_keys(Modules::list())))->toBe([]);
     foreach ($type['details'] as $d) {
         $kind = DetailKind::from($d['kind']);
         expect(array_diff($d['categories'] ?? [], $categories->all()))->toBe([])
             ->and(count($d['choices'] ?? []) > 1)->toBe($kind === DetailKind::Choice)
-            ->and($d['filter'] && ! $kind->canFilter())->toBeFalse();
-    }
-    foreach ($type['size_charts'] as $chart) {
-        expect(collect($chart['rows'])->every(fn ($r) => count($r) === count($chart['columns'])))->toBeTrue();
+            ->and($d['filter'] && ! $kind->canFilter())->toBeFalse()
+            ->and(isset($d['table']))->toBe($kind === DetailKind::Table);
+        if ($kind === DetailKind::Table) {
+            expect(collect($d['table']['rows'])->every(fn ($r) => count($r) === count($d['table']['columns'])))->toBeTrue()
+                ->and(ProductDetail::tableFilledIn($d['table']))->toBeFalse(); // values are the owner's to fill in
+        }
     }
 
     $preview = $this->types->preview($key);
     expect($this->types->apply($key))->toBe(array_map('count', $preview));
     $counts = ($this->counts)();
-    expect($this->types->apply($key))->toBe(['categories' => 0, 'details' => 0, 'size_charts' => 0])->and(($this->counts)())->toBe($counts);
+    expect($this->types->apply($key))->toBe(['categories' => 0, 'details' => 0])->and(($this->counts)())->toBe($counts);
 })->with(ShopTypes::KEYS);
 
 it('never changes what the owner already has', function () {
@@ -105,35 +102,16 @@ it('lets a toy shop grow: kids clothing next year, something of its own after th
     $this->get('/category/all-toys')->assertOk()->assertDontSee('Bell rattle');
 });
 
-it('switches size charts for a whole list, but never off when they are used', function () {
-    expect(Modules::on('size-charts'))->toBeTrue(); // existing shops: nothing changes
-    $this->types->apply('toys');
-    expect(Modules::on('size-charts'))->toBeFalse();
-    $this->types->apply('clothing');
-    expect(Modules::on('size-charts'))->toBeTrue();
-});
-
-it('keeps size charts on in a shop that has one', function () {
-    SizeChart::query()->create(['name' => 'Mine', 'columns' => ['Size'], 'rows' => [['M']]]);
-    $this->types->apply('toys');
-    expect(Modules::on('size-charts'))->toBeTrue();
-});
-
 it('shows a starter size chart to customers only after it is filled in', function () {
     $this->types->apply('clothing');
     $shirts = Category::query()->where('name', 'Shirts')->sole();
     app(SaveProduct::class)->handle(null, ['attributes' => ['type' => 'simple', 'name' => 'Shirt', 'slug' => 'shirt', 'price' => 50000, 'status' => 'active', 'published_at' => now()->subDay()], 'category_ids' => [$shirts->id], 'stock' => 5]);
     $this->get('/products/shirt')->assertOk()->assertDontSee('Chest (inch)');
 
-    SizeChart::query()->where('name', 'Men’s clothes')->sole()->update(['rows' => [['M', '38', '28']]]);
+    $chart = ProductDetail::query()->where('name', 'Men’s sizes')->sole();
+    expect($chart->near_sizes)->toBeTrue();
+    $chart->update(['standard_table' => ['columns' => $chart->standard_table['columns'], 'rows' => [['M', '38', '28']], 'note' => null]]);
     $this->get('/products/shirt')->assertOk()->assertSee('Chest (inch)');
-
-    // Switched off: gone from the shop and the admin, not deleted.
-    settings()->set('modules.size-charts', false);
-    $this->get('/products/shirt')->assertOk()->assertDontSee('Chest (inch)');
-    $this->actingAs($this->admin)->get(adminUrl('size-charts'))->assertNotFound();
-    $this->actingAs($this->admin)->get(adminUrl('categories'))->assertOk()->assertDontSee('Size charts');
-    expect(SizeChart::query()->count())->toBe(4);
 });
 
 it('copies only the ticked examples', function () {
@@ -141,10 +119,10 @@ it('copies only the ticked examples', function () {
     $page = Livewire::actingAs($this->admin)->test(ShopSetup::class)
         ->call('choose', 'toys')->assertSee('Building Blocks')->assertSet('picked.categories', [])
         ->call('apply')->assertHasErrors('picked');
-    expect(($this->counts)())->toBe([0, 0, 0]);
+    expect(($this->counts)())->toBe([0, 0]);
 
     $page->set('picked.categories', ['Puzzles', 'Board Games', 'Not in the list'])->set('picked.details', ['Age', 'Players'])
-        ->call('apply')->assertHasNoErrors()->assertSet('chosen', null)->assertSet('modules.size-charts', true);
+        ->call('apply')->assertHasNoErrors()->assertSet('chosen', null);
     expect(Category::query()->orderBy('name')->pluck('parent_id', 'name')->all())->toBe(['Board Games' => null, 'Puzzles' => null])
         ->and(ProductDetail::query()->pluck('name')->all())->toBe(['Age', 'Players'])
         ->and(ProductDetail::query()->where('name', 'Players')->sole()->categories()->pluck('name')->all())->toBe(['Board Games']);
@@ -158,14 +136,6 @@ it('copies only the ticked examples', function () {
     expect(Category::query()->count())->toBe(9);
     $page->call('choose', 'toys')->assertSee('already has all of these');
     Livewire::actingAs($this->admin)->test(ShopSetup::class)->call('choose', '../../.env')->assertStatus(422);
-});
-
-it('switches size charts on when an example chart is copied, and off by the owner', function () {
-    settings()->set('modules.size-charts', false);
-    Livewire::actingAs($this->admin)->test(ShopSetup::class)->call('choose', 'clothing')
-        ->set('picked.size_charts', ['Shoes'])->call('apply')->assertSet('modules.size-charts', true)
-        ->set('modules.size-charts', false)->set('modules.made-up', true)->call('save')->assertRedirect();
-    expect(Modules::on('size-charts'))->toBeFalse()->and(settings()->has('modules.made-up'))->toBeFalse()->and(SizeChart::query()->count())->toBe(1);
 });
 
 it('needs both permissions to copy examples', function () {

@@ -119,8 +119,8 @@ const SCREEN_ONLY = [
     'Orders\Index' => ['openSms', 'closeSms', 'sendSms', 'smsRecipient'],
     'Orders\ProductPicker' => ['close'],
     'Orders\Show' => ['stopEdit', 'cancelAsk'],
-    'ProductDetails\Index' => ['cancel', 'addPasted', 'addChoice', 'removeChoice', 'moveChoice'],
-    'Products\Form' => ['setColour', 'setPhotoFor', 'variantsWith', 'pickCategory', 'pickSubCategory', 'removeCategory', 'startVariations', 'addOption', 'removeOption', 'generateVariants', 'removeVariant', 'addBundleItem', 'removeBundleItem', 'removeImage', 'moveImage', 'removeUpload', 'completion'],
+    'ProductDetails\Index' => ['cancel', 'addPasted', 'addChoice', 'removeChoice', 'moveChoice', 'addColumn', 'removeColumn', 'addRow', 'removeRow'],
+    'Products\Form' => ['tableOwn', 'tableStandard', 'tableAddRow', 'tableRemoveRow', 'setColour', 'setPhotoFor', 'variantsWith', 'pickCategory', 'pickSubCategory', 'removeCategory', 'startVariations', 'addOption', 'removeOption', 'generateVariants', 'removeVariant', 'addBundleItem', 'removeBundleItem', 'removeImage', 'moveImage', 'removeUpload', 'completion'],
     'Products\Index' => ['setTab', 'closeStock'],
     'Products\PageDesign' => ['addBlock', 'moveBlock', 'duplicateBlock', 'removeBlock'],
     'Profile' => ['discard', 'saveProfile', 'removePhoto', 'changePassword', 'enableTwoFactor', 'confirmTwoFactor', 'regenerateRecoveryCodes', 'revealRecoveryCodes', 'disableTwoFactor', 'askSignOut', 'signOutDevices'], // the person's own account
@@ -132,7 +132,6 @@ const SCREEN_ONLY = [
     'Settings\ShopSetup' => ['cancel'],
     'Settings\Storefront' => ['endPreview', 'closeBlock', 'addBlockProduct', 'removeBlockProduct'],
     'Settings\Words' => ['cancel'],
-    'SizeCharts\Index' => ['cancel', 'addColumn', 'removeColumn', 'addRow', 'removeRow'],
 ];
 
 dataset('admin components', function () {

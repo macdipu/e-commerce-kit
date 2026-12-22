@@ -1,10 +1,9 @@
 <?php
 
-// A shop type: starting categories, product details and size charts. Format and rules: App\Domain\ShopTypes\ShopTypes.
+// A shop type: starting categories and specifications. Format and rules: App\Domain\ShopTypes\ShopTypes.
 return [
     'name' => 'Toys',
     'about' => 'Toys and games for babies and children',
-    'modules' => ['size-charts' => false],
     'categories' => [
         ['name' => 'Baby Toys'],
         ['name' => 'Cars & Vehicles'],
@@ -20,7 +19,5 @@ return [
         ['name' => 'Needs batteries', 'kind' => 'yesno', 'filter' => false],
         ['name' => 'Contains small parts', 'kind' => 'yesno', 'filter' => false],
         ['name' => 'Players', 'kind' => 'text', 'filter' => false, 'categories' => ['Board Games']],
-    ],
-    'size_charts' => [
     ],
 ];

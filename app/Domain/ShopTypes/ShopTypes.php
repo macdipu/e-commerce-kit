@@ -5,7 +5,6 @@ namespace App\Domain\ShopTypes;
 use App\Domain\Catalog\Enums\DetailKind;
 use App\Domain\Catalog\Models\Category;
 use App\Domain\Catalog\Models\ProductDetail;
-use App\Domain\Catalog\Models\SizeChart;
 use App\Domain\Content\ShopMenu;
 use App\Domain\Settings\SettingsRepository;
 use App\Domain\Support\Slugger;
@@ -14,16 +13,16 @@ use InvalidArgumentException;
 
 /**
  * Example lists for kinds of shops (database/shop-types/<key>.php). Owners make their own categories,
- * details and size charts; these only help. In Settings → Shop setup the owner ticks what to copy; the
+ * and specifications; these only help. In Settings → Shop setup the owner ticks what to copy; the
  * demo shops copy a whole list. What the shop already has, matched by name, is never changed or repeated.
  *
  * File format:
  *   name, about      shown to the owner
  *   modules          module key => bool (Modules), for the demo shops
- *   categories       [name, children?: list of names, size_chart?: name of a chart below]
+ *   categories       [name, children?: list of names]
  *   details          [name, kind (DetailKind), unit?, choices?, multiple? (lists: several answers, default yes),
- *                    filter, categories?: names; none = every product]
- *   size_charts      [name, columns, rows, note]; measurements are left empty for the owner to fill in
+ *                    filter, categories?: names; none = every product,
+ *                    tables: table [columns, rows, note] (values left empty for the owner), near_sizes? = a size chart]
  */
 class ShopTypes
 {
@@ -56,7 +55,7 @@ class ShopTypes
     /**
      * The examples this shop does not have yet (names). Changes nothing.
      *
-     * @return array{categories: list<string>, details: list<string>, size_charts: list<string>}
+     * @return array{categories: list<string>, details: list<string>}
      */
     public function preview(string $key): array
     {
@@ -68,15 +67,14 @@ class ShopTypes
         return [
             'categories' => $missing($names, Category::query()->pluck('name')->map(self::same(...))),
             'details' => $missing(array_column($type['details'], 'name'), ProductDetail::query()->pluck('name')->map(self::same(...))),
-            'size_charts' => $missing(array_column($type['size_charts'], 'name'), SizeChart::query()->pluck('name')->map(self::same(...))),
         ];
     }
 
     /**
      * Copy examples into the shop.
      *
-     * @param  array{categories?: list<string>, details?: list<string>, size_charts?: list<string>}|null  $only  names to copy; null = the whole list
-     * @return array{categories: int, details: int, size_charts: int} how many were added
+     * @param  array{categories?: list<string>, details?: list<string>}|null  $only  names to copy; null = the whole list
+     * @return array{categories: int, details: int} how many were added
      */
     public function apply(string $key, ?array $only = null): array
     {
@@ -84,16 +82,8 @@ class ShopTypes
         $wanted = fn (string $part, string $name): bool => $only === null || in_array($name, $only[$part] ?? [], true);
 
         $added = DB::transaction(function () use ($type, $wanted, $only) {
-            $added = ['categories' => 0, 'details' => 0, 'size_charts' => 0];
+            $added = ['categories' => 0, 'details' => 0];
             $firstCategories = ! Category::query()->exists();
-
-            $charts = SizeChart::query()->get()->keyBy(fn (SizeChart $c) => self::same($c->name));
-            foreach ($type['size_charts'] as $chart) {
-                if ($wanted('size_charts', $chart['name']) && ! $charts->has(self::same($chart['name']))) {
-                    $charts->put(self::same($chart['name']), SizeChart::query()->create(['note' => $chart['note'] ?: null] + $chart));
-                    $added['size_charts']++;
-                }
-            }
 
             $categories = Category::query()->get()->keyBy(fn (Category $c) => self::same($c->name));
             $position = (int) Category::query()->max('position');
@@ -110,13 +100,12 @@ class ShopTypes
                 return $category;
             };
             foreach ($type['categories'] as $row) {
-                $chart = isset($row['size_chart']) ? $charts->get(self::same($row['size_chart']))?->id : null;
                 $main = $wanted('categories', $row['name'])
-                    ? $add($row['name'], ['show_on_home' => true, 'size_chart_id' => $chart])
+                    ? $add($row['name'], ['show_on_home' => true])
                     : $categories->get(self::same($row['name']));
                 foreach (array_filter($row['children'] ?? [], fn ($child) => $wanted('categories', $child)) as $child) {
                     // Copied without its main category: it becomes a main category itself.
-                    $add($child, ['show_on_home' => $main === null, 'parent_id' => $main?->id, 'size_chart_id' => $main === null ? $chart : null]);
+                    $add($child, ['show_on_home' => $main === null, 'parent_id' => $main?->id]);
                 }
             }
 
@@ -130,6 +119,7 @@ class ShopTypes
                 $detail = ProductDetail::query()->create([
                     'name' => $row['name'], 'slug' => Slugger::unique(ProductDetail::class, $row['name']), 'kind' => $kind,
                     'unit' => $row['unit'] ?? null, 'multiple' => $row['multiple'] ?? true, 'is_filter' => $row['filter'] && $kind->canFilter(), 'position' => ++$position,
+                    'standard_table' => $kind === DetailKind::Table ? ProductDetail::cleanTable($row['table'] ?? null) : null, 'near_sizes' => (bool) ($row['near_sizes'] ?? false),
                 ]);
                 foreach ($row['choices'] ?? [] as $i => $label) {
                     $detail->choices()->create(['label' => $label, 'position' => $i]);
@@ -148,10 +138,8 @@ class ShopTypes
             return $added;
         });
 
-        if ($added['size_charts'] > 0) {
-            $this->settings->set('modules.size-charts', true);
-        } elseif ($only === null) {
-            foreach ($type['modules'] as $module => $on) {
+        if ($only === null) {
+            foreach ($type['modules'] ?? [] as $module => $on) {
                 // Never switch off something the shop uses or chose.
                 if (! $this->settings->has('modules.'.$module) && ($on || ! Modules::inUse($module))) {
                     $this->settings->set('modules.'.$module, $on);

@@ -96,7 +96,7 @@ to 3 options and 100 combinations, each with its own price, stock and SKU (Produ
 | G8 | No customer e-mails; order updates are SMS only | Settings → Email shows them as "Coming soon" |
 
 ### Clothing
-- Fixed in step 3 (2026-12-22): photo per colour, colour circles, size charts, low-stock warning per variation and the
+- Fixed in step 3 (2026-12-22): photo per colour, colour circles, size charts (Table specifications since 2026-12-23), low-stock warning per variation and the
   stock history page.
 
 ### Restaurant

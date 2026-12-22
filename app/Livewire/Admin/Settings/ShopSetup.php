@@ -6,7 +6,6 @@ use App\Domain\Access\AuditLogger;
 use App\Domain\Access\Permission as P;
 use App\Domain\Catalog\Models\Category;
 use App\Domain\Catalog\Models\ProductDetail;
-use App\Domain\Catalog\Models\SizeChart;
 use App\Domain\Checkout\Models\OrderQuestion;
 use App\Domain\Settings\SettingsRepository;
 use App\Domain\ShopTypes\Modules;
@@ -25,7 +24,7 @@ class ShopSetup extends Component
     public ?string $chosen = null;
 
     /** @var array<string, array<int, string>> ticked names per part; nothing is ticked beforehand */
-    public array $picked = ['categories' => [], 'details' => [], 'size_charts' => []];
+    public array $picked = ['categories' => [], 'details' => []];
 
     /** @var array<string, bool> module => on */
     public array $modules = [];
@@ -88,7 +87,7 @@ class ShopSetup extends Component
     public function save(SettingsRepository $settings, AuditLogger $audit): void
     {
         $this->authorize(P::ManageSettings->value);
-        foreach (array_keys(Modules::LIST) as $key) {
+        foreach (array_keys(Modules::list()) as $key) {
             $old = Modules::on($key);
             $new = (bool) ($this->modules[$key] ?? false);
             if ($old !== $new) {
@@ -103,17 +102,17 @@ class ShopSetup extends Component
 
     private function readModules(): void
     {
-        $this->modules = array_map(fn (string $key) => Modules::on($key), array_combine(array_keys(Modules::LIST), array_keys(Modules::LIST)));
+        $this->modules = array_map(fn (string $key) => Modules::on($key), array_combine(array_keys(Modules::list()), array_keys(Modules::list())));
     }
 
     public function render(ShopTypes $types): View
     {
         return view('livewire.admin.settings.shop-setup', [
             'types' => ShopTypes::options(),
-            'counts' => ['categories' => Category::query()->count(), 'details' => ProductDetail::query()->count(), 'questions' => OrderQuestion::query()->count(), 'size_charts' => SizeChart::query()->count()],
+            'counts' => ['categories' => Category::query()->count(), 'details' => ProductDetail::query()->count(), 'questions' => OrderQuestion::query()->count()],
             'preview' => $this->chosen !== null && in_array($this->chosen, ShopTypes::KEYS, true) ? $types->preview($this->chosen) : null,
             'canApply' => auth()->user()->can(P::ManageCategories->value),
-            'moduleList' => Modules::LIST,
+            'moduleList' => Modules::list(),
         ]);
     }
 }

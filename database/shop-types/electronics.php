@@ -1,10 +1,9 @@
 <?php
 
-// A shop type: starting categories, product details and size charts. Format and rules: App\Domain\ShopTypes\ShopTypes.
+// A shop type: starting categories and specifications. Format and rules: App\Domain\ShopTypes\ShopTypes.
 return [
     'name' => 'Electronics',
     'about' => 'Phones, computers, gadgets and home appliances',
-    'modules' => ['size-charts' => false],
     'categories' => [
         ['name' => 'Phones'],
         ['name' => 'Phone Accessories', 'children' => ['Chargers & Cables', 'Covers & Protectors']],
@@ -22,7 +21,5 @@ return [
         ['name' => 'Power', 'kind' => 'number', 'unit' => 'W', 'filter' => true, 'categories' => ['Home Appliances']],
         ['name' => 'Condition', 'kind' => 'choice', 'multiple' => false, 'choices' => ['New', 'Used'], 'filter' => true],
         ['name' => 'Warranty', 'kind' => 'choice', 'multiple' => false, 'choices' => ['No warranty', '7 days', '6 months', '1 year', '2 years'], 'filter' => true],
-    ],
-    'size_charts' => [
     ],
 ];

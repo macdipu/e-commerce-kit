@@ -2,6 +2,7 @@
 
 namespace App\Domain\Catalog\Models;
 
+use App\Domain\Catalog\Enums\DetailKind;
 use App\Domain\Catalog\Enums\ProductStatus;
 use App\Domain\Catalog\Enums\ProductType;
 use App\Domain\Catalog\ProductLinks;
@@ -59,7 +60,6 @@ use Illuminate\Support\Collection;
  * @property string|null $seo_description
  * @property string|null $custom_path optional short link, e.g. "eid-panjabi" for shop.com/eid-panjabi (D-060)
  * @property array<string, mixed>|null $page_design the owner's own page design (ProductPageDesign, D-060)
- * @property int|null $size_chart_id own size chart; null = the category's (SizeChart::forProduct)
  * @property int $sold_count
  * @property int $position
  * @property Carbon|null $published_at
@@ -97,7 +97,7 @@ class Product extends Model
         'allow_backorder', 'preorder_mode', 'preorder_advance_percent', 'preorder_note', 'bundle_stock_mode', 'status', 'is_featured', 'weight_grams',
         'delivery_charge_mode', 'delivery_charge',
         'unit_label', 'video_url', 'seo_title', 'seo_description', 'position', 'published_at',
-        'custom_path', 'size_chart_id',
+        'custom_path',
     ];
 
     /** Every product gets a SKU (order management systems match by SKU, D-049). */
@@ -210,6 +210,34 @@ class Product extends Model
         }
 
         return $rows;
+    }
+
+    /**
+     * The Table specifications this product shows (size chart, nutrition facts…), in the owner's order: its own
+     * table, else the standard table of a specification asked for in its categories. Tables without values are left out.
+     *
+     * @return list<array{name: string, near_sizes: bool, columns: list<string>, rows: list<list<string>>, note: string|null}>
+     */
+    public function specTables(): array
+    {
+        $specs = ProductDetail::query()->where('kind', DetailKind::Table->value)->ordered()->with('categories:id')->get();
+        if ($specs->isEmpty()) {
+            return [];
+        }
+        $this->loadMissing(['detailValues', 'categories:id']);
+        $own = $this->detailValues->whereNotNull('table_value')->keyBy('product_detail_id');
+        $parentOf = $specs->contains(fn (ProductDetail $d) => $d->categories->isNotEmpty()) ? Category::query()->pluck('parent_id', 'id') : collect();
+        $categoryIds = $this->categories->pluck('id')->map(fn ($id) => (int) $id)->all();
+
+        $tables = [];
+        foreach ($specs as $spec) {
+            $table = $own->get($spec->id)->table_value ?? ($spec->appliesTo($categoryIds, $parentOf) ? $spec->standard_table : null);
+            if (ProductDetail::tableFilledIn($table)) {
+                $tables[] = ['name' => $spec->name, 'near_sizes' => $spec->near_sizes, 'columns' => $table['columns'], 'rows' => $table['rows'], 'note' => $table['note'] ?? null];
+            }
+        }
+
+        return $tables;
     }
 
     /**

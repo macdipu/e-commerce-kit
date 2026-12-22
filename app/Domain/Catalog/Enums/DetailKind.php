@@ -9,6 +9,7 @@ enum DetailKind: string
     case YesNo = 'yesno';
     case Date = 'date';
     case Text = 'text';
+    case Table = 'table';
 
     public function label(): string
     {
@@ -18,6 +19,7 @@ enum DetailKind: string
             self::YesNo => 'Yes or no',
             self::Date => 'Date',
             self::Text => 'Free text',
+            self::Table => 'Table',
         };
     }
 
@@ -30,12 +32,13 @@ enum DetailKind: string
             self::YesNo => 'Organic → Yes',
             self::Date => 'Best before → 12 Mar 2027',
             self::Text => 'Ingredients → Honey, lemon',
+            self::Table => 'Size chart, Nutrition facts',
         };
     }
 
-    /** Free text is never a filter ("Red" and "red " would become two choices), and nobody filters by a date. */
+    /** Free text is never a filter ("Red" and "red " would become two choices); nobody filters by a date or a table. */
     public function canFilter(): bool
     {
-        return ! in_array($this, [self::Text, self::Date], true);
+        return ! in_array($this, [self::Text, self::Date, self::Table], true);
     }
 }

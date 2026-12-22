@@ -8,7 +8,6 @@ use App\Domain\Catalog\Models\Category;
 use App\Domain\Catalog\Models\Product;
 use App\Domain\Catalog\Models\ProductDetail;
 use App\Domain\Catalog\Models\ProductImage;
-use App\Domain\Catalog\Models\SizeChart;
 use App\Domain\Catalog\Services\ImageProcessor;
 use App\Domain\Settings\AppMode;
 use App\Domain\ShopTypes\ShopTypes;
@@ -34,7 +33,7 @@ class DemoShopCatalogSeeder extends Seeder
         }
 
         app(ShopTypes::class)->apply($shop->type());
-        $this->fillSizeCharts($shop->sizeCharts());
+        $this->fillTables($shop->tables());
 
         $categories = Category::query()->get()->keyBy('name');
         foreach ($shop->categoryPictures() as $name => $look) {
@@ -54,12 +53,12 @@ class DemoShopCatalogSeeder extends Seeder
         cache()->forget('storefront.nav-categories');
     }
 
-    /** Only charts nobody has filled in yet. @param array<string, list<list<string>>> $charts */
-    private function fillSizeCharts(array $charts): void
+    /** Only tables nobody has filled in yet. @param array<string, list<list<string>>> $tables */
+    private function fillTables(array $tables): void
     {
-        foreach (SizeChart::query()->whereIn('name', array_keys($charts))->get() as $chart) {
-            if (! $chart->isFilledIn()) {
-                $chart->update(['rows' => $charts[$chart->name], 'note' => self::SIZE_NOTE]);
+        foreach (ProductDetail::query()->where('kind', 'table')->whereIn('name', array_keys($tables))->get() as $spec) {
+            if (! ProductDetail::tableFilledIn($spec->standard_table)) {
+                $spec->update(['standard_table' => ['columns' => $spec->standard_table['columns'] ?? [], 'rows' => $tables[$spec->name], 'note' => self::SIZE_NOTE]]);
             }
         }
     }

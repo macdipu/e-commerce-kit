@@ -149,7 +149,40 @@
                                     $title = $d->name.($d->unit ? ' ('.$d->unit.')' : '').($d->required ? ' *' : '');
                                     $hint = $d->hint ? '<span class="help">'.e($d->hint).'</span>' : '';
                                 @endphp
-                                @if ($d->kind->value === 'choice')
+                                @if ($d->kind->value === 'table')
+                                    @php $own = is_array($details[$d->id] ?? null) ? $details[$d->id] : null; $shown = $own ?? $d->standard_table; @endphp
+                                    <div class="field" style="grid-column:1/-1" wire:key="detail-{{ $d->id }}">
+                                        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span class="v">{{ $title }}</span>
+                                            @if ($d->near_sizes)<span class="chip c-info">Size chart button</span>@endif
+                                            <span class="sp" style="margin-left:auto">
+                                                @if ($own && \App\Domain\Catalog\Models\ProductDetail::tableFilledIn($d->standard_table))
+                                                    <button type="button" class="btn btn-ghost btn-xs" wire:click="tableStandard({{ $d->id }})">Use the standard table</button>
+                                                @elseif (! $own)
+                                                    <button type="button" class="btn btn-outline btn-xs" wire:click="tableOwn({{ $d->id }})">Change for this product</button>
+                                                @endif
+                                            </span>
+                                        </div>
+                                        {!! $hint !!}
+                                        <p class="help">{{ $own ? 'This product’s own table.' : 'The standard table, the same on every product in its categories.' }}</p>
+                                        @if ($shown)
+                                            <div class="scroll-x" style="border:1px solid var(--line);border-radius:8px"><table class="tbl">
+                                                <thead><tr>@foreach ($shown['columns'] as $column)<th style="padding:8px">{{ $column }}</th>@endforeach @if ($own)<th style="width:40px"><span class="sr-only">Remove</span></th>@endif</tr></thead>
+                                                <tbody>
+                                                    @foreach ($shown['rows'] as $r => $row)
+                                                        <tr wire:key="dt-{{ $d->id }}-{{ $r }}-{{ count($shown['rows']) }}">
+                                                            @foreach ($shown['columns'] as $c => $column)
+                                                                <td style="padding:6px 8px">@if ($own)<input type="text" class="input input-sm" style="min-width:80px" wire:model="{{ $key }}.rows.{{ $r }}.{{ $c }}" maxlength="40" aria-label="{{ $column }}, row {{ $r + 1 }}">@else{{ $row[$c] ?? '' }}@endif</td>
+                                                            @endforeach
+                                                            @if ($own)<td style="padding:6px 8px"><button type="button" class="icon-btn icon-btn-sm" wire:click="tableRemoveRow({{ $d->id }}, {{ $r }})" aria-label="Remove row {{ $r + 1 }}"><x-admin.lucide name="x" /></button></td>@endif
+                                                        </tr>
+                                                    @endforeach
+                                                </tbody>
+                                            </table></div>
+                                            @if ($own && count($own['rows'] ?? []) < \App\Domain\Catalog\Models\ProductDetail::MAX_ROWS)<div><button type="button" class="btn btn-ghost btn-sm" wire:click="tableAddRow({{ $d->id }})"><x-admin.lucide name="plus" /> Add row</button></div>@endif
+                                        @endif
+                                        @foreach ([$key, $key.'.rows', $key.'.rows.*.*'] as $k)@error($k)<span class="err">{{ $message }}</span>@enderror @endforeach
+                                    </div>
+                                @elseif ($d->kind->value === 'choice')
                                     <fieldset class="field" style="grid-column:1/-1;border:0;padding:0;margin:0" wire:key="detail-{{ $d->id }}"><legend style="margin-bottom:8px">{{ $title }}</legend>
                                         {!! $hint !!}
                                         <div style="display:flex;gap:8px 18px;flex-wrap:wrap">
@@ -252,9 +285,6 @@
                         @endif
                         {{-- Extras --}}
                         <label class="field"><span>Unit label</span><input id="unitLabel" class="input" type="text" wire:model="unitLabel" placeholder="e.g. 1 piece, 500 g"></label>
-                        @if ($sizeCharts->isNotEmpty())
-                            <label class="field"><span>Size chart</span><select id="sizeChartId" class="input" wire:model="sizeChartId"><option value="">Same as the category</option>@foreach ($sizeCharts as $id => $chartName)<option value="{{ $id }}">{{ $chartName }}</option>@endforeach</select>@error('sizeChartId')<span class="err">{{ $message }}</span>@enderror</label>
-                        @endif
                         <label class="field"><span>Weight (g)</span><input id="weightGrams" class="input" type="number" min="0" wire:model="weightGrams">@error('weightGrams')<span class="err">{{ $message }}</span>@enderror</label>
                         <div style="grid-column:1/-1;display:flex;flex-direction:column;gap:14px;border-top:1px solid var(--line);padding-top:16px">
                             <label style="display:flex;align-items:center;justify-content:space-between;gap:16px;cursor:pointer">

@@ -4,7 +4,6 @@ use App\Domain\Catalog\Models\Category;
 use App\Domain\Catalog\Models\Product;
 use App\Domain\Catalog\Models\ProductDetail;
 use App\Domain\Catalog\Models\ProductImage;
-use App\Domain\Catalog\Models\SizeChart;
 use App\Domain\Content\Models\Banner;
 use App\Domain\Landing\Models\LandingPage;
 use App\Domain\Orders\Models\Order;
@@ -41,7 +40,7 @@ function demoShopTexts(): string
 function demoShopCounts(): array
 {
     return array_map(fn (string $model) => $model::query()->count(), array_combine(
-        $models = [Product::class, ProductImage::class, Category::class, ProductDetail::class, SizeChart::class, Banner::class, LandingPage::class,
+        $models = [Product::class, ProductImage::class, Category::class, ProductDetail::class, Banner::class, LandingPage::class,
             Promotion::class, Coupon::class, Review::class, Order::class, Shipment::class], $models));
 }
 
@@ -55,7 +54,7 @@ it('loads a complete demo shop', function (string $shop, string $product, string
     $this->seed(DatabaseSeeder::class);
 
     $counts = demoShopCounts();
-    expect(min(array_diff_key($counts, [ProductDetail::class => 0, SizeChart::class => 0])))->toBeGreaterThan(0)
+    expect(min(array_diff_key($counts, [ProductDetail::class => 0])))->toBeGreaterThan(0)
         ->and($counts[Product::class])->toBeGreaterThanOrEqual(10)
         ->and($counts[Order::class])->toBe(12)
         ->and(Product::query()->doesntHave('images')->count())->toBe(0)
@@ -121,11 +120,12 @@ it('fills in the clothing size charts with sample sizes and says so', function (
     config(['hellosquare.demo_shop' => 'clothing']);
     $this->seed(DatabaseSeeder::class);
 
-    $charts = SizeChart::query()->get();
+    $charts = ProductDetail::query()->where('near_sizes', true)->get();
     expect($charts)->toHaveCount(4);
     foreach ($charts as $chart) {
-        expect($chart->note)->toContain('Sample sizes')
-            ->and(collect($chart->rows)->every(fn ($row) => count($row) === count($chart->columns) && ! in_array('', $row, true)))->toBeTrue();
+        $table = $chart->standard_table;
+        expect($table['note'])->toContain('Sample sizes')
+            ->and(collect($table['rows'])->every(fn ($row) => count($row) === count($table['columns']) && ! in_array('', $row, true)))->toBeTrue();
     }
     $this->get('/products/everyday-cotton-t-shirt')->assertOk()->assertSee('Sample sizes');
 });

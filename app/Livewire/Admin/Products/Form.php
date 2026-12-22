@@ -19,14 +19,12 @@ use App\Domain\Catalog\Models\ProductDetail;
 use App\Domain\Catalog\Models\ProductDetailValue;
 use App\Domain\Catalog\Models\ProductImage;
 use App\Domain\Catalog\Models\ProductVariant;
-use App\Domain\Catalog\Models\SizeChart;
 use App\Domain\Catalog\ProductLinks;
 use App\Domain\Catalog\Services\ImageProcessor;
 use App\Domain\Media\UploadRules;
 use App\Domain\Payments\PaymentManager;
 use App\Domain\Recommendations\FrequentlyBoughtTogether;
 use App\Domain\Shipping\Models\DeliveryZone;
-use App\Domain\ShopTypes\Modules;
 use App\Domain\Support\Money;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Arr;
@@ -122,9 +120,6 @@ class Form extends Component
      */
     public array $details = [];
 
-    /** Own size chart; empty = the chart of the category. */
-    public string $sizeChartId = '';
-
     /** @var array<int, array<string, mixed>> name, values (comma separated), colours (value => "#e02424") */
     public array $options = [];
 
@@ -173,7 +168,7 @@ class Form extends Component
     private function fillDetails(?Product $p): void
     {
         $saved = $p ? $p->detailValues->groupBy('product_detail_id') : collect();
-        foreach (ProductDetail::query()->get(['id', 'kind', 'multiple']) as $detail) {
+        foreach (ProductDetail::query()->get(['id', 'kind', 'multiple', 'standard_table']) as $detail) {
             $values = $saved->get($detail->id);
             $this->details[$detail->id] = match ($detail->kind) {
                 // Several answers: a list of choice ids (tick boxes). One answer: one id (radio buttons).
@@ -184,7 +179,44 @@ class Form extends Component
                 DetailKind::YesNo => $values ? (string) (int) $values->first()->number_value : '',
                 DetailKind::Date => (string) $values?->first()?->date_value?->toDateString(),
                 DetailKind::Text => $values ? (string) $values->first()->text_value : '',
+                // Its own table; else '' = the standard one. A standard table without values (nutrition facts)
+                // is opened ready to fill in, since each product has its own numbers.
+                DetailKind::Table => $values?->first()->table_value
+                    ?? (ProductDetail::tableFilledIn($detail->standard_table) ? '' : ($detail->standard_table ?? '')),
             };
+        }
+    }
+
+    /** Gives the product its own copy of a Table specification, to change. */
+    public function tableOwn(int $id): void
+    {
+        $detail = ProductDetail::query()->where('kind', DetailKind::Table->value)->find($id);
+        if ($detail && ! is_array($this->details[$id] ?? null)) {
+            $this->details[$id] = $detail->standard_table ?? ['columns' => ['', ''], 'rows' => [['', '']], 'note' => null];
+        }
+    }
+
+    /** Back to the standard table of the specification. */
+    public function tableStandard(int $id): void
+    {
+        if (is_array($this->details[$id] ?? null)) {
+            $this->details[$id] = '';
+        }
+    }
+
+    public function tableAddRow(int $id): void
+    {
+        $table = $this->details[$id] ?? null;
+        if (is_array($table) && count($table['rows'] ?? []) < ProductDetail::MAX_ROWS) {
+            $this->details[$id]['rows'][] = array_fill(0, max(1, count($table['columns'] ?? [])), '');
+        }
+    }
+
+    public function tableRemoveRow(int $id, int $row): void
+    {
+        if (is_array($this->details[$id] ?? null) && isset($this->details[$id]['rows'][$row])) {
+            unset($this->details[$id]['rows'][$row]);
+            $this->details[$id]['rows'] = array_values($this->details[$id]['rows']);
         }
     }
 
@@ -229,7 +261,6 @@ class Form extends Component
         $this->status = $p->status->value;
         $this->isFeatured = $p->is_featured;
         $this->weightGrams = (string) $p->weight_grams;
-        $this->sizeChartId = (string) $p->size_chart_id;
         $this->unitLabel = (string) $p->unit_label;
         $this->videoUrl = (string) $p->video_url;
         $this->deliveryChargeMode = $p->delivery_charge_mode ?: Product::DELIVERY_DEFAULT;
@@ -574,7 +605,6 @@ class Form extends Component
             'options.*.values' => ['nullable', 'string', 'max:500'],
             'options.*.colours' => ['nullable', 'array', 'max:100'],
             'options.*.colours.*' => ['regex:'.ColourNames::HEX],
-            'sizeChartId' => ['nullable', 'integer', Rule::exists('size_charts', 'id')],
             'variants' => [$this->type === 'variable' ? 'required' : 'nullable', 'array', 'max:100'],
             'variants.*.title' => ['required', 'string', 'max:160', 'distinct'],
             'variants.*.sku' => ['nullable', 'string', 'max:64', 'distinct', 'regex:/^[A-Za-z0-9._\-\/]+$/', 'different:sku',
@@ -609,7 +639,21 @@ class Form extends Component
                 DetailKind::YesNo => [Rule::in(['0', '1'])],
                 DetailKind::Date => ['date_format:Y-m-d', 'after_or_equal:1900-01-01', 'before_or_equal:2200-12-31'],
                 DetailKind::Text => ['string', 'max:255'],
+                DetailKind::Table => [],
             }];
+            if ($detail->kind === DetailKind::Table) {
+                // '' = the standard table. Required: a product needs a table with values, its own or the standard one.
+                $rules[$key] = ['nullable', function (string $attribute, mixed $value, \Closure $fail) use ($detail) {
+                    if ($value !== '' && $value !== null && ! is_array($value)) {
+                        $fail('This table could not be read.');
+                    } elseif ($detail->required && ! ProductDetail::tableFilledIn(is_array($value) ? ProductDetail::cleanTable($value) : $detail->standard_table)) {
+                        $fail('Fill in '.$detail->name.'.');
+                    }
+                }];
+                $rules[$key.'.rows'] = ['sometimes', 'array', 'max:'.ProductDetail::MAX_ROWS];
+                $rules[$key.'.rows.*'] = ['array', 'max:'.ProductDetail::MAX_COLUMNS];
+                $rules[$key.'.rows.*.*'] = ['nullable', 'string', 'max:40'];
+            }
             if ($detail->kind === DetailKind::Choice && $detail->multiple) {
                 $rules[$key.'.*'] = ['integer', $choice];
             }
@@ -655,7 +699,7 @@ class Form extends Component
             $details['details.'.$id.'.*'] = $name;
         }
 
-        return $details + ['variants.*.title' => 'variation name', 'variants.*.sku' => 'variation SKU', 'variants.*.weight' => 'weight', 'variants.*.lowStock' => 'low-stock alert', 'sizeChartId' => 'size chart', 'bundleItems.*.productId' => 'bundle product'];
+        return $details + ['variants.*.title' => 'variation name', 'variants.*.sku' => 'variation SKU', 'variants.*.weight' => 'weight', 'variants.*.lowStock' => 'low-stock alert', 'bundleItems.*.productId' => 'bundle product'];
     }
 
     /** "Save as draft": saved but hidden from the shop. */
@@ -802,7 +846,6 @@ class Form extends Component
                 'status' => $this->status,
                 'is_featured' => $this->isFeatured,
                 'weight_grams' => $this->weightGrams === '' ? null : (int) $this->weightGrams,
-                'size_chart_id' => $this->sizeChartId === '' ? null : (int) $this->sizeChartId,
                 'unit_label' => trim($this->unitLabel) ?: null,
                 'video_url' => trim($this->videoUrl) ?: null,
                 'delivery_charge_mode' => $this->deliveryChargeMode,
@@ -889,7 +932,6 @@ class Form extends Component
             'categories' => $categories,
             'pick' => $this->categoryPick($categories),
             'detailFields' => $this->askedDetails(),
-            'sizeCharts' => Modules::on('size-charts') ? SizeChart::query()->orderBy('name')->pluck('name', 'id') : collect(),
             'components' => $components,
             'pairable' => Product::query()->where('type', 'simple')->whereKeyNot($this->productId ?? 0)->orderBy('name')->get(['id', 'name']),
             'types' => ProductType::cases(),

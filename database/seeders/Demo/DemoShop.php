@@ -40,8 +40,8 @@ abstract class DemoShop
      */
     abstract public function products(): array;
 
-    /** @return array<string, list<list<string>>> size chart name => rows with sample measurements */
-    public function sizeCharts(): array
+    /** @return array<string, list<list<string>>> Table specification name => rows with sample values */
+    public function tables(): array
     {
         return [];
     }

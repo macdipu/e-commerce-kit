@@ -142,15 +142,15 @@
                                 </div>
                                 <div class="overflow-x-auto">
                                     <table class="w-full border-collapse text-left text-[14px]">
-                                        <thead><tr class="bg-[#f4f4f4]">@foreach ($sizeChart->columns as $column)<th scope="col" class="border border-stone-200 px-3 py-2 font-semibold whitespace-nowrap">{{ $column }}</th>@endforeach</tr></thead>
+                                        <thead><tr class="bg-[#f4f4f4]">@foreach ($sizeChart['columns'] as $column)<th scope="col" class="border border-stone-200 px-3 py-2 font-semibold whitespace-nowrap">{{ $column }}</th>@endforeach</tr></thead>
                                         <tbody>
-                                            @foreach ($sizeChart->rows as $row)
-                                                <tr>@foreach ($sizeChart->columns as $c => $column)@if ($c === 0)<th scope="row" class="border border-stone-200 px-3 py-2 font-semibold whitespace-nowrap">{{ $row[0] ?? '' }}</th>@else<td class="border border-stone-200 px-3 py-2 whitespace-nowrap">{{ $row[$c] ?? '' }}</td>@endif @endforeach</tr>
+                                            @foreach ($sizeChart['rows'] as $row)
+                                                <tr>@foreach ($sizeChart['columns'] as $c => $column)@if ($c === 0)<th scope="row" class="border border-stone-200 px-3 py-2 font-semibold whitespace-nowrap">{{ $row[0] ?? '' }}</th>@else<td class="border border-stone-200 px-3 py-2 whitespace-nowrap">{{ $row[$c] ?? '' }}</td>@endif @endforeach</tr>
                                             @endforeach
                                         </tbody>
                                     </table>
                                 </div>
-                                @if ($sizeChart->note)<p class="mt-3 text-[13px] whitespace-pre-line text-[#646464]">{{ $sizeChart->note }}</p>@endif
+                                @if ($sizeChart['note'])<p class="mt-3 text-[13px] whitespace-pre-line text-[#646464]">{{ $sizeChart['note'] }}</p>@endif
                             </div>
                         </dialog>
                     @endif
@@ -230,6 +230,23 @@
                     @endforeach
                 </section>
             @endif
+
+            @foreach ($specTables as $i => $specTable)
+                <section x-show="tab === 'description'" class="mt-6 rounded-md bg-white p-6 shadow-[0_2px_4px_rgba(0,0,0,.08)]" aria-labelledby="spec-table-{{ $i }}" data-spec-table>
+                    <h2 id="spec-table-{{ $i }}" class="relative inline-block pb-2 text-[16px] font-bold text-[#232930] after:absolute after:bottom-0 after:left-0 after:h-[3px] after:w-[60px] after:bg-accent">{{ $specTable['name'] }}</h2>
+                    <div class="mt-5 overflow-x-auto">
+                        <table class="w-full border-collapse text-left text-[14px] text-[#232930]">
+                            <thead><tr class="bg-[#f4f4f4]">@foreach ($specTable['columns'] as $column)<th scope="col" class="border border-stone-200 px-3 py-2 font-semibold">{{ $column }}</th>@endforeach</tr></thead>
+                            <tbody>
+                                @foreach ($specTable['rows'] as $row)
+                                    <tr>@foreach ($specTable['columns'] as $c => $column)@if ($c === 0)<th scope="row" class="border border-stone-200 px-3 py-2 font-semibold">{{ $row[0] ?? '' }}</th>@else<td class="border border-stone-200 px-3 py-2">{{ $row[$c] ?? '' }}</td>@endif @endforeach</tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                    @if ($specTable['note'])<p class="mt-3 text-[13px] whitespace-pre-line text-[#646464]">{{ $specTable['note'] }}</p>@endif
+                </section>
+            @endforeach
 
             @if ($youtubeId)
                 {{-- Video card: shown under the description and on its own tab. The YouTube player loads only when played. --}}

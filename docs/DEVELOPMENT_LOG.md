@@ -2,6 +2,22 @@
 
 Newest entries at the top.
 
+## 2026-12-23 — Table specifications replace size charts
+- Migration `2026_12_30_000100_table_specifications`: `product_details.standard_table` (json: columns, rows, note) and
+  `near_sizes`; `product_detail_values.table_value` (a product's own table). `SizeChartTables::copy()` turns every
+  `size_charts` row into a Table specification for the categories that used it, and gives products with their own chart
+  a copy. A chart without categories keeps only its size labels as standard, so it never shows on every product.
+  `size_charts`, `categories.size_chart_id` and `products.size_chart_id` stay in the database, unused.
+- The column is `standard_table`, not `table`: `table` is Eloquent's own property (the model's table name).
+- `DetailKind::Table`: no filter, not from a product file. `ProductDetail::cleanTable()` (8 columns, 30 rows, 40
+  characters) and `tableFilledIn()`. `Product::specTables()` picks the product's own table, else the standard one.
+- Product page: the first filled-in `near_sizes` table is the "Size chart" pop-up; other tables are sections under
+  the description. Product form: "Change for this product" / "Use the standard table".
+- Removed: Size charts page, menu item, `SizeChart` model, the `size-charts` module (`Modules::LIST` is empty now, so
+  Shop setup hides "Parts of your shop"), the chart pickers in Categories and the product form. Shop-type files list
+  tables as specifications; clothing has Men’s, Women’s, Children’s and Shoe sizes, food has Nutrition facts.
+- Tests: BetterVariationsTest, ShopSetupTest, DemoShopsTest rewritten for tables; 3 new in SpecificationBuilderTest.
+
 ## 2026-12-23 — Specifications, second round
 - Migration `2026_12_29_000100_better_specifications`: `product_details.multiple` (old lists stay "several"; the admin
   starts new ones at one), `required`, `hint`, `group`; `product_detail_values.date_value`. Columns only, nothing removed.

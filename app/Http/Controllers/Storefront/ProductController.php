@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Storefront;
 
 use App\Domain\Catalog\Models\Product;
-use App\Domain\Catalog\Models\SizeChart;
 use App\Domain\Catalog\ProductLinks;
 use App\Domain\Catalog\ProductPageDesign;
 use App\Domain\Recommendations\RelatedProducts;
@@ -53,8 +52,11 @@ class ProductController extends Controller
         $related = ProductPageDesign::shows($product, 'related') ? $relatedProducts->for($product, 10) : collect();
         $design = ProductPageDesign::forPage($product);
 
-        $sizeChart = SizeChart::forProduct($product);
+        // Table specifications: a size chart opens from beside the size choice, the others sit under the description.
+        $tables = collect($product->specTables());
+        $sizeChart = $tables->firstWhere('near_sizes', true);
+        $specTables = $tables->reject(fn (array $t) => $t === $sizeChart)->values()->all();
 
-        return view('storefront.product', compact('product', 'related', 'design', 'sizeChart'));
+        return view('storefront.product', compact('product', 'related', 'design', 'sizeChart', 'specTables'));
     }
 }

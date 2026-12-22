@@ -571,10 +571,11 @@ class ImportPlanner
                 DetailKind::YesNo => ['yes' => '1', '1' => '1', 'হ্যাঁ' => '1', 'no' => '0', '0' => '0', 'না' => '0'][mb_strtolower($text)] ?? null,
                 DetailKind::Date => self::date(Money::normaliseDigits($text)),
                 DetailKind::Text => mb_strlen($text) <= 255 ? $text : null,
+                DetailKind::Table => null,
             };
             if ($answer === null) {
                 $fail('“'.mb_substr($text, 0, 40).'” cannot be used for '.$detail->name.match ($detail->kind) {
-                    DetailKind::Number => ': write a number.', DetailKind::YesNo => ': write yes or no.', DetailKind::Date => ': write a date such as 2027-03-12 or 12/03/2027.', DetailKind::Text => ': up to 255 letters.', default => '.',
+                    DetailKind::Number => ': write a number.', DetailKind::YesNo => ': write yes or no.', DetailKind::Date => ': write a date such as 2027-03-12 or 12/03/2027.', DetailKind::Table => ': a table is filled in on the product page, not from a file.', DetailKind::Text => ': up to 255 letters.', default => '.',
                 });
             } elseif ($answer !== []) {
                 $out[$detail->id] = $answer;

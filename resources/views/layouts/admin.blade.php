@@ -15,7 +15,6 @@
             ['label' => 'Products', 'icon' => 'package', 'route' => 'admin.products.index', 'match' => 'admin.products.*', 'can' => P::ManageProducts],
             ['label' => 'Categories', 'icon' => 'folder', 'route' => 'admin.categories.index', 'can' => P::ManageCategories],
             ['label' => 'Specifications', 'icon' => 'info', 'route' => 'admin.details.index', 'can' => P::ManageCategories],
-            ['label' => 'Size charts', 'icon' => 'layout', 'route' => 'admin.size-charts.index', 'can' => P::ManageCategories, 'module' => 'size-charts'],
             ['label' => 'Stock history', 'icon' => 'clock', 'route' => 'admin.stock-history', 'can' => P::ManageInventory],
         ]],
         ['label' => 'Customers', 'items' => [

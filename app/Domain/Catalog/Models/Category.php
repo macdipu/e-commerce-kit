@@ -20,7 +20,6 @@ use Illuminate\Support\Facades\Storage;
  * @property int $position
  * @property bool $is_active
  * @property bool $show_on_home
- * @property int|null $size_chart_id
  * @property string|null $seo_title
  * @property string|null $seo_description
  */
@@ -28,7 +27,7 @@ class Category extends Model
 {
     protected $fillable = [
         'parent_id', 'name', 'slug', 'description', 'image_path', 'position',
-        'is_active', 'show_on_home', 'seo_title', 'seo_description', 'size_chart_id',
+        'is_active', 'show_on_home', 'seo_title', 'seo_description',
     ];
 
     protected function casts(): array

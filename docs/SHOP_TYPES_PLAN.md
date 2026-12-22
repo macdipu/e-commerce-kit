@@ -20,7 +20,7 @@ Written 2026-12-22 from reading the code. **Built so far: steps 1 and 2.** It co
 
 | Area | ✅ Today | To come |
 |---|---|---|
-| **Products** | Variations, bundles, pre-orders, video, brand, page design, details such as age or RAM, photo per colour, size charts | 🔨 CSV import (5) · 🧩 expiry dates, digital products, bookings (12) |
+| **Products** | Variations, bundles, pre-orders, video, brand, page design, details such as age or RAM, photo per colour, size charts and nutrition tables (Table specifications) | 🔨 CSV import (5) · 🧩 expiry dates, digital products, bookings (12) |
 | **Finding products** | Categories, search, filters for price, brand, size, colour, age and other details, in stock | – |
 | **Selling** | Website, landing pages, phone orders, AI agents | 🧩 Counter sales (9) · restaurant (10) · wholesale (12) |
 | **Orders** | Confirmation calls, editing, holds, printing, fraud checks | 🔨 Customer cancels, returns, exchanges (8) |

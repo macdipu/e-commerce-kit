@@ -33,7 +33,8 @@
                 @foreach ($rows as $d)
                     <tr wire:key="detail-{{ $d->id }}">
                         <td><span class="v">{{ $d->name }}</span>@if ($d->required) <span class="chip c-draft">Required</span>@endif @if ($d->group)<span class="help" style="display:block">{{ $d->group }}</span>@endif</td>
-                        <td>@if ($d->kind === DetailKind::Choice){{ \Illuminate\Support\Str::limit($d->choices->pluck('label')->implode(', '), 90) }}<span class="help" style="display:block">{{ $d->multiple ? 'Several answers' : 'One answer' }}</span>@else{{ $d->kind->label().($d->unit ? ' ('.$d->unit.')' : '') }}@endif</td>
+                        <td>@if ($d->kind === DetailKind::Choice){{ \Illuminate\Support\Str::limit($d->choices->pluck('label')->implode(', '), 90) }}<span class="help" style="display:block">{{ $d->multiple ? 'Several answers' : 'One answer' }}</span>@elseif ($d->kind === DetailKind::Table){{ 'Table · '.count($d->standard_table['rows'] ?? []).' rows' }} @if ($d->near_sizes)<span class="help" style="display:block">Size chart button</span>@endif
+                            @else{{ $d->kind->label().($d->unit ? ' ('.$d->unit.')' : '') }}@endif</td>
                         <td>{{ $d->categories->isEmpty() ? 'All' : \Illuminate\Support\Str::limit($d->categories->pluck('name')->implode(', '), 60) }}</td>
                         <td><span class="chip {{ $d->is_filter ? 'c-active' : 'c-draft' }}">{{ $d->is_filter ? 'On' : 'Off' }}</span></td>
                         <td>{{ $used[$d->id] ?? 0 }}</td>
@@ -52,7 +53,7 @@
         @php
             $inUse = $detailId ? (int) ($used[$detailId] ?? 0) : 0;
             $kindCase = DetailKind::tryFrom($kind) ?? DetailKind::Choice;
-            $icons = ['choice' => 'menu', 'number' => 'chart', 'yesno' => 'check-circle', 'date' => 'calendar', 'text' => 'file'];
+            $icons = ['choice' => 'menu', 'number' => 'chart', 'yesno' => 'check-circle', 'date' => 'calendar', 'text' => 'file', 'table' => 'dashboard'];
             $labels = collect($choices)->pluck('label')->map(fn ($l) => trim((string) $l))->filter()->values();
             // A made-up answer, so the owner sees what customers will see.
             $sample = match ($kindCase) {
@@ -61,6 +62,7 @@
                 DetailKind::YesNo => 'Yes',
                 DetailKind::Date => '12 Mar 2027',
                 DetailKind::Text => 'Written on each product',
+                DetailKind::Table => '',
             };
             $step = fn (int $n, string $title) => '<p style="display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px"><span style="display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--brand);color:#fff;font-size:12px">'.$n.'</span>'.e($title).'</p>';
         @endphp
@@ -132,6 +134,39 @@
                                     </div>
                                 </details>
                             </div>
+                        @elseif ($kind === 'table')
+                            <div style="display:flex;flex-direction:column;gap:12px">
+                                {!! $step(3, 'Make the table') !!}
+                                <p class="help">Write the headings on top and one row per size or nutrient. Leave values empty when each product has its own, such as nutrition facts: staff fill them in on the product.</p>
+                                <div class="scroll-x" style="border:1px solid var(--line);border-radius:8px"><table class="tbl">
+                                    <thead><tr>
+                                        @foreach ($tableColumns as $c => $column)
+                                            <th wire:key="th-{{ $c }}-{{ count($tableColumns) }}" style="padding:6px 8px"><span style="display:flex;gap:4px;align-items:center">
+                                                <input type="text" class="input input-sm" style="flex:1;width:100%;min-width:90px;font-weight:600" wire:model.live.debounce.400ms="tableColumns.{{ $c }}" maxlength="40" placeholder="{{ $c === 0 ? 'e.g. Size or Nutrient' : 'e.g. Chest (inch) or Per 100 g' }}" aria-label="Heading {{ $c + 1 }}" @error('tableColumns.'.$c) aria-invalid="true" @enderror>
+                                                @if (count($tableColumns) > 1)<button type="button" class="icon-btn icon-btn-sm" wire:click="removeColumn({{ $c }})" aria-label="Remove column {{ $c + 1 }}">{!! $xIcon !!}</button>@endif
+                                            </span></th>
+                                        @endforeach
+                                        <th style="width:40px"><span style="{{ $sr }}">Remove</span></th>
+                                    </tr></thead>
+                                    <tbody>
+                                        @foreach ($tableRows as $r => $row)
+                                            <tr wire:key="tr-{{ $r }}-{{ count($tableRows) }}">
+                                                @foreach ($tableColumns as $c => $column)
+                                                    <td wire:key="td-{{ $r }}-{{ $c }}-{{ count($tableColumns) }}" style="padding:6px 8px"><input type="text" class="input input-sm" style="width:100%;min-width:90px" wire:model.live.debounce.400ms="tableRows.{{ $r }}.{{ $c }}" maxlength="40" placeholder="{{ $c === 0 ? 'e.g. M or Protein' : '' }}" aria-label="{{ $column ?: 'Column '.($c + 1) }}, row {{ $r + 1 }}"></td>
+                                                @endforeach
+                                                <td style="padding:6px 8px"><button type="button" class="icon-btn icon-btn-sm" wire:click="removeRow({{ $r }})" aria-label="Remove row {{ $r + 1 }}">{!! $xIcon !!}</button></td>
+                                            </tr>
+                                        @endforeach
+                                    </tbody>
+                                </table></div>
+                                @foreach (['tableColumns', 'tableColumns.*', 'tableRows', 'tableRows.*.*'] as $f)@error($f)<span class="err">{{ $message }}</span>@enderror @endforeach
+                                <div style="display:flex;gap:8px;flex-wrap:wrap">
+                                    @if (count($tableRows) < \App\Domain\Catalog\Models\ProductDetail::MAX_ROWS)<button type="button" class="btn btn-ghost btn-sm" wire:click="addRow"><svg class="i i-sm" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">{!! $plus !!}</svg> Add row</button>@endif
+                                    @if (count($tableColumns) < \App\Domain\Catalog\Models\ProductDetail::MAX_COLUMNS)<button type="button" class="btn btn-ghost btn-sm" wire:click="addColumn"><svg class="i i-sm" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">{!! $plus !!}</svg> Add column</button>@endif
+                                </div>
+                                <label class="field"><span>Note under the table <span class="help">(optional)</span></span><textarea id="d-table-note" class="input" rows="2" wire:model="tableNote" maxlength="500" placeholder="e.g. Measured flat. It can differ by half an inch."></textarea>@error('tableNote')<span class="err">{{ $message }}</span>@enderror</label>
+                                <label style="display:flex;align-items:center;justify-content:space-between;gap:16px;cursor:pointer"><div><p class="v">It is a size chart</p><p class="help">Customers open it from a "Size chart" button beside the size choice.</p></div><span class="swl"><input type="checkbox" wire:model.live="nearSizes" aria-label="It is a size chart"><span class="sw"></span></span></label>
+                            </div>
                         @elseif ($kind === 'number')
                             <div style="display:flex;flex-direction:column;gap:10px">
                                 {!! $step(3, 'Unit') !!}
@@ -170,12 +205,24 @@
                     <aside style="flex:1 1 230px;min-width:0;display:flex;flex-direction:column;gap:12px;position:sticky;top:0" aria-label="Preview">
                         <p class="k" style="text-transform:uppercase;letter-spacing:.04em">Preview</p>
                         <div class="card" style="padding:14px 16px;background:var(--surface-2)">
+                            @if ($kindCase === DetailKind::Table)
+                                <p class="help" style="margin-bottom:8px">{{ $nearSizes ? 'Opened from the “Size chart” button' : 'On the product page' }}</p>
+                                <p class="v" style="font-size:13px;margin-bottom:6px">{{ $nearSizes ? 'Size chart' : (trim($name) ?: 'Name') }}</p>
+                                <div class="scroll-x"><table style="border-collapse:collapse;font-size:12px;width:100%">
+                                    <tr>@foreach ($tableColumns as $column)<th style="border:1px solid var(--line);padding:4px 6px;text-align:left;background:var(--surface)">{{ trim($column) ?: '…' }}</th>@endforeach</tr>
+                                    @foreach (array_slice($tableRows, 0, 4) as $row)
+                                        <tr>@foreach ($tableColumns as $c => $column)<td style="border:1px solid var(--line);padding:4px 6px">{{ trim((string) ($row[$c] ?? '')) }}</td>@endforeach</tr>
+                                    @endforeach
+                                </table></div>
+                                @if (count($tableRows) > 4)<p class="help" style="margin-top:4px">and {{ count($tableRows) - 4 }} more rows</p>@endif
+                            @else
                             <p class="help" style="margin-bottom:8px">On the product page</p>
                             @if (trim($group) !== '')<p class="v" style="font-size:13px;margin-bottom:4px">{{ trim($group) }}</p>@endif
                             <div style="display:flex;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px">
                                 <span class="muted" style="width:45%;flex:none;overflow-wrap:anywhere">{{ trim($name) ?: 'Name' }}</span>
                                 <span style="min-width:0;overflow-wrap:anywhere">{{ $sample }}</span>
                             </div>
+                            @endif
                         </div>
                         @if ($kindCase->canFilter() && $isFilter)
                             <div class="card" style="padding:14px 16px;background:var(--surface-2)">

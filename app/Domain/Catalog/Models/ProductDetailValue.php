@@ -17,14 +17,15 @@ use Illuminate\Support\Carbon;
  * @property string|null $number_value
  * @property string|null $text_value
  * @property Carbon|null $date_value
+ * @property array{columns: list<string>, rows: list<list<string>>, note?: string|null}|null $table_value the product's own table
  */
 class ProductDetailValue extends Model
 {
-    protected $fillable = ['product_id', 'product_detail_id', 'product_detail_choice_id', 'number_value', 'text_value', 'date_value'];
+    protected $fillable = ['product_id', 'product_detail_id', 'product_detail_choice_id', 'number_value', 'text_value', 'date_value', 'table_value'];
 
     protected function casts(): array
     {
-        return ['date_value' => 'date'];
+        return ['date_value' => 'date', 'table_value' => 'json:unicode'];
     }
 
     /** @return BelongsTo<ProductDetail, $this> */
@@ -55,6 +56,7 @@ class ProductDetailValue extends Model
             DetailKind::YesNo => (float) $this->number_value > 0 ? __('Yes') : __('No'),
             DetailKind::Date => (string) $this->date_value?->locale(app()->getLocale())->translatedFormat('j M Y'),
             DetailKind::Text => (string) $this->text_value,
+            DetailKind::Table => '', // shown as its own table (Product::specTables)
         };
     }
 }

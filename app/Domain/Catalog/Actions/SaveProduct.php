@@ -130,6 +130,8 @@ class SaveProduct
                 DetailKind::YesNo => in_array((string) $answer, ['0', '1'], true) ? [['number_value' => (int) $answer]] : [],
                 DetailKind::Date => is_string($answer) && ($date = self::date($answer)) ? [['date_value' => $date]] : [],
                 DetailKind::Text => trim((string) $answer) !== '' ? [['text_value' => trim((string) $answer)]] : [],
+                // Its own table, kept only when it has values; otherwise the standard table is used.
+                DetailKind::Table => ProductDetail::tableFilledIn($table = ProductDetail::cleanTable($answer)) ? [['table_value' => $table]] : [],
             };
             foreach ($rows as $row) {
                 $product->detailValues()->create(['product_detail_id' => $detail->id] + $row);

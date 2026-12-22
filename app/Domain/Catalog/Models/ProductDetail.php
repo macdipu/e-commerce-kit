@@ -23,6 +23,8 @@ use Illuminate\Support\Collection;
  * @property bool $required a product it is asked on cannot be saved without it
  * @property string|null $hint shown to staff under the box on the product form
  * @property string|null $group heading on the product page, e.g. "Display"
+ * @property array{columns: list<string>, rows: list<list<string>>, note?: string|null}|null $standard_table tables only: the standard table
+ * @property bool $near_sizes tables only: shown as a "Size chart" button beside the size choice
  * @property int $position
  */
 class ProductDetail extends Model
@@ -32,11 +34,46 @@ class ProductDetail extends Model
 
     public const MAX_CHOICES = 60;
 
-    protected $fillable = ['name', 'slug', 'kind', 'unit', 'multiple', 'is_filter', 'required', 'hint', 'group', 'position'];
+    public const MAX_COLUMNS = 8;
+
+    public const MAX_ROWS = 30;
+
+    protected $fillable = ['name', 'slug', 'kind', 'unit', 'multiple', 'is_filter', 'required', 'hint', 'group', 'standard_table', 'near_sizes', 'position'];
 
     protected function casts(): array
     {
-        return ['kind' => DetailKind::class, 'multiple' => 'boolean', 'is_filter' => 'boolean', 'required' => 'boolean', 'position' => 'integer'];
+        return ['kind' => DetailKind::class, 'multiple' => 'boolean', 'is_filter' => 'boolean', 'required' => 'boolean', 'standard_table' => 'json:unicode', 'near_sizes' => 'boolean', 'position' => 'integer'];
+    }
+
+    /**
+     * A table as it may be saved: headings trimmed, every row as wide as the headings, empty rows dropped.
+     * Null when it has no headings or no rows.
+     *
+     * @return array{columns: list<string>, rows: list<list<string>>, note: string|null}|null
+     */
+    public static function cleanTable(mixed $table): ?array
+    {
+        if (! is_array($table) || ! is_array($table['columns'] ?? null) || ! is_array($table['rows'] ?? null)) {
+            return null;
+        }
+        $columns = array_map(fn ($c) => mb_substr(trim(is_scalar($c) ? (string) $c : ''), 0, 40), array_slice(array_values($table['columns']), 0, self::MAX_COLUMNS));
+        $width = count($columns);
+        $rows = [];
+        foreach (array_slice(array_values($table['rows']), 0, self::MAX_ROWS) as $row) {
+            $row = array_map(fn (int $c) => mb_substr(trim(is_array($row) && is_scalar($row[$c] ?? null) ? (string) $row[$c] : ''), 0, 40), $width ? range(0, $width - 1) : []);
+            if (implode('', $row) !== '') {
+                $rows[] = $row;
+            }
+        }
+        $note = trim(is_scalar($table['note'] ?? null) ? (string) $table['note'] : '');
+
+        return $width === 0 || $rows === [] ? null : ['columns' => $columns, 'rows' => $rows, 'note' => $note === '' ? null : mb_substr($note, 0, 500)];
+    }
+
+    /** Are there values in it, besides the first column? Nutrition facts with only "Energy, Protein…" are not shown yet. */
+    public static function tableFilledIn(?array $table): bool
+    {
+        return $table !== null && collect($table['rows'] ?? [])->contains(fn ($row) => count((array) $row) === 1 || implode('', array_slice((array) $row, 1)) !== '');
     }
 
     /** @return HasMany<ProductDetailChoice, $this> */

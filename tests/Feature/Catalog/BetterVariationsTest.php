@@ -7,21 +7,20 @@ use App\Domain\Catalog\ColourNames;
 use App\Domain\Catalog\Models\Category;
 use App\Domain\Catalog\Models\InventoryMovement;
 use App\Domain\Catalog\Models\Product;
-use App\Domain\Catalog\Models\SizeChart;
+use App\Domain\Catalog\Models\ProductDetail;
 use App\Domain\Catalog\Services\InventoryService;
 use App\Domain\Orders\Models\OrderItem;
 use App\Domain\Reports\DashboardStats;
 use App\Domain\Shipping\ParcelWeight;
-use App\Livewire\Admin\Categories\Index as Categories;
+use App\Livewire\Admin\ProductDetails\Index as Specifications;
 use App\Livewire\Admin\Products\Form;
 use App\Livewire\Admin\Products\StockHistory;
-use App\Livewire\Admin\SizeCharts\Index as SizeCharts;
 use App\Livewire\Storefront\ProductPurchase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 
-/* | Variations: photo, colour circle, cost, weight and stock alert each; size charts; stock history. */
+/* | Variations: photo, colour circle, cost, weight and stock alert each; size charts (Table specifications); stock history. */
 
 beforeEach(function () {
     Storage::fake(config('hellosquare.media_disk'));
@@ -65,7 +64,6 @@ it('refuses photos of another product, bad colours and unknown charts', function
 
     ($this->form)()->set('variants.0.photo', (string) $foreign->id)->call('save')->assertHasErrors('variants.0.photo');
     ($this->form)()->set('options.0.colours', ['Red' => 'red;background:url(x)'])->call('save')->assertHasErrors('options.0.colours.Red');
-    ($this->form)()->set('sizeChartId', '999')->call('save')->assertHasErrors('sizeChartId');
     ($this->form)()->call('setColour', 0, 'Red', 'javascript')->assertSet('options.0.colours', ['Sunrise' => '#ff8800'])
         ->call('setColour', 0, 'Red', '#AA0000')->assertSet('options.0.colours.Red', '#aa0000');
 });
@@ -156,35 +154,38 @@ it('uses the weight of the variation inside a bundle', function () {
 // ---- Size charts ---------------------------------------------------------
 
 it('lets the owner make a size chart and shows it on the products of the category', function () {
-    Livewire::actingAs($this->admin)->test(SizeCharts::class)->call('create')
-        ->set('name', 'Men')->set('rows.0.1', '36')->set('rows.0.2', '<b>27</b>')
-        ->call('removeRow', 3)->call('addColumn')->set('columns.3', 'Sleeve')->call('removeColumn', 1)
-        ->set('note', 'Measured flat')->call('save')->assertHasNoErrors();
-    $chart = SizeChart::query()->sole();
-    expect($chart->columns)->toBe(['Size', 'Length (inch)', 'Sleeve'])->and($chart->rows)->toBe([['S', '<b>27</b>', ''], ['M', '', ''], ['L', '', '']]);
+    $page = Livewire::actingAs($this->admin)->test(Specifications::class)->call('create')
+        ->set('name', 'Men’s sizes')->set('kind', 'table')
+        ->set('tableColumns.0', 'Size')->set('tableColumns.1', 'Chest (inch)')->call('addColumn')->set('tableColumns.2', 'Sleeve')
+        ->set('tableRows.0', ['S', '36', '<b>27</b>'])->set('tableRows.1', ['M', '', ''])->call('removeRow', 2)
+        ->call('removeColumn', 1)->set('tableNote', 'Measured flat')->set('nearSizes', true)
+        ->set('categoryIds', [(string) $this->clothes->id])->call('save')->assertHasNoErrors();
+    $chart = ProductDetail::query()->sole();
+    expect($chart->standard_table)->toBe(['columns' => ['Size', 'Sleeve'], 'rows' => [['S', '<b>27</b>'], ['M', '']], 'note' => 'Measured flat'])
+        ->and($chart->near_sizes)->toBeTrue()->and($chart->is_filter)->toBeFalse();
 
-    $this->get('/products/shirt')->assertOk()->assertDontSee('Measured flat');
-    // On the main category: its sub-category gets it too.
-    Livewire::actingAs($this->admin)->test(Categories::class)->call('edit', $this->clothes->id)->set('sizeChartId', (string) $chart->id)->call('save')->assertHasNoErrors();
-    $this->get('/products/shirt')->assertOk()->assertSee('Measured flat')->assertSee('&lt;b&gt;27', false)->assertDontSee('<b>27', false);
+    // On the main category: its sub-category gets it too, behind the "Size chart" button, escaped.
+    $this->get('/products/shirt')->assertOk()->assertSee('Measured flat')->assertSee('&lt;b&gt;27', false)->assertDontSee('<b>27', false)
+        ->assertDontSee('data-spec-table', false);
 
-    // The sub-category's own chart is closer, the product's own chart wins.
-    $sub = SizeChart::query()->create(['name' => 'Sub', 'columns' => ['Size'], 'rows' => [['M']]]);
-    $own = SizeChart::query()->create(['name' => 'Own', 'columns' => ['Size'], 'rows' => [['M']]]);
-    $this->shirts->update(['size_chart_id' => $sub->id]);
-    expect(SizeChart::forProduct($this->shirt->fresh())->id)->toBe($sub->id);
-    ($this->form)()->set('sizeChartId', (string) $own->id)->call('save')->assertHasNoErrors();
-    expect(SizeChart::forProduct($this->shirt->fresh())->id)->toBe($own->id);
+    // The product's own table wins, and goes back to the standard one.
+    ($this->form)()->call('tableOwn', $chart->id)->set('details.'.$chart->id.'.rows.1.1', '29')->call('tableAddRow', $chart->id)
+        ->set('details.'.$chart->id.'.rows.2', ['L', '31'])->call('save')->assertHasNoErrors();
+    expect(collect($this->shirt->fresh()->specTables())->sole()['rows'])->toBe([['S', '<b>27</b>'], ['M', '29'], ['L', '31']]);
+    ($this->form)()->call('tableStandard', $chart->id)->call('save')->assertHasNoErrors();
+    expect(collect($this->shirt->fresh()->specTables())->sole()['rows'])->toBe([['S', '<b>27</b>'], ['M', '']]);
 
-    Livewire::actingAs($this->admin)->test(SizeCharts::class)->call('edit', $own->id)->call('delete');
-    expect($this->shirt->fresh()->size_chart_id)->toBeNull();
+    // Out of the category, nothing shows.
+    $page->call('edit', $chart->id)->set('categoryIds', [])->set('categoryIds', [(string) Category::query()->create(['name' => 'Shoes', 'slug' => 'shoes'])->id])->call('save');
+    expect($this->shirt->fresh()->specTables())->toBe([]);
 });
 
-it('checks the size chart form', function () {
-    Livewire::actingAs($this->admin)->test(SizeCharts::class)->call('create')->set('name', '')->set('columns.1', '')->call('save')->assertHasErrors(['name', 'columns.1'])
-        ->set('name', 'A')->set('columns.1', 'Chest')->set('rows', [['', '', '']])->call('save')->assertHasErrors('rows')
-        ->set('rows', [['nested' => ['x']]])->call('save')->assertHasErrors();
-    expect(SizeChart::query()->count())->toBe(0);
+it('checks the table form', function () {
+    Livewire::actingAs($this->admin)->test(Specifications::class)->call('create')->set('name', 'A')->set('kind', 'table')
+        ->set('tableColumns.1', '')->call('save')->assertHasErrors(['tableColumns.0', 'tableColumns.1'])
+        ->set('tableColumns', ['Size', 'Chest'])->set('tableRows', [['', '']])->call('save')->assertHasErrors('tableRows')
+        ->set('tableRows', [['nested' => ['x']]])->call('save')->assertHasErrors();
+    expect(ProductDetail::query()->count())->toBe(0);
 });
 
 // ---- Stock history -------------------------------------------------------
@@ -210,8 +211,6 @@ it('lists stock changes and keeps those of a removed variation', function () {
 
 it('opens the new pages only for staff with the permission', function () {
     $this->actingAs($this->admin)->get(adminUrl('stock-history'))->assertOk();
-    $this->actingAs($this->admin)->get(adminUrl('size-charts'))->assertOk();
     $nobody = staff();
     $this->actingAs($nobody)->get(adminUrl('stock-history'))->assertForbidden();
-    $this->actingAs($nobody)->get(adminUrl('size-charts'))->assertForbidden();
 });

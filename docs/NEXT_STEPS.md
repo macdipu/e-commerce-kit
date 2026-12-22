@@ -1,6 +1,10 @@
 # Next Steps
 
 ## Start here next session (written 2026-12-22)
+> 2026-12-23: Specifications reworked (see DEVELOPMENT_LOG) and upstream 1.3.0 merged on `main`, not pushed. Size charts
+> are Table specifications now. Later, once every shop has migrated: drop the unused `size_charts` table and the two
+> `size_chart_id` columns.
+
 State: shop plan steps 1–5 and 4b are committed on `main`, **not released**. Check `git status` for what is not pushed yet. 1,385 Pest tests pass.
 
 **Next to build: step 9, counter sales** ([SHOP_TYPES_PLAN.md](SHOP_TYPES_PLAN.md), Release C). Suggested order:

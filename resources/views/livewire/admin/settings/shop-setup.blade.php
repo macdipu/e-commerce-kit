@@ -11,7 +11,6 @@
                 ['1. Categories', 'The groups customers browse, such as Shirts or Puzzles.', 'categories', 'admin.categories.index', null],
                 ['2. Specifications', 'Facts customers read and filter by, such as Organic, Origin or Fabric.', 'details', 'admin.details.index', null],
                 ['3. Order questions', 'Ask customers something of your own, such as a name to print or a delivery time.', 'questions', 'admin.settings.order-questions', null],
-                ['4. Size charts', 'Only if you sell clothes or shoes.', 'size_charts', 'admin.size-charts.index', 'size-charts'],
             ] as [$label, $about, $part, $route, $module])
                 @continue($module && ! \App\Domain\ShopTypes\Modules::on($module))
                 <div class="row" wire:key="step-{{ $part }}">
@@ -40,6 +39,7 @@
         </details>
     @endif
 
+    @if ($moduleList)
     <form wire:submit="save" style="display:flex;flex-direction:column;gap:20px">
         <x-admin.settings-card title="Parts of your shop" sub="Switch off what you do not use. Nothing is deleted: switch it on again and everything is back.">
             @foreach ($moduleList as $key => $module)
@@ -48,9 +48,10 @@
         </x-admin.settings-card>
         <x-admin.settings-save-bar target="save" />
     </form>
+    @endif
 
     @if ($preview !== null)
-        @php $total = count($preview['categories']) + count($preview['details']) + count($preview['size_charts']); @endphp
+        @php $total = count($preview['categories']) + count($preview['details']); @endphp
         <div class="modal-bg" role="dialog" aria-modal="true" aria-labelledby="type-title" wire:keydown.escape="cancel">
             <div class="card" style="width:100%;max-width:600px;box-shadow:0 24px 60px rgba(0,0,0,.4)">
                 <div class="card-h" style="font-size:18px"><span id="type-title">Examples: {{ $types[$chosen]['name'] }}</span><button type="button" class="icon-btn sp" aria-label="Close" wire:click="cancel">{!! $xIcon !!}</button></div>
@@ -60,12 +61,11 @@
                     @else
                         <div style="display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap"><p class="help">Tick what you want to copy. You can rename or delete it later.</p><button type="button" class="btn btn-ghost btn-sm" wire:click="pickAll">Tick all</button></div>
                     @endif
-                    @foreach (['categories' => 'Categories', 'details' => 'Specifications', 'size_charts' => 'Size charts'] as $part => $label)
+                    @foreach (['categories' => 'Categories', 'details' => 'Specifications'] as $part => $label)
                         @if ($preview[$part])
                             <fieldset style="border:0;padding:0;margin:0"><legend class="v" style="margin-bottom:8px">{{ $label }}</legend><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px 16px">@foreach ($preview[$part] as $name)<label wire:key="ex-{{ $part }}-{{ $name }}" style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" class="cb" value="{{ $name }}" wire:model="picked.{{ $part }}"> {{ $name }}</label>@endforeach</div></fieldset>
                         @endif
                     @endforeach
-                    @if ($preview['size_charts'])<p class="help">Size charts have no measurements yet. Customers see a chart after you fill it in.</p>@endif
                     @error('picked')<p class="err" role="alert">{{ $message }}</p>@enderror
                 </div>
                 <div style="display:flex;gap:12px;justify-content:flex-end;flex-wrap:wrap;padding:16px 20px;border-top:1px solid var(--line)">
