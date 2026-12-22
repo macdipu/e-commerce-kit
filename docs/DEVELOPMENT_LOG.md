@@ -1042,3 +1042,6 @@ repository or its history, shopper-to-admin XSS. Fixed:
 - Demo data: a second landing page drawn from an own-AI design (`database/seeders/Demo/files/own-design-sample.html`, through the same check as an upload), so the public demo shows the design screen with every step; the demo refuses every action of it except moving between steps.
 - VERSION 1.2.0, CHANGELOG.
 
+### 2026-12-22 — README list of shops, "Add my shop" form
+- README: "Shops using HelloSquare". A shop is listed only after the project owner approves it and only while it shows the licence credit; it is removed on request.
+- `.github/ISSUE_TEMPLATE/add-my-shop.yml`: shop owners ask to be listed with a short form (English and Bangla).
