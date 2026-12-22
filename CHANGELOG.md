@@ -6,6 +6,11 @@ All notable changes are documented here. Format: [Keep a Changelog](https://keep
 
 ### Changed
 - Admin "Product details" is now "Specifications", with a short note on what a specification is.
+- "Add specification" is a three-step dialog with a live preview: name, how it is answered (cards with examples), then choices or unit.
+
+### Added
+- Specifications: one or several answers per list, a whole list pasted at once, Date answers, a note for staff, "Must be filled in", and groups that become headings on the product page (Display, Battery…).
+- Product import reads dates (2027-03-12 or 12/03/2027) and refuses two answers for a one-answer list.
 
 ## [1.2.1] - 2026-12-22
 

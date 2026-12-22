@@ -2,6 +2,17 @@
 
 Newest entries at the top.
 
+## 2026-12-23 — Specifications, second round
+- Migration `2026_12_29_000100_better_specifications`: `product_details.multiple` (old lists stay "several"; the admin
+  starts new ones at one), `required`, `hint`, `group`; `product_detail_values.date_value`. Columns only, nothing removed.
+- `DetailKind::Date` (not a filter). One-answer lists: radio buttons on the product form, the server keeps only the
+  first, and switching a list to one answer is refused while a product has several. `Product::detailGroups()` feeds the
+  grouped table on the product page; `detailRows()` stays flat for the feed, AI agents and SEO.
+- Dialog: three numbered steps, answer types as cards with examples, "Paste a whole list", More options (filter,
+  required, staff note, group with suggestions, categories), live preview of the product page row and the filter.
+- A "Start from an example" picker was tried and removed at the owner's request.
+- Tests: `tests/Feature/Catalog/SpecificationBuilderTest.php`.
+
 ## 2026-12-22 — "Product details" renamed to "Specifications"
 - The owner found the page confusing next to variations (RAM, age or colour can be variations too). Renamed in the
   admin menu, page, product form, Shop setup and import message; the URL (`/admin/product-details`) and code names stay.

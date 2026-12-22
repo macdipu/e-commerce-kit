@@ -21,7 +21,8 @@ use InvalidArgumentException;
  *   name, about      shown to the owner
  *   modules          module key => bool (Modules), for the demo shops
  *   categories       [name, children?: list of names, size_chart?: name of a chart below]
- *   details          [name, kind (DetailKind), unit?, choices?, filter, categories?: names; none = every product]
+ *   details          [name, kind (DetailKind), unit?, choices?, multiple? (lists: several answers, default yes),
+ *                    filter, categories?: names; none = every product]
  *   size_charts      [name, columns, rows, note]; measurements are left empty for the owner to fill in
  */
 class ShopTypes
@@ -128,7 +129,7 @@ class ShopTypes
                 $kind = DetailKind::from($row['kind']);
                 $detail = ProductDetail::query()->create([
                     'name' => $row['name'], 'slug' => Slugger::unique(ProductDetail::class, $row['name']), 'kind' => $kind,
-                    'unit' => $row['unit'] ?? null, 'is_filter' => $row['filter'] && $kind->canFilter(), 'position' => ++$position,
+                    'unit' => $row['unit'] ?? null, 'multiple' => $row['multiple'] ?? true, 'is_filter' => $row['filter'] && $kind->canFilter(), 'position' => ++$position,
                 ]);
                 foreach ($row['choices'] ?? [] as $i => $label) {
                     $detail->choices()->create(['label' => $label, 'position' => $i]);

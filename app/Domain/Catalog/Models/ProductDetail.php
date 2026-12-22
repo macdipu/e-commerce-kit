@@ -18,7 +18,11 @@ use Illuminate\Support\Collection;
  * @property string $slug
  * @property DetailKind $kind
  * @property string|null $unit
+ * @property bool $multiple lists only: several answers (Skin type) or one (Fabric)
  * @property bool $is_filter
+ * @property bool $required a product it is asked on cannot be saved without it
+ * @property string|null $hint shown to staff under the box on the product form
+ * @property string|null $group heading on the product page, e.g. "Display"
  * @property int $position
  */
 class ProductDetail extends Model
@@ -28,11 +32,11 @@ class ProductDetail extends Model
 
     public const MAX_CHOICES = 60;
 
-    protected $fillable = ['name', 'slug', 'kind', 'unit', 'is_filter', 'position'];
+    protected $fillable = ['name', 'slug', 'kind', 'unit', 'multiple', 'is_filter', 'required', 'hint', 'group', 'position'];
 
     protected function casts(): array
     {
-        return ['kind' => DetailKind::class, 'is_filter' => 'boolean', 'position' => 'integer'];
+        return ['kind' => DetailKind::class, 'multiple' => 'boolean', 'is_filter' => 'boolean', 'required' => 'boolean', 'position' => 'integer'];
     }
 
     /** @return HasMany<ProductDetailChoice, $this> */

@@ -173,12 +173,16 @@ class Form extends Component
     private function fillDetails(?Product $p): void
     {
         $saved = $p ? $p->detailValues->groupBy('product_detail_id') : collect();
-        foreach (ProductDetail::query()->get(['id', 'kind']) as $detail) {
+        foreach (ProductDetail::query()->get(['id', 'kind', 'multiple']) as $detail) {
             $values = $saved->get($detail->id);
             $this->details[$detail->id] = match ($detail->kind) {
-                DetailKind::Choice => $values?->pluck('product_detail_choice_id')->map(fn ($id) => (string) $id)->all() ?? [],
+                // Several answers: a list of choice ids (tick boxes). One answer: one id (radio buttons).
+                DetailKind::Choice => $detail->multiple
+                    ? ($values?->pluck('product_detail_choice_id')->map(fn ($id) => (string) $id)->all() ?? [])
+                    : (string) $values?->first()?->product_detail_choice_id,
                 DetailKind::Number => $values ? ProductDetailValue::plainNumber($values->first()->number_value) : '',
                 DetailKind::YesNo => $values ? (string) (int) $values->first()->number_value : '',
+                DetailKind::Date => (string) $values?->first()?->date_value?->toDateString(),
                 DetailKind::Text => $values ? (string) $values->first()->text_value : '',
             };
         }
@@ -598,14 +602,16 @@ class Form extends Component
 
         foreach ($this->askedDetails() as $detail) {
             $key = 'details.'.$detail->id;
-            $rules[$key] = match ($detail->kind) {
-                DetailKind::Choice => ['nullable', 'array', 'max:'.ProductDetail::MAX_CHOICES],
-                DetailKind::Number => ['nullable', 'numeric', 'decimal:0,3', 'min:0', 'max:99999999'],
-                DetailKind::YesNo => ['nullable', Rule::in(['0', '1'])],
-                DetailKind::Text => ['nullable', 'string', 'max:255'],
-            };
-            if ($detail->kind === DetailKind::Choice) {
-                $rules[$key.'.*'] = ['integer', Rule::exists('product_detail_choices', 'id')->where('product_detail_id', $detail->id)];
+            $choice = Rule::exists('product_detail_choices', 'id')->where('product_detail_id', $detail->id);
+            $rules[$key] = [$detail->required ? 'required' : 'nullable', ...match ($detail->kind) {
+                DetailKind::Choice => $detail->multiple ? ['array', 'max:'.ProductDetail::MAX_CHOICES] : ['integer', $choice],
+                DetailKind::Number => ['numeric', 'decimal:0,3', 'min:0', 'max:99999999'],
+                DetailKind::YesNo => [Rule::in(['0', '1'])],
+                DetailKind::Date => ['date_format:Y-m-d', 'after_or_equal:1900-01-01', 'before_or_equal:2200-12-31'],
+                DetailKind::Text => ['string', 'max:255'],
+            }];
+            if ($detail->kind === DetailKind::Choice && $detail->multiple) {
+                $rules[$key.'.*'] = ['integer', $choice];
             }
         }
 

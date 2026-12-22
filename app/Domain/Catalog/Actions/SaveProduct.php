@@ -122,17 +122,30 @@ class SaveProduct
         foreach (ProductDetail::query()->with('choices')->findMany(array_keys($answers)) as $detail) {
             $answer = $answers[$detail->id];
             $rows = match ($detail->kind) {
-                // Only choices that belong to this detail.
+                // Only choices that belong to this detail; a one-answer list keeps the first.
                 DetailKind::Choice => $detail->choices->whereIn('id', array_map('intval', (array) $answer))
+                    ->take($detail->multiple ? ProductDetail::MAX_CHOICES : 1)
                     ->map(fn ($c) => ['product_detail_choice_id' => $c->id])->values()->all(),
                 DetailKind::Number => is_numeric($answer) ? [['number_value' => $answer]] : [],
                 DetailKind::YesNo => in_array((string) $answer, ['0', '1'], true) ? [['number_value' => (int) $answer]] : [],
+                DetailKind::Date => is_string($answer) && ($date = self::date($answer)) ? [['date_value' => $date]] : [],
                 DetailKind::Text => trim((string) $answer) !== '' ? [['text_value' => trim((string) $answer)]] : [],
             };
             foreach ($rows as $row) {
                 $product->detailValues()->create(['product_detail_id' => $detail->id] + $row);
             }
         }
+    }
+
+    /** A real calendar date (1900–2200) as 2027-03-12, or null. */
+    public static function date(string $value): ?string
+    {
+        $value = trim($value);
+        if (preg_match('/^(\d{4})-(\d{1,2})-(\d{1,2})$/', $value, $m) !== 1 || $m[1] < 1900 || $m[1] > 2200 || ! checkdate((int) $m[2], (int) $m[3], (int) $m[1])) {
+            return null;
+        }
+
+        return sprintf('%04d-%02d-%02d', $m[1], $m[2], $m[3]);
     }
 
     /** @param list<string> $names */

@@ -204,16 +204,42 @@ class Product extends Model
      */
     public function detailRows(): array
     {
+        $rows = [];
+        foreach ($this->detailGroups() as $group) {
+            $rows += $group; // + keeps names that look like numbers
+        }
+
+        return $rows;
+    }
+
+    /**
+     * The same, under the owner's group headings ("Display", "Battery"); details without a group come first, under "".
+     *
+     * @return array<string, array<string, string>> group => name => value
+     */
+    public function detailGroups(): array
+    {
         $this->loadMissing(['detailValues.detail', 'detailValues.choice']);
 
-        return $this->detailValues->filter(fn (ProductDetailValue $v) => $v->detail !== null)
+        $rows = $this->detailValues->filter(fn (ProductDetailValue $v) => $v->detail !== null)
             ->sortBy([
                 fn (ProductDetailValue $a, ProductDetailValue $b) => [$a->detail?->position, $a->product_detail_id, $a->choice?->position, $a->id]
                     <=> [$b->detail?->position, $b->product_detail_id, $b->choice?->position, $b->id],
             ])
             ->groupBy('product_detail_id')
-            ->mapWithKeys(fn ($values) => [$values->first()->detail->name => $values->map(fn (ProductDetailValue $v) => $v->display($v->detail))->filter(fn (string $s) => $s !== '')->implode(', ')])
-            ->filter(fn (string $value) => $value !== '')->all();
+            ->map(fn ($values) => [
+                'group' => (string) $values->first()->detail->group,
+                'name' => $values->first()->detail->name,
+                'value' => $values->map(fn (ProductDetailValue $v) => $v->display($v->detail))->filter(fn (string $s) => $s !== '')->implode(', '),
+            ])
+            ->filter(fn (array $row) => $row['value'] !== '');
+
+        $groups = ['' => []]; // ungrouped first
+        foreach ($rows as $row) {
+            $groups[$row['group']][$row['name']] = $row['value'];
+        }
+
+        return array_filter($groups);
     }
 
     /** @return HasMany<InventoryMovement, $this> */

@@ -5,6 +5,7 @@ namespace App\Domain\Catalog\Models;
 use App\Domain\Catalog\Enums\DetailKind;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 
 /**
  * A product's answer to a detail. A choice detail may have several rows (a toy for "3–5" and "6–8").
@@ -15,10 +16,16 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int|null $product_detail_choice_id
  * @property string|null $number_value
  * @property string|null $text_value
+ * @property Carbon|null $date_value
  */
 class ProductDetailValue extends Model
 {
-    protected $fillable = ['product_id', 'product_detail_id', 'product_detail_choice_id', 'number_value', 'text_value'];
+    protected $fillable = ['product_id', 'product_detail_id', 'product_detail_choice_id', 'number_value', 'text_value', 'date_value'];
+
+    protected function casts(): array
+    {
+        return ['date_value' => 'date'];
+    }
 
     /** @return BelongsTo<ProductDetail, $this> */
     public function detail(): BelongsTo
@@ -46,6 +53,7 @@ class ProductDetailValue extends Model
             DetailKind::Choice => (string) $this->choice?->label,
             DetailKind::Number => trim(self::plainNumber($this->number_value).' '.$detail->unit),
             DetailKind::YesNo => (float) $this->number_value > 0 ? __('Yes') : __('No'),
+            DetailKind::Date => (string) $this->date_value?->locale(app()->getLocale())->translatedFormat('j M Y'),
             DetailKind::Text => (string) $this->text_value,
         };
     }

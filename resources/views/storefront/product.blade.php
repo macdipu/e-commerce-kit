@@ -212,17 +212,22 @@
                 <div x-show="tab === 'description'" class="mt-6"><x-product-design :design="$design" :product="$product" /></div>
             @endif
 
-            @if ($detailRows = $product->detailRows())
+            @if ($detailGroups = $product->detailGroups())
                 <section x-show="tab === 'description'" class="mt-6 rounded-md bg-white p-6 shadow-[0_2px_4px_rgba(0,0,0,.08)]" aria-labelledby="facts-heading" data-product-details>
                     <h2 id="facts-heading" class="relative inline-block pb-2 text-[16px] font-bold text-[#232930] after:absolute after:bottom-0 after:left-0 after:h-[3px] after:w-[60px] after:bg-accent">{{ __('Product information') }}</h2>
-                    <dl class="mt-5 text-[14px] text-[#232930]">
-                        @foreach (array_filter([__('Brand') => $product->brand]) + $detailRows as $name => $value)
-                            <div class="flex gap-4 border-b border-stone-200 py-2.5">
-                                <dt class="w-2/5 shrink-0 text-[#646464] sm:w-1/3">{{ $name }}</dt>
-                                <dd class="min-w-0 break-words">{{ $value }}</dd>
-                            </div>
-                        @endforeach
-                    </dl>
+                    {{-- Brand first, then the shop's specifications; a group the owner named gets its own heading. --}}
+                    @php $detailGroups = array_key_exists('', $detailGroups) || ! $product->brand ? $detailGroups : ['' => []] + $detailGroups; @endphp
+                    @foreach ($detailGroups as $groupName => $rows)
+                        @if ($groupName !== '')<h3 class="mt-6 text-[14px] font-bold text-[#232930]">{{ $groupName }}</h3>@endif
+                        <dl class="{{ $groupName === '' ? 'mt-5' : 'mt-2' }} text-[14px] text-[#232930]">
+                            @foreach (($groupName === '' ? array_filter([__('Brand') => $product->brand]) : []) + $rows as $name => $value)
+                                <div class="flex gap-4 border-b border-stone-200 py-2.5">
+                                    <dt class="w-2/5 shrink-0 text-[#646464] sm:w-1/3">{{ $name }}</dt>
+                                    <dd class="min-w-0 break-words">{{ $value }}</dd>
+                                </div>
+                            @endforeach
+                        </dl>
+                    @endforeach
                 </section>
             @endif
 

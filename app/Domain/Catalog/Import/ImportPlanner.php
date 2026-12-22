@@ -2,6 +2,7 @@
 
 namespace App\Domain\Catalog\Import;
 
+use App\Domain\Catalog\Actions\SaveProduct;
 use App\Domain\Catalog\Enums\DetailKind;
 use App\Domain\Catalog\Models\Category;
 use App\Domain\Catalog\Models\Product;
@@ -568,11 +569,12 @@ class ImportPlanner
                 DetailKind::Choice => $this->choices($detail, $text, $fail),
                 DetailKind::Number => is_numeric($n = str_replace(',', '', Money::normaliseDigits($text))) && abs((float) $n) < 1e9 ? $n : null,
                 DetailKind::YesNo => ['yes' => '1', '1' => '1', 'হ্যাঁ' => '1', 'no' => '0', '0' => '0', 'না' => '0'][mb_strtolower($text)] ?? null,
+                DetailKind::Date => self::date(Money::normaliseDigits($text)),
                 DetailKind::Text => mb_strlen($text) <= 255 ? $text : null,
             };
             if ($answer === null) {
                 $fail('“'.mb_substr($text, 0, 40).'” cannot be used for '.$detail->name.match ($detail->kind) {
-                    DetailKind::Number => ': write a number.', DetailKind::YesNo => ': write yes or no.', DetailKind::Text => ': up to 255 letters.', default => '.',
+                    DetailKind::Number => ': write a number.', DetailKind::YesNo => ': write yes or no.', DetailKind::Date => ': write a date such as 2027-03-12 or 12/03/2027.', DetailKind::Text => ': up to 255 letters.', default => '.',
                 });
             } elseif ($answer !== []) {
                 $out[$detail->id] = $answer;
@@ -598,7 +600,25 @@ class ImportPlanner
             }
         }
 
-        return array_values(array_unique($ids));
+        $ids = array_values(array_unique($ids));
+        if (! $detail->multiple && count($ids) > 1) {
+            $fail($detail->name.' takes one answer, but the file gives '.count($ids).'.');
+
+            return [];
+        }
+
+        return $ids;
+    }
+
+    /** 2027-03-12, 12/03/2027, 12-03-2027 or 12.03.2027 (day first, as in Bangladesh) → 2027-03-12, or null. */
+    public static function date(string $text): ?string
+    {
+        $text = trim($text);
+        if (preg_match('#^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})$#', $text, $m) === 1) {
+            $text = $m[3].'-'.$m[2].'-'.$m[1];
+        }
+
+        return SaveProduct::date($text);
     }
 
     private function hasAnswer(Product $product, int $id, mixed $answer): bool
@@ -608,6 +628,7 @@ class ImportPlanner
         return match ($this->details[$id]->kind) {
             DetailKind::Choice => $have->pluck('product_detail_choice_id')->map(fn ($c) => (int) $c)->sort()->values()->all() === collect($answer)->sort()->values()->all(),
             DetailKind::Text => $have->first()?->text_value === $answer,
+            DetailKind::Date => $have->first()?->date_value?->toDateString() === $answer,
             default => $have->isNotEmpty() && (float) $have->first()->number_value === (float) $answer,
         };
     }

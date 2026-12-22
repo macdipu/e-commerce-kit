@@ -17,11 +17,14 @@ use Livewire\Attributes\Locked;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
-/** The shop's own product details ("Age", "Material", "RAM"): asked on the product form, shown and filtered in the shop. */
+/** The shop's own specifications ("Organic", "Fabric", "RAM"): asked on the product form, shown and filtered in the shop. */
 #[Layout('layouts::admin')]
 #[Title('Specifications')]
 class Index extends Component
 {
+    /** Suggested in the Group box; the owner can type any name. */
+    public const GROUP_EXAMPLES = ['General', 'Display', 'Camera', 'Battery', 'Memory & storage', 'Connectivity', 'Size & fit', 'Fabric & care', 'Nutrition', 'Ingredients', 'Storage & shelf life', 'Package', 'Warranty'];
+
     public bool $editing = false;
 
     #[Locked]
@@ -33,7 +36,19 @@ class Index extends Component
 
     public string $unit = '';
 
+    /** Lists only: several answers (Skin type: Oily + Dry) or one (Fabric: Cotton). */
+    public bool $multiple = false;
+
     public bool $isFilter = true;
+
+    public bool $required = false;
+
+    public string $hint = '';
+
+    public string $group = '';
+
+    /** "Paste a list": one choice per line or separated by commas. */
+    public string $paste = '';
 
     /** @var array<int, array<string, mixed>> rows edited in the browser: id (null = new), label */
     public array $choices = [];
@@ -63,7 +78,11 @@ class Index extends Component
         $this->name = $detail->name;
         $this->kind = $detail->kind->value;
         $this->unit = (string) $detail->unit;
+        $this->multiple = $detail->multiple;
         $this->isFilter = $detail->is_filter;
+        $this->required = $detail->required;
+        $this->hint = (string) $detail->hint;
+        $this->group = (string) $detail->group;
         $this->choices = $detail->choices->map(fn ($c) => ['id' => $c->id, 'label' => $c->label])->values()->all();
         $this->categoryIds = $detail->categories->pluck('id')->map(fn ($id) => (string) $id)->all();
         $this->editing = true;
@@ -72,6 +91,23 @@ class Index extends Component
     public function cancel(): void
     {
         $this->resetForm();
+    }
+
+    /** Adds every line (or comma-separated part) of the pasted list; empty ones and ones already there are skipped. */
+    public function addPasted(): void
+    {
+        $have = collect($this->choices)->pluck('label')->map(fn ($l) => mb_strtolower(trim((string) $l)))->filter()->all();
+        $rows = array_values(array_filter($this->choices, fn ($c) => trim((string) ($c['label'] ?? '')) !== '' || ($c['id'] ?? null)));
+        foreach (preg_split('/[\r\n,]+/u', $this->paste) ?: [] as $label) {
+            $label = mb_substr(trim($label), 0, 80);
+            if ($label === '' || in_array(mb_strtolower($label), $have, true) || count($rows) >= ProductDetail::MAX_CHOICES) {
+                continue;
+            }
+            $rows[] = ['id' => null, 'label' => $label];
+            $have[] = mb_strtolower($label);
+        }
+        $this->choices = $rows;
+        $this->paste = '';
     }
 
     public function addChoice(): void
@@ -108,31 +144,42 @@ class Index extends Component
             'name' => ['required', 'string', 'max:60', Rule::unique('product_details', 'name')->ignore($this->detailId)],
             'kind' => ['required', Rule::enum(DetailKind::class)],
             'unit' => ['nullable', 'string', 'max:20'],
+            'multiple' => ['boolean'],
             'isFilter' => ['boolean'],
+            'required' => ['boolean'],
+            'hint' => ['nullable', 'string', 'max:120'],
+            'group' => ['nullable', 'string', 'max:40'],
             'choices' => [$this->kind === DetailKind::Choice->value ? 'required' : 'nullable', 'array', 'max:'.ProductDetail::MAX_CHOICES],
             'choices.*.label' => ['required', 'string', 'max:80', 'distinct:ignore_case'],
             'categoryIds' => ['array'],
             'categoryIds.*' => ['integer', Rule::exists('categories', 'id')],
         ], [
-            'name.unique' => 'There is already a detail with this name.',
+            'name.unique' => 'There is already a specification with this name.',
             'choices.required' => 'Add at least one choice, e.g. 3–5 years.',
             'choices.*.label.distinct' => 'This choice is in the list twice.',
         ], ['choices.*.label' => 'choice']);
 
         $detail = $this->detailId ? ProductDetail::query()->findOrFail($this->detailId) : new ProductDetail;
         if (! $detail->exists && ProductDetail::query()->count() >= ProductDetail::MAX) {
-            $this->addError('general', 'You can have up to '.ProductDetail::MAX.' details.');
+            $this->addError('general', 'You can have up to '.ProductDetail::MAX.' specifications.');
 
             return;
         }
         if ($detail->exists && $detail->kind->value !== $this->kind && $detail->values()->exists()) {
-            $this->addError('kind', 'Products already use this detail, so its kind cannot change. Make a new detail instead.');
+            $this->addError('kind', 'Products already use this specification, so how it is answered cannot change. Make a new one instead.');
+
+            return;
+        }
+
+        if ($detail->exists && $detail->multiple && ! $this->multiple && $this->kind === DetailKind::Choice->value
+            && ($n = $detail->values()->select('product_id')->groupBy('product_id')->havingRaw('COUNT(*) > 1')->toBase()->getCountForPagination()) > 0) {
+            $this->addError('multiple', $n.($n === 1 ? ' product has' : ' products have').' more than one answer. Leave one on '.($n === 1 ? 'it' : 'each').' first, or keep several answers.');
 
             return;
         }
 
         $kind = DetailKind::from($this->kind);
-        $old = $detail->exists ? $detail->only(['name', 'kind', 'is_filter']) : [];
+        $old = $detail->exists ? $detail->only(['name', 'kind', 'multiple', 'is_filter', 'required', 'group']) : [];
         DB::transaction(function () use ($detail, $kind) {
             $detail->fill([
                 'name' => $this->name,
@@ -140,16 +187,20 @@ class Index extends Component
                 'slug' => $detail->slug ?: Slugger::unique(ProductDetail::class, $this->name),
                 'kind' => $kind,
                 'unit' => $kind === DetailKind::Number ? (trim($this->unit) ?: null) : null,
+                'multiple' => $kind === DetailKind::Choice && $this->multiple,
                 'is_filter' => $this->isFilter && $kind->canFilter(),
+                'required' => $this->required,
+                'hint' => trim($this->hint) ?: null,
+                'group' => trim($this->group) ?: null,
                 'position' => $detail->exists ? $detail->position : (int) ProductDetail::query()->max('position') + 1,
             ])->save();
             $detail->categories()->sync(array_map('intval', $this->categoryIds));
             $this->saveChoices($detail);
         });
 
-        $audit->log($old ? 'product_detail.updated' : 'product_detail.created', $detail, $old, $detail->only(['name', 'kind', 'is_filter']));
+        $audit->log($old ? 'product_detail.updated' : 'product_detail.created', $detail, $old, $detail->only(['name', 'kind', 'multiple', 'is_filter', 'required', 'group']));
         $this->resetForm();
-        $this->dispatch('hs-toast', message: 'Detail saved.');
+        $this->dispatch('hs-toast', message: 'Specification saved.');
     }
 
     /** Renamed choices keep their products; choices taken off the list are taken off the products too. */
@@ -204,7 +255,7 @@ class Index extends Component
 
     private function resetForm(): void
     {
-        $this->reset(['editing', 'detailId', 'name', 'kind', 'unit', 'isFilter', 'choices', 'categoryIds']);
+        $this->reset(['editing', 'detailId', 'name', 'kind', 'unit', 'multiple', 'isFilter', 'required', 'hint', 'group', 'paste', 'choices', 'categoryIds']);
         $this->resetValidation();
     }
 
@@ -213,7 +264,9 @@ class Index extends Component
         $all = Category::query()->ordered()->get(['id', 'name', 'parent_id']);
 
         return view('livewire.admin.product-details.index', [
-            'rows' => ProductDetail::query()->ordered()->with(['choices', 'categories:id,name'])->get(),
+            'rows' => $rows = ProductDetail::query()->ordered()->with(['choices', 'categories:id,name'])->get(),
+            // The shop's own groups first, then common ones to pick from.
+            'groups' => $rows->pluck('group')->filter()->concat(self::GROUP_EXAMPLES)->unique(fn ($g) => mb_strtolower($g))->values()->all(),
             'used' => ProductDetailValue::query()->selectRaw('product_detail_id, COUNT(DISTINCT product_id) AS n')->groupBy('product_detail_id')->pluck('n', 'product_detail_id'),
             'choiceUse' => $this->detailId
                 ? ProductDetailValue::query()->where('product_detail_id', $this->detailId)->whereNotNull('product_detail_choice_id')->selectRaw('product_detail_choice_id, COUNT(*) AS n')->groupBy('product_detail_choice_id')->pluck('n', 'product_detail_choice_id')

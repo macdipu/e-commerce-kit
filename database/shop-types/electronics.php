@@ -20,8 +20,8 @@ return [
         ['name' => 'Battery', 'kind' => 'number', 'unit' => 'mAh', 'filter' => true, 'categories' => ['Phones']],
         ['name' => 'Connection', 'kind' => 'choice', 'choices' => ['Wired', 'Bluetooth', 'Wi-Fi'], 'filter' => true, 'categories' => ['Headphones & Speakers', 'Watches']],
         ['name' => 'Power', 'kind' => 'number', 'unit' => 'W', 'filter' => true, 'categories' => ['Home Appliances']],
-        ['name' => 'Condition', 'kind' => 'choice', 'choices' => ['New', 'Used'], 'filter' => true],
-        ['name' => 'Warranty', 'kind' => 'choice', 'choices' => ['No warranty', '7 days', '6 months', '1 year', '2 years'], 'filter' => true],
+        ['name' => 'Condition', 'kind' => 'choice', 'multiple' => false, 'choices' => ['New', 'Used'], 'filter' => true],
+        ['name' => 'Warranty', 'kind' => 'choice', 'multiple' => false, 'choices' => ['No warranty', '7 days', '6 months', '1 year', '2 years'], 'filter' => true],
     ],
     'size_charts' => [
     ],

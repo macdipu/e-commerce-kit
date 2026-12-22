@@ -205,7 +205,7 @@ class ProductFilters
         $rows = DB::table('product_detail_values AS v')
             ->join('product_details AS d', 'd.id', '=', 'v.product_detail_id')
             ->leftJoin('product_detail_choices AS c', 'c.id', '=', 'v.product_detail_choice_id')
-            ->where('d.is_filter', true)->where('d.kind', '!=', DetailKind::Text->value)
+            ->where('d.is_filter', true)->whereNotIn('d.kind', [DetailKind::Text->value, DetailKind::Date->value])
             ->whereIn('v.product_id', $ids)
             ->groupBy('d.id', 'd.name', 'd.slug', 'd.kind', 'd.unit', 'd.position', 'c.id', 'c.label', 'c.position')
             ->orderBy('d.position')->orderBy('d.id')->orderBy('c.position')->orderBy('c.id')

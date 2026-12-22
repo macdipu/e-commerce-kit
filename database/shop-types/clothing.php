@@ -14,7 +14,7 @@ return [
     ],
     'details' => [
         ['name' => 'Fabric', 'kind' => 'choice', 'choices' => ['Cotton', 'Linen', 'Silk', 'Denim', 'Polyester', 'Khadi', 'Georgette', 'Mixed'], 'filter' => true, 'categories' => ['Men', 'Women', 'Kids']],
-        ['name' => 'Fit', 'kind' => 'choice', 'choices' => ['Slim', 'Regular', 'Loose'], 'filter' => true, 'categories' => ['Men', 'Women']],
+        ['name' => 'Fit', 'kind' => 'choice', 'multiple' => false, 'choices' => ['Slim', 'Regular', 'Loose'], 'filter' => true, 'categories' => ['Men', 'Women']],
         ['name' => 'Occasion', 'kind' => 'choice', 'choices' => ['Everyday', 'Office', 'Party', 'Eid', 'Wedding'], 'filter' => true, 'categories' => ['Men', 'Women', 'Kids']],
         ['name' => 'Washing', 'kind' => 'text', 'filter' => false, 'categories' => ['Men', 'Women', 'Kids']],
     ],
