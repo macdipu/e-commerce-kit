@@ -22,7 +22,7 @@
             <tbody>
                 @foreach ($charts as $chart)
                     <tr wire:key="chart-{{ $chart->id }}">
-                        <td class="v">{{ $chart->name }}</td>
+                        <td class="v">{{ $chart->name }}@unless ($chart->isFilledIn()) <span class="chip c-pending" title="Customers do not see it until it has measurements">Add measurements</span>@endunless</td>
                         <td>{{ \Illuminate\Support\Str::limit(collect($chart->rows)->pluck(0)->implode(', '), 60) }}</td>
                         <td>{{ \Illuminate\Support\Str::limit(($categories[$chart->id] ?? collect())->pluck('name')->implode(', '), 60) ?: '—' }}</td>
                         <td>{{ $products[$chart->id] ?? 0 }}</td>

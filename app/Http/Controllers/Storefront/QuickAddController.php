@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Storefront;
 
 use App\Domain\Cart\CartService;
 use App\Domain\Catalog\Models\Product;
+use App\Domain\Checkout\OrderQuestions;
 use App\Domain\Support\Money;
 use App\Domain\Tracking\Tracking;
 use App\Http\Controllers\Controller;
@@ -26,7 +27,8 @@ class QuickAddController extends Controller
         if (! $product) {
             return response()->json(['message' => __('This product is no longer available.')], 404);
         }
-        if ($product->isVariable() || $product->isWaitlist()) {
+        // Options to choose or questions to answer: on the product page.
+        if ($product->isVariable() || $product->isWaitlist() || app(OrderQuestions::class)->forProduct($product)->isNotEmpty()) {
             return response()->json(['redirect' => $product->url()]);
         }
         if (! $product->inStock()) {

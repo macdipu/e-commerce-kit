@@ -8,10 +8,13 @@ use App\Domain\Catalog\Models\Product;
 use App\Domain\Catalog\Models\ProductAlert;
 use App\Domain\Catalog\Models\ProductVariant;
 use App\Domain\Catalog\Services\ProductAlerts;
+use App\Domain\Checkout\Models\OrderQuestion;
+use App\Domain\Checkout\OrderQuestions;
 use App\Domain\Customers\CustomerAccounts;
 use App\Domain\Support\Money;
 use App\Domain\Tracking\Tracking;
 use Illuminate\Contracts\View\View;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\RateLimiter;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
@@ -35,6 +38,9 @@ class ProductPurchase extends Component
     public array $selected = [];
 
     public int $quantity = 1;
+
+    /** The owner's own questions on this product ("Name to print"): question id => answer. */
+    public array $answers = [];
 
     public ?string $message = null;
 
@@ -79,6 +85,12 @@ class ProductPurchase extends Component
             'variants' => fn ($q) => $q->where('is_active', true)->with('optionValues'),
             'bundleItems.component', 'bundleItems.componentVariant',
         ])->findOrFail($this->productId));
+    }
+
+    /** @return Collection<int, OrderQuestion> */
+    private function questions(): Collection
+    {
+        return app(OrderQuestions::class)->forProduct($this->product());
     }
 
     private function variant(): ?ProductVariant
@@ -165,6 +177,16 @@ class ProductPurchase extends Component
 
             return;
         }
+        $wrong = OrderQuestions::check($this->questions(), $this->answers)['errors'];
+        $this->resetErrorBag();
+        foreach ($wrong as $id => $text) {
+            $this->addError('answers.'.$id, $text);
+        }
+        if ($wrong !== []) {
+            $this->message = __('Please answer the questions above first.');
+
+            return;
+        }
         $this->quantity = max(1, min($this->quantity, 50));
         $available = $this->available();
         if ($available !== null && $available < $this->quantity) {
@@ -177,7 +199,7 @@ class ProductPurchase extends Component
 
         $cart = app(CartService::class);
         try {
-            $cart->add($product, $variant, $this->quantity);
+            $cart->add($product, $variant, $this->quantity, answers: $this->answers);
         } catch (\InvalidArgumentException $e) {
             $this->message = $e->getMessage();
 
@@ -275,7 +297,9 @@ class ProductPurchase extends Component
             'price' => $price,
             'compareAt' => $compareAt,
             'available' => $this->available(),
-            'inCart' => $this->cartItemId() !== null,
+            'questions' => $this->questions(),
+            // With questions, the same product can be added again with another answer.
+            'inCart' => $this->questions()->isEmpty() && $this->cartItemId() !== null,
         ]);
     }
 }

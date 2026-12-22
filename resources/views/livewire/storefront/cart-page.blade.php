@@ -23,6 +23,7 @@
                         <div class="min-w-0 flex-1">
                             <a href="{{ $line->product->url() }}" class="line-clamp-2 font-semibold text-stone-900 hover:text-brand">{{ $line->name() }}</a>
                             @if ($line->variantTitle())<p class="text-sm text-stone-500">{{ $line->variantTitle() }}</p>@endif
+                            <x-answers :list="$line->answers" class="text-sm text-stone-500" />
                             <p class="mt-1 text-sm font-semibold text-brand-700">{{ Money::format($line->unitPrice) }}</p>
 
                             @if (! $line->purchasable)

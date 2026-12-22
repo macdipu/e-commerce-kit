@@ -19,6 +19,7 @@
                     </span>
                     <div class="min-w-0 flex-1">
                         <p class="line-clamp-1 text-[14px] text-[#232930]">{{ $line->name() }}@if ($line->variantTitle()) <span class="text-[#888]">({{ $line->variantTitle() }})</span>@endif</p>
+                        <x-answers :list="$line->answers" class="text-[13px] text-[#646464]" />
                         <div class="mt-1.5 flex flex-wrap items-center gap-2 text-[12px] text-[#444]">
                             <span class="inline-flex items-center overflow-hidden rounded-full bg-stone-100">
                                 <button type="button" wire:click="decrement({{ $line->itemId }})" class="grid size-6 place-items-center hover:text-accent" aria-label="{{ __('Decrease quantity') }}">-</button>

@@ -25,6 +25,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int $discount_amount
  * @property int $line_total
  * @property list<array{product_id: int, variant_id: int|null, name: string, quantity: int}>|null $bundle_components
+ * @property list<array{id: int, question: string, answer: string}>|null $answers the owner's own questions, copied
  */
 class OrderItem extends Model
 {
@@ -37,7 +38,7 @@ class OrderItem extends Model
     {
         return [
             'unit_price' => 'integer', 'cost_price' => 'integer', 'quantity' => 'integer', 'discount_amount' => 'integer',
-            'line_total' => 'integer', 'bundle_components' => 'array',
+            'line_total' => 'integer', 'bundle_components' => 'array', 'answers' => 'array',
         ];
     }
 

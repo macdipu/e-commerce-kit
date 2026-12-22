@@ -25,6 +25,12 @@ class DemoCatalogSeeder extends Seeder
             return; // never touch a catalog that already has products
         }
 
+        if (DemoShop::current()) { // DEMO_SHOP=toys or clothing
+            $this->call(DemoShopCatalogSeeder::class);
+
+            return;
+        }
+
         // [name, Bangla description, illustration (photos/categories/*.png, drawn for HelloSquare), parent, show on home]
         $categories = [];
         foreach ([

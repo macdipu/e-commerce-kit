@@ -17,14 +17,16 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int|null $product_variant_id
  * @property int $quantity
  * @property int|null $landing_page_id
+ * @property array<int, string>|null $answers question id => answer (OrderQuestions)
+ * @property string $answers_key '' = no answers; the same product with other answers is another line
  */
 class CartItem extends Model
 {
-    protected $fillable = ['cart_id', 'product_id', 'product_variant_id', 'quantity', 'landing_page_id'];
+    protected $fillable = ['cart_id', 'product_id', 'product_variant_id', 'quantity', 'landing_page_id', 'answers', 'answers_key'];
 
     protected function casts(): array
     {
-        return ['quantity' => 'integer'];
+        return ['quantity' => 'integer', 'answers' => 'array'];
     }
 
     /** @return BelongsTo<Cart, $this> */

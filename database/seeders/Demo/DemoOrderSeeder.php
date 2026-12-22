@@ -55,6 +55,9 @@ class DemoOrderSeeder extends Seeder
         ];
 
         $products = Product::query()->visible()->with('variants')->where('type', '!=', 'bundle')->orderBy('id')->get();
+        if (DemoShop::current()) {
+            $products = $products->where('stock', '>=', 10)->values(); // the "low stock" sample must stay low, not sell out
+        }
         $rng = new Randomizer(new Mt19937(2026)); // same sample orders on every demo shop
 
         foreach (range(0, 11) as $i) {

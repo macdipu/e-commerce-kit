@@ -53,6 +53,7 @@
                             <p style="font-size:24px;font-weight:700">{{ Money::format($order->amountDue()) }}</p>
                         </div>
                     </section>
+                    <x-answers :list="$order->answers" style="margin-top:8px;font-size:12px" />
                     @if ($order->customer_note)<p style="margin-top:8px;font-size:12px"><b>Note:</b> {{ Str::limit($order->customer_note, 120) }}</p>@endif
                 </article>
             @endforeach
@@ -65,7 +66,7 @@
                 <div style="display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:14px"><div><p style="color:#5B6275;font-size:12px">BILL TO</p><p style="font-weight:600">{{ $order->shipping_name }}</p><p>{{ $phoneOf($order) }}<br>{{ $order->shipping_address }}@if ($area($order)), {{ $area($order) }}@endif</p></div><div><p style="color:#5B6275;font-size:12px">PAYMENT</p><p style="font-weight:600">{{ $method($order) }}</p>@if ($parcel)<p>Courier: {{ Str::headline($parcel->courier) }}<br>Tracking: {{ $parcel->consignment_id }}</p>@endif</div></div>
                 <div class="scroll-x"><table style="width:100%;border-collapse:collapse;font-size:14px;min-width:420px"><thead><tr style="text-align:left;color:#5B6275;font-size:12px"><th style="padding:8px 0;border-bottom:2px solid #02061D">ITEM</th><th style="padding:8px 0;border-bottom:2px solid #02061D;text-align:center">QTY</th><th style="padding:8px 0;border-bottom:2px solid #02061D;text-align:right">PRICE</th><th style="padding:8px 0;border-bottom:2px solid #02061D;text-align:right">TOTAL</th></tr></thead><tbody>
                     @foreach ($order->items as $item)
-                        <tr><td style="padding:10px 0;border-bottom:1px solid #E5E7EB">{{ $item->name }}@if ($item->variant_title) ({{ $item->variant_title }})@endif @if ($item->bundle_components)<div style="color:#5B6275;font-size:12px">{{ collect($item->bundle_components)->map(fn ($c) => $c['quantity'].'× '.$c['name'])->implode(', ') }}</div>@endif</td><td style="padding:10px 0;border-bottom:1px solid #E5E7EB;text-align:center">{{ $item->quantity }}</td><td style="padding:10px 0;border-bottom:1px solid #E5E7EB;text-align:right">{{ Money::format($item->unit_price) }}</td><td style="padding:10px 0;border-bottom:1px solid #E5E7EB;text-align:right">{{ Money::format($item->line_total) }}</td></tr>
+                        <tr><td style="padding:10px 0;border-bottom:1px solid #E5E7EB">{{ $item->name }}@if ($item->variant_title) ({{ $item->variant_title }})@endif @if ($item->bundle_components)<div style="color:#5B6275;font-size:12px">{{ collect($item->bundle_components)->map(fn ($c) => $c['quantity'].'× '.$c['name'])->implode(', ') }}</div>@endif<x-answers :list="$item->answers" style="color:#5B6275;font-size:12px" /></td><td style="padding:10px 0;border-bottom:1px solid #E5E7EB;text-align:center">{{ $item->quantity }}</td><td style="padding:10px 0;border-bottom:1px solid #E5E7EB;text-align:right">{{ Money::format($item->unit_price) }}</td><td style="padding:10px 0;border-bottom:1px solid #E5E7EB;text-align:right">{{ Money::format($item->line_total) }}</td></tr>
                     @endforeach
                 </tbody></table></div>
                 <div style="margin-left:auto;width:100%;max-width:300px;display:flex;flex-direction:column;gap:8px;font-size:14px">
@@ -78,6 +79,7 @@
                     @endif
                     <div style="display:flex;justify-content:space-between;font-weight:600;font-size:17px;border-top:2px solid #02061D;padding-top:8px"><span>Amount due</span><span>{{ Money::format($order->amountDue()) }}</span></div>
                 </div>
+                <x-answers :list="$order->answers" style="font-size:13px" />
                 @if ($order->customer_note)<p style="font-size:13px"><b>Note:</b> {{ $order->customer_note }}</p>@endif
                 <p style="color:#5B6275;font-size:12.5px;border-top:1px solid #E5E7EB;padding-top:14px">{{ $footer }}</p>
             </article>

@@ -39,7 +39,7 @@ class DemoReviewSeeder extends Seeder
     {
         AppMode::assertDemo('Demo reviews');
 
-        foreach (self::SAMPLES as $slug => $items) {
+        foreach (DemoShop::current()?->reviews() ?? self::SAMPLES as $slug => $items) {
             $product = Product::query()->where('slug', $slug)->first();
             if (! $product || Review::query()->where('product_id', $product->id)->where('is_demo', true)->exists()) {
                 continue;

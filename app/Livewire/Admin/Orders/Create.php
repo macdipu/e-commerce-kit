@@ -12,6 +12,7 @@ use App\Domain\Checkout\Actions\PlaceOrder;
 use App\Domain\Checkout\CheckoutException;
 use App\Domain\Checkout\Data\OrderRequest;
 use App\Domain\Checkout\Models\CheckoutSession;
+use App\Domain\Checkout\OrderQuestions;
 use App\Domain\Customers\Models\Customer;
 use App\Domain\Fraud\CourierHistoryService;
 use App\Domain\Fraud\CourierSummary;
@@ -57,7 +58,7 @@ class Create extends Component
     #[Locked]
     public array $checkoutMissing = [];
 
-    /** @var array<int, array{product_id: int, variant_id: int|null, quantity: int}> */
+    /** @var array<int, array{product_id: int, variant_id: int|null, quantity: int, answers?: array<int|string, mixed>}> */
     public array $items = [];
 
     public string $name = '';
@@ -71,6 +72,9 @@ class Create extends Component
     public ?int $thanaId = null;
 
     public string $note = '';
+
+    /** The shop's own checkout questions: question id => answer. */
+    public array $orderAnswers = [];
 
     public string $source = 'phone';
 
@@ -202,14 +206,17 @@ class Create extends Component
     public function addItem(int $productId, ?int $variantId = null): void
     {
         $this->authorize(P::CreateOrders->value);
+        // A product with questions gets its own line each time (two names to print = two lines).
+        $product = Product::query()->find($productId);
+        $asks = $product && app(OrderQuestions::class)->forProduct($product)->isNotEmpty();
         foreach ($this->items as $i => $item) {
-            if ($item['product_id'] === $productId && $item['variant_id'] === $variantId) {
+            if (! $asks && $item['product_id'] === $productId && $item['variant_id'] === $variantId) {
                 $this->items[$i]['quantity']++;
 
                 return;
             }
         }
-        $this->items[] = ['product_id' => $productId, 'variant_id' => $variantId, 'quantity' => 1];
+        $this->items[] = ['product_id' => $productId, 'variant_id' => $variantId, 'quantity' => 1, 'answers' => []];
     }
 
     public function removeItem(int $index): void
@@ -255,7 +262,8 @@ class Create extends Component
         try {
             $order = $placeOrder->handle(new OrderRequest(
                 checkoutToken: $this->checkoutToken,
-                items: array_map(fn ($i) => ['product_id' => (int) $i['product_id'], 'variant_id' => $i['variant_id'] ? (int) $i['variant_id'] : null, 'quantity' => (int) $i['quantity']], $this->items),
+                items: array_map(fn ($i) => ['product_id' => (int) $i['product_id'], 'variant_id' => $i['variant_id'] ? (int) $i['variant_id'] : null, 'quantity' => (int) $i['quantity'], 'answers' => $i['answers'] ?? []], $this->items),
+                answers: $this->orderAnswers,
                 name: trim($this->name),
                 phone: $phone,
                 address: trim($this->address),
@@ -329,6 +337,7 @@ class Create extends Component
         $canCheck = auth()->user()->can(P::CheckCourierRecords->value);
 
         return view('livewire.admin.orders.create', [
+            'questions' => app(OrderQuestions::class),
             'discount' => $discount,
             'staffDiscountAmount' => $staffDiscount,
             'canDiscount' => auth()->user()->can(P::GiveDiscounts->value),

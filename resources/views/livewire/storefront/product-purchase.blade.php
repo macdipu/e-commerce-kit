@@ -64,6 +64,10 @@
         </button>
     @endif
 
+    @if (! $waitlist && $questions->isNotEmpty())
+        <div class="mt-5 grid max-w-md gap-3"><x-question-fields :questions="$questions" model="answers" id="pq" /></div>
+    @endif
+
     @if (! $waitlist)
     <div class="mt-5 flex items-center gap-10">
         <span class="text-[14px] font-medium text-[#232930] sm:font-normal sm:text-[#646464]">{{ __('Quantity') }}:</span>

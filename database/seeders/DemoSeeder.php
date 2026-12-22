@@ -24,7 +24,7 @@ class DemoSeeder extends Seeder
         AppMode::assertDemo('Demo data');
 
         // Sample shop details. Real shops enter their own in Admin → Settings.
-        foreach ([
+        foreach ((Demo\DemoShop::current()?->settings() ?? []) + [
             'business.name' => 'HelloSquare Demo',
             'business.site_name' => 'HelloSquare Demo',
             'business.tagline' => 'Fresh, trusted products delivered across Bangladesh',

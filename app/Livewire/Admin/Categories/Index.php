@@ -8,6 +8,7 @@ use App\Domain\Catalog\Models\Category;
 use App\Domain\Catalog\Models\SizeChart;
 use App\Domain\Catalog\Services\ImageProcessor;
 use App\Domain\Media\UploadRules;
+use App\Domain\ShopTypes\Modules;
 use App\Domain\Support\Slugger;
 use App\Support\Export\CsvDownload;
 use Illuminate\Contracts\View\View;
@@ -266,7 +267,7 @@ class Index extends Component
 
         return view('livewire.admin.categories.index', [
             'cards' => $cards,
-            'sizeCharts' => $this->editing ? SizeChart::query()->orderBy('name')->pluck('name', 'id') : collect(),
+            'sizeCharts' => $this->editing && Modules::on('size-charts') ? SizeChart::query()->orderBy('name')->pluck('name', 'id') : collect(),
             'all' => $all,
             'parents' => $all->keyBy('id'),
             'canExport' => auth()->user()->can(P::ExportProducts->value),

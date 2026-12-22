@@ -7,6 +7,7 @@ use App\Domain\Cart\CartService;
 use App\Domain\Catalog\Exceptions\InsufficientStock;
 use App\Domain\Catalog\Models\Product;
 use App\Domain\Catalog\Models\ProductVariant;
+use App\Domain\Checkout\OrderQuestions;
 use App\Domain\Fraud\CourierSummary;
 use App\Domain\Orders\Models\Order;
 use App\Domain\Orders\Models\OrderItem;
@@ -31,7 +32,7 @@ class Edit extends Component
     #[Locked]
     public int $orderId;
 
-    /** @var list<array{item_id: int|null, product_id: int, variant_id: int|null, quantity: int, name: string, unit_price: int, price: string}>  price = the box (taka); unit_price = the sold/today's price */
+    /** @var list<array{item_id: int|null, product_id: int, variant_id: int|null, quantity: int, name: string, unit_price: int, price: string, answers?: array<int|string, mixed>, asked?: list<string>}>  price = the box (taka); unit_price = the sold/today's price */
     public array $items = [];
 
     public string $name = '';
@@ -45,6 +46,9 @@ class Edit extends Component
     public ?int $thanaId = null;
 
     public string $note = '';
+
+    /** Answers saved with the order, in the same order as on the order. */
+    public array $orderAnswers = [];
 
     public string $deliveryCharge = '';
 
@@ -69,7 +73,9 @@ class Edit extends Component
             'name' => $i->name.($i->variant_title ? ' — '.$i->variant_title : ''),
             'unit_price' => $i->unit_price,
             'price' => Money::toInput($i->unit_price),
+            'answers' => array_column($i->answers ?? [], 'answer'), 'asked' => array_column($i->answers ?? [], 'question'),
         ])->values()->all();
+        $this->orderAnswers = array_column($order->answers ?? [], 'answer');
         $this->name = $order->shipping_name;
         // The full number is only sent to the browser for staff allowed to see it.
         // Everyone else gets an empty box (empty = keep the saved number).
@@ -112,7 +118,7 @@ class Edit extends Component
     {
         $this->authorize(P::EditOrders->value);
         foreach ($this->items as $i => $item) {
-            if ($item['item_id'] === null && $item['product_id'] === $productId && $item['variant_id'] === $variantId) {
+            if ($item['item_id'] === null && ($item['answers'] ?? []) === [] && $item['product_id'] === $productId && $item['variant_id'] === $variantId) {
                 $this->items[$i]['quantity']++;
 
                 return;
@@ -127,7 +133,7 @@ class Edit extends Component
         $this->items[] = [
             'item_id' => null, 'product_id' => $productId, 'variant_id' => $variant?->id, 'quantity' => 1,
             'name' => $product->name.($variant ? ' — '.$variant->title : ''), 'unit_price' => $line->unitPrice,
-            'price' => Money::toInput($line->unitPrice),
+            'price' => Money::toInput($line->unitPrice), 'answers' => [], 'asked' => [],
         ];
     }
 
@@ -185,8 +191,9 @@ class Edit extends Component
                     'quantity' => (int) $i['quantity'],
                     // Only staff allowed to change prices send one; others keep the sold price.
                     'unit_price' => $this->canChangePrice() ? Money::toPoisha($i['price']) : null,
+                    'answers' => (array) ($i['answers'] ?? []),
                 ], $this->items),
-                ['name' => $this->name, 'phone' => $keepSavedPhone ? $order->shipping_phone : $this->phone, 'address' => $this->address, 'district_id' => (int) $this->districtId, 'thana_id' => $this->thanaId, 'note' => $this->note],
+                ['name' => $this->name, 'phone' => $keepSavedPhone ? $order->shipping_phone : $this->phone, 'address' => $this->address, 'district_id' => (int) $this->districtId, 'thana_id' => $this->thanaId, 'note' => $this->note, 'answers' => $this->orderAnswers],
                 Money::toPoisha($this->deliveryCharge),
                 // Only staff allowed to give discounts can change it; others keep the order's discount.
                 auth()->user()->can(P::GiveDiscounts->value) ? Money::toPoisha($this->discount) : $order->discount_amount,
@@ -227,6 +234,7 @@ class Edit extends Component
 
         return view('livewire.admin.orders.edit', [
             'order' => $order,
+            'questions' => app(OrderQuestions::class),
             'editable' => OrderEditor::isEditable($order),
             'canSeePhone' => $this->canSeePhone(),
             'canCheck' => $canCheck = (bool) auth()->user()?->can(P::CheckCourierRecords->value),

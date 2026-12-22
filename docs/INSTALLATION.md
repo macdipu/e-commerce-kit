@@ -88,7 +88,7 @@ git clone https://github.com/YOUR-GITHUB-NAME/hellosquare.git && cd hellosquare
 composer install
 cp .env.example .env          # set DB_DATABASE, DB_USERNAME, DB_PASSWORD
 php artisan key:generate
-php artisan hellosquare:install --demo   # APP_MODE=demo adds sample products and staff
+php artisan hellosquare:install --demo   # APP_MODE=demo adds sample products and staff; DEMO_SHOP=food, toys or clothing
 npm install && npm run build
 php artisan serve             # open http://127.0.0.1:8000
 ```

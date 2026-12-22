@@ -47,7 +47,7 @@
                 $price = $offer->offer_price ?? $regular;
                 $qty = (int) ($quantities[$offer->id] ?? 0);
             @endphp
-            <li wire:key="offer-{{ $offer->id }}" @class(['flex items-center gap-3 rounded-2xl border-2 bg-white p-3 transition', 'border-brand' => $qty > 0, 'border-stone-200' => $qty === 0])>
+            <li wire:key="offer-{{ $offer->id }}" @class(['flex flex-wrap items-center gap-3 rounded-2xl border-2 bg-white p-3 transition', 'border-brand' => $qty > 0, 'border-stone-200' => $qty === 0])>
                 @if (($offer->variant?->image ?? $offer->product->primaryImage))<img src="{{ ($offer->variant?->image ?? $offer->product->primaryImage)->url('thumb') }}" alt="" width="64" height="64" class="size-16 rounded-xl object-cover">@endif
                 <div class="min-w-0 flex-1">
                     @if ($offer->label)<p class="text-xs font-bold text-accent-700">{{ $offer->label }}</p>@endif
@@ -59,6 +59,9 @@
                     <span class="w-7 text-center font-bold" aria-live="polite">{{ $qty }}</span>
                     <button type="button" wire:click="increment({{ $offer->id }})" class="grid size-10 place-items-center" aria-label="{{ __('Increase quantity') }}"><x-icon name="plus" class="size-4" /></button>
                 </div>
+                @if ($qty > 0 && ($asks = $questions->forProduct($offer->product))->isNotEmpty())
+                    <div class="grid w-full gap-3 border-t border-stone-200 pt-3"><x-question-fields :questions="$asks" :model="'itemAnswers.'.$offer->id" :id="'lq-'.$offer->id" /></div>
+                @endif
             </li>
         @endforeach
     </ul>
@@ -95,6 +98,9 @@
             <textarea id="lo-address" rows="2" wire:model.blur="address" placeholder="{{ __('House, road, area, landmark') }}" class="hs-input py-3" @error('address') aria-invalid="true" @enderror></textarea>
             @error('address')<p class="hs-error">{{ $message }}</p>@enderror
         </div>
+        @if (($asks = $questions->forOrder())->isNotEmpty())
+            <div class="grid gap-4 sm:col-span-2"><x-question-fields :questions="$asks" model="orderAnswers" id="loq" /></div>
+        @endif
         @if (settings('checkout.show_note', true))
         <div class="sm:col-span-2">
             <label for="lo-note" class="hs-label">{{ __('Special notes') }} <span class="font-normal text-stone-500">({{ __('Optional') }})</span></label>

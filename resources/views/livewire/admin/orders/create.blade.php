@@ -40,6 +40,9 @@
                                         <td class="v">{{ Money::format($line->total()) }}</td>
                                         <td><button type="button" class="btn btn-ghost btn-sm" wire:click="removeItem({{ $i }})" aria-label="Remove {{ $line->name() }}">{!! $trash !!}</button></td>
                                     </tr>
+                                    @if (($asks = $questions->forProduct($line->product))->isNotEmpty())
+                                        <tr wire:key="item-q-{{ $i }}"><td colspan="5"><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px"><x-question-fields admin :questions="$asks" :model="'items.'.$i.'.answers'" :id="'iq-'.$i" /></div></td></tr>
+                                    @endif
                                 @endforeach
                             </tbody>
                         </table></div>
@@ -73,6 +76,9 @@
                         <label class="field"><span>Order came from</span><select class="input" wire:model="source"><option value="phone">Phone / WhatsApp / Messenger</option><option value="admin">Other</option></select></label>
                         <label class="field"><span>Delivery charge (৳)</span><input class="input" type="text" inputmode="decimal" wire:model.live.debounce.400ms="deliveryChargeOverride" placeholder="Auto: {{ $zone ? Money::format($delivery) : 'choose district' }}"><span class="help">Leave empty to use the area rate.</span>@error('deliveryChargeOverride')<span class="err">{{ $message }}</span>@enderror</label>
                     </div>
+                    @if (($asks = $questions->forOrder())->isNotEmpty())
+                        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px"><x-question-fields admin :questions="$asks" model="orderAnswers" id="oq" /></div>
+                    @endif
                     <label class="field"><span>Order note</span><textarea class="input" rows="2" wire:model="note" placeholder="e.g. Call before delivery"></textarea>@error('note')<span class="err">{{ $message }}</span>@enderror</label>
                 </div>
             </section>

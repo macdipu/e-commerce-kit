@@ -2,6 +2,7 @@
 
 namespace App\Domain\Messaging\Jobs;
 
+use App\Domain\Checkout\OrderQuestions;
 use App\Domain\Messaging\Telegram\TelegramBot;
 use App\Domain\Orders\Models\Order;
 use App\Domain\Support\Money;
@@ -65,10 +66,13 @@ class SendTelegramAlert implements ShouldQueue
         }
         if ($event === 'order_placed') {
             foreach ($order->items->take(10) as $item) {
-                $lines[] = '• '.$item->quantity.' × '.$e($item->name.($item->variant_title ? ' ('.$item->variant_title.')' : '')).' — '.$e(Money::format($item->line_total));
+                $lines[] = '• '.$item->quantity.' × '.$e($item->name.($item->variant_title ? ' ('.$item->variant_title.')' : '').($item->answers ? ' ['.str((string) OrderQuestions::text($item->answers))->limit(120).']' : '')).' — '.$e(Money::format($item->line_total));
             }
             if ($order->items->count() > 10) {
                 $lines[] = '• … '.($order->items->count() - 10).' more';
+            }
+            if ($order->answers) {
+                $lines[] = '❓ '.$e(str((string) OrderQuestions::text($order->answers))->limit(300));
             }
             if ($order->customer_note) {
                 $lines[] = '📝 '.$e(str($order->customer_note)->limit(200));

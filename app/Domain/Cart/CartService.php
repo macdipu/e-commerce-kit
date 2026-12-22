@@ -6,6 +6,7 @@ use App\Domain\Cart\Models\Cart;
 use App\Domain\Cart\Models\CartItem;
 use App\Domain\Catalog\Models\Product;
 use App\Domain\Catalog\Models\ProductVariant;
+use App\Domain\Checkout\OrderQuestions;
 use App\Domain\Customers\CustomerAccounts;
 use App\Domain\Landing\LandingOffers;
 use Illuminate\Support\Collection;
@@ -64,19 +65,27 @@ class CartService
         return $this->cart;
     }
 
-    public function add(Product $product, ?ProductVariant $variant, int $quantity, ?int $landingPageId = null): CartItem
+    /** @param  array<int|string, mixed>  $answers  question id => answer, for the owner's own questions on this product */
+    public function add(Product $product, ?ProductVariant $variant, int $quantity, ?int $landingPageId = null, array $answers = []): CartItem
     {
         $this->assertPurchasable($product, $variant);
+        $checked = OrderQuestions::check(app(OrderQuestions::class)->forProduct($product), $answers);
+        if ($checked['errors'] !== []) {
+            throw new InvalidArgumentException($product->name.': '.reset($checked['errors']));
+        }
+        $answers = $checked['input'];
+        $answersKey = $answers === [] ? '' : sha1((string) json_encode($answers));
         $quantity = max(1, min($quantity, self::MAX_QUANTITY));
         $cart = $this->currentOrCreate();
         if (! $cart->customer_id && ($customer = app(CustomerAccounts::class)->current())) {
             $cart->forceFill(['customer_id' => $customer->id])->save();
         }
 
-        return DB::transaction(function () use ($cart, $product, $variant, $quantity, $landingPageId) {
+        return DB::transaction(function () use ($cart, $product, $variant, $quantity, $landingPageId, $answers, $answersKey) {
             $item = CartItem::query()->where('cart_id', $cart->id)
                 ->where('product_id', $product->id)
                 ->where('product_variant_id', $variant?->id)
+                ->where('answers_key', $answersKey)
                 ->lockForUpdate()->first();
 
             if ($item) {
@@ -99,6 +108,8 @@ class CartService
                 'product_variant_id' => $variant?->id,
                 'quantity' => $quantity,
                 'landing_page_id' => $landingPageId,
+                'answers' => $answers ?: null,
+                'answers_key' => $answersKey,
             ]);
         });
     }
@@ -157,7 +168,7 @@ class CartService
             'variant.image',
         ])->get();
 
-        return $items->map(fn (CartItem $item) => self::price($item->product, $item->variant, $item->quantity, $item->id, $item->landing_page_id))->values();
+        return $items->map(fn (CartItem $item) => self::price($item->product, $item->variant, $item->quantity, $item->id, $item->landing_page_id, $item->answers ?? []))->values();
     }
 
     public function subtotal(): int
@@ -168,8 +179,10 @@ class CartService
     /**
      * Price one product/variation from the catalog. When $landingPageId is given
      * and that landing page is live and offers this item, its offer price is used.
+     *
+     * @param  array<int|string, mixed>  $answers  question id => answer
      */
-    public static function price(Product $product, ?ProductVariant $variant, int $quantity, ?int $itemId = null, ?int $landingPageId = null): CartLine
+    public static function price(Product $product, ?ProductVariant $variant, int $quantity, ?int $itemId = null, ?int $landingPageId = null, array $answers = []): CartLine
     {
         $offer = $landingPageId ? LandingOffers::offerPrice($landingPageId, $product->id, $variant?->id) : null;
 
@@ -194,6 +207,8 @@ class CartService
             available: $available,
             purchasable: $purchasable,
             landingPageId: $offer !== null ? $landingPageId : null,
+            answerInput: $answers,
+            answers: $answers === [] ? null : OrderQuestions::copy(app(OrderQuestions::class)->forProduct($product), $answers),
         );
     }
 

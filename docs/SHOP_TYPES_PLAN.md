@@ -10,8 +10,8 @@ Written 2026-12-22 from reading the code. **Built so far: steps 1 and 2.** It co
 | **Modules** | What some shops need: counter sales, restaurant, branches… Each has one on/off switch | Only shops that switch it on |
 | **Connections** | What other software does better: accounting, salary | Export or API |
 
-- A **shop type** (Toys, Clothing…) is a starting point: it fills in categories and details and suggests modules. The
-  owner can change everything later and can sell toys *and* clothes.
+- Owners build their own shop. A **shop type** (Toys, Clothing…) is only a list of examples to copy from, item by item.
+  A shop can sell toys *and* clothes.
 - The code never asks "is this a toy shop?". It asks "does this product have an age?" or "is this module on?".
 - Switching a module off hides it and keeps its data.
 
@@ -31,7 +31,7 @@ Written 2026-12-22 from reading the code. **Built so far: steps 1 and 2.** It co
 | **Customers** | Accounts, history, reviews, questions, wishlists | 🔨 E-mails, warranty (8) · 🧩 points, store credit, groups (12) |
 | **Marketing** | Coupons, offers, banners, ad tracking | 🔨 Gift wrap and message (8) |
 | **Staff** | Roles, permissions, activity log | 🧩 Sales per cashier (9) · ➡️ salary, attendance |
-| **Setup** | Install wizard, demo shop | 🔨 Shop type and module switches (4) |
+| **Setup** | Install wizard, setup guide with examples, module switches, demo shops | – |
 
 ## 3. Decisions to make right now, so nothing is rebuilt later
 Each is built with the first step that needs it, not before.
@@ -40,7 +40,7 @@ Each is built with the first step that needs it, not before.
 |---|---|---|
 | **Save the cost price on each order line when it is sold** | Done in step 1. Orders placed before it have no cost, so their profit stays unknown | 1 ✅ |
 | **Cash from couriers and the counter is a payment record**, like bKash | Done for couriers in step 2 (`PaymentService::recordCourierCash`). The counter must do the same | 2 ✅, 9 |
-| **A module switch in the admin** | Add-ons can only be switched off in `.env`, and have no hooks for cart, checkout or stock | 4 |
+| **A module switch in the admin** | Done in step 4 (`ShopTypes/Modules`, route middleware `module:<key>`). Each later module adds itself to that list | 4 ✅ |
 | **An order says how it is handed over**: courier, pickup, counter or table | Every order needs a customer, phone and address, which a walk-in buyer does not give | 9 |
 | **A cart line is known by product + variation + choices** | The database allows one line per product and variation, so a gift-wrapped toy and the same toy unwrapped would merge | 8 |
 | **Stock belongs to a place** | There is one stock number per product. Until branches exist, only `InventoryService` may change stock, so one class changes later | 11 |
@@ -69,8 +69,15 @@ early and the switch from step 4 is then ready. The numbers are only names.
 **3. Better variations** — ✅ built 2026-12-22, not released: photo per variation that the gallery and cart follow, colour circles, size charts, cost,
 weight and low-stock warning per variation, stock history page.
 
-**4. Shop type and module switches** (G1) — a question at setup and in Settings. It adds categories, details and size
-charts from one file per type, never changes what the owner made, and adds nothing twice. Demo shops for Food, Toys, Clothing.
+**4. Shop setup guide and module switches** (G1) — ✅ built 2026-12-22, not released. Owner's decision: shops make their own
+categories, details and size charts, so nothing is added automatically. Settings → Shop setup guides them, with examples to
+copy from (tick what you want, nothing is ticked beforehand) and a switch per module. Demo shops for Food, Toys, Clothing.
+
+**4b. Make it your own** — items 1–3 ✅ built 2026-12-22, not released; items 4–7 to do. Added 2026-12-22 on the owner's wish that everything can be customised. In this order:
+(1) own checkout questions, (2) questions on a product, such as a name to print or a gift message, (3) own words in the shop,
+in Bangla and English, (4) own order labels on top of the fixed order steps, (5) own cancel reasons, (6) own top menu,
+(7) own home page sections. Fixed on purpose: totals, stock, refunds, payment checks, the main order steps and the
+“Powered by HelloSquare” credit.
 
 **5. Product import** (G2) — CSV with a preview and errors per row, then in the background. Updates by SKU. Stock changes
 only if the file has a stock column. Photo addresses inside the network are refused.

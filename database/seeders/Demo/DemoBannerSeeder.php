@@ -2,10 +2,12 @@
 
 namespace Database\Seeders\Demo;
 
+use App\Domain\Catalog\Models\Product;
 use App\Domain\Catalog\Services\ImageProcessor;
 use App\Domain\Content\Models\Banner;
 use App\Domain\Settings\AppMode;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Arr;
 
 /** Home page banners (top slider + promo row) with real public-domain photos (photos/CREDITS.md). */
 class DemoBannerSeeder extends Seeder
@@ -16,6 +18,12 @@ class DemoBannerSeeder extends Seeder
 
         if (Banner::query()->exists()) {
             return; // never touch banners a shop already made
+        }
+
+        if ($shop = DemoShop::current()) {
+            $this->drawn($shop, $images);
+
+            return;
         }
 
         $banners = [
@@ -33,13 +41,39 @@ class DemoBannerSeeder extends Seeder
             if (! is_file($file)) {
                 continue;
             }
-            $stored = $images->store($file, 'banners', Banner::SIZES, 82);
-            $banner = new Banner([
+            $this->add($images->store($file, 'banners', Banner::SIZES, 82), [
                 'placement' => $placement, 'title' => $title, 'subtitle' => $subtitle,
-                'button_text' => $button, 'link' => $link, 'position' => $i, 'is_active' => true,
+                'button_text' => $button, 'link' => $link, 'position' => $i,
             ]);
-            $banner->forceFill(['image_path' => $stored['path'], 'image_sizes' => $stored['sizes'], 'width' => $stored['width'], 'height' => $stored['height']]);
-            $banner->save();
         }
+    }
+
+    /** Toys and clothing: drawn banners, so no photos are needed. */
+    private function drawn(DemoShop $shop, ImageProcessor $images): void
+    {
+        if (Product::query()->where('sku', $shop->marketing()['main'][0])->doesntExist()) {
+            return; // the catalog is of another shop, the links would lead nowhere
+        }
+        foreach ($shop->banners() as $i => $data) {
+            $file = (string) tempnam(sys_get_temp_dir(), 'demo');
+            [$width, $height] = $data['size'];
+            try {
+                $stored = $images->store(DemoImageFactory::banner($width, $height, $data['background'], $data['items'], $file), 'banners', Banner::SIZES, 82);
+            } finally {
+                @unlink($file);
+            }
+            $this->add($stored, ['button_text' => $data['button'], 'position' => $i] + Arr::only($data, ['placement', 'title', 'subtitle', 'link']));
+        }
+    }
+
+    /**
+     * @param  array{path: string, sizes: array<string, string>, width: int, height: int}  $stored
+     * @param  array<string, mixed>  $attributes
+     */
+    private function add(array $stored, array $attributes): void
+    {
+        $banner = new Banner($attributes + ['is_active' => true]);
+        $banner->forceFill(['image_path' => $stored['path'], 'image_sizes' => $stored['sizes'], 'width' => $stored['width'], 'height' => $stored['height']]);
+        $banner->save();
     }
 }

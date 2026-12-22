@@ -17,6 +17,7 @@ final class OpenApi
                 'product' => ['type' => 'string', 'description' => 'The product slug from the product list.'],
                 'variant_id' => ['type' => 'integer', 'description' => 'Needed when the product has options (needs_variant is true).'],
                 'quantity' => ['type' => 'integer', 'minimum' => 1, 'default' => 1],
+                'answers' => ['type' => 'object', 'description' => 'Answers to the product\'s own questions (questions in get_product), by question id: {"12": "Rahim"}.'],
             ],
         ],
     ];
@@ -62,6 +63,7 @@ final class OpenApi
                         'email' => ['type' => 'string'],
                         'note' => ['type' => 'string', 'description' => 'A note for the shop, e.g. gift wrapping or delivery time.'],
                     ]],
+                    'answers' => ['type' => 'object', 'description' => 'Answers to order_questions from shop_info, by question id.'],
                     'customer_confirmed' => ['type' => 'boolean', 'description' => 'true only when the person approved this exact order and total.'],
                     'agent' => ['type' => 'object', 'properties' => ['name' => ['type' => 'string', 'description' => 'Your assistant\'s name, e.g. ChatGPT, Claude, Gemini. Shown to the shop.']]],
                     'idempotency_key' => ['type' => 'string', 'description' => 'Any unique text for this order. Sending it again never orders twice.'],

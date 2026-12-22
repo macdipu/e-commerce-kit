@@ -15,7 +15,7 @@
             ['label' => 'Products', 'icon' => 'package', 'route' => 'admin.products.index', 'match' => 'admin.products.*', 'can' => P::ManageProducts],
             ['label' => 'Categories', 'icon' => 'folder', 'route' => 'admin.categories.index', 'can' => P::ManageCategories],
             ['label' => 'Product details', 'icon' => 'info', 'route' => 'admin.details.index', 'can' => P::ManageCategories],
-            ['label' => 'Size charts', 'icon' => 'layout', 'route' => 'admin.size-charts.index', 'can' => P::ManageCategories],
+            ['label' => 'Size charts', 'icon' => 'layout', 'route' => 'admin.size-charts.index', 'can' => P::ManageCategories, 'module' => 'size-charts'],
             ['label' => 'Stock history', 'icon' => 'clock', 'route' => 'admin.stock-history', 'can' => P::ManageInventory],
         ]],
         ['label' => 'Customers', 'items' => [
@@ -43,9 +43,12 @@
         ]]] : []),
         ['label' => 'Settings', 'fold' => true, 'icon' => 'settings', 'items' => [
             ['label' => 'Business', 'route' => 'admin.settings.business', 'can' => P::ManageSettings],
+            ['label' => 'Shop setup', 'route' => 'admin.settings.shop-setup', 'can' => P::ManageSettings],
             ['label' => 'Website & domain', 'route' => 'admin.settings.website', 'can' => P::ManageSettings],
             ['label' => 'Storefront', 'route' => 'admin.settings.storefront', 'can' => P::ManageContent],
             ['label' => 'Delivery & checkout', 'route' => 'admin.settings.delivery', 'can' => P::ManageSettings],
+            ['label' => 'Order questions', 'route' => 'admin.settings.order-questions', 'can' => P::ManageSettings],
+            ['label' => 'Shop words', 'route' => 'admin.settings.words', 'can' => P::ManageContent],
             ['label' => 'Printing', 'route' => 'admin.settings.printing', 'can' => P::ManageSettings],
             ['label' => 'Order management', 'route' => 'admin.settings.order-management', 'can' => P::ManageOrderSync],
             ['label' => 'Payments', 'route' => 'admin.settings.payments', 'can' => P::ManagePaymentGateways],
@@ -69,7 +72,7 @@
     $unreadBadges = $attention->unread();
     $nav = [];
     foreach ($groups as $g) {
-        $items = array_values(array_filter($g['items'], fn ($i) => Route::has($i['route']) && (array_key_exists('show', $i) ? $i['show'] : $user->can($i['can'] instanceof \BackedEnum ? $i['can']->value : $i['can']))));
+        $items = array_values(array_filter($g['items'], fn ($i) => Route::has($i['route']) && (! isset($i['module']) || \App\Domain\ShopTypes\Modules::on($i['module'])) && (array_key_exists('show', $i) ? $i['show'] : $user->can($i['can'] instanceof \BackedEnum ? $i['can']->value : $i['can']))));
         if (! $items) { continue; }
         foreach ($items as &$i) {
             $i['active'] = request()->routeIs($i['match'] ?? $i['route']);

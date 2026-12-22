@@ -494,5 +494,9 @@
     "Yes": "হ্যাঁ",
     "No": "না",
     "from": "থেকে",
-    "to": "পর্যন্ত"
+    "to": "পর্যন্ত",
+    "Please choose": "বেছে নিন",
+    "A few questions": "কয়েকটি প্রশ্ন",
+    "Please answer the questions above first.": "আগে উপরের প্রশ্নগুলোর উত্তর দিন।",
+    "“:name” has a question to answer first. Please add it from its own page.": "“:name” এর জন্য আগে একটি প্রশ্নের উত্তর দিতে হবে। পণ্যের নিজের পেজ থেকে যোগ করুন।"
 }

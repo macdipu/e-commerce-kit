@@ -44,6 +44,7 @@ use Illuminate\Support\Carbon;
  * @property array<string, string>|null $billing_address
  * @property string|null $customer_email
  * @property string|null $customer_note
+ * @property list<array{id: int, question: string, answer: string}>|null $answers the owner's own questions, copied
  * @property string $source
  * @property int|null $assigned_to
  * @property int $confirmation_attempts
@@ -83,6 +84,7 @@ class Order extends Model
             'total' => 'integer',
             'paid_amount' => 'integer',
             'billing_address' => 'array',
+            'answers' => 'array',
             'applied_discounts' => 'array',
             'tracking_context' => 'array',
             'stock_restored' => 'boolean',

@@ -47,10 +47,11 @@
                     <h2 id="h-review" class="{{ $title }}">{{ __('Order review') }}</h2>
                     <ul class="space-y-3">
                         @foreach ($lines as $line)
-                            <li class="flex items-center gap-3" wire:key="rv-{{ $line->key() }}">
+                            <li class="flex items-center gap-3" wire:key="rv-{{ $line->itemId }}">
                                 <span class="size-14 shrink-0 overflow-hidden rounded-md border border-stone-200">@if ($line->photo())<img src="{{ $line->photo()->url('thumb') }}" alt="" width="56" height="56" class="size-full object-cover">@endif</span>
                                 <div class="min-w-0 flex-1">
                                     <p class="line-clamp-1 text-[14px] text-[#232930]">{{ $line->name() }}@if ($line->variantTitle()) <span class="text-[#888]">({{ $line->variantTitle() }})</span>@endif</p>
+                                    <x-answers :list="$line->answers" class="text-[13px] text-[#646464]" />
                                     <div class="mt-1 flex items-center gap-3 text-[14px]">
                                         <span class="text-[#646464]">{{ __('Qty') }}:</span>
                                         <span class="inline-flex items-center overflow-hidden rounded-full bg-stone-100">
@@ -223,6 +224,13 @@
                 </section>
 
                 {{-- Notes (can be switched off: Settings → Delivery & checkout) --}}
+                @if ($questions->isNotEmpty())
+                    <section class="{{ $card }}" aria-labelledby="h-questions">
+                        <h2 id="h-questions" class="{{ $title }}">{{ __('A few questions') }}</h2>
+                        <div class="grid gap-3"><x-question-fields :questions="$questions" model="orderAnswers" id="oq" :field="$field" /></div>
+                    </section>
+                @endif
+
                 @if (settings('checkout.show_note', true))
                 <section class="{{ $card }}" x-data="{ n: @js(mb_strlen($note)) }">
                     <label for="note" class="{{ $title }} block">{{ __('Special notes') }} <span class="text-[12px] font-medium text-[#646464]">({{ __('Optional') }})</span></label>

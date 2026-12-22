@@ -9,6 +9,7 @@ use App\Domain\Checkout\CheckoutException;
 use App\Domain\Checkout\Data\OrderRequest;
 use App\Domain\Checkout\IncompleteCheckoutRecorder;
 use App\Domain\Checkout\OrderLimits;
+use App\Domain\Checkout\OrderQuestions;
 use App\Domain\Customers\CustomerAccounts;
 use App\Domain\Orders\Enums\OrderStatus;
 use App\Domain\Orders\Models\Order;
@@ -57,6 +58,9 @@ class Checkout extends Component
     public ?int $thanaId = null;
 
     public string $note = '';
+
+    /** The owner's own checkout questions: question id => answer. */
+    public array $orderAnswers = [];
 
     public bool $differentBilling = false;
 
@@ -186,7 +190,7 @@ class Checkout extends Component
             'billingName' => [$this->differentBilling ? 'required' : 'nullable', 'string', 'max:120'],
             'billingAddress' => [$this->differentBilling ? 'required' : 'nullable', 'string', 'max:500'],
             'paymentMethod' => ['required', Rule::in($this->methodKeys())],
-        ];
+        ] + OrderQuestions::rules(app(OrderQuestions::class)->forOrder(), 'orderAnswers');
     }
 
     protected function validationAttributes(): array
@@ -194,7 +198,7 @@ class Checkout extends Component
         return [
             'name' => __('full name'), 'phone' => __('mobile number'), 'address' => __('address'),
             'districtId' => __('district'), 'thanaId' => __('thana / upazila'),
-        ];
+        ] + OrderQuestions::attributes(app(OrderQuestions::class)->forOrder(), 'orderAnswers');
     }
 
     public function applyCoupon(): void
@@ -342,7 +346,7 @@ class Checkout extends Component
                 riskDecision: $risk->decision->value,
                 riskAssessmentId: $risk->assessmentId,
                 phoneVerified: $this->phoneWasVerified($this->phone),
-                items: $lines->map(fn (CartLine $l) => ['product_id' => $l->product->id, 'variant_id' => $l->variant?->id, 'quantity' => $l->quantity, 'landing_page_id' => $l->landingPageId])->values()->all(),
+                items: $lines->map(fn (CartLine $l) => ['product_id' => $l->product->id, 'variant_id' => $l->variant?->id, 'quantity' => $l->quantity, 'landing_page_id' => $l->landingPageId, 'answers' => $l->answerInput])->values()->all(),
                 name: trim($this->name),
                 phone: $this->phone,
                 address: trim($this->address),
@@ -357,6 +361,7 @@ class Checkout extends Component
                 trackingContext: $this->trackingContext(),
                 couponCode: $this->couponCode,
                 awaitingPayment: $awaitingPayment,
+                answers: $this->orderAnswers,
             ));
         } catch (CheckoutException $e) {
             OrderLimits::releaseForIp($ip); // no order was made, so it does not count
@@ -430,6 +435,7 @@ class Checkout extends Component
         }
 
         return view('livewire.storefront.checkout', [
+            'questions' => app(OrderQuestions::class)->forOrder(),
             'lines' => $lines,
             'quote' => $quote,
             'gateways' => app(PaymentManager::class)->enabled(),

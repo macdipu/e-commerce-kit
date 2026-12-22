@@ -19,6 +19,10 @@ final class CartLine
         public readonly ?int $available,   // null = unlimited
         public readonly bool $purchasable,  // false if hidden/deleted/inactive variant
         public readonly ?int $landingPageId = null, // priced with a landing-page offer
+        /** @var array<int|string, string> what the shopper answered: question id => text (OrderQuestions) */
+        public readonly array $answerInput = [],
+        /** @var list<array{id: int, question: string, answer: string}>|null the same in plain words */
+        public readonly ?array $answers = null,
     ) {}
 
     public function total(): int

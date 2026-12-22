@@ -10,6 +10,8 @@ use App\Domain\Catalog\Models\ProductVariant;
 use App\Domain\Checkout\CheckoutException;
 use App\Domain\Checkout\Data\OrderRequest;
 use App\Domain\Checkout\Models\CheckoutSession;
+use App\Domain\Checkout\Models\OrderQuestion;
+use App\Domain\Checkout\OrderQuestions;
 use App\Domain\Customers\Models\Customer;
 use App\Domain\Fraud\Models\RiskAssessment;
 use App\Domain\Fraud\RiskDecision;
@@ -32,6 +34,7 @@ use App\Domain\Support\Money;
 use App\Domain\Support\Phone;
 use App\Domain\Tracking\Tracking;
 use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -49,6 +52,7 @@ class PlaceOrder
         private StockAllocator $stock,
         private SalesCounter $sales,
         private PricingEngine $pricing,
+        private OrderQuestions $questions,
     ) {}
 
     /** @throws CheckoutException */
@@ -101,12 +105,15 @@ class PlaceOrder
             if (! $product || $quantity < 1 || $quantity > CartService::MAX_QUANTITY) {
                 throw new CheckoutException(__('One of the products in your cart is no longer available.'));
             }
-            $line = CartService::price($product, $variant, $quantity, null, $item['landing_page_id'] ?? $request->landingPageId);
+            $line = CartService::price($product, $variant, $quantity, null, $item['landing_page_id'] ?? $request->landingPageId, $item['answers'] ?? []);
             if (! $line->purchasable) {
                 throw new CheckoutException(__('“:name” is no longer available. Please remove it from your cart.', ['name' => $product->name]));
             }
+            $this->checkAnswers($this->questions->forProduct($product), $item['answers'] ?? [], $request, $product->name);
             $lines[] = $line;
         }
+        $orderQuestions = $this->questions->forOrder();
+        $this->checkAnswers($orderQuestions, $request->answers, $request);
 
         // 2. Customer (one record per phone number).
         $customer = Customer::query()->where('phone', $phone)->lockForUpdate()->first()
@@ -201,6 +208,7 @@ class PlaceOrder
             'billing_address' => $request->billing,
             'customer_email' => $request->email,
             'customer_note' => $request->note,
+            'answers' => OrderQuestions::copy($orderQuestions, $request->answers),
             'source' => $request->source,
             'landing_page_id' => $request->landingPageId,
             'tracking_context' => $request->trackingContext ?: null,
@@ -269,6 +277,20 @@ class PlaceOrder
         return $order;
     }
 
+    /**
+     * Shoppers must answer required questions; staff may leave them empty and ask later.
+     *
+     * @param  Collection<int, OrderQuestion>  $questions
+     * @param  array<int|string, mixed>  $input
+     */
+    private function checkAnswers(Collection $questions, array $input, OrderRequest $request, ?string $productName = null): void
+    {
+        $errors = OrderQuestions::check($questions, $input, enforce: $request->createdBy === null)['errors'];
+        if ($errors !== []) {
+            throw new CheckoutException(($productName !== null ? $productName.': ' : '').reset($errors));
+        }
+    }
+
     /** What one unit costs the shop today, or null when it is not filled in. Never shown to customers. */
     private static function costPrice(CartLine $line): ?int
     {
@@ -312,6 +334,7 @@ class PlaceOrder
             'discount_amount' => 0,
             'line_total' => $line->total(),
             'bundle_components' => $components,
+            'answers' => $line->answers,
         ];
     }
 

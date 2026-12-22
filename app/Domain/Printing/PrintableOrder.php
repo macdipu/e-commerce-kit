@@ -2,6 +2,7 @@
 
 namespace App\Domain\Printing;
 
+use App\Domain\Checkout\OrderQuestions;
 use App\Domain\Orders\Models\Order;
 use App\Domain\Orders\Models\OrderItem;
 use App\Domain\Shipping\Models\Shipment;
@@ -58,7 +59,8 @@ final class PrintableOrder
 
             return [
                 'name' => (string) $i->name,
-                'variant' => filled($i->variant_title) ? (string) $i->variant_title : null,
+                // Answers ("Name to print: Rahim") print beside the variation on every design and packing list.
+                'variant' => implode(' · ', array_filter([(string) $i->variant_title, OrderQuestions::text($i->answers)])) ?: null,
                 'sku' => $sku === '' ? null : ($skuPrefix ? $skuPrefix.$sku : $sku),
                 'qty' => (int) $i->quantity,
                 'unit' => (int) $i->unit_price,
@@ -93,7 +95,7 @@ final class PrintableOrder
             courierKey: $parcel?->courier,
             consignment: $parcel?->consignment_id,
             trackingCode: $parcel?->tracking_code,
-            note: filled($order->customer_note) ? trim((string) $order->customer_note) : null,
+            note: implode(' · ', array_filter([trim((string) $order->customer_note), OrderQuestions::text($order->answers)])) ?: null,
             trackUrl: route('orders.track', ['order' => $order->order_number]),
         );
     }

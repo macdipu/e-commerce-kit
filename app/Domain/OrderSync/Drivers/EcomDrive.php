@@ -5,6 +5,7 @@ namespace App\Domain\OrderSync\Drivers;
 use App\Domain\Catalog\Models\Product;
 use App\Domain\Catalog\Models\ProductVariant;
 use App\Domain\Checkout\Models\CheckoutSession;
+use App\Domain\Checkout\OrderQuestions;
 use App\Domain\Orders\Models\Order;
 use App\Domain\Orders\Models\OrderItem;
 use App\Domain\OrderSync\Contracts\OrderManagementSystem;
@@ -121,7 +122,7 @@ class EcomDrive implements OrderManagementSystem
             ], fn ($v) => $v !== null && $v !== ''),
             'products' => $order->items->map(fn (OrderItem $item) => array_filter([
                 'sku' => $item->sku ?: $item->variant?->sku ?: $item->product?->sku,
-                'name' => Str::limit($item->name.($item->variant_title ? ' - '.$item->variant_title : ''), 190, ''),
+                'name' => Str::limit($item->name.($item->variant_title ? ' - '.$item->variant_title : '').($item->answers ? ' ['.OrderQuestions::text($item->answers).']' : ''), 190, ''),
                 'quantity' => $item->quantity,
                 'price' => $this->taka($item->unit_price),
             ], fn ($v) => $v !== null && $v !== ''))->values()->all(),
@@ -131,6 +132,7 @@ class EcomDrive implements OrderManagementSystem
                 'Website order '.$order->order_number,
                 $order->coupon_code ? 'Coupon '.$order->coupon_code : null,
                 $order->customer_note,
+                OrderQuestions::text($order->answers),
             ]))), 1000, ''),
             'deliveryCharge' => $this->taka($order->delivery_charge),
             'discount' => $this->taka($order->discount_amount),

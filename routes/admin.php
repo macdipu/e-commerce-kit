@@ -52,7 +52,7 @@ Route::livewire('/product-details', Admin\ProductDetails\Index::class)
     ->middleware('can:'.P::ManageCategories->value)
     ->name('details.index');
 Route::livewire('/size-charts', Admin\SizeCharts\Index::class)
-    ->middleware('can:'.P::ManageCategories->value)
+    ->middleware(['can:'.P::ManageCategories->value, 'module:size-charts'])
     ->name('size-charts.index');
 Route::livewire('/stock-history', Admin\Products\StockHistory::class)
     ->middleware('can:'.P::ManageInventory->value)
@@ -89,6 +89,15 @@ Route::post('/orders/printed', [InvoiceController::class, 'printed'])
 Route::get('/print/preview', [InvoiceController::class, 'preview'])
     ->middleware('throttle:300,1,admin.r4')
     ->name('print.preview');
+Route::livewire('/settings/order-questions', Admin\OrderQuestions\Index::class)
+    ->middleware('can:'.P::ManageSettings->value)
+    ->name('settings.order-questions');
+Route::livewire('/settings/words', Admin\Settings\Words::class)
+    ->middleware('can:'.P::ManageContent->value)
+    ->name('settings.words');
+Route::livewire('/settings/shop-setup', Admin\Settings\ShopSetup::class)
+    ->middleware('can:'.P::ManageSettings->value)
+    ->name('settings.shop-setup');
 Route::livewire('/settings/printing', Admin\Settings\Printing::class)
     ->middleware('can:'.P::ManageSettings->value)
     ->name('settings.printing');

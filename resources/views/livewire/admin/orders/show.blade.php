@@ -141,7 +141,7 @@
                                         <td>{{ $item->sku ?: '—' }}</td>
                                         <td><div style="display:flex;gap:12px;align-items:center"><span class="thumb" style="width:40px;height:40px">@if ($item->photo())<img src="{{ $item->photo()->url('thumb') }}" alt="">@else{{ mb_strtoupper(mb_substr($item->name, 0, 1)) }}@endif</span>
                                             <span style="display:flex;flex-direction:column;min-width:0"><span class="v">{{ $item->name }}</span>
-                                                @if ($item->bundle_components)<span class="k">Contains: {{ collect($item->bundle_components)->map(fn ($c) => $c['quantity'].'× '.$c['name'])->implode(', ') }}</span>@endif</span></div></td>
+                                                @if ($item->bundle_components)<span class="k">Contains: {{ collect($item->bundle_components)->map(fn ($c) => $c['quantity'].'× '.$c['name'])->implode(', ') }}</span>@endif<x-answers :list="$item->answers" class="k" /></span></div></td>
                                         <td>{{ $item->variant_title ?: '—' }}</td>
                                         <td title="{{ Money::format($item->unit_price) }} each">x{{ $item->quantity }}</td>
                                         <td>{{ Money::format($item->line_total) }}</td>
@@ -462,6 +462,7 @@
                 <section class="card" aria-label="Notes">
                     <div class="card-h">Notes</div>
                     <form wire:submit="addNote" style="padding:20px;display:flex;flex-direction:column;gap:12px">
+                        <x-answers :list="$order->answers" class="sub" />
                         @if ($order->customer_note)<p class="sub" title="From the customer">{{ $order->customer_note }}</p>@endif
                         <label class="field"><span class="k">Add an internal note</span><textarea class="input" rows="3" wire:model="note" placeholder="Only staff can see this"></textarea></label>
                         @error('note')<p class="err">{{ $message }}</p>@enderror

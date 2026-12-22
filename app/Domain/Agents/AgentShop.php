@@ -10,7 +10,9 @@ use App\Domain\Catalog\Models\ProductVariant;
 use App\Domain\Checkout\Actions\PlaceOrder;
 use App\Domain\Checkout\CheckoutException;
 use App\Domain\Checkout\Data\OrderRequest;
+use App\Domain\Checkout\Models\OrderQuestion;
 use App\Domain\Checkout\OrderLimits;
+use App\Domain\Checkout\OrderQuestions;
 use App\Domain\Fraud\OtpException;
 use App\Domain\Fraud\OtpService;
 use App\Domain\Fraud\RiskEngine;
@@ -24,6 +26,7 @@ use App\Domain\Shipping\Models\Thana;
 use App\Domain\Support\Phone;
 use App\Http\Controllers\Storefront\SearchController;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Validator;
@@ -83,6 +86,8 @@ class AgentShop
             'ordering' => self::ordersEnabled()
                 ? 'An agent may place a cash-on-delivery order for a real person who asked for it. Read the final total to the person and get their yes first. The shop may phone the customer to confirm before sending the parcel.'
                 : 'Ordering through this API is switched off. Send the person to the product page to order.',
+            // The shop's own questions for every order: send the answers as "answers": {"<id>": "..."}.
+            'order_questions' => self::questions(app(OrderQuestions::class)->forOrder()),
             'links' => [
                 'products' => route('agent.products'),
                 'delivery_areas' => route('agent.areas'),
@@ -218,6 +223,15 @@ class AgentShop
         if (is_string($lines)) {
             return [422, ['error' => 'invalid_items', 'message' => $lines]];
         }
+        $orderAnswers = (array) ($in['answers'] ?? []);
+        $own = app(OrderQuestions::class);
+        $wrong = OrderQuestions::check($own->forOrder(), $orderAnswers)['errors'];
+        foreach ($lines as $line) {
+            $wrong += OrderQuestions::check($own->forProduct($line->product), $line->answerInput)['errors'];
+        }
+        if ($wrong !== []) {
+            return [422, ['error' => 'answers_needed', 'message' => 'Ask the person and send the answers by question id: '.implode(' ', $wrong), 'questions' => $wrong]];
+        }
         $phone = (string) Phone::normalize((string) $customer['phone']);
         $token = self::token($idempotencyKey, $phone);
         if ($existing = Order::query()->where('checkout_token', $token)->first()) {
@@ -263,7 +277,8 @@ class AgentShop
         try {
             $order = $this->placeOrder->handle(new OrderRequest(
                 checkoutToken: $token,
-                items: collect($lines)->map(fn (CartLine $l) => ['product_id' => $l->product->id, 'variant_id' => $l->variant?->id, 'quantity' => $l->quantity])->values()->all(),
+                items: collect($lines)->map(fn (CartLine $l) => ['product_id' => $l->product->id, 'variant_id' => $l->variant?->id, 'quantity' => $l->quantity, 'answers' => $l->answerInput])->values()->all(),
+                answers: $orderAnswers,
                 name: trim((string) $customer['name']),
                 phone: $phone,
                 address: trim((string) $customer['address']),
@@ -347,7 +362,7 @@ class AgentShop
             if ($product->isVariable() && ! $variant) {
                 return '"'.$product->slug.'" has options: send one of its variant_id values.';
             }
-            $line = CartService::price($product, $product->isVariable() ? $variant : null, $quantity);
+            $line = CartService::price($product, $product->isVariable() ? $variant : null, $quantity, answers: is_array($item['answers'] ?? null) ? $item['answers'] : []);
             if (! $line->purchasable) {
                 return '"'.$product->slug.'" cannot be ordered right now.';
             }
@@ -431,9 +446,25 @@ class AgentShop
             'categories' => $p->categories->map(fn ($c) => $c->name)->values()->all() ?: null,
             'rating' => $p->review_count > 0 ? round($p->rating_avg / 100, 1) : null,
             'review_count' => $p->review_count > 0 ? (int) $p->review_count : null,
+            'questions' => $full ? (self::questions(app(OrderQuestions::class)->forProduct($p)) ?: null) : null,
             'needs_variant' => $p->isVariable() ?: null,
             'variants' => $variants ?: null,
         ], fn ($v) => $v !== null);
+    }
+
+    /**
+     * @param  Collection<int, OrderQuestion>  $questions
+     * @return list<array<string, mixed>>
+     */
+    private static function questions(Collection $questions): array
+    {
+        return $questions->map(fn (OrderQuestion $q) => array_filter([
+            'id' => $q->id, 'question' => $q->label, 'help' => $q->help, 'required' => $q->is_required,
+            'answer' => match ($q->kind) {
+                'choice' => 'one of choices', 'yesno' => 'yes or no', 'date' => 'YYYY-MM-DD', default => 'text',
+            },
+            'choices' => $q->kind === 'choice' ? $q->choices : null,
+        ], fn ($v) => $v !== null))->values()->all();
     }
 
     private static function taka(int $poisha): float

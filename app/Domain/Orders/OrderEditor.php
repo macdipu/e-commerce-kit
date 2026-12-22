@@ -9,6 +9,7 @@ use App\Domain\Catalog\Exceptions\InsufficientStock;
 use App\Domain\Catalog\Models\Product;
 use App\Domain\Catalog\Models\ProductVariant;
 use App\Domain\Checkout\Actions\PlaceOrder;
+use App\Domain\Checkout\OrderQuestions;
 use App\Domain\Customers\Models\Customer;
 use App\Domain\Orders\Enums\OrderStatus;
 use App\Domain\Orders\Models\Order;
@@ -52,8 +53,8 @@ class OrderEditor
     }
 
     /**
-     * @param  list<array{item_id: int|null, product_id: int, variant_id: int|null, quantity: int, unit_price?: int|null}>  $items  unit_price null = keep the sold price (new products: today's price)
-     * @param  array{name: string, phone: string, address: string, district_id: int, thana_id: int|null, note: string|null}  $customer
+     * @param  list<array{item_id: int|null, product_id: int, variant_id: int|null, quantity: int, unit_price?: int|null, answers?: array<int|string, mixed>}>  $items  unit_price null = keep the sold price (new products: today's price)
+     * @param  array{name: string, phone: string, address: string, district_id: int, thana_id: int|null, note: string|null, answers?: array<int|string, mixed>}  $customer
      *
      * @throws InvalidArgumentException|InsufficientStock
      */
@@ -126,6 +127,7 @@ class OrderEditor
                 'thana_name' => $thana?->name,
                 'delivery_zone_id' => $this->delivery->zoneFor($district->id, $thana?->id)?->id,
                 'customer_note' => $customer['note'] !== null && trim($customer['note']) !== '' ? trim($customer['note']) : null,
+                'answers' => OrderQuestions::correct($locked->answers, $customer['answers'] ?? []),
                 'subtotal' => $subtotal,
                 'discount_amount' => $discount,
                 'staff_discount' => $staffDiscount,
@@ -160,7 +162,7 @@ class OrderEditor
         });
     }
 
-    /** @param  list<array{item_id: int|null, product_id: int, variant_id: int|null, quantity: int, unit_price?: int|null}>  $items */
+    /** @param  list<array{item_id: int|null, product_id: int, variant_id: int|null, quantity: int, unit_price?: int|null, answers?: array<int|string, mixed>}>  $items */
     private function replaceItems(Order $order, array $items, User $by): void
     {
         $existing = $order->items->keyBy('id');
@@ -192,7 +194,8 @@ class OrderEditor
             if ($item) {
                 // Same product; the price it was sold at unless staff changed it.
                 $price = $priceFor($row, (int) $item->unit_price);
-                $item->forceFill(['unit_price' => $price, 'quantity' => $qty, 'line_total' => max(0, $price * $qty - $item->discount_amount)])->save();
+                $item->forceFill(['unit_price' => $price, 'quantity' => $qty, 'line_total' => max(0, $price * $qty - $item->discount_amount),
+                    'answers' => OrderQuestions::correct($item->answers, $row['answers'] ?? [])])->save();
                 $keep[] = $item->id;
 
                 continue;
@@ -203,7 +206,12 @@ class OrderEditor
             if (! $product) {
                 throw new InvalidArgumentException('One of the products no longer exists.');
             }
-            $line = CartService::price($product, $variant, $qty);
+            $answers = $row['answers'] ?? [];
+            $wrong = OrderQuestions::check(app(OrderQuestions::class)->forProduct($product), $answers, enforce: false)['errors'];
+            if ($wrong !== []) {
+                throw new InvalidArgumentException($product->name.': '.reset($wrong));
+            }
+            $line = CartService::price($product, $variant, $qty, answers: $answers);
             if (! $line->purchasable) {
                 throw new InvalidArgumentException('“'.$product->name.'” is not available (hidden, deleted or inactive).');
             }
@@ -237,12 +245,13 @@ class OrderEditor
     private function snapshot(Order $order): array
     {
         return [
-            'items' => $order->items->map(fn (OrderItem $i) => $i->name.($i->variant_title ? ' ('.$i->variant_title.')' : '').' × '.$i->quantity.' @ '.Money::format((int) $i->unit_price))->sort()->values()->all(),
+            'items' => $order->items->map(fn (OrderItem $i) => $i->name.($i->variant_title ? ' ('.$i->variant_title.')' : '').($i->answers ? ' ['.OrderQuestions::text($i->answers).']' : '').' × '.$i->quantity.' @ '.Money::format((int) $i->unit_price))->sort()->values()->all(),
             'name' => $order->shipping_name,
             'phone' => $order->shipping_phone,
             'address' => $order->shipping_address,
             'area' => trim($order->district_name.', '.$order->thana_name, ', '),
             'note' => $order->customer_note,
+            'answers' => OrderQuestions::text($order->answers),
             'delivery_charge' => $order->delivery_charge,
             'discount' => $order->discount_amount,
             'total' => $order->total,
@@ -260,7 +269,7 @@ class OrderEditor
         if ($a['items'] !== $b['items']) {
             $out[] = 'products now '.implode(', ', $b['items']);
         }
-        foreach (['name' => 'name', 'phone' => 'phone', 'address' => 'address', 'area' => 'area', 'note' => 'note'] as $key => $label) {
+        foreach (['name' => 'name', 'phone' => 'phone', 'address' => 'address', 'area' => 'area', 'note' => 'note', 'answers' => 'answers'] as $key => $label) {
             if ($a[$key] !== $b[$key]) {
                 $out[] = $label.' changed';
             }

@@ -24,6 +24,7 @@
                 <span class="min-w-0 flex-1 leading-snug" title="{{ $item->name }}{{ $item->variant_title ? ' ('.$item->variant_title.')' : '' }} × {{ $item->quantity }}">
                     <span class="v line-clamp-2 block">{{ $item->name }}</span>
                     <span class="sub block text-[13.5px]">@if ($item->variant_title){{ $item->variant_title }} · @endif Qty: {{ $item->quantity }}</span>
+                    <x-answers :list="$item->answers" class="sub text-[13px]" />
                 </span>
             </li>
         @endforeach

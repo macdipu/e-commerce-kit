@@ -2,6 +2,30 @@
 
 Newest entries at the top.
 
+## 2026-12-22 — Own questions and own words (step 4b, items 1–3)
+- Settings → Order questions (`order_questions`, `OrderQuestions`): asked once at checkout or on products (all, or chosen
+  categories and products). Short or long text, list, yes/no, date. Checked in `PlaceOrder` for the shop, landing pages,
+  staff orders and AI agents; staff may leave required ones empty.
+- Answers are copied with the question text onto `orders.answers` / `order_items.answers`, so later changes never touch an
+  order. Staff can correct them while the order can be edited. Shown on orders, invoices, stickers and packing lists, and
+  sent to Telegram and EcomDrive. Not sent to couriers.
+- The same product with another answer is its own cart line. Quick add sends the shopper to the product page when the
+  product has questions; bundle and “bought together” buttons refuse a product that must be answered first.
+- Settings → Shop words (`ShopWords`): change any shop text, per language. “:count” style parts must stay.
+- Not covered: questions on the products inside a bundle product, and answers in incomplete checkouts.
+- Migration `2026_12_26_000100_create_order_questions` (new table, columns on orders, order_items, cart_items).
+
+## 2026-12-22 — Shop setup guide, examples and module switches (step 4 of the shop types plan)
+- Owner's decision: shops build their own catalogue, so nothing is added automatically and setup asks nothing new.
+- Settings → Shop setup: a guide (categories, product details, size charts) and examples for six kinds of shops
+  (`database/shop-types`). The owner ticks what to copy; what is already there, matched by name, is never changed.
+- Example size charts have no measurements; customers see a chart only after it is filled in.
+- Module switches (`ShopTypes/Modules`): off hides the menu item, pages and boxes, and deletes nothing. Only size charts
+  use it so far; counter sales and the others join when they are built. Existing shops keep everything on.
+- `DEMO_SHOP=food|toys|clothing` chooses the demo shop (demo mode only; food is the default).
+- No migration. All 1,336 tests pass (with step 4b). Not run: the Playwright suite.
+- Known: `hellosquare:demo-fill` still makes food-style products, whatever the demo shop is.
+
 ## 2026-12-22 — Better variations (step 3 of the shop types plan)
 - Product form: each variation can have its own photo, cost, weight and low-stock alert (empty = the product's; an alert
   left empty means no separate warning). One photo can be set for all sizes of a colour, also a photo added just now.

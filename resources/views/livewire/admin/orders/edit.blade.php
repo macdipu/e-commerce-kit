@@ -39,6 +39,11 @@
                                     <td class="v">{{ Money::format($priceOf($item) * max(1, (int) $item['quantity'])) }}</td>
                                     <td><button type="button" class="btn btn-ghost btn-sm" wire:click="removeItem({{ $i }})" aria-label="Remove {{ $item['name'] }}">{!! $trash !!}</button></td>
                                 </tr>
+                                @if ($item['asked'] ?? [])
+                                    <tr wire:key="eitem-q-{{ $item['item_id'] }}"><td colspan="5"><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px">@foreach ($item['asked'] as $n => $asked)<label class="field"><span>{{ $asked }}</span><input class="input" type="text" maxlength="500" wire:model="items.{{ $i }}.answers.{{ $n }}"></label>@endforeach</div></td></tr>
+                                @elseif ($item['item_id'] === null && $prod && ($asks = $questions->forProduct($prod))->isNotEmpty())
+                                    <tr wire:key="eitem-q-new-{{ $i }}"><td colspan="5"><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px"><x-question-fields admin :questions="$asks" :model="'items.'.$i.'.answers'" :id="'iq-'.$i" /></div></td></tr>
+                                @endif
                             @empty
                                 <tr><td colspan="5" class="muted" style="text-align:center;padding:24px">No products. Add at least one.</td></tr>
                             @endforelse
@@ -77,6 +82,9 @@
                         <label class="field"><span>Delivery area</span><select class="input" wire:model="thanaId" @disabled(! $districtId)><option value="">—</option>@foreach ($thanas as $t)<option value="{{ $t->id }}">{{ $t->name }}</option>@endforeach</select>@error('thanaId')<span class="err">{{ $message }}</span>@enderror</label>
                         <label class="field"><span>Courier</span><select class="input" disabled title="Coming soon: pick the courier here. For now book it from the order page."><option>Decide later</option></select></label>
                     </div>
+                    @if ($order->answers)
+                        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px">@foreach ($order->answers as $n => $a)<label class="field" wire:key="oa-{{ $n }}"><span>{{ $a['question'] }}</span><input class="input" type="text" maxlength="500" wire:model="orderAnswers.{{ $n }}"></label>@endforeach</div>
+                    @endif
                     <label class="field"><span>Order note</span><textarea class="input" rows="2" wire:model="note"></textarea>@error('note')<span class="err">{{ $message }}</span>@enderror</label>
                 </div>
             </section>

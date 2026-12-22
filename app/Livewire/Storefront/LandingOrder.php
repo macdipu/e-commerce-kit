@@ -12,6 +12,7 @@ use App\Domain\Checkout\CheckoutException;
 use App\Domain\Checkout\Data\OrderRequest;
 use App\Domain\Checkout\IncompleteCheckoutRecorder;
 use App\Domain\Checkout\OrderLimits;
+use App\Domain\Checkout\OrderQuestions;
 use App\Domain\Customers\CustomerAccounts;
 use App\Domain\Landing\Models\LandingPage;
 use App\Domain\Landing\Models\LandingPageProduct;
@@ -68,6 +69,11 @@ class LandingOrder extends Component
     public ?int $thanaId = null;
 
     public string $note = '';
+
+    /** The owner's own questions: question id => answer, and per offer: offer id => (question id => answer). */
+    public array $orderAnswers = [];
+
+    public array $itemAnswers = [];
 
     public ?string $error = null;
 
@@ -180,17 +186,41 @@ class LandingOrder extends Component
         return $lines;
     }
 
+    /**
+     * The owner's own questions for the chosen products (and the order itself).
+     *
+     * @return array{0: array<string, list<mixed>>, 1: array<string, string>} rules, names
+     */
+    private function answerRules(bool $withOrder): array
+    {
+        $all = app(OrderQuestions::class);
+        $rules = $withOrder ? OrderQuestions::rules($all->forOrder(), 'orderAnswers') : [];
+        $labels = $withOrder ? OrderQuestions::attributes($all->forOrder(), 'orderAnswers') : [];
+        foreach ($this->offers() as $offer) {
+            if ((int) ($this->quantities[$offer->id] ?? 0) > 0) {
+                $rules += OrderQuestions::rules($all->forProduct($offer->product), 'itemAnswers.'.$offer->id);
+                $labels += OrderQuestions::attributes($all->forProduct($offer->product), 'itemAnswers.'.$offer->id);
+            }
+        }
+
+        return [$rules, $labels];
+    }
+
     /** Alternative to ordering here: put the selection in the shop cart. */
     public function addToCart(CartService $cart): void
     {
         if ((string) $this->page()->setting('preorder_mode', 'off') !== 'off') {
             return; // pre-order pages order from the page itself
         }
+        [$rules, $labels] = $this->answerRules(withOrder: false);
+        if ($rules !== []) {
+            $this->validate($rules, [], $labels);
+        }
         foreach ($this->offers() as $offer) {
             $qty = (int) ($this->quantities[$offer->id] ?? 0);
             if ($qty > 0) {
                 try {
-                    $cart->add($offer->product, $offer->variant, $qty, $this->pageId);
+                    $cart->add($offer->product, $offer->variant, $qty, $this->pageId, (array) ($this->itemAnswers[$offer->id] ?? []));
                 } catch (\InvalidArgumentException $e) {
                     $this->error = $e->getMessage();
 
@@ -228,6 +258,7 @@ class LandingOrder extends Component
             return;
         }
 
+        [$rules, $labels] = $this->answerRules(withOrder: true);
         $this->validate([
             'quantities' => ['array'],
             'quantities.*' => ['integer', 'min:0', 'max:'.CartService::MAX_QUANTITY],
@@ -237,14 +268,15 @@ class LandingOrder extends Component
             'districtId' => [settings('checkout.require_district', true) ? 'required' : 'nullable', 'integer', Rule::exists('districts', 'id')->where('is_active', true)],
             'thanaId' => [settings('checkout.require_thana', false) ? 'required' : 'nullable', 'integer', Rule::exists('thanas', 'id')->where('district_id', $this->districtId)],
             'note' => ['nullable', 'string', 'max:500'],
-        ], [], ['name' => __('full name'), 'phone' => __('mobile number'), 'address' => __('address'), 'districtId' => __('district'), 'thanaId' => __('thana / upazila')]);
+            ...$rules,
+        ], [], [...$labels, 'name' => __('full name'), 'phone' => __('mobile number'), 'address' => __('address'), 'districtId' => __('district'), 'thanaId' => __('thana / upazila')]);
 
         $offerIds = $this->offers()->pluck('id')->all();
         $items = [];
         foreach ($this->offers() as $offer) {
             $qty = (int) ($this->quantities[$offer->id] ?? 0);
             if ($qty > 0 && in_array($offer->id, $offerIds, true)) {
-                $items[] = ['product_id' => $offer->product_id, 'variant_id' => $offer->product_variant_id, 'quantity' => $qty, 'landing_page_id' => $this->pageId];
+                $items[] = ['product_id' => $offer->product_id, 'variant_id' => $offer->product_variant_id, 'quantity' => $qty, 'landing_page_id' => $this->pageId, 'answers' => (array) ($this->itemAnswers[$offer->id] ?? [])];
             }
         }
         if ($items === []) {
@@ -297,6 +329,7 @@ class LandingOrder extends Component
                 districtId: $this->districtId,
                 thanaId: $this->thanaId,
                 note: trim($this->note) ?: null,
+                answers: $this->orderAnswers,
                 source: 'landing',
                 landingPageId: $this->pageId,
                 trackingContext: [
@@ -397,6 +430,7 @@ class LandingOrder extends Component
 
         return view('livewire.storefront.landing-order', [
             'offers' => $this->offers(),
+            'questions' => app(OrderQuestions::class),
             'quote' => $quote,
             'zone' => $zone,
             'districts' => District::query()->where('is_active', true)->orderBy('name')->get(['id', 'name', 'name_bn']),

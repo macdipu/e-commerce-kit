@@ -26,6 +26,7 @@ use App\Domain\Media\UploadRules;
 use App\Domain\Payments\PaymentManager;
 use App\Domain\Recommendations\FrequentlyBoughtTogether;
 use App\Domain\Shipping\Models\DeliveryZone;
+use App\Domain\ShopTypes\Modules;
 use App\Domain\Support\Money;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Arr;
@@ -882,7 +883,7 @@ class Form extends Component
             'categories' => $categories,
             'pick' => $this->categoryPick($categories),
             'detailFields' => $this->askedDetails(),
-            'sizeCharts' => SizeChart::query()->orderBy('name')->pluck('name', 'id'),
+            'sizeCharts' => Modules::on('size-charts') ? SizeChart::query()->orderBy('name')->pluck('name', 'id') : collect(),
             'components' => $components,
             'pairable' => Product::query()->where('type', 'simple')->whereKeyNot($this->productId ?? 0)->orderBy('name')->get(['id', 'name']),
             'types' => ProductType::cases(),

@@ -5,6 +5,7 @@ namespace App\Livewire\Storefront;
 use App\Domain\Cart\CartService;
 use App\Domain\Catalog\Models\Product;
 use App\Domain\Catalog\Models\ProductVariant;
+use App\Domain\Checkout\OrderQuestions;
 use App\Domain\Promotions\Models\Promotion;
 use App\Domain\Support\Money;
 use App\Domain\Tracking\Tracking;
@@ -34,6 +35,13 @@ class ProductBundles extends Component
         $bundle = $this->bundles()->firstWhere('promotion.id', $promotionId);
         if (! $bundle) {
             $this->dispatch('hs-toast', message: __('This offer is no longer available.'), error: true);
+
+            return;
+        }
+
+        // All or nothing: a product with a question that must be answered cannot be added from here.
+        if ($ask = collect($bundle['items'])->pluck('product')->first(fn ($p) => app(OrderQuestions::class)->mustAnswer($p))) {
+            $this->dispatch('hs-toast', message: __('“:name” has a question to answer first. Please add it from its own page.', ['name' => $ask->name]), error: true);
 
             return;
         }

@@ -23,6 +23,7 @@
     </source>
     <php>
         <env name="APP_ENV" value="testing"/>
+        <env name="DEMO_SHOP" value="food"/>
         <env name="APP_MODE" value="demo"/>
         <env name="APP_LOCALE" value="en"/>
         <env name="ADMIN_PATH" value="admin"/>

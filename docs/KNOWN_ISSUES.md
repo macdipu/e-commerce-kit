@@ -86,7 +86,7 @@ to 3 options and 100 combinations, each with its own price, stock and SKU (Produ
 ### Every shop
 | # | Gap | Where it shows in the code |
 |---|---|---|
-| G1 | Setup does not ask what the shop sells; demo products are all food (hints and the starter return policy are neutral since 2026-12-22) | `Livewire/Setup/Wizard`, `DemoCatalogSeeder` |
+| ~~G1~~ | Fixed in step 4 (Settings → Shop setup, `DEMO_SHOP`). Was: setup did not ask what the shop sells; demo products were all food (hints and the starter return policy are neutral since 2026-12-22) | `Livewire/Setup/Wizard`, `DemoCatalogSeeder` |
 | G2 | No product import (lists can only be exported as CSV) | `Support/Export/CsvDownload` |
 | ~~G3~~ | Fixed: Admin → Product details. Was: no custom product details (fabric, material, RAM) | `products` table |
 | ~~G4~~ | Fixed: `Catalog/ProductFilters`. Was: only sub-category, price and new / best / offer. No size, colour, brand or availability | `CategoryController::filter` |

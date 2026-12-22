@@ -4,6 +4,7 @@ namespace App\Livewire\Storefront;
 
 use App\Domain\Cart\CartService;
 use App\Domain\Catalog\Models\Product;
+use App\Domain\Checkout\OrderQuestions;
 use App\Domain\Recommendations\FrequentlyBoughtTogether;
 use App\Domain\Support\Money;
 use App\Domain\Tracking\Tracking;
@@ -36,6 +37,12 @@ class BoughtTogether extends Component
 
         if ($chosen->isEmpty()) {
             $this->dispatch('hs-toast', message: __('Please select at least one more product.'), error: true);
+
+            return;
+        }
+
+        if ($ask = collect([$product, ...$chosen->all()])->first(fn (Product $p) => app(OrderQuestions::class)->mustAnswer($p))) {
+            $this->dispatch('hs-toast', message: __('“:name” has a question to answer first. Please add it from its own page.', ['name' => $ask->name]), error: true);
 
             return;
         }

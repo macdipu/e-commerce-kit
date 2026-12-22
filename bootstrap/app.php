@@ -6,6 +6,7 @@ use App\Http\Middleware\CountStoreVisit;
 use App\Http\Middleware\EnsureStaffIsActive;
 use App\Http\Middleware\KeepCustomerSignedIn;
 use App\Http\Middleware\PublicDemoLock;
+use App\Http\Middleware\RequireModule;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SetupMode;
 use App\Http\Middleware\ShopClosed;
@@ -56,6 +57,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->validateCsrfTokens(except: ['visit-beat']);
 
         $middleware->alias([
+            'module' => RequireModule::class,
             'staff.active' => EnsureStaffIsActive::class,
             'role' => RoleMiddleware::class,
             'permission' => PermissionMiddleware::class,

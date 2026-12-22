@@ -81,7 +81,7 @@
                 <ul class="mt-3 divide-y divide-stone-100 text-sm">
                     @foreach ($order->items as $item)
                         <li class="flex justify-between gap-3 py-2">
-                            <span class="text-stone-700">{{ $item->quantity }} × {{ $item->name }}@if ($item->variant_title) ({{ $item->variant_title }})@endif</span>
+                            <span class="text-stone-700">{{ $item->quantity }} × {{ $item->name }}@if ($item->variant_title) ({{ $item->variant_title }})@endif<x-answers :list="$item->answers" class="text-[13px] text-stone-500" /></span>
                             <span class="shrink-0 font-medium">{{ Money::format($item->unit_price * $item->quantity) }}</span>
                         </li>
                     @endforeach

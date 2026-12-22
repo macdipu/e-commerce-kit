@@ -15,6 +15,9 @@ return [
     // are refused. See docs/DECISIONS.md D-009.
     'mode' => env('APP_MODE', 'production'),
 
+    // Sample shop to load in demo mode: food, toys or clothing (anything else = food).
+    'demo_shop' => env('DEMO_SHOP', 'food'),
+
     // Public demo (only with APP_MODE=demo): the admin login is shown to everyone, so risky
     // actions are refused (App\Domain\Settings\PublicDemo) and the sign-in page shows the login.
     'public_demo' => (bool) env('HELLOSQUARE_PUBLIC_DEMO', false),

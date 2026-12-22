@@ -8,6 +8,8 @@ use App\Domain\Access\AccessManager;
 use App\Domain\Access\AuditLogger;
 use App\Domain\Access\Role;
 use App\Domain\Cart\CartService;
+use App\Domain\Checkout\OrderQuestions;
+use App\Domain\Content\ShopWords;
 use App\Domain\Fraud\Listeners\AutoBlockReturners;
 use App\Domain\Landing\LandingOffers;
 use App\Domain\Messaging\Listeners\QueueOrderSms;
@@ -27,6 +29,7 @@ use App\Http\Middleware\UseAdminLocale;
 use App\Models\User;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Auth\Notifications\ResetPassword;
+use Illuminate\Contracts\Translation\Loader;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Event;
@@ -48,10 +51,13 @@ class AppServiceProvider extends ServiceProvider
 
         $this->app->singleton(SettingsRepository::class);
         $this->app->singleton(AuditLogger::class);
+        // The owner's own words for the shop (Settings → Shop words).
+        $this->app->extend('translation.loader', fn (Loader $files) => new ShopWords($files));
         $this->app->singleton(AccessManager::class);
         // One cart instance per request (memoises the cart lookup).
         $this->app->scoped(CartService::class);
         $this->app->scoped(LandingOffers::class);
+        $this->app->scoped(OrderQuestions::class);
 
         // Shop address, admin address, language and email from the admin panel.
         // "booting" runs before every provider's boot(), so Fortify's routes see the admin address too.

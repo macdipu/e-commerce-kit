@@ -9,7 +9,7 @@ namespace App\Domain\Checkout\Data;
 final class OrderRequest
 {
     /**
-     * @param  list<array{product_id: int, variant_id: int|null, quantity: int, landing_page_id?: int|null}>  $items
+     * @param  list<array{product_id: int, variant_id: int|null, quantity: int, landing_page_id?: int|null, answers?: array<int|string, mixed>}>  $items
      * @param  array<string, string>|null  $billing
      * @param  array<string, mixed>  $trackingContext
      */
@@ -39,5 +39,7 @@ final class OrderRequest
         public readonly bool $awaitingPayment = false,
         /** Staff orders only: a discount the staff member gave by hand, in poisha (checked for permission by the caller). */
         public readonly int $staffDiscount = 0,
+        /** @var array<int|string, mixed> the owner's own checkout questions: question id => answer */
+        public readonly array $answers = [],
     ) {}
 }

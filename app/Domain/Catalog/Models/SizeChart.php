@@ -2,6 +2,7 @@
 
 namespace App\Domain\Catalog\Models;
 
+use App\Domain\ShopTypes\Modules;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 
@@ -27,8 +28,22 @@ class SizeChart extends Model
         return ['columns' => 'array', 'rows' => 'array'];
     }
 
-    /** The product's own chart, else the chart of its category, else the chart of the main category above it. */
+    /** Are there measurements in it? The starter charts of a shop type have none until the owner fills them in. */
+    public function isFilledIn(): bool
+    {
+        return count($this->columns) < 2
+            || collect($this->rows)->contains(fn (array $row) => implode('', array_slice($row, 1)) !== '');
+    }
+
+    /** The chart customers see, or null. The product's own chart, else the chart of its category, else the chart of the main category above it. */
     public static function forProduct(Product $product): ?self
+    {
+        $chart = Modules::on('size-charts') ? self::find($product) : null;
+
+        return $chart?->isFilledIn() ? $chart : null;
+    }
+
+    private static function find(Product $product): ?self
     {
         if ($product->size_chart_id) {
             return self::query()->find($product->size_chart_id);

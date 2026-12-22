@@ -24,37 +24,26 @@ class DemoMarketingSeeder extends Seeder
             return;
         }
 
-        $oil = Product::query()->where('sku', 'OIL-MUS')->with('variants')->first();
-        $honey = Product::query()->where('sku', 'HON-SUN')->with('variants')->first();
-        if (! $oil || ! $honey) {
+        $offer = DemoShop::current()?->marketing() ?? $this->food();
+        [$main, $mainVariant] = $this->find($offer['main'][0], $offer['main'][1]);
+        [$side, $sideVariant] = $this->find($offer['side'][0], $offer['side'][1]);
+        if (! $main || ! $side) {
             return;
         }
-        $oil1 = $oil->variants->firstWhere('title', '1 Ltr');
-        $oil5 = $oil->variants->firstWhere('title', '5 Ltr');
-        $honey500 = $honey->variants->firstWhere('title', '500 g');
 
-        $page = LandingPage::query()->create([
-            'title' => 'খাঁটি সরিষার তেল ৫ লিটার — বিশেষ অফার',
-            'slug' => 'mustard-oil-5-ltr-offer',
+        $page = LandingPage::query()->create($offer['page'] + [
             'status' => 'active',
             'settings' => ['free_delivery' => true, 'button_text' => 'এখনই অর্ডার করুন'],
-            'seo_title' => 'ঘানি ভাঙা খাঁটি সরিষার তেল ৫ লিটার — ফ্রি ডেলিভারি',
-            'seo_description' => 'কাঠের ঘানিতে ভাঙা সরিষার তেল। সারা দেশে ফ্রি ডেলিভারি, ক্যাশ অন ডেলিভারি।',
         ]);
 
-        $page->products()->create(['product_id' => $oil->id, 'product_variant_id' => $oil5?->id, 'label' => 'সবচেয়ে জনপ্রিয়', 'offer_price' => 140000, 'default_quantity' => 1, 'is_preselected' => true, 'position' => 0]);
-        $page->products()->create(['product_id' => $honey->id, 'product_variant_id' => $honey500?->id, 'label' => 'সাথে নিন', 'offer_price' => 60000, 'default_quantity' => 1, 'position' => 1]);
+        $page->products()->create(['product_id' => $main->id, 'product_variant_id' => $mainVariant?->id, 'label' => 'সবচেয়ে জনপ্রিয়', 'offer_price' => $offer['main'][2], 'default_quantity' => 1, 'is_preselected' => true, 'position' => 0]);
+        $page->products()->create(['product_id' => $side->id, 'product_variant_id' => $sideVariant?->id, 'label' => 'সাথে নিন', 'offer_price' => $offer['side'][2], 'default_quantity' => 1, 'position' => 1]);
 
         $sections = [
-            ['hero', ['heading' => 'কাঠের ঘানিতে ভাঙা খাঁটি সরিষার তেল', 'subheading' => '৫ লিটার এখন মাত্র ৳১,৪০০ — সারা দেশে ফ্রি ডেলিভারি। পণ্য হাতে পেয়ে টাকা দিন।', 'button_text' => 'অর্ডার করতে চাই', 'style' => 'brand', 'image' => '']],
+            ['hero', $offer['hero'] + ['button_text' => 'অর্ডার করতে চাই', 'style' => 'brand', 'image' => '']],
             ['countdown', ['heading' => 'অফার শেষ হতে বাকি', 'ends_at' => now()->addDays(7)->format('Y-m-d H:i:s')]],
             ['products', ['heading' => 'আজকের অফার', 'subheading' => 'শুধু এই পেজ থেকে অর্ডারে প্রযোজ্য']],
-            ['features', ['heading' => 'কেন আমাদের তেল?', 'items' => [
-                ['title' => 'কোনো কেমিক্যাল নেই', 'text' => 'তাপ ছাড়া ধীরে ধীরে ভাঙানো, তাই ঝাঁঝ ও গন্ধ অটুট।'],
-                ['title' => 'ফুড-গ্রেড বোতল', 'text' => 'নিরাপদ প্যাকেজিং, ডেলিভারিতে লিক হয় না।'],
-                ['title' => 'ক্যাশ অন ডেলিভারি', 'text' => 'পণ্য দেখে তারপর টাকা দিন।'],
-                ['title' => 'রিটার্ন সুবিধা', 'text' => 'সমস্যা হলে আমরা বদলে দেব।'],
-            ]]],
+            ['features', $offer['features']],
             ['order_form', ['heading' => 'অর্ডার করতে নিচের ফর্মটি পূরণ করুন', 'button_text' => '']],
             ['faq', ['heading' => 'সাধারণ জিজ্ঞাসা', 'items' => [
                 ['question' => 'ডেলিভারি কত দিনে?', 'answer' => 'ঢাকায় ১–২ দিন, ঢাকার বাইরে ২–৪ দিন।'],
@@ -66,22 +55,22 @@ class DemoMarketingSeeder extends Seeder
             $page->sections()->create(['type' => $type, 'data' => array_replace(SectionTypes::defaults($type), $data), 'position' => $i]);
         }
 
-        if ($oil1 && $honey500) {
-            Promotion::query()->create([
-                'name' => 'Kitchen combo: oil 1 Ltr + honey 500 g',
-                'type' => 'combo_price',
-                'rule' => ['items' => [
-                    ['product_id' => $oil->id, 'variant_id' => $oil1->id, 'quantity' => 1],
-                    ['product_id' => $honey->id, 'variant_id' => $honey500->id, 'quantity' => 1],
-                ], 'price' => 90000],
-                'is_active' => true,
-            ]);
+        [$name, $parts, $price] = $offer['combo'];
+        $items = [];
+        foreach ($parts as [$sku, $title]) {
+            [$product, $variant] = $this->find($sku, $title);
+            if ($product && ($variant || $title === null)) {
+                $items[] = ['product_id' => $product->id, 'variant_id' => $variant?->id, 'quantity' => 1];
+            }
+        }
+        if (count($items) === count($parts)) {
+            Promotion::query()->create(['name' => $name, 'type' => 'combo_price', 'rule' => ['items' => $items, 'price' => $price], 'is_active' => true]);
         }
 
         Promotion::query()->create([
-            'name' => 'Buy 3+ spices: 10% off',
+            'name' => $offer['tier'][0],
             'type' => 'quantity_tier',
-            'rule' => ['product_ids' => Product::query()->where('sku', 'like', 'SPC-%')->pluck('id')->all(), 'tiers' => [['min_qty' => 3, 'percent_bp' => 1000]]],
+            'rule' => ['product_ids' => Product::query()->where('sku', 'like', $offer['tier'][1])->pluck('id')->all(), 'tiers' => [['min_qty' => 3, 'percent_bp' => 1000]]],
             'is_active' => true,
         ]);
 
@@ -95,29 +84,73 @@ class DemoMarketingSeeder extends Seeder
             'is_active' => true,
         ]);
 
-        $this->ownDesignPage($honey, $honey500);
+        $this->ownDesignPage($offer['own_design']);
+    }
+
+    /**
+     * Products are [sku, variation title or null, offer price in poisha].
+     *
+     * @return array<string, mixed>
+     */
+    private function food(): array
+    {
+        return [
+            'page' => [
+                'title' => 'খাঁটি সরিষার তেল ৫ লিটার — বিশেষ অফার',
+                'slug' => 'mustard-oil-5-ltr-offer',
+                'seo_title' => 'ঘানি ভাঙা খাঁটি সরিষার তেল ৫ লিটার — ফ্রি ডেলিভারি',
+                'seo_description' => 'কাঠের ঘানিতে ভাঙা সরিষার তেল। সারা দেশে ফ্রি ডেলিভারি, ক্যাশ অন ডেলিভারি।',
+            ],
+            'main' => ['OIL-MUS', '5 Ltr', 140000],
+            'side' => ['HON-SUN', '500 g', 60000],
+            'hero' => ['heading' => 'কাঠের ঘানিতে ভাঙা খাঁটি সরিষার তেল', 'subheading' => '৫ লিটার এখন মাত্র ৳১,৪০০ — সারা দেশে ফ্রি ডেলিভারি। পণ্য হাতে পেয়ে টাকা দিন।'],
+            'features' => ['heading' => 'কেন আমাদের তেল?', 'items' => [
+                ['title' => 'কোনো কেমিক্যাল নেই', 'text' => 'তাপ ছাড়া ধীরে ধীরে ভাঙানো, তাই ঝাঁঝ ও গন্ধ অটুট।'],
+                ['title' => 'ফুড-গ্রেড বোতল', 'text' => 'নিরাপদ প্যাকেজিং, ডেলিভারিতে লিক হয় না।'],
+                ['title' => 'ক্যাশ অন ডেলিভারি', 'text' => 'পণ্য দেখে তারপর টাকা দিন।'],
+                ['title' => 'রিটার্ন সুবিধা', 'text' => 'সমস্যা হলে আমরা বদলে দেব।'],
+            ]],
+            'combo' => ['Kitchen combo: oil 1 Ltr + honey 500 g', [['OIL-MUS', '1 Ltr'], ['HON-SUN', '500 g']], 90000],
+            'tier' => ['Buy 3+ spices: 10% off', 'SPC-%'], // which products: SKU pattern
+            'own_design' => [
+                'product' => ['HON-SUN', '500 g', 60000], 'slug' => 'sundarban-honey-own-design',
+                'title' => 'সুন্দরবনের খাঁটি মধু — নিজের AI দিয়ে ডিজাইন করা পেজ',
+                'words' => [], // texts of the sample file to change for another shop
+            ],
+        ];
+    }
+
+    /** @return array{0: Product|null, 1: ProductVariant|null} */
+    private function find(string $sku, ?string $variant): array
+    {
+        $product = Product::query()->where('sku', $sku)->with('variants')->first();
+
+        return [$product, $variant === null ? null : $product?->variants->firstWhere('title', $variant)];
     }
 
     /**
      * A second landing page, designed the way an owner's own AI would write it (Landing pages →
      * "Design it with your own AI"): the sample file goes through the same check as an uploaded
      * one, and its photo places are filled with the product's photos.
+     *
+     * @param  array<string, mixed>  $own
      */
-    private function ownDesignPage(Product $honey, ?ProductVariant $variant): void
+    private function ownDesignPage(array $own): void
     {
-        $report = DesignChecker::check((string) file_get_contents(__DIR__.'/files/own-design-sample.html'));
-        if (! $report->ok()) {
+        [$product, $variant] = $this->find($own['product'][0], $own['product'][1]);
+        $report = DesignChecker::check(strtr((string) file_get_contents(__DIR__.'/files/own-design-sample.html'), $own['words']));
+        if (! $product || ! $report->ok()) {
             return;
         }
         $page = LandingPage::query()->create([
-            'title' => 'সুন্দরবনের খাঁটি মধু — নিজের AI দিয়ে ডিজাইন করা পেজ',
-            'slug' => 'sundarban-honey-own-design',
+            'title' => $own['title'],
+            'slug' => $own['slug'],
             'status' => 'active',
             'settings' => ['button_text' => 'অর্ডার কনফার্ম করুন'],
         ]);
-        $page->products()->create(['product_id' => $honey->id, 'product_variant_id' => $variant?->id, 'offer_price' => 60000, 'default_quantity' => 1, 'is_preselected' => true, 'position' => 0]);
+        $page->products()->create(['product_id' => $product->id, 'product_variant_id' => $variant?->id, 'offer_price' => $own['product'][2], 'default_quantity' => 1, 'is_preselected' => true, 'position' => 0]);
 
-        $images = $honey->images()->orderBy('position')->pluck('id')->map(fn ($id) => 'p:'.$id)->all();
+        $images = $product->images()->orderBy('position')->pluck('id')->map(fn ($id) => 'p:'.$id)->all();
         $photos = [];
         foreach ($report->slots as $slot) {
             if ($images !== []) {
