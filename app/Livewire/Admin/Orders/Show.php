@@ -435,7 +435,7 @@ class Show extends Component
     public function render(): View
     {
         $order = Order::query()->with([
-            'items.product.primaryImage', 'history.user:id,name', 'notes.user:id,name',
+            'items.product.primaryImage', 'items.variant.image', 'history.user:id,name', 'notes.user:id,name',
             'customer', 'assignee:id,name', 'zone',
         ])->findOrFail($this->orderId);
 

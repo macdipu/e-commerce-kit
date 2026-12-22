@@ -106,6 +106,8 @@
                                     <span class="risk high">Out of stock</span>
                                 @elseif ($product->isLowStock())
                                     <span class="risk med">{{ number_format($available) }} in stock</span>
+                                @elseif (($lows = $product->lowVariations())->isNotEmpty())
+                                    <span class="risk med" title="{{ $lows->map(fn ($v) => $v->title.': '.$v->stock)->implode(', ') }}">{{ number_format($available) }} in stock · {{ $lows->count() }} low</span>
                                 @else
                                     <span class="risk">{{ number_format($available) }} in stock</span>
                                 @endif
@@ -156,6 +158,7 @@
                                             @endif
                                             @if ($canStock && $product->track_stock && ! ($product->isBundle() && $product->bundle_stock_mode === 'components'))
                                                 <button type="button" wire:click="openStock({{ $product->id }})" x-on:click="open = false" class="pop-i"><x-icon name="cube" class="i" /> Adjust stock</button>
+                                                <a href="{{ route('admin.stock-history', ['product' => $product->id]) }}" wire:navigate class="pop-i"><x-icon name="clock" class="i" /> Stock history</a>
                                             @endif
                                             @if ($canDelete)
                                                 <button type="button" wire:click="delete({{ $product->id }})" wire:confirm="Move “{{ $product->name }}” to trash? Past orders are not affected." class="pop-i danger"><x-icon name="trash" class="i" /> Move to trash</button>

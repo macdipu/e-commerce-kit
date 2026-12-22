@@ -3,6 +3,7 @@
 namespace App\Domain\Orders\Models;
 
 use App\Domain\Catalog\Models\Product;
+use App\Domain\Catalog\Models\ProductImage;
 use App\Domain\Catalog\Models\ProductVariant;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -56,5 +57,14 @@ class OrderItem extends Model
     public function variant(): BelongsTo
     {
         return $this->belongsTo(ProductVariant::class, 'product_variant_id');
+    }
+
+    /** The photo of the ordered variation, else the product's first photo (null when neither is loaded). */
+    public function photo(): ?ProductImage
+    {
+        $variant = $this->relationLoaded('variant') ? $this->variant : null;
+
+        return ($variant?->relationLoaded('image') ? $variant->image : null)
+            ?? ($this->relationLoaded('product') && $this->product?->relationLoaded('primaryImage') ? $this->product->primaryImage : null);
     }
 }

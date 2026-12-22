@@ -154,7 +154,7 @@ class CartService
 
         $items = $cart->items()->with([
             'product' => fn ($q) => $q->withTrashed()->with(['primaryImage', 'bundleItems.component', 'bundleItems.componentVariant']),
-            'variant',
+            'variant.image',
         ])->get();
 
         return $items->map(fn (CartItem $item) => self::price($item->product, $item->variant, $item->quantity, $item->id, $item->landing_page_id))->values();

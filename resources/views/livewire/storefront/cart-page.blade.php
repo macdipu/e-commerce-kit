@@ -14,8 +14,8 @@
                 @foreach ($lines as $line)
                     <li wire:key="line-{{ $line->itemId }}" class="flex gap-4 p-4">
                         <a href="{{ $line->product->url() }}" class="shrink-0">
-                            @if ($line->product->primaryImage)
-                                <img src="{{ $line->product->primaryImage->url('thumb') }}" alt="" width="80" height="80" class="size-20 rounded-xl border border-stone-100 object-cover">
+                            @if ($line->photo())
+                                <img src="{{ $line->photo()->url('thumb') }}" alt="" width="80" height="80" class="size-20 rounded-xl border border-stone-100 object-cover">
                             @else
                                 <span class="block size-20 rounded-xl bg-stone-100"></span>
                             @endif

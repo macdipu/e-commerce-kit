@@ -39,7 +39,7 @@ class OrderRows
                 'name' => $i->name,
                 'variant' => $i->variant_title,
                 'qty' => (int) $i->quantity,
-                'img' => $i->product?->primaryImage?->url('thumb'),
+                'img' => $i->photo()?->url('thumb'),
                 'initial' => mb_strtoupper(mb_substr($i->name, 0, 1)),
             ])->values()->all();
             $pcs = array_sum(array_column($items, 'qty'));

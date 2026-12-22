@@ -5,6 +5,7 @@ namespace App\Livewire\Admin\Categories;
 use App\Domain\Access\AuditLogger;
 use App\Domain\Access\Permission as P;
 use App\Domain\Catalog\Models\Category;
+use App\Domain\Catalog\Models\SizeChart;
 use App\Domain\Catalog\Services\ImageProcessor;
 use App\Domain\Media\UploadRules;
 use App\Domain\Support\Slugger;
@@ -70,6 +71,8 @@ class Index extends Component
 
     public bool $showOnHome = true;
 
+    public string $sizeChartId = '';
+
     public string $seoTitle = '';
 
     public string $seoDescription = '';
@@ -102,6 +105,7 @@ class Index extends Component
         $this->position = $c->position;
         $this->isActive = $c->is_active;
         $this->showOnHome = $c->show_on_home;
+        $this->sizeChartId = (string) $c->size_chart_id;
         $this->seoTitle = (string) $c->seo_title;
         $this->seoDescription = (string) $c->seo_description;
         $this->editing = true;
@@ -124,6 +128,7 @@ class Index extends Component
             'position' => ['integer', 'min:0', 'max:100000'],
             'isActive' => ['boolean'],
             'showOnHome' => ['boolean'],
+            'sizeChartId' => ['nullable', 'integer', Rule::exists('size_charts', 'id')],
             'seoTitle' => ['nullable', 'string', 'max:160'],
             'seoDescription' => ['nullable', 'string', 'max:320'],
             'image' => UploadRules::photo(),
@@ -147,6 +152,7 @@ class Index extends Component
             'position' => $data['position'],
             'is_active' => $data['isActive'],
             'show_on_home' => $data['showOnHome'],
+            'size_chart_id' => $data['sizeChartId'] ? (int) $data['sizeChartId'] : null,
             'seo_title' => $data['seoTitle'] ?: null,
             'seo_description' => $data['seoDescription'] ?: null,
         ]);
@@ -221,7 +227,7 @@ class Index extends Component
 
     private function resetForm(): void
     {
-        $this->reset(['editing', 'categoryId', 'name', 'slug', 'parentId', 'description', 'position', 'isActive', 'showOnHome', 'seoTitle', 'seoDescription', 'image']);
+        $this->reset(['editing', 'categoryId', 'name', 'slug', 'parentId', 'description', 'position', 'isActive', 'showOnHome', 'sizeChartId', 'seoTitle', 'seoDescription', 'image']);
         $this->resetValidation();
     }
 
@@ -260,6 +266,7 @@ class Index extends Component
 
         return view('livewire.admin.categories.index', [
             'cards' => $cards,
+            'sizeCharts' => $this->editing ? SizeChart::query()->orderBy('name')->pluck('name', 'id') : collect(),
             'all' => $all,
             'parents' => $all->keyBy('id'),
             'canExport' => auth()->user()->can(P::ExportProducts->value),

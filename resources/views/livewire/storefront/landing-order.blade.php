@@ -7,7 +7,7 @@
         <ul class="space-y-3">
             @foreach ($offers as $offer)
                 <li wire:key="wl-{{ $offer->id }}" class="flex items-center gap-3 rounded-2xl border-2 border-stone-200 bg-white p-3">
-                    @if ($offer->product->primaryImage)<img src="{{ $offer->product->primaryImage->url('thumb') }}" alt="" width="64" height="64" class="size-16 rounded-xl object-cover">@endif
+                    @if (($offer->variant?->image ?? $offer->product->primaryImage))<img src="{{ ($offer->variant?->image ?? $offer->product->primaryImage)->url('thumb') }}" alt="" width="64" height="64" class="size-16 rounded-xl object-cover">@endif
                     <div class="min-w-0 flex-1">
                         <p class="text-xs font-bold text-amber-700">{{ __('Coming soon') }}</p>
                         <p class="font-semibold leading-snug">{{ $offer->product->name }}@if ($offer->variant) — {{ $offer->variant->title }}@endif</p>
@@ -48,7 +48,7 @@
                 $qty = (int) ($quantities[$offer->id] ?? 0);
             @endphp
             <li wire:key="offer-{{ $offer->id }}" @class(['flex items-center gap-3 rounded-2xl border-2 bg-white p-3 transition', 'border-brand' => $qty > 0, 'border-stone-200' => $qty === 0])>
-                @if ($offer->product->primaryImage)<img src="{{ $offer->product->primaryImage->url('thumb') }}" alt="" width="64" height="64" class="size-16 rounded-xl object-cover">@endif
+                @if (($offer->variant?->image ?? $offer->product->primaryImage))<img src="{{ ($offer->variant?->image ?? $offer->product->primaryImage)->url('thumb') }}" alt="" width="64" height="64" class="size-16 rounded-xl object-cover">@endif
                 <div class="min-w-0 flex-1">
                     @if ($offer->label)<p class="text-xs font-bold text-accent-700">{{ $offer->label }}</p>@endif
                     <p class="font-semibold leading-snug">{{ $offer->product->name }}@if ($offer->variant) — {{ $offer->variant->title }}@endif</p>

@@ -32,7 +32,7 @@
                             <thead><tr><th scope="col" style="width:46%">Product</th><th scope="col">Price (৳)</th><th scope="col">Qty</th><th scope="col">Total</th><th scope="col">Remove</th></tr></thead>
                             <tbody>
                                 @foreach ($lines as $row)
-                                    @php $line = $row['line']; $i = $row['index']; $img = $line->product->primaryImage; $sku = $line->variant?->sku ?: $line->product->sku; @endphp
+                                    @php $line = $row['line']; $i = $row['index']; $img = $line->photo(); $sku = $line->variant?->sku ?: $line->product->sku; @endphp
                                     <tr wire:key="item-{{ $i }}">
                                         <td><span style="display:flex;gap:10px;align-items:center"><span class="thumb">@if ($img)<img src="{{ $img->url('thumb') }}" alt="">@else{{ mb_strtoupper(mb_substr($line->name(), 0, 1)) }}@endif</span><span><span class="v">{{ $line->name() }}@if ($line->variantTitle()) ({{ $line->variantTitle() }})@endif</span><br><span class="k">{{ $sku }}@if ($line->available !== null)@if ($sku) · @endif{{ $line->available }} in stock @endif</span>@if (! $line->purchasable)<br><span class="k bad">Not available (hidden or inactive)</span>@endif</span></span></td>
                                         <td><input class="input" style="width:96px" value="{{ number_format($line->unitPrice / 100, $line->unitPrice % 100 ? 2 : 0) }}" aria-label="Price" readonly title="The price comes from the catalog and is checked again when the order is saved"></td>

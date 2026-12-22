@@ -3,6 +3,7 @@
 namespace App\Domain\Shipping;
 
 use App\Domain\Catalog\Models\Product;
+use App\Domain\Catalog\Models\ProductVariant;
 use App\Domain\Orders\Models\Order;
 use App\Domain\Orders\Models\OrderItem;
 
@@ -31,9 +32,10 @@ class ParcelWeight
     {
         $parts = $item->bundle_components ?? [];
         $weights = Product::withTrashed()->whereKey(array_column($parts, 'product_id'))->pluck('weight_grams', 'id');
+        $own = ProductVariant::query()->whereKey(array_filter(array_column($parts, 'variant_id')))->pluck('weight_grams', 'id');
         $total = 0;
         foreach ($parts as $part) {
-            $grams = (int) ($weights[$part['product_id']] ?? 0);
+            $grams = (int) (($own[$part['variant_id'] ?? 0] ?? 0) ?: ($weights[$part['product_id']] ?? 0));
             if ($grams === 0) {
                 return 0;
             }

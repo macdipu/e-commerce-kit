@@ -3,6 +3,7 @@
 namespace App\Domain\Cart;
 
 use App\Domain\Catalog\Models\Product;
+use App\Domain\Catalog\Models\ProductImage;
 use App\Domain\Catalog\Models\ProductVariant;
 
 /** A priced cart line, built from the database (never from browser input). */
@@ -33,6 +34,12 @@ final class CartLine
     public function variantTitle(): ?string
     {
         return $this->variant?->title;
+    }
+
+    /** The chosen variation's own photo, else the product's first photo. */
+    public function photo(): ?ProductImage
+    {
+        return ($this->variant?->relationLoaded('image') ? $this->variant->image : null) ?? $this->product->primaryImage;
     }
 
     public function hasEnoughStock(): bool

@@ -222,10 +222,10 @@
                         @if ($type !== 'variable')
                             <label class="field"><span>Selling price (৳)</span><input id="price" class="input" type="text" inputmode="decimal" wire:model="price" placeholder="850" @error('price') aria-invalid="true" @enderror>@error('price')<span class="err">{{ $message }}</span>@enderror</label>
                             <label class="field"><span>Compare-at price (৳)</span><input id="compareAtPrice" class="input" type="text" inputmode="decimal" wire:model="compareAtPrice" placeholder="Optional" @error('compareAtPrice') aria-invalid="true" @enderror><span class="help">Shown struck through</span>@error('compareAtPrice')<span class="err">{{ $message }}</span>@enderror</label>
-                            <label class="field"><span>Cost per item (৳)</span><input id="costPrice" class="input" type="text" inputmode="decimal" wire:model="costPrice" placeholder="Only you see this">@error('costPrice')<span class="err">{{ $message }}</span>@enderror</label>
                         @else
                             <p class="help" style="grid-column:1/-1">Each variation has its own price and stock (see Variations below).</p>
                         @endif
+                        <label class="field"><span>Cost per item (৳)</span><input id="costPrice" class="input" type="text" inputmode="decimal" wire:model="costPrice" placeholder="Only you see this">@error('costPrice')<span class="err">{{ $message }}</span>@enderror@if ($type === 'variable')<span class="help">For variations without their own cost.</span>@endif</label>
                         <label class="field"><span>SKU</span><input id="sku" class="input" type="text" wire:model="sku" placeholder="Made for you if empty" @error('sku') aria-invalid="true" @enderror>@error('sku')<span class="err">{{ $message }}</span>@enderror</label>
                         @if ($trackStock && ($type === 'simple' || ($type === 'bundle' && $bundleStockMode === 'own')))
                             <label class="field"><span>Stock quantity</span><input id="stock" class="input" type="number" wire:model="stock" @disabled(! $canAdjustStock) @error('stock') aria-invalid="true" @enderror>
@@ -237,6 +237,9 @@
                         @endif
                         {{-- Extras --}}
                         <label class="field"><span>Unit label</span><input id="unitLabel" class="input" type="text" wire:model="unitLabel" placeholder="e.g. 1 piece, 500 g"></label>
+                        @if ($sizeCharts->isNotEmpty())
+                            <label class="field"><span>Size chart</span><select id="sizeChartId" class="input" wire:model="sizeChartId"><option value="">Same as the category</option>@foreach ($sizeCharts as $id => $chartName)<option value="{{ $id }}">{{ $chartName }}</option>@endforeach</select>@error('sizeChartId')<span class="err">{{ $message }}</span>@enderror</label>
+                        @endif
                         <label class="field"><span>Weight (g)</span><input id="weightGrams" class="input" type="number" min="0" wire:model="weightGrams">@error('weightGrams')<span class="err">{{ $message }}</span>@enderror</label>
                         <div style="grid-column:1/-1;display:flex;flex-direction:column;gap:14px;border-top:1px solid var(--line);padding-top:16px">
                             <label style="display:flex;align-items:center;justify-content:space-between;gap:16px;cursor:pointer">
@@ -266,8 +269,12 @@
                             @if ($type === 'simple')
                                 <p class="help">This product has one price and one stock. Click “Add option” to sell it in sizes, colours or weights.</p>
                             @else
+                                @php
+                                    $photoChoices = collect($images)->mapWithKeys(fn ($img, $n) => [(string) $img['id'] => ['Photo '.($n + 1), $img['url']]])
+                                        ->union(collect($uploads)->mapWithKeys(fn ($up, $n) => ['n'.$n => ['New photo '.($n + 1), $up->isPreviewable() ? $up->temporaryUrl() : null]]));
+                                @endphp
                                 @foreach ($options as $i => $option)
-                                    @php $vals = array_values(array_filter(array_map('trim', explode(',', (string) $option['values'])))); @endphp
+                                    @php $vals = \App\Livewire\Admin\Products\Form::valueList((string) $option['values']); $isColour = \App\Domain\Catalog\ColourNames::isColourOption((string) $option['name']); @endphp
                                     <div wire:key="opt-{{ $i }}" style="display:flex;flex-direction:column;gap:8px">
                                         <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
                                             <label style="{{ $sr }}" for="opt-name-{{ $i }}">Option name</label>
@@ -276,7 +283,28 @@
                                             <input id="opt-values-{{ $i }}" type="text" wire:model.blur="options.{{ $i }}.values" placeholder="M, L, XL (comma separated)" class="input input-sm" style="flex:1 1 200px;min-width:0">
                                             <button type="button" wire:click="removeOption({{ $i }})" class="icon-btn icon-btn-sm" aria-label="Remove option"><x-icon name="trash" class="i i-sm" /></button>
                                         </div>
-                                        @if ($vals)
+                                        @if ($vals && $isColour)
+                                            {{-- Colours: the circle customers see, and one photo for every size of that colour --}}
+                                            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px 16px">
+                                                @foreach ($vals as $n => $val)
+                                                    @php
+                                                        $hex = \App\Domain\Catalog\ColourNames::swatch((string) $option['name'], $val, $option['colours'][$val] ?? null);
+                                                        $used = collect($variants)->only($this->variantsWith($i, $val))->pluck('photo')->map(fn ($p) => (string) $p)->unique();
+                                                    @endphp
+                                                    <div wire:key="col-{{ $i }}-{{ $n }}-{{ $val }}" style="display:flex;gap:8px;align-items:center;min-width:0">
+                                                        <input type="color" value="{{ $hex ?? '#cccccc' }}" wire:change="setColour({{ $i }}, @js($val), $event.target.value)" style="width:32px;height:32px;padding:2px;border:1px solid var(--line);border-radius:8px;background:none;cursor:pointer;flex:none{{ $hex ? '' : ';opacity:.45' }}" aria-label="Colour of {{ $val }}" title="{{ $hex ? 'Change the colour' : 'No colour yet: choose one' }}">
+                                                        <span class="v" style="flex:1 1 60px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ $val }}</span>
+                                                        @if ($photoChoices->isNotEmpty() && $used->isNotEmpty())
+                                                            <select class="input input-sm" style="width:116px;flex:none" wire:change="setPhotoFor({{ $i }}, @js($val), $event.target.value)" aria-label="Photo for {{ $val }}">
+                                                                @if ($used->count() > 1)<option selected disabled>Different</option>@endif
+                                                                <option value="" @selected($used->count() === 1 && $used->first() === '')>Cover photo</option>
+                                                                @foreach ($photoChoices as $key => [$photoName])<option value="{{ $key }}" @selected($used->count() === 1 && $used->first() === (string) $key)>{{ $photoName }}</option>@endforeach
+                                                            </select>
+                                                        @endif
+                                                    </div>
+                                                @endforeach
+                                            </div>
+                                        @elseif ($vals)
                                             <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><b class="v" style="width:70px">{{ $option['name'] ?: 'Option' }}</b>@foreach ($vals as $val)<span class="tag">{{ $val }}</span>@endforeach</div>
                                         @endif
                                     </div>
@@ -286,26 +314,34 @@
 
                                 @error('variants')<p class="err">{{ $message }}</p>@enderror
                                 @if ($variants)
-                                    <p class="help">{{ count($variants) }} {{ count($variants) === 1 ? 'combination' : 'combinations' }}. Set the price and stock for each one.</p>
+                                    <p class="help">{{ count($variants) }} {{ count($variants) === 1 ? 'combination' : 'combinations' }}. Set the price and stock for each one. Open “More” for its photo, cost, weight and low-stock alert.</p>
                                     <div class="scroll-x" style="border:1px solid var(--line);border-radius:8px">
                                         <table class="tbl">
                                             <thead><tr><th>Variation</th><th>Price (৳)</th><th>Compare-at (৳)</th><th>Stock</th><th>SKU</th><th>On</th><th><span style="{{ $sr }}">Remove</span></th></tr></thead>
-                                            <tbody>
                                                 @foreach ($variants as $i => $variant)
-                                                    <tr wire:key="var-{{ $i }}-{{ $variant['title'] }}">
-                                                        <td class="v" style="white-space:nowrap">{{ $variant['title'] }}</td>
+                                                    @php $photo = $photoChoices[(string) ($variant['photo'] ?? '')] ?? null; @endphp
+                                            <tbody wire:key="var-{{ $i }}-{{ $variant['title'] }}" x-data="{ more: {{ $errors->hasAny(['variants.'.$i.'.costPrice', 'variants.'.$i.'.weight', 'variants.'.$i.'.lowStock', 'variants.'.$i.'.photo']) ? 'true' : 'false' }} }">
+                                                    <tr>
+                                                        <td class="v" style="white-space:nowrap"><span style="display:flex;gap:10px;align-items:center">@if ($photo && $photo[1])<span class="thumb thumb-sm"><img src="{{ $photo[1] }}" alt=""></span>@endif<span>{{ $variant['title'] }}<br><button type="button" class="link" style="font-size:13px;font-weight:500;background:none;border:0;padding:0;cursor:pointer" x-on:click="more = ! more" x-bind:aria-expanded="more" aria-label="More for {{ $variant['title'] }}">More</button></span></span></td>
                                                         <td><input type="text" inputmode="decimal" wire:model="variants.{{ $i }}.price" class="input input-sm" style="width:96px" aria-label="Price for {{ $variant['title'] }}" @error('variants.'.$i.'.price') aria-invalid="true" @enderror></td>
                                                         <td><input type="text" inputmode="decimal" wire:model="variants.{{ $i }}.compareAtPrice" class="input input-sm" style="width:96px" aria-label="Compare-at price for {{ $variant['title'] }}"></td>
                                                         <td><input type="number" min="0" wire:model="variants.{{ $i }}.stock" class="input input-sm" style="width:80px" aria-label="Stock for {{ $variant['title'] }}" @disabled(! $canAdjustStock)></td>
                                                         <td><input type="text" wire:model="variants.{{ $i }}.sku" class="input input-sm" style="width:128px" aria-label="SKU for {{ $variant['title'] }}"></td>
                                                         <td><input type="checkbox" wire:model="variants.{{ $i }}.isActive" class="cb" aria-label="{{ $variant['title'] }} available"></td>
-                                                        <td><button type="button" wire:click="removeVariant({{ $i }})" class="icon-btn icon-btn-sm" aria-label="Remove {{ $variant['title'] }}">{!! $xIcon !!}</button></td>
+                                                        <td><span style="display:flex;gap:6px;align-items:center;justify-content:flex-end">
+                                                            <button type="button" wire:click="removeVariant({{ $i }})" class="icon-btn icon-btn-sm" aria-label="Remove {{ $variant['title'] }}">{!! $xIcon !!}</button></span></td>
                                                     </tr>
-                                                    @foreach (['price', 'stock', 'sku', 'title'] as $f)
+                                                    <tr x-show="more" x-cloak><td colspan="7"><div style="display:flex;flex-wrap:wrap;gap:12px 16px">
+                                                        <label class="field" style="width:150px"><span>Photo</span><select class="input input-sm" wire:model.live="variants.{{ $i }}.photo" @disabled($photoChoices->isEmpty())><option value="">Cover photo</option>@foreach ($photoChoices as $key => [$photoName])<option value="{{ $key }}">{{ $photoName }}</option>@endforeach</select></label>
+                                                        <label class="field" style="width:130px"><span>Cost (৳)</span><input type="text" inputmode="decimal" class="input input-sm" wire:model="variants.{{ $i }}.costPrice" placeholder="{{ $costPrice ?: 'Only you see this' }}"></label>
+                                                        <label class="field" style="width:120px"><span>Weight (g)</span><input type="number" min="0" class="input input-sm" wire:model="variants.{{ $i }}.weight" placeholder="{{ $weightGrams }}"></label>
+                                                        <label class="field" style="width:140px"><span>Low-stock alert at</span><input type="number" min="0" class="input input-sm" wire:model="variants.{{ $i }}.lowStock" placeholder="Not set"></label>
+                                                    </div></td></tr>
+                                                    @foreach (['price', 'stock', 'sku', 'title', 'costPrice', 'weight', 'lowStock', 'photo'] as $f)
                                                         @error('variants.'.$i.'.'.$f)<tr><td colspan="7" class="err">{{ $variant['title'] }}: {{ $message }}</td></tr>@enderror
                                                     @endforeach
-                                                @endforeach
                                             </tbody>
+                                                @endforeach
                                         </table>
                                     </div>
                                     @unless ($canAdjustStock)

@@ -300,7 +300,7 @@ class Index extends Component
     {
         $query = $this->filtered($this->tab)
             ->withSoldUnits()
-            ->with(['primaryImage', 'categories:id,name', 'variants:id,product_id,title,stock,is_active', 'bundleItems.component', 'bundleItems.componentVariant']);
+            ->with(['primaryImage', 'categories:id,name', 'variants:id,product_id,title,stock,low_stock_threshold,is_active', 'bundleItems.component', 'bundleItems.componentVariant']);
 
         match ($this->sort) {
             'oldest' => $query->oldest('id'),

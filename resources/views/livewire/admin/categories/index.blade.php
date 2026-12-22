@@ -84,6 +84,9 @@
                     <label style="display:flex;align-items:center;justify-content:space-between;gap:16px;cursor:pointer"><div><p class="v">Show in shop menu</p><p class="help">Customers can see this category</p></div><span class="swl"><input type="checkbox" wire:model="isActive" aria-label="Show in shop menu"><span class="sw"></span></span></label>
 
                     {{-- Extras the design does not draw --}}
+                    @if ($sizeCharts->isNotEmpty())
+                        <label class="field"><span>Size chart</span><select id="c-chart" wire:model="sizeChartId" class="input"><option value="">None</option>@foreach ($sizeCharts as $id => $chartName)<option value="{{ $id }}">{{ $chartName }}</option>@endforeach</select><span class="help">Shown on every product here that has no size chart of its own, also in its sub-categories.</span>@error('sizeChartId')<span class="err">{{ $message }}</span>@enderror</label>
+                    @endif
                     <label style="display:flex;align-items:center;justify-content:space-between;gap:16px;cursor:pointer"><div><p class="v">Show on home page</p><p class="help">Listed in the home page category row</p></div><span class="swl"><input type="checkbox" wire:model="showOnHome" aria-label="Show on home page"><span class="sw"></span></span></label>
                     <details style="border-top:1px solid var(--line);padding-top:14px" @if ($errors->hasAny(['slug', 'position', 'description'])) open @endif>
                         <summary class="v" style="cursor:pointer">More settings (link, order, description, SEO)</summary>

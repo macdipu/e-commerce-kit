@@ -76,8 +76,8 @@ to 3 options and 100 combinations, each with its own price, stock and SKU (Produ
 | Business | Ready? | Main blocker |
 |---|---|---|
 | Packaged food, grocery | Yes | No expiry dates |
-| Clothing, shoes | Mostly | No photo per colour, needs size charts |
-| Toys | Mostly | No gift wrap, no photo per colour |
+| Clothing, shoes | Yes | – |
+| Toys | Mostly | No gift wrap |
 | Cosmetics, gifts | Mostly | No brand pages |
 | Electronics | Partly | No warranty or serial numbers |
 | Restaurant | No | No add-ons, opening hours or pickup |
@@ -96,11 +96,8 @@ to 3 options and 100 combinations, each with its own price, stock and SKU (Produ
 | G8 | No customer e-mails; order updates are SMS only | Settings → Email shows them as "Coming soon" |
 
 ### Clothing
-- Photo per colour: `product_variants.image_id` exists, but the product form cannot set it and the gallery does not
-  switch when a colour is chosen.
-- Colour swatches (options are text buttons) and a size chart.
-- Low-stock warning per size: today it uses the product's total stock.
-- A stock history page: every change is saved in `inventory_movements`, but no admin page shows it.
+- Fixed in step 3 (2026-12-22): photo per colour, colour circles, size charts, low-stock warning per variation and the
+  stock history page.
 
 ### Restaurant
 - Add-ons and choices (extra cheese, spice level, a note per item). The cart joins lines with the same product and

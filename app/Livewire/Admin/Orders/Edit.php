@@ -238,7 +238,7 @@ class Edit extends Component
             'priceOf' => fn (array $item): int => $this->priceOf($item),
             // Photo and SKU for each line (display only).
             'products' => Product::query()->with('primaryImage')->whereIn('id', array_column($this->items, 'product_id'))->get(['id', 'sku'])->keyBy('id'),
-            'variantSkus' => ProductVariant::query()->whereIn('id', array_filter(array_column($this->items, 'variant_id')))->pluck('sku', 'id'),
+            'variants' => ProductVariant::query()->with('image')->whereIn('id', array_filter(array_column($this->items, 'variant_id')))->get(['id', 'sku', 'image_id'])->keyBy('id'),
             'existingCustomer' => $order->customer_id ? $order->customer()->first(['id', 'orders_count']) : null,
             'subtotal' => $subtotal,
             'delivery' => $delivery,

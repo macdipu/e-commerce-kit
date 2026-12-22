@@ -15,7 +15,7 @@
             @forelse ($lines as $line)
                 <div class="relative flex items-center gap-3 rounded-md bg-white p-2 pr-9 shadow-[0_1px_6px_rgba(0,0,0,.08)]" wire:key="dl-{{ $line->itemId }}">
                     <span class="size-14 shrink-0 overflow-hidden rounded border border-stone-200">
-                        @if ($line->product->primaryImage)<img src="{{ $line->product->primaryImage->url('thumb') }}" alt="" width="56" height="56" class="size-full object-cover">@endif
+                        @if ($line->photo())<img src="{{ $line->photo()->url('thumb') }}" alt="" width="56" height="56" class="size-full object-cover">@endif
                     </span>
                     <div class="min-w-0 flex-1">
                         <p class="line-clamp-1 text-[14px] text-[#232930]">{{ $line->name() }}@if ($line->variantTitle()) <span class="text-[#888]">({{ $line->variantTitle() }})</span>@endif</p>

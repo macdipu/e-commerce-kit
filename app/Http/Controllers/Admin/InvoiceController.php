@@ -107,7 +107,7 @@ class InvoiceController extends Controller
 
         $with = ['items', 'shipments' => fn ($q) => $q->where('is_active', true)->latest('id')];
         if ($type === 'invoice' || $type === 'sticker') {
-            $with = ['items.product.primaryImage', 'items.variant', 'shipments' => fn ($q) => $q->where('is_active', true)->latest('id')];
+            $with = ['items.product.primaryImage', 'items.variant.image', 'shipments' => fn ($q) => $q->where('is_active', true)->latest('id')];
         }
 
         $orders = Order::query()->with($with)->whereIn('id', $ids)->orderBy('placed_at')->get();

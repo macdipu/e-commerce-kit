@@ -64,7 +64,7 @@ final class PrintableOrder
                 'unit' => (int) $i->unit_price,
                 'compare' => $compare !== null && (int) $compare > (int) $i->unit_price ? (int) $compare : null,
                 'total' => (int) $i->line_total,
-                'img' => $product?->relationLoaded('primaryImage') ? $product->primaryImage?->url('thumb') : null,
+                'img' => $i->photo()?->url('thumb'),
                 'weight' => $variant->weight_grams ?? $product?->weight_grams,
                 'parts' => $i->bundle_components
                     ? collect($i->bundle_components)->map(fn ($c) => $c['quantity'].'× '.$c['name'])->implode(', ')

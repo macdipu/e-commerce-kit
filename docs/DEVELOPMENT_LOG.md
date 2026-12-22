@@ -2,6 +2,18 @@
 
 Newest entries at the top.
 
+## 2026-12-22 — Better variations (step 3 of the shop types plan)
+- Product form: each variation can have its own photo, cost, weight and low-stock alert (empty = the product's; an alert
+  left empty means no separate warning). One photo can be set for all sizes of a colour, also a photo added just now.
+- Colour circles on the product page and in the filters: guessed from English and Bangla names (`Catalog/ColourNames`),
+  or chosen by the owner. The gallery, cart, checkout, order screens and invoices show the variation's photo.
+- Admin → Size charts (permission: categories): picked on a category (sub-categories included) or on one product.
+- Admin → Stock history (permission: adjust stock): every change, filtered by product, reason and date. The history of a
+  removed variation is now kept, and its left-over stock is written off as “Variation removed”.
+- Bundles without their own weight now use the weight of the variation inside.
+- One migration: new columns and a table; it also changes the `inventory_movements` link to variations and copies their
+  names. 1303 Pest tests pass, PHPStan clean, screens checked in Chromium. Playwright suite not run.
+
 ## 2026-12-22 — Courier cash matching (step 2 of the shop types plan)
 - Admin → Courier cash (new permission `courier-payouts.manage`, given to Super Admin and Admin): what each courier owes,
   what is late (over 7 days), and the payouts. Setting `couriers.cash_from` leaves out parcels from before a chosen day.

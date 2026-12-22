@@ -60,7 +60,7 @@
         <script type="application/ld+json">{!! json_encode($jsonLd, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) !!}</script>
         <script type="application/ld+json">{!! json_encode($breadcrumbLd, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) !!}</script>
         @if (\App\Domain\Agents\AgentShop::enabled())<link rel="alternate" type="text/markdown" href="{{ route('products.markdown', $product->slug) }}">@endif
-        @if ($mainImage)<link rel="preload" as="image" href="{{ $mainImage->url('large') }}" imagesrcset="{{ $mainImage->srcset() }}" imagesizes="(min-width: 1024px) 600px, 100vw">@endif
+        @if ($mainImage && ! request()->has('variant'))<link rel="preload" as="image" href="{{ $mainImage->url('large') }}" imagesrcset="{{ $mainImage->srcset() }}" imagesizes="(min-width: 1024px) 600px, 100vw">@endif
     </x-slot:head>
     @if ($design && ($pageCss = \App\Domain\Content\CustomCss::clean($design['page_css'])) !== '')
         {{-- This product's "whole page" CSS, after the shop's own CSS so it wins. "<" removed; off with ?safe-mode=1. --}}
@@ -87,7 +87,12 @@
         <div class="-mx-[14px] rounded-xl bg-white px-[14px] py-2 shadow-[0_2px_4px_rgba(0,0,0,.10)] sm:mx-0 sm:p-6">
             <div class="grid grid-cols-[50px_minmax(0,1fr)] gap-x-[18px] gap-y-4 lg:grid-cols-[80px_minmax(0,590px)_minmax(0,1fr)] lg:gap-x-4 lg:gap-y-6 xl:gap-x-[17px]">
                 @php $count = $product->images->count(); @endphp
-                <div x-data="{ active: 0, n: {{ max(1, $count) }} }" class="contents">
+                @php
+                    // A link to one variation (?variant=) opens with its photo; choosing a variation shows its photo.
+                    $linked = $product->isVariable() ? $product->variants->firstWhere('id', (int) request()->query('variant', 0)) : null;
+                    $start = $linked?->image_id ? max(0, (int) $product->images->search(fn ($i) => $i->id === $linked->image_id)) : 0;
+                @endphp
+                <div x-data="{ active: {{ $start }}, n: {{ max(1, $count) }}, ids: @js($product->images->pluck('id')->all()) }" x-on:hs-variation-photo.window="active = Math.max(0, ids.indexOf($event.detail.id))" class="contents">
                     {{-- Thumbnails: a column left of the main image on every screen size --}}
                     @if ($count > 0)
                         <div class="flex flex-col gap-2.5 pt-[18px] lg:pt-[17px]">
@@ -105,7 +110,7 @@
                         @forelse ($product->images as $i => $image)
                             <img src="{{ $image->url('large') }}" srcset="{{ $image->srcset() }}" sizes="(min-width: 1024px) 590px, 75vw"
                                  alt="{{ $image->alt ?: $product->name }}" width="{{ $image->width ?: 1200 }}" height="{{ $image->height ?: 1200 }}"
-                                 x-show="active === {{ $i }}" @if ($i > 0) x-cloak loading="lazy" @else fetchpriority="high" @endif
+                                 x-show="active === {{ $i }}" @if ($i !== $start) x-cloak loading="lazy" @else fetchpriority="high" @endif
                                  class="size-full object-cover">
                         @empty
                             <div class="grid size-full place-items-center text-stone-400"><x-icon name="store" class="size-16" /></div>
@@ -126,8 +131,29 @@
                         </a>
                     @endif
                     <div id="buy" class="mt-2 scroll-mt-4 sm:mt-3">
-                        <livewire:storefront.product-purchase :product-id="$product->id" />
+                        <livewire:storefront.product-purchase :product-id="$product->id" :size-chart="$sizeChart !== null" />
                     </div>
+                    @if ($sizeChart)
+                        <dialog x-data x-on:open-size-chart.window="$el.showModal()" x-on:click="if ($event.target === $el) $el.close()" aria-labelledby="size-chart-title" class="m-auto w-[calc(100%-24px)] max-w-2xl rounded-lg bg-white p-0 text-[#232930] shadow-xl backdrop:bg-black/50">
+                            <div class="p-4 sm:p-6">
+                                <div class="mb-4 flex items-start justify-between gap-4">
+                                    <h2 id="size-chart-title" class="text-[18px] font-semibold">{{ __('Size chart') }}</h2>
+                                    <button type="button" x-on:click="$root.close()" class="grid size-9 shrink-0 place-items-center rounded-full bg-[#f4f4f4] text-[20px] leading-none" aria-label="{{ __('Close') }}">×</button>
+                                </div>
+                                <div class="overflow-x-auto">
+                                    <table class="w-full border-collapse text-left text-[14px]">
+                                        <thead><tr class="bg-[#f4f4f4]">@foreach ($sizeChart->columns as $column)<th scope="col" class="border border-stone-200 px-3 py-2 font-semibold whitespace-nowrap">{{ $column }}</th>@endforeach</tr></thead>
+                                        <tbody>
+                                            @foreach ($sizeChart->rows as $row)
+                                                <tr>@foreach ($sizeChart->columns as $c => $column)@if ($c === 0)<th scope="row" class="border border-stone-200 px-3 py-2 font-semibold whitespace-nowrap">{{ $row[0] ?? '' }}</th>@else<td class="border border-stone-200 px-3 py-2 whitespace-nowrap">{{ $row[$c] ?? '' }}</td>@endif @endforeach</tr>
+                                            @endforeach
+                                        </tbody>
+                                    </table>
+                                </div>
+                                @if ($sizeChart->note)<p class="mt-3 text-[13px] whitespace-pre-line text-[#646464]">{{ $sizeChart->note }}</p>@endif
+                            </div>
+                        </dialog>
+                    @endif
 
                     @if ($product->isBundle() && $product->bundleItems->isNotEmpty())
                         <div class="mt-6 rounded-md border border-stone-200 p-4">

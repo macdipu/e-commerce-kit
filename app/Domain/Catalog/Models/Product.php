@@ -16,6 +16,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 
 /**
  * A product in the catalog.
@@ -58,6 +59,7 @@ use Illuminate\Support\Carbon;
  * @property string|null $seo_description
  * @property string|null $custom_path optional short link, e.g. "eid-panjabi" for shop.com/eid-panjabi (D-060)
  * @property array<string, mixed>|null $page_design the owner's own page design (ProductPageDesign, D-060)
+ * @property int|null $size_chart_id own size chart; null = the category's (SizeChart::forProduct)
  * @property int $sold_count
  * @property int $position
  * @property Carbon|null $published_at
@@ -95,7 +97,7 @@ class Product extends Model
         'allow_backorder', 'preorder_mode', 'preorder_advance_percent', 'preorder_note', 'bundle_stock_mode', 'status', 'is_featured', 'weight_grams',
         'delivery_charge_mode', 'delivery_charge',
         'unit_label', 'video_url', 'seo_title', 'seo_description', 'position', 'published_at',
-        'custom_path',
+        'custom_path', 'size_chart_id',
     ];
 
     /** Every product gets a SKU (order management systems match by SKU, D-049). */
@@ -270,13 +272,14 @@ class Product extends Model
     }
 
     /**
-     * Low stock: still in stock, but at or below the product's alert level.
+     * Low stock: still in stock, but at or below the product's alert level, or one of its
+     * variations is at or below the alert level set for that variation.
      *
      * @param  Builder<Product>  $query
      */
     public function scopeLowStock(Builder $query): void
     {
-        $query->stockCounted()->where('stock', '>', 0)->whereColumn('stock', '<=', 'low_stock_threshold');
+        $query->stockCounted()->belowAlertLevel();
     }
 
     /**
@@ -429,6 +432,26 @@ class Product extends Model
         $available = $this->availableStock();
 
         return $available === null || $available > 0;
+    }
+
+    /** @param  Builder<Product>  $query */
+    public function scopeBelowAlertLevel(Builder $query): void
+    {
+        $query->where('products.stock', '>', 0)->where(fn (Builder $q) => $q
+            ->whereColumn('products.stock', '<=', 'products.low_stock_threshold')
+            ->orWhereHas('variants', fn (Builder $v) => $v->where('is_active', true)
+                ->whereColumn('product_variants.stock', '<=', 'product_variants.low_stock_threshold')));
+    }
+
+    /**
+     * Variations at or below their own alert level (needs "variants" loaded).
+     *
+     * @return Collection<int, ProductVariant>
+     */
+    public function lowVariations(): Collection
+    {
+        return $this->sellsWithoutStock() || ! $this->isVariable() ? new Collection
+            : $this->variants->filter(fn (ProductVariant $v) => $v->is_active && $v->low_stock_threshold !== null && $v->stock <= $v->low_stock_threshold)->values();
     }
 
     public function isLowStock(): bool

@@ -87,6 +87,7 @@ class InventoryService
             return InventoryMovement::query()->create([
                 'product_id' => $lockedProduct->id,
                 'product_variant_id' => $variant?->id,
+                'variant_title' => $variant?->title,
                 'change' => $change,
                 'balance_after' => $newStock,
                 'reason' => $reason,

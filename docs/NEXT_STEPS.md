@@ -3,8 +3,8 @@
 ## Bugs first, then "a shop for any business" (added 2026-12-22)
 - B1–B11 in [KNOWN_ISSUES.md](KNOWN_ISSUES.md) fixed 2026-12-22, not released yet. Before the release: run the browser
   tests, and try one bKash notice and one refund with the live account.
-- [SHOP_TYPES_PLAN.md](SHOP_TYPES_PLAN.md): steps 1 (product details and filters) and 2 (courier cash) built 2026-12-22,
-  not released. Next is step 3, better variations (photo per colour, size charts). Questions for the owner are at the
+- [SHOP_TYPES_PLAN.md](SHOP_TYPES_PLAN.md): steps 1 (product details and filters), 2 (courier cash) and 3 (better
+  variations) built 2026-12-22, not released. Next is step 4, shop type and module switches. Questions for the owner are at the
   end of the plan.
 - Courier cash: try one real payout file each from Steadfast, Pathao and Carrybee and add their column names to
   `PayoutList::WORDS`. Not covered: orders whose courier is booked in EcomDrive (no parcel is stored here).

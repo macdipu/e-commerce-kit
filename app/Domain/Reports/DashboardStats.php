@@ -221,7 +221,7 @@ class DashboardStats
 
         return [
             'out' => (clone $tracked)->where('stock', '<=', 0)->count(),
-            'low' => (clone $tracked)->where('stock', '>', 0)->whereColumn('stock', '<=', 'low_stock_threshold')->count(),
+            'low' => (clone $tracked)->belowAlertLevel()->count(),
             'waitlist' => (int) DB::table('product_alerts')->where('kind', 'preorder_waitlist')->whereNull('notified_at')->count(),
             'backInStock' => (int) DB::table('product_alerts')->where('kind', 'back_in_stock')->whereNull('notified_at')->count(),
         ];

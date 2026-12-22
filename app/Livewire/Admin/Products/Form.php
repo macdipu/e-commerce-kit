@@ -5,6 +5,7 @@ namespace App\Livewire\Admin\Products;
 use App\Domain\Access\AuditLogger;
 use App\Domain\Access\Permission as P;
 use App\Domain\Catalog\Actions\SaveProduct;
+use App\Domain\Catalog\ColourNames;
 use App\Domain\Catalog\Enums\DetailKind;
 use App\Domain\Catalog\Enums\ProductStatus;
 use App\Domain\Catalog\Enums\ProductType;
@@ -17,6 +18,8 @@ use App\Domain\Catalog\Models\ProductAlert;
 use App\Domain\Catalog\Models\ProductDetail;
 use App\Domain\Catalog\Models\ProductDetailValue;
 use App\Domain\Catalog\Models\ProductImage;
+use App\Domain\Catalog\Models\ProductVariant;
+use App\Domain\Catalog\Models\SizeChart;
 use App\Domain\Catalog\ProductLinks;
 use App\Domain\Catalog\Services\ImageProcessor;
 use App\Domain\Media\UploadRules;
@@ -118,10 +121,13 @@ class Form extends Component
      */
     public array $details = [];
 
-    /** @var list<array{name: string, values: string}> */
+    /** Own size chart; empty = the chart of the category. */
+    public string $sizeChartId = '';
+
+    /** @var array<int, array<string, mixed>> name, values (comma separated), colours (value => "#e02424") */
     public array $options = [];
 
-    /** @var array<int, array<string, mixed>> rows edited in the browser (id, title, values, sku, price, compareAtPrice, stock, isActive) */
+    /** @var array<int, array<string, mixed>> rows edited in the browser (id, title, values, sku, price, compareAtPrice, stock, isActive, costPrice, weight, lowStock, photo: image id, "n0" = first new upload, or empty) */
     public array $variants = [];
 
     /** @var list<array{productId: int|string|null, variantId: int|string|null, quantity: int|string}> */
@@ -218,6 +224,7 @@ class Form extends Component
         $this->status = $p->status->value;
         $this->isFeatured = $p->is_featured;
         $this->weightGrams = (string) $p->weight_grams;
+        $this->sizeChartId = (string) $p->size_chart_id;
         $this->unitLabel = (string) $p->unit_label;
         $this->videoUrl = (string) $p->video_url;
         $this->deliveryChargeMode = $p->delivery_charge_mode ?: Product::DELIVERY_DEFAULT;
@@ -230,6 +237,7 @@ class Form extends Component
         $this->options = $p->options->map(fn ($o) => [
             'name' => $o->name,
             'values' => $o->values->pluck('value')->implode(', '),
+            'colours' => $o->values->whereNotNull('colour')->pluck('colour', 'value')->all(),
         ])->all() ?: [['name' => 'Size', 'values' => '']];
 
         $this->variants = $p->variants->map(fn ($v) => [
@@ -241,6 +249,10 @@ class Form extends Component
             'compareAtPrice' => Money::toInput($v->compare_at_price),
             'stock' => (string) $v->stock,
             'isActive' => $v->is_active,
+            'costPrice' => Money::toInput($v->cost_price),
+            'weight' => (string) $v->weight_grams,
+            'lowStock' => (string) $v->low_stock_threshold,
+            'photo' => (string) $v->image_id,
         ])->all();
 
         $this->bundleItems = $p->bundleItems->map(fn ($b) => [
@@ -342,12 +354,74 @@ class Form extends Component
         $this->options = array_values($this->options);
     }
 
+    /** The values typed for an option. @return list<string> */
+    public static function valueList(string $values): array
+    {
+        return array_values(array_unique(array_filter(array_map('trim', explode(',', $values)), fn ($v) => $v !== '')));
+    }
+
+    /** Choose the colour circle of one value ("" = back to automatic). */
+    public function setColour(int $option, string $value, string $hex): void
+    {
+        if (! isset($this->options[$option]) || ! in_array($value, self::valueList((string) $this->options[$option]['values']), true)) {
+            return;
+        }
+        $colours = (array) ($this->options[$option]['colours'] ?? []);
+        unset($colours[$value]);
+        if (preg_match(ColourNames::HEX, $hex)) {
+            $colours[$value] = strtolower($hex);
+        }
+        $this->options[$option]['colours'] = $colours;
+    }
+
+    /** One photo for every variation with this value, e.g. all sizes of "Red". */
+    public function setPhotoFor(int $option, string $value, string $photo): void
+    {
+        foreach ($this->variantsWith($option, $value) as $i) {
+            $this->variants[$i]['photo'] = $photo;
+        }
+    }
+
+    /**
+     * Rows of the variations with this value. Options without a name or values make no variations,
+     * so they are skipped when counting which value of a variation belongs to this option.
+     *
+     * @return list<int>
+     */
+    public function variantsWith(int $option, string $value): array
+    {
+        $used = array_keys(array_filter($this->options, fn ($o) => trim((string) $o['name']) !== '' && self::valueList((string) $o['values'])));
+        $axis = array_search($option, $used, true);
+
+        return $axis === false ? [] : array_keys(array_filter($this->variants, fn ($v) => ($v['values'][$axis] ?? null) === $value));
+    }
+
+    /** @return list<string> photos a variation can use: saved ones by id, new ones as "n0", "n1"… */
+    private function photoKeys(): array
+    {
+        return [...array_map(fn ($i) => (string) $i['id'], $this->images), ...array_map(fn ($i) => 'n'.$i, array_keys($this->uploads))];
+    }
+
+    /** A photo was taken away: variations go back to the cover photo, and later new photos move up one place. */
+    private function forgetPhoto(string $key): void
+    {
+        foreach ($this->variants as $i => $variant) {
+            $photo = (string) ($variant['photo'] ?? '');
+            if ($photo === $key) {
+                $photo = '';
+            } elseif (str_starts_with($key, 'n') && str_starts_with($photo, 'n') && (int) substr($photo, 1) > (int) substr($key, 1)) {
+                $photo = 'n'.((int) substr($photo, 1) - 1);
+            }
+            $this->variants[$i]['photo'] = $photo;
+        }
+    }
+
     /** Build every combination of option values, keeping existing rows (matched by title). */
     public function generateVariants(): void
     {
         $axes = [];
         foreach ($this->options as $option) {
-            $values = array_values(array_unique(array_filter(array_map('trim', explode(',', (string) $option['values'])))));
+            $values = self::valueList((string) $option['values']);
             if (trim((string) $option['name']) !== '' && $values) {
                 $axes[] = $values;
             }
@@ -381,6 +455,7 @@ class Form extends Component
             return $existing->has($title) ? [...$existing[$title], 'values' => $values] : [
                 'id' => null, 'title' => $title, 'values' => $values, 'sku' => '',
                 'price' => $this->price, 'compareAtPrice' => $this->compareAtPrice, 'stock' => '0', 'isActive' => true,
+                'costPrice' => '', 'weight' => '', 'lowStock' => '', 'photo' => '',
             ];
         }, $combos);
         $this->resetErrorBag('options');
@@ -410,6 +485,7 @@ class Form extends Component
     public function removeImage(int $index): void
     {
         if (isset($this->images[$index])) {
+            $this->forgetPhoto((string) $this->images[$index]['id']);
             $this->removedImageIds[] = (int) $this->images[$index]['id'];
             unset($this->images[$index]);
             $this->images = array_values($this->images);
@@ -426,6 +502,10 @@ class Form extends Component
 
     public function removeUpload(int $index): void
     {
+        if (! isset($this->uploads[$index])) {
+            return;
+        }
+        $this->forgetPhoto('n'.$index);
         unset($this->uploads[$index]);
         $this->uploads = array_values($this->uploads);
     }
@@ -487,6 +567,9 @@ class Form extends Component
             'options' => ['array', 'max:3'],
             'options.*.name' => ['nullable', 'string', 'max:60'],
             'options.*.values' => ['nullable', 'string', 'max:500'],
+            'options.*.colours' => ['nullable', 'array', 'max:100'],
+            'options.*.colours.*' => ['regex:'.ColourNames::HEX],
+            'sizeChartId' => ['nullable', 'integer', Rule::exists('size_charts', 'id')],
             'variants' => [$this->type === 'variable' ? 'required' : 'nullable', 'array', 'max:100'],
             'variants.*.title' => ['required', 'string', 'max:160', 'distinct'],
             'variants.*.sku' => ['nullable', 'string', 'max:64', 'distinct', 'regex:/^[A-Za-z0-9._\-\/]+$/', 'different:sku',
@@ -496,6 +579,10 @@ class Form extends Component
             'variants.*.compareAtPrice' => $money,
             'variants.*.stock' => ['required', 'integer', 'min:0', 'max:1000000'],
             'variants.*.isActive' => ['boolean'],
+            'variants.*.costPrice' => $money,
+            'variants.*.weight' => ['nullable', 'integer', 'min:0', 'max:1000000'],
+            'variants.*.lowStock' => ['nullable', 'integer', 'min:0', 'max:100000'],
+            'variants.*.photo' => ['nullable', Rule::in($this->photoKeys())],
             'bundleItems' => [$this->type === 'bundle' ? 'required' : 'nullable', 'array', 'max:20'],
             'bundleItems.*.productId' => ['required', 'integer', Rule::exists('products', 'id')->whereNull('deleted_at')->whereNot('type', 'bundle')],
             'bundleItems.*.variantId' => ['nullable', 'integer', Rule::exists('product_variants', 'id')],
@@ -543,6 +630,8 @@ class Form extends Component
             'deliveryCharge.required' => 'Enter the delivery charge for this product, e.g. 80.',
             'deliveryCharge.regex' => 'Enter an amount in taka, e.g. 80.',
             'variants.*.price.regex' => 'Enter a price in taka.',
+            'variants.*.costPrice.regex' => 'Enter the cost in taka.',
+            'variants.*.photo.in' => 'Choose one of this product’s photos.',
             'variants.required' => 'Add your variations, then click “Generate variations”.',
             'bundleItems.required' => 'Add at least one product to the bundle.',
             'slug.regex' => 'Use only lowercase English letters, numbers and dashes.',
@@ -559,7 +648,7 @@ class Form extends Component
             $details['details.'.$id.'.*'] = $name;
         }
 
-        return $details + ['variants.*.title' => 'variation name', 'variants.*.sku' => 'variation SKU', 'bundleItems.*.productId' => 'bundle product'];
+        return $details + ['variants.*.title' => 'variation name', 'variants.*.sku' => 'variation SKU', 'variants.*.weight' => 'weight', 'variants.*.lowStock' => 'low-stock alert', 'sizeChartId' => 'size chart', 'bundleItems.*.productId' => 'bundle product'];
     }
 
     /** "Save as draft": saved but hidden from the shop. */
@@ -666,6 +755,7 @@ class Form extends Component
         foreach ($this->variants as $i => $variant) {
             $this->variants[$i]['price'] = $clean($variant['price'] ?? '');
             $this->variants[$i]['compareAtPrice'] = $clean($variant['compareAtPrice'] ?? '');
+            $this->variants[$i]['costPrice'] = $clean($variant['costPrice'] ?? '');
         }
     }
 
@@ -705,6 +795,7 @@ class Form extends Component
                 'status' => $this->status,
                 'is_featured' => $this->isFeatured,
                 'weight_grams' => $this->weightGrams === '' ? null : (int) $this->weightGrams,
+                'size_chart_id' => $this->sizeChartId === '' ? null : (int) $this->sizeChartId,
                 'unit_label' => trim($this->unitLabel) ?: null,
                 'video_url' => trim($this->videoUrl) ?: null,
                 'delivery_charge_mode' => $this->deliveryChargeMode,
@@ -718,7 +809,7 @@ class Form extends Component
             'details' => array_intersect_key($this->details, $this->askedDetails()->keyBy('id')->all()),
             'options' => collect($this->options)
                 ->filter(fn ($o) => trim((string) $o['name']) !== '')
-                ->map(fn ($o) => ['name' => trim($o['name']), 'values' => array_values(array_unique(array_filter(array_map('trim', explode(',', (string) $o['values'])))))])
+                ->map(fn ($o) => ['name' => trim($o['name']), 'values' => self::valueList((string) $o['values']), 'colours' => (array) ($o['colours'] ?? [])])
                 ->values()->all(),
             'variants' => array_map(fn ($v) => [
                 'id' => $v['id'] ?? null,
@@ -730,6 +821,11 @@ class Form extends Component
                 'stock' => $mayStock ? (int) $v['stock'] : 0,
                 'stock_change' => $change((int) ($v['id'] ?? 0), $v['stock'] ?? 0),
                 'is_active' => (bool) ($v['isActive'] ?? true),
+                'cost_price' => $poisha((string) ($v['costPrice'] ?? '')),
+                'weight_grams' => ($v['weight'] ?? '') === '' ? null : (int) $v['weight'],
+                'low_stock_threshold' => ($v['lowStock'] ?? '') === '' ? null : (int) $v['lowStock'],
+                // A photo added just now has no id yet: linked in syncImages().
+                'image_id' => ctype_digit((string) ($v['photo'] ?? '')) ? (int) $v['photo'] : null,
             ], $this->type === 'variable' ? $this->variants : []),
             'bundle_items' => array_map(fn ($b) => [
                 'product_id' => (int) $b['productId'],
@@ -762,9 +858,13 @@ class Form extends Component
                 ->update(['position' => $position++, 'alt' => Str::limit(trim((string) $row['alt']), 200, '') ?: null]);
         }
 
-        foreach ($this->uploads as $upload) {
+        foreach ($this->uploads as $i => $upload) {
             $stored = $processor->store($upload, 'products');
-            $product->images()->create([...Arr::only($stored, ['path', 'sizes', 'width', 'height']), 'alt' => $product->name, 'position' => $position++]);
+            $image = $product->images()->create([...Arr::only($stored, ['path', 'sizes', 'width', 'height']), 'alt' => $product->name, 'position' => $position++]);
+            $titles = collect($this->variants)->where('photo', 'n'.$i)->map(fn ($v) => trim((string) $v['title']))->all();
+            if ($this->type === 'variable' && $titles) {
+                ProductVariant::query()->where('product_id', $product->id)->whereIn('title', $titles)->update(['image_id' => $image->id]);
+            }
         }
 
         $this->uploads = [];
@@ -782,6 +882,7 @@ class Form extends Component
             'categories' => $categories,
             'pick' => $this->categoryPick($categories),
             'detailFields' => $this->askedDetails(),
+            'sizeCharts' => SizeChart::query()->orderBy('name')->pluck('name', 'id'),
             'components' => $components,
             'pairable' => Product::query()->where('type', 'simple')->whereKeyNot($this->productId ?? 0)->orderBy('name')->get(['id', 'name']),
             'types' => ProductType::cases(),

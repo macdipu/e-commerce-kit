@@ -51,6 +51,12 @@ Route::livewire('/categories', Admin\Categories\Index::class)
 Route::livewire('/product-details', Admin\ProductDetails\Index::class)
     ->middleware('can:'.P::ManageCategories->value)
     ->name('details.index');
+Route::livewire('/size-charts', Admin\SizeCharts\Index::class)
+    ->middleware('can:'.P::ManageCategories->value)
+    ->name('size-charts.index');
+Route::livewire('/stock-history', Admin\Products\StockHistory::class)
+    ->middleware('can:'.P::ManageInventory->value)
+    ->name('stock-history');
 
 // Cash the couriers collected and paid out
 Route::livewire('/courier-cash', Admin\CourierCash\Index::class)

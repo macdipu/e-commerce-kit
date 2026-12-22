@@ -300,7 +300,7 @@ class Create extends Component
         // Price the chosen items from the catalog for display.
         $lines = collect($this->items)->map(function ($item, $index) {
             $product = Product::query()->with(['bundleItems.component', 'bundleItems.componentVariant'])->find($item['product_id']);
-            $variant = $item['variant_id'] ? ProductVariant::query()->find($item['variant_id']) : null;
+            $variant = $item['variant_id'] ? ProductVariant::query()->with('image')->find($item['variant_id']) : null;
 
             return $product ? ['index' => $index, 'line' => CartService::price($product, $variant, max(1, (int) $item['quantity']))] : null;
         })->filter();

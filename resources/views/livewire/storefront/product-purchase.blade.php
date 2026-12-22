@@ -41,18 +41,28 @@
             <legend class="mb-2 text-[14px] text-[#646464]">{{ $option->name }}: <span class="font-semibold text-[#232930]">{{ $selected[$option->id] ?? '' }}</span></legend>
             <div class="flex flex-wrap gap-2">
                 @foreach ($option->values as $value)
-                    @php $isSelected = ($selected[$option->id] ?? null) === $value->value; @endphp
+                    @php
+                        $isSelected = ($selected[$option->id] ?? null) === $value->value;
+                        $swatch = \App\Domain\Catalog\ColourNames::swatch($option->name, $value->value, $value->colour);
+                    @endphp
                     <button type="button" wire:click="select({{ $option->id }}, @js($value->value))"
                             @class([
-                                'min-w-14 rounded-[4px] border px-4 py-2 text-[14px] font-medium transition',
+                                'inline-flex min-w-14 items-center justify-center gap-2 rounded-[4px] border py-2 text-[14px] font-medium transition',
+                                'px-4' => ! $swatch, 'pr-4 pl-2.5' => $swatch,
                                 'border-accent bg-accent-50 text-accent' => $isSelected,
                                 'border-[#ccc] text-[#444] hover:border-accent' => ! $isSelected,
                             ])
-                            aria-pressed="{{ $isSelected ? 'true' : 'false' }}">{{ $value->value }}</button>
+                            aria-pressed="{{ $isSelected ? 'true' : 'false' }}">@if ($swatch)<span class="size-5 shrink-0 rounded-full border border-black/15" style="background:{{ $swatch }}" aria-hidden="true"></span>@endif{{ $value->value }}</button>
                 @endforeach
             </div>
         </fieldset>
     @endforeach
+
+    @if ($sizeChart)
+        <button type="button" x-on:click="$dispatch('open-size-chart')" class="mt-4 inline-flex items-center gap-1.5 text-[14px] font-medium text-accent underline underline-offset-4 hover:text-accent-700">
+            <svg viewBox="0 0 24 24" class="size-[18px]" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="20" height="10" rx="2"/><path d="M6 7v4M10 7v3M14 7v4M18 7v3"/></svg>{{ __('Size chart') }}
+        </button>
+    @endif
 
     @if (! $waitlist)
     <div class="mt-5 flex items-center gap-10">
@@ -64,7 +74,7 @@
         </div>
         @if ($soldOut)
             <span class="text-[14px] font-semibold text-red-600">{{ __('Out of stock') }}</span>
-        @elseif ($available !== null && $available <= $product->low_stock_threshold)
+        @elseif ($available !== null && $available <= ($variant?->low_stock_threshold ?? $product->low_stock_threshold))
             <span class="text-[13px] font-semibold text-accent">{{ __('Hurry! Only :count left.', ['count' => $available]) }}</span>
         @endif
     </div>

@@ -139,7 +139,7 @@
                                 @foreach ($order->items as $item)
                                     <tr wire:key="item-{{ $item->id }}">
                                         <td>{{ $item->sku ?: '—' }}</td>
-                                        <td><div style="display:flex;gap:12px;align-items:center"><span class="thumb" style="width:40px;height:40px">@if ($item->product?->primaryImage)<img src="{{ $item->product->primaryImage->url('thumb') }}" alt="">@else{{ mb_strtoupper(mb_substr($item->name, 0, 1)) }}@endif</span>
+                                        <td><div style="display:flex;gap:12px;align-items:center"><span class="thumb" style="width:40px;height:40px">@if ($item->photo())<img src="{{ $item->photo()->url('thumb') }}" alt="">@else{{ mb_strtoupper(mb_substr($item->name, 0, 1)) }}@endif</span>
                                             <span style="display:flex;flex-direction:column;min-width:0"><span class="v">{{ $item->name }}</span>
                                                 @if ($item->bundle_components)<span class="k">Contains: {{ collect($item->bundle_components)->map(fn ($c) => $c['quantity'].'× '.$c['name'])->implode(', ') }}</span>@endif</span></div></td>
                                         <td>{{ $item->variant_title ?: '—' }}</td>

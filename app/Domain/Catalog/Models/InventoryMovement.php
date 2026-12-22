@@ -14,6 +14,7 @@ use Illuminate\Support\Carbon;
  * @property int $id
  * @property int $product_id
  * @property int|null $product_variant_id
+ * @property string|null $variant_title kept when the variation is removed later
  * @property int $change
  * @property int $balance_after
  * @property string $reason
@@ -26,8 +27,14 @@ class InventoryMovement extends Model
     public const UPDATED_AT = null;
 
     protected $fillable = [
-        'product_id', 'product_variant_id', 'change', 'balance_after', 'reason',
+        'product_id', 'product_variant_id', 'variant_title', 'change', 'balance_after', 'reason',
         'reference_type', 'reference_id', 'user_id', 'note',
+    ];
+
+    /** Why the stock changed, in plain words. */
+    public const REASONS = [
+        'order' => 'Sold', 'cancel' => 'Order cancelled', 'return' => 'Came back', 'damaged' => 'Damaged',
+        'restock' => 'New stock', 'correction' => 'Count corrected', 'manual' => 'Changed by hand',
     ];
 
     protected function casts(): array

@@ -19,6 +19,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
  * @property int|null $compare_at_price
  * @property int|null $cost_price
  * @property int $stock
+ * @property int|null $low_stock_threshold null = the product's own alert level
  * @property int|null $image_id
  * @property int|null $weight_grams
  * @property bool $is_active
@@ -28,7 +29,7 @@ class ProductVariant extends Model
 {
     protected $fillable = [
         'product_id', 'title', 'sku', 'price', 'compare_at_price', 'cost_price',
-        'image_id', 'weight_grams', 'is_active', 'position',
+        'image_id', 'weight_grams', 'low_stock_threshold', 'is_active', 'position',
     ];
 
     /** Every variation gets its own SKU (order management systems match by SKU, D-049). */
@@ -45,7 +46,7 @@ class ProductVariant extends Model
     {
         return [
             'price' => 'integer', 'compare_at_price' => 'integer', 'cost_price' => 'integer',
-            'stock' => 'integer', 'is_active' => 'boolean', 'position' => 'integer',
+            'stock' => 'integer', 'low_stock_threshold' => 'integer', 'is_active' => 'boolean', 'position' => 'integer',
         ];
     }
 

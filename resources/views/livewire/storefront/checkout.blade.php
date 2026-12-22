@@ -48,7 +48,7 @@
                     <ul class="space-y-3">
                         @foreach ($lines as $line)
                             <li class="flex items-center gap-3" wire:key="rv-{{ $line->key() }}">
-                                <span class="size-14 shrink-0 overflow-hidden rounded-md border border-stone-200">@if ($line->product->primaryImage)<img src="{{ $line->product->primaryImage->url('thumb') }}" alt="" width="56" height="56" class="size-full object-cover">@endif</span>
+                                <span class="size-14 shrink-0 overflow-hidden rounded-md border border-stone-200">@if ($line->photo())<img src="{{ $line->photo()->url('thumb') }}" alt="" width="56" height="56" class="size-full object-cover">@endif</span>
                                 <div class="min-w-0 flex-1">
                                     <p class="line-clamp-1 text-[14px] text-[#232930]">{{ $line->name() }}@if ($line->variantTitle()) <span class="text-[#888]">({{ $line->variantTitle() }})</span>@endif</p>
                                     <div class="mt-1 flex items-center gap-3 text-[14px]">

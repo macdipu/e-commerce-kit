@@ -12,6 +12,7 @@ use App\Domain\Catalog\Models\Tag;
 use App\Domain\Catalog\Services\InventoryService;
 use App\Domain\Support\HtmlSanitizer;
 use App\Domain\Support\Slugger;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
@@ -28,8 +29,9 @@ use InvalidArgumentException;
  *     setting "stock", so units sold while the form was open stay sold. Also per variant.
  *   category_ids: list<int>
  *   tags: list<string>
- *   options: array<int, array{name: string, values: array<int, string>}>
- *   variants: array<int, array<string, mixed>> (id, title, sku, price, compare_at_price, stock, is_active, values)
+ *   options: array<int, array{name: string, values: array<int, string>, colours?: array<string, string>}> (colours: value => "#e02424")
+ *   variants: array<int, array<string, mixed>> (id, title, sku, price, compare_at_price, stock, is_active, values;
+ *     optional: cost_price, weight_grams, low_stock_threshold, image_id — left as they are when not given)
  *   bundle_items: array<int, array{product_id: int, variant_id?: int|null, quantity: int}>
  *   details: array<int, mixed> (optional) product detail id => list of choice ids, number, "1"/"0" or text;
  *     replaces all details of the product
@@ -127,7 +129,7 @@ class SaveProduct
     }
 
     /**
-     * @param  array<int, array{name: string, values: array<int, string>}>  $options
+     * @param  array<int, array{name: string, values: array<int, string>, colours?: array<string, string>}>  $options
      * @param  array<int, array<string, mixed>>  $variants
      */
     private function syncVariants(Product $product, array $options, array $variants): void
@@ -142,10 +144,11 @@ class SaveProduct
         foreach (array_values($options) as $i => $option) {
             $opt = $product->options()->create(['name' => trim($option['name']), 'position' => $i]);
             foreach (array_values($option['values']) as $j => $value) {
-                $valueIds[$opt->name][trim($value)] = $opt->values()->create(['value' => trim($value), 'position' => $j])->id;
+                $valueIds[$opt->name][trim($value)] = $opt->values()->create(['value' => trim($value), 'colour' => $option['colours'][trim($value)] ?? null, 'position' => $j])->id;
             }
         }
 
+        $photos = $product->images()->pluck('id')->all();
         $keep = [];
         foreach (array_values($variants) as $position => $data) {
             $variant = isset($data['id'])
@@ -161,7 +164,11 @@ class SaveProduct
                 'compare_at_price' => $data['compare_at_price'] ?? null,
                 'is_active' => (bool) ($data['is_active'] ?? true),
                 'position' => $position,
+                ...Arr::only($data, ['cost_price', 'weight_grams', 'low_stock_threshold']),
             ]);
+            if (array_key_exists('image_id', $data)) {
+                $variant->image_id = in_array($data['image_id'], $photos, true) ? $data['image_id'] : null; // only this product's photos
+            }
             $variant->save();
 
             $ids = [];
@@ -177,7 +184,12 @@ class SaveProduct
             $keep[] = $variant->id;
         }
 
-        ProductVariant::query()->where('product_id', $product->id)->whereNotIn('id', $keep)->delete();
+        foreach (ProductVariant::query()->where('product_id', $product->id)->whereNotIn('id', $keep)->get() as $gone) {
+            if ($gone->stock > 0) {
+                $this->inventory->adjust($product, $gone, -$gone->stock, 'correction', null, 'Variation removed');
+            }
+            $gone->delete();
+        }
 
         // Denormalise cheapest active variant onto the product for listings and sorting.
         $active = ProductVariant::query()->where('product_id', $product->id)->where('is_active', true)->orderBy('price')->first()

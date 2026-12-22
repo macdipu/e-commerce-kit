@@ -20,7 +20,7 @@ Written 2026-12-22 from reading the code. **Built so far: steps 1 and 2.** It co
 
 | Area | ✅ Today | To come |
 |---|---|---|
-| **Products** | Variations, bundles, pre-orders, video, brand, page design, details such as age or RAM | 🔨 Photo per colour, size charts (3) · CSV import (5) · 🧩 expiry dates, digital products, bookings (12) |
+| **Products** | Variations, bundles, pre-orders, video, brand, page design, details such as age or RAM, photo per colour, size charts | 🔨 CSV import (5) · 🧩 expiry dates, digital products, bookings (12) |
 | **Finding products** | Categories, search, filters for price, brand, size, colour, age and other details, in stock | – |
 | **Selling** | Website, landing pages, phone orders, AI agents | 🧩 Counter sales (9) · restaurant (10) · wholesale (12) |
 | **Orders** | Confirmation calls, editing, holds, printing, fraud checks | 🔨 Customer cancels, returns, exchanges (8) |
@@ -66,7 +66,7 @@ early and the switch from step 4 is then ready. The numbers are only names.
 - *Done when:* the total of a real payout equals the matched parcels, minus fees, to the poisha.
 
 ### Release B: quick to start
-**3. Better variations** — photo per variation that the gallery and cart follow, colour circles, size charts, cost,
+**3. Better variations** — ✅ built 2026-12-22, not released: photo per variation that the gallery and cart follow, colour circles, size charts, cost,
 weight and low-stock warning per variation, stock history page.
 
 **4. Shop type and module switches** (G1) — a question at setup and in Settings. It adds categories, details and size

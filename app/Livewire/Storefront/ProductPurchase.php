@@ -27,6 +27,10 @@ class ProductPurchase extends Component
     #[Locked]
     public int $productId;
 
+    /** Show the "Size chart" button (the chart itself is on the page around this box). */
+    #[Locked]
+    public bool $sizeChart = false;
+
     /** option id => selected value */
     public array $selected = [];
 
@@ -44,8 +48,9 @@ class ProductPurchase extends Component
 
     public bool $alertDone = false;
 
-    public function mount(int $productId): void
+    public function mount(int $productId, bool $sizeChart = false): void
     {
+        $this->sizeChart = $sizeChart;
         $this->productId = $productId;
         $product = $this->product();
         $customer = app(CustomerAccounts::class)->current();
@@ -99,6 +104,14 @@ class ProductPurchase extends Component
         $this->selected[$optionId] = $value;
         $this->message = null;
         $this->added = false;
+        // The gallery shows the photo of the choice; when this exact combination is not sold, of any variation with the chosen value.
+        $photo = $this->variant() ? $this->variant()->image_id
+            : $this->product()->variants->first(fn (ProductVariant $v) => $v->image_id
+                && $v->optionValues->contains(fn ($o) => $o->product_option_id === $optionId && $o->value === $value))?->image_id;
+        // 0 = the cover: a choice without its own photo must not keep showing another colour.
+        if ($this->product()->variants->contains(fn (ProductVariant $v) => $v->image_id !== null)) {
+            $this->dispatch('hs-variation-photo', id: (int) $photo);
+        }
         if ($track = Tracking::once('CustomizeProduct', 'product:'.$this->productId, function () {
             $product = $this->product();
 

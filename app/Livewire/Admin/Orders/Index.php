@@ -467,7 +467,7 @@ class Index extends Component
         $this->authorize(P::ExportOrders->value);
         $showPhone = auth()->user()->can(P::ViewCustomerPhone->value);
         // Rows are read in id order (CsvDownload chunks by id), so the list sort is dropped here.
-        $query = $this->query()->reorder()->without(['customer', 'assignee', 'items.product', 'items.product.primaryImage'])
+        $query = $this->query()->reorder()->without(['customer', 'assignee', 'items.product', 'items.product.primaryImage', 'items.variant', 'items.variant.image'])
             ->with(['items:id,order_id,name,variant_title,quantity', 'shipments' => fn ($q) => $q->where('is_active', true)]);
 
         $audit->log('orders.exported', null, [], [
@@ -529,7 +529,7 @@ class Index extends Component
     {
         return Order::query()->matching($this->search)
             ->with(['customer:id,orders_count,delivered_count,cancelled_count,returned_count', 'assignee:id,name', 'creator:id,name', 'discountGiver:id,name', 'editor:id,name',
-                'items:id,order_id,product_id,name,variant_title,quantity', 'items.product:id', 'items.product.primaryImage'])
+                'items:id,order_id,product_id,product_variant_id,name,variant_title,quantity', 'items.product:id', 'items.product.primaryImage', 'items.variant:id,image_id', 'items.variant.image'])
             ->withCount('items')
             ->withExists(['shipments as has_parcel' => fn ($q) => $q->where('is_active', true)])
             ->with(['shipments' => fn ($q) => $q->where('is_active', true)->select(['id', 'order_id', 'courier', 'consignment_id', 'is_active', 'status'])])

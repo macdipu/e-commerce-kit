@@ -93,7 +93,7 @@ class LandingOrder extends Component
     private function offers(): Collection
     {
         return once(fn () => LandingPageProduct::query()->where('landing_page_id', $this->pageId)
-            ->with(['product' => fn ($q) => $q->with(['primaryImage', 'bundleItems.component', 'bundleItems.componentVariant']), 'variant'])
+            ->with(['product' => fn ($q) => $q->with(['primaryImage', 'bundleItems.component', 'bundleItems.componentVariant']), 'variant.image'])
             ->orderBy('position')->get()
             // Only what a shopper can really buy: a product that is still a draft or was taken
             // down would only end in "no longer available" after the form is filled in.

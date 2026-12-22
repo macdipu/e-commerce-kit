@@ -54,7 +54,7 @@
                 <div x-show="open" class="max-h-64 space-y-2.5 overflow-y-auto">
                     @foreach ($list['values'] as $value)
                         <label class="flex cursor-pointer items-center gap-2.5 text-[14px] text-[#444] hover:text-accent">
-                            <input type="checkbox" name="{{ $list['field'] }}" value="{{ $value['key'] }}" @checked($value['on']) x-on:change="$refs.f.submit()" class="{{ $box }}"> {{ $value['label'] }}
+                            <input type="checkbox" name="{{ $list['field'] }}" value="{{ $value['key'] }}" @checked($value['on']) x-on:change="$refs.f.submit()" class="{{ $box }}"> @if ($value['colour'] ?? null)<span class="size-4 shrink-0 rounded-full border border-black/15" style="background:{{ $value['colour'] }}" aria-hidden="true"></span>@endif{{ $value['label'] }}
                         </label>
                     @endforeach
                 </div>

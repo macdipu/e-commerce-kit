@@ -48,7 +48,7 @@ class ProductFilters
     /** @var list<string> chosen brands */
     public array $brand = [];
 
-    /** @var list<array{name: string, values: list<array{key: string, label: string, on: bool}>}> sizes, colours… */
+    /** @var list<array{name: string, values: list<array{key: string, label: string, colour: ?string, on: bool}>}> sizes, colours… */
     public array $options = [];
 
     /** @var list<array{name: string, slug: string, kind: string, unit: ?string, values: list<array{key: string, label: string, on: bool}>, low: ?string, high: ?string, from: ?string, to: ?string}> */
@@ -166,13 +166,13 @@ class ProductFilters
         $rows = DB::table('product_option_values AS v')->join('product_options AS o', 'o.id', '=', 'v.product_option_id')
             ->whereIn('o.product_id', $ids)
             ->groupBy('o.name', 'v.value')->orderByRaw('MIN(o.position), o.name, AVG(v.position), v.value')
-            ->limit(400)->get(['o.name', 'v.value']);
+            ->limit(400)->selectRaw('o.name, v.value, MAX(v.colour) AS colour')->get();
 
         $picked = [];
         foreach ($rows->groupBy(fn ($r) => mb_strtolower($r->name)) as $group) {
             $name = $group->first()->name;
             $values = $group->unique(fn ($r) => mb_strtolower($r->value))->take(self::MAX_VALUES)
-                ->map(fn ($r) => ['key' => $name.'|'.$r->value, 'label' => (string) $r->value, 'on' => in_array($name.'|'.$r->value, $chosen, true)])->values()->all();
+                ->map(fn ($r) => ['key' => $name.'|'.$r->value, 'label' => (string) $r->value, 'colour' => ColourNames::swatch($name, (string) $r->value, $r->colour), 'on' => in_array($name.'|'.$r->value, $chosen, true)])->values()->all();
             if (count($values) < 2) {
                 continue;
             }
