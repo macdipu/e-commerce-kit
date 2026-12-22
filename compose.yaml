@@ -1,0 +1,84 @@
+# Local development only — do not use on a live server.
+name: hellosquare
+
+x-php: &php
+  build: docker/dev
+  image: hellosquare-dev
+  volumes:
+    - .:/var/www/html
+    - vendor:/var/www/html/vendor
+    - node_modules:/var/www/html/node_modules
+  environment: &env
+    DB_HOST: db
+    DB_PORT: "3306"
+    DB_USERNAME: hellosquare
+    DB_PASSWORD: secret
+    APP_URL: http://localhost:${APP_PORT:-8000}
+
+x-after-init: &after-init
+  init:
+    condition: service_completed_successfully
+
+services:
+  db:
+    image: mariadb:11.4
+    environment:
+      MARIADB_DATABASE: hellosquare
+      MARIADB_USER: hellosquare
+      MARIADB_PASSWORD: secret
+      MARIADB_ROOT_PASSWORD: secret
+    ports:
+      - "127.0.0.1:${FORWARD_DB_PORT:-3307}:3306"
+    volumes:
+      - db:/var/lib/mysql
+      - ./docker/dev/test-database.sql:/docker-entrypoint-initdb.d/test-database.sql:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 3s
+      timeout: 5s
+      retries: 40
+
+  init:
+    <<: *php
+    command: sh docker/dev/init.sh
+    depends_on:
+      db:
+        condition: service_healthy
+
+  app:
+    <<: *php
+    # --no-reload passes the variables above on to the web server.
+    command: php artisan serve --host=0.0.0.0 --port=8000 --no-reload
+    environment:
+      <<: *env
+      PHP_CLI_SERVER_WORKERS: "4"
+    ports:
+      - "127.0.0.1:${APP_PORT:-8000}:8000"
+    depends_on: *after-init
+
+  vite:
+    <<: *php
+    command: npm run dev
+    environment:
+      <<: *env
+      # Makes laravel-vite-plugin listen inside the container but link to localhost.
+      LARAVEL_SAIL: "1"
+      VITE_PORT: ${VITE_PORT:-5173}
+    ports:
+      - "127.0.0.1:${VITE_PORT:-5173}:${VITE_PORT:-5173}"
+    depends_on: *after-init
+
+  queue:
+    <<: *php
+    command: php artisan queue:listen --tries=3
+    depends_on: *after-init
+
+  scheduler:
+    <<: *php
+    command: php artisan schedule:work
+    depends_on: *after-init
+
+volumes:
+  db:
+  vendor:
+  node_modules:

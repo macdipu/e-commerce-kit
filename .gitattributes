@@ -15,3 +15,8 @@ phpunit.xml export-ignore
 phpstan.neon export-ignore
 playwright.config.js export-ignore
 .editorconfig export-ignore
+
+# Docker is for local development only; keep it out of the release package.
+/docker export-ignore
+/compose.yaml export-ignore
+/Makefile export-ignore

@@ -96,6 +96,20 @@ php artisan serve             # open http://127.0.0.1:8000
 Demo staff log in at `/admin` with `super-admin@demo.hellosquare.test` / `demo-password`.
 Demo mode never sends pixels, SMS or real payments.
 
+## Try it with Docker (development only)
+
+Needs only Docker and `make`; no PHP, Node or MariaDB on your computer. Never use this on a live server.
+
+```sh
+make up      # first run takes a few minutes; then open http://localhost:8000
+make         # list all the other commands
+```
+
+Demo staff log in at `/admin` with `super-admin@demo.hellosquare.test` / `demo-password`.
+The database is also reachable at `127.0.0.1:3307`. If a port is taken, run for example
+`APP_PORT=8080 make up` (also `VITE_PORT`, `FORWARD_DB_PORT`). If you already have a `.env`, it is
+used as it is, except for the database server, user and password.
+
 ## Next
 
 - Updating to a new version: [DEPLOYMENT.md](DEPLOYMENT.md)

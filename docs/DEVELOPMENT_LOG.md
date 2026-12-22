@@ -2,6 +2,10 @@
 
 Newest entries at the top.
 
+## 2026-12-22 — Docker setup for local development
+- `compose.yaml`, `docker/dev/` and a `Makefile` (`make up`): PHP 8.4, MariaDB 11.4, Vite, queue and scheduler.
+  Development only; production still installs natively and the release package leaves these files out.
+
 ## 2026-12-21 — "New landing page" is a page of its own
 - Marketing → Landing pages → New landing page opens `/landing-pages/new` (`App\Livewire\Admin\Landing\Create`)
   instead of a popup: 1. page title and the product it sells, 2. choose a design (or copy one of your pages), then
