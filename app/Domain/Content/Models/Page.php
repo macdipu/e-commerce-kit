@@ -2,6 +2,7 @@
 
 namespace App\Domain\Content\Models;
 
+use App\Domain\Content\ShopMenu;
 use App\Domain\Support\HtmlSanitizer;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -32,7 +33,10 @@ class Page extends Model
 
     protected static function booted(): void
     {
-        $forget = fn () => Cache::forget(self::FOOTER_CACHE_KEY);
+        $forget = function (): void {
+            Cache::forget(self::FOOTER_CACHE_KEY);
+            ShopMenu::forget();
+        };
         static::saved($forget);
         static::deleted($forget);
     }

@@ -4,8 +4,8 @@
 - B1–B11 in [KNOWN_ISSUES.md](KNOWN_ISSUES.md) fixed 2026-12-22, not released yet. Before the release: run the browser
   tests, and try one bKash notice and one refund with the live account.
 - [SHOP_TYPES_PLAN.md](SHOP_TYPES_PLAN.md): steps 1 (product details and filters), 2 (courier cash), 3 (better
-  variations) and 4 (setup guide and switches) built 2026-12-22, not released, and of step 4b the shop's own questions and words.
-  Next: the rest of step 4b (own order labels, cancel reasons, top menu, home page sections), then step 5, product import. Questions for the owner are at the
+  variations) and 4 (setup guide and switches) built 2026-12-22, not released, and step 4b (own questions, words, order labels, cancel reasons, top menu, home page sections).
+  Next: step 5, product import. Questions for the owner are at the
   end of the plan.
 - Courier cash: try one real payout file each from Steadfast, Pathao and Carrybee and add their column names to
   `PayoutList::WORDS`. Not covered: orders whose courier is booked in EcomDrive (no parcel is stored here).

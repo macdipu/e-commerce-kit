@@ -46,6 +46,7 @@
             ['label' => 'Shop setup', 'route' => 'admin.settings.shop-setup', 'can' => P::ManageSettings],
             ['label' => 'Website & domain', 'route' => 'admin.settings.website', 'can' => P::ManageSettings],
             ['label' => 'Storefront', 'route' => 'admin.settings.storefront', 'can' => P::ManageContent],
+            ['label' => 'Top menu', 'route' => 'admin.settings.menu', 'can' => P::ManageContent],
             ['label' => 'Delivery & checkout', 'route' => 'admin.settings.delivery', 'can' => P::ManageSettings],
             ['label' => 'Order questions', 'route' => 'admin.settings.order-questions', 'can' => P::ManageSettings],
             ['label' => 'Shop words', 'route' => 'admin.settings.words', 'can' => P::ManageContent],

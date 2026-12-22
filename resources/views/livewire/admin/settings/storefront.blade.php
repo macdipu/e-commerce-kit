@@ -18,12 +18,13 @@
                     </x-slot:actions>
                     <div x-data="hsSortable('moveSection')" data-home-sections>
                         @foreach ($orderList as $i => $key)
-                            @php($def = $homeSections[$key])
-                            <div class="row sort-row" data-sort-row data-key="{{ $key }}" wire:key="home-sec-{{ $key }}" :class="{ 'is-off': ! $wire.sections['{{ $def['toggle'] }}'] }">
+                            @php($own = $blocks[$key] ?? null)
+                            @php($def = $own ? ['label' => \App\Domain\Content\HomeBlocks::label($own), 'help' => 'Your own section: '.mb_strtolower(\App\Domain\Content\HomeBlocks::KINDS[$own['kind']]).'.'] : $homeSections[$key])
+                            <div @class(['row sort-row', 'is-off' => $own && ! $own['on']]) data-sort-row data-key="{{ $key }}" wire:key="home-sec-{{ $key }}" @unless ($own) :class="{ 'is-off': ! $wire.sections['{{ $def['toggle'] }}'] }" @endunless>
                                 <button type="button" class="icon-btn icon-btn-sm sort-handle" aria-label="Drag to move {{ $def['label'] }}" title="Drag to move"
                                         @pointerdown="start($event, {{ $i }})" @pointermove="move($event)" @pointerup="drop()" @pointercancel="cancel()"><x-admin.lucide name="grip" /></button>
                                 <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:8px">
-                                    <div><p class="v">{{ $def['label'] }}</p><p class="help">{{ $def['help'] }}</p></div>
+                                    <div><p class="v">{{ $def['label'] }}</p><p class="help">{{ $def['help'] }}@if ($own) <button type="button" class="link" wire:click="editBlock('{{ $key }}')" aria-label="Edit {{ $def['label'] }}">Edit</button>@endif</p></div>
                                     @if (isset($def['title']) || isset($def['counts']))
                                         <div style="display:flex;flex-wrap:wrap;gap:8px">
                                             @isset($def['title'])
@@ -45,10 +46,15 @@
                                     <button type="button" class="icon-btn icon-btn-sm" wire:click="moveSection({{ $i }}, {{ $i - 1 }})" @disabled($i === 0) aria-label="Move {{ $def['label'] }} up" title="Move up"><x-admin.lucide name="arrow-up" class="i i-sm" /></button>
                                     <button type="button" class="icon-btn icon-btn-sm" wire:click="moveSection({{ $i }}, {{ $i + 1 }})" @disabled($i === $last) aria-label="Move {{ $def['label'] }} down" title="Move down"><x-admin.lucide name="arrow-down" class="i i-sm" /></button>
                                 </div>
-                                <label class="swl"><input type="checkbox" aria-label="Show {{ $def['label'] }}" wire:model="sections.{{ $def['toggle'] }}"><span class="sw"></span></label>
+                                @if ($own)
+                                    <label class="swl"><input type="checkbox" aria-label="Show {{ $def['label'] }}" wire:click="toggleBlock('{{ $key }}')" @checked($own['on'])><span class="sw"></span></label>
+                                @else
+                                    <label class="swl"><input type="checkbox" aria-label="Show {{ $def['label'] }}" wire:model="sections.{{ $def['toggle'] }}"><span class="sw"></span></label>
+                                @endif
                             </div>
                         @endforeach
                     </div>
+                    <div><button type="button" class="btn btn-outline btn-sm" wire:click="newBlock"><x-admin.lucide name="plus" class="i i-sm" /> Add your own section</button></div>
                     @foreach ($comingSoon as $label)
                         <div class="row" title="Coming soon" wire:key="sec-soon-{{ $loop->index }}"><div style="min-width:0"><p class="v">{{ $label }}</p><p class="help">Coming soon</p></div><label class="swl"><input type="checkbox" disabled aria-label="{{ $label }} (coming soon)"><span class="sw"></span></label></div>
                     @endforeach
@@ -174,6 +180,10 @@
             <button type="button" class="btn btn-ghost" x-data x-on:click="$dispatch('hs-preview')" wire:loading.attr="disabled" wire:target="preview"><x-admin.lucide name="eye" class="i i-sm" /> Preview</button>
         </x-admin.settings-save-bar>
     </form>
+
+    @if ($blockKey !== null)
+        @include('livewire.admin.settings.home-block-window')
+    @endif
 
     {{-- Preview before saving: the real shop in a frame, with this page's unsaved choices (App\Domain\Content\StorefrontPreview).
          Only this staff member sees them; closing the window ends the preview. --}}

@@ -8,8 +8,8 @@
     $statusByValue = collect($statuses)->keyBy(fn ($s) => $s->value);
     $layoutView = isset(Index::LAYOUTS[$layout]) ? $layout : 'table';
     $pageIds = $orders->getCollection()->pluck('id')->map(fn ($id) => (string) $id)->values()->all();
-    $filtered = $search !== '' || $status !== '' || $queue !== '' || $risk !== '' || $range !== '' || $from !== '' || $to !== '' || $assigned !== '';
-    $clearAll = "\$set('search', ''); \$set('status', ''); \$set('queue', ''); \$set('risk', ''); \$set('range', ''); \$set('assigned', ''); \$set('from', ''); \$set('to', '')";
+    $filtered = $search !== '' || $status !== '' || $queue !== '' || $risk !== '' || $range !== '' || $from !== '' || $to !== '' || $assigned !== '' || $label !== '';
+    $clearAll = "\$set('search', ''); \$set('status', ''); \$set('queue', ''); \$set('risk', ''); \$set('range', ''); \$set('assigned', ''); \$set('label', ''); \$set('from', ''); \$set('to', '')";
     // Pager: up to five page numbers around the current page.
     $last = $orders->lastPage();
     $current = $orders->currentPage();
@@ -81,7 +81,7 @@
             <x-admin.select-menu label="Sort by:" model="sort" :value="$sort" :options="Index::SORTS" />
             <x-admin.select-menu label="Layout:" model="layout" :value="$layoutView" :options="Index::LAYOUTS" />
             <span style="position:relative" x-data="{ open: false }" @click.outside="open = false" @keydown.escape="open = false">
-                <button type="button" class="select" @click="open = ! open" :aria-expanded="open" aria-haspopup="true"><b>Filter</b>@if ($assigned !== '' || $risk !== '') <span class="count" style="background:var(--brand)">{{ ($assigned !== '' ? 1 : 0) + ($risk !== '' ? 1 : 0) }}</span>@endif <svg class="i i-sm" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M7 12h10M10 18h4"></path></svg></button>
+                <button type="button" class="select" @click="open = ! open" :aria-expanded="open" aria-haspopup="true"><b>Filter</b>@if ($assigned !== '' || $risk !== '' || $label !== '') <span class="count" style="background:var(--brand)">{{ ($assigned !== '' ? 1 : 0) + ($risk !== '' ? 1 : 0) + ($label !== '' ? 1 : 0) }}</span>@endif <svg class="i i-sm" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M7 12h10M10 18h4"></path></svg></button>
                 <div x-cloak x-show="open" x-transition.opacity class="pop" style="right:0;top:46px;width:260px;padding:14px;display:flex;flex-direction:column;gap:12px">
                     <div class="field">
                         <label for="o-assigned">Assigned to</label>
@@ -91,6 +91,15 @@
                             <option value="none">Unassigned</option>
                         </select>
                     </div>
+                    @if ($labels || $label !== '')
+                        <div class="field">
+                            <label for="o-label">Label</label>
+                            <select id="o-label" wire:model.live="label" class="input">
+                                <option value="">Any label</option>
+                                @foreach (array_unique([...$labels, ...($label !== '' ? [$label] : [])]) as $text)<option value="{{ $text }}">{{ $text }}</option>@endforeach
+                            </select>
+                        </div>
+                    @endif
                     <div class="field">
                         <label for="o-risk">Fraud risk</label>
                         <select id="o-risk" wire:model.live="risk" class="input">

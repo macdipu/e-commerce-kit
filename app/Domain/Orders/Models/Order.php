@@ -85,6 +85,7 @@ class Order extends Model
             'paid_amount' => 'integer',
             'billing_address' => 'array',
             'answers' => 'array',
+            'labels' => 'json:unicode', // readable text, so filtering by a Bangla label works
             'applied_discounts' => 'array',
             'tracking_context' => 'array',
             'stock_restored' => 'boolean',

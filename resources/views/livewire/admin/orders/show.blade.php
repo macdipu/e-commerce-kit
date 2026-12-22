@@ -44,7 +44,7 @@
             @if ($canUpdate && $transitions)
                 {{-- Same look as x-admin.select-menu; picking a row changes the status (voiding ones ask first). --}}
                 <div style="position:relative" x-data="hsSelMenu({ voids: @js(OrderStatus::voidValues()),
-                        pick(v, label) { this.open = false; if (this.voids.includes(v) && ! confirm('Mark this order as ' + label + '? Its stock goes back to inventory.')) return; this.$wire.changeStatus(v); } })"
+                        pick(v, label) { this.open = false; if (v === 'cancelled') { this.$wire.askCancel(); return; } if (this.voids.includes(v) && ! confirm('Mark this order as ' + label + '? Its stock goes back to inventory.')) return; this.$wire.changeStatus(v); } })"
                      x-on:click.outside="open = false" x-on:keydown.escape="open = false; $refs.btn.focus()">
                     <button type="button" class="select" x-ref="btn" x-on:click="toggle()" x-on:keydown.arrow-down.prevent="if (! open) toggle(); else go(1)"
                         aria-haspopup="menu" x-bind:aria-expanded="open" aria-label="Change order status, now {{ $order->status->label() }}">
@@ -61,7 +61,7 @@
             @endif
             <a href="{{ route('admin.orders.invoices', ['ids' => $order->id, 'type' => 'label']) }}" target="_blank" class="btn btn-primary"><svg class="i" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V2h12v7"></path><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg> Print sticker</a>
             @if ($canUpdate && $cancelTo)
-                <button type="button" wire:click="changeStatus('cancelled')" wire:confirm="Cancel this order? Its stock goes back to inventory." class="btn btn-danger">Cancel order</button>
+                <button type="button" wire:click="askCancel" class="btn btn-danger">Cancel order</button>
             @endif
         </div>
     </div>
@@ -77,7 +77,7 @@
     {{-- A status that needs one more answer (Scheduled: date, Returned: good or damaged) --}}
     @if ($asking && $canUpdate)
         <section class="card" wire:key="ask-{{ $asking->value }}">
-            <div class="card-h">Mark as {{ $asking->label() }}</div>
+            <div class="card-h">{{ $asking === OrderStatus::Cancelled ? 'Cancel this order?' : 'Mark as '.$asking->label() }}</div>
             <div style="padding:20px;display:flex;flex-direction:column;gap:16px">
                 @if ($asking === OrderStatus::Scheduled)
                     <div class="field" style="max-width:320px">
@@ -86,6 +86,15 @@
                         <p class="help">On this date the order goes back to Pending so it shows up in the call list again.</p>
                         @error('followUpAt')<p class="err">{{ $message }}</p>@enderror
                     </div>
+                @elseif ($asking === OrderStatus::Cancelled)
+                    <p>Its stock goes back to inventory.</p>
+                    @if ($cancelReasons)
+                        <div class="field" style="max-width:320px">
+                            <label for="cancelReason">Why? (optional)</label>
+                            <select id="cancelReason" wire:model="cancelReason" class="input"><option value="">No reason given</option>@foreach ($cancelReasons as $reason)<option value="{{ $reason }}">{{ $reason }}</option>@endforeach</select>
+                            @error('cancelReason')<p class="err">{{ $message }}</p>@enderror
+                        </div>
+                    @endif
                 @else
                     <fieldset style="display:flex;flex-direction:column;gap:8px">
                         <legend class="v" style="margin-bottom:8px">How did the returned parcel come back?</legend>
@@ -103,8 +112,8 @@
                     </fieldset>
                 @endif
                 <div style="display:flex;gap:8px">
-                    <button type="button" wire:click="changeStatus('{{ $asking->value }}', {{ $askCorrection ? 'true' : 'false' }})" class="btn btn-primary btn-sm">Save as {{ $asking->label() }}</button>
-                    <button type="button" wire:click="cancelAsk" class="btn btn-ghost btn-sm">Cancel</button>
+                    <button type="button" wire:click="changeStatus('{{ $asking->value }}', {{ $askCorrection ? 'true' : 'false' }})" @class(['btn btn-sm', 'btn-danger' => $asking === OrderStatus::Cancelled, 'btn-primary' => $asking !== OrderStatus::Cancelled])>{{ $asking === OrderStatus::Cancelled ? 'Yes, cancel order' : 'Save as '.$asking->label() }}</button>
+                    <button type="button" wire:click="cancelAsk" class="btn btn-ghost btn-sm">{{ $asking === OrderStatus::Cancelled ? 'Keep order' : 'Cancel' }}</button>
                 </div>
             </div>
         </section>
@@ -474,6 +483,17 @@
                 </section>
 
                 {{-- Extras below the design's blocks --}}
+                @if ($labels)
+                    <section class="card" aria-label="Labels">
+                        <div class="card-h">Labels</div>
+                        <div style="padding:20px;display:flex;flex-wrap:wrap;gap:8px">
+                            @foreach ($labels as $label)
+                                @php $has = in_array($label, $order->labels ?? [], true); @endphp
+                                <button type="button" wire:key="label-{{ md5($label) }}" wire:click="toggleLabel(@js($label))" @disabled(! $canLabel) aria-pressed="{{ $has ? 'true' : 'false' }}" class="btn btn-sm {{ $has ? 'btn-primary' : 'btn-ghost' }}">{{ $label }}</button>
+                            @endforeach
+                        </div>
+                    </section>
+                @endif
                 <section class="card" aria-label="Assigned to">
                     <div class="card-h">Assigned to</div>
                     <form wire:submit="assign" style="padding:20px;display:flex;gap:8px">

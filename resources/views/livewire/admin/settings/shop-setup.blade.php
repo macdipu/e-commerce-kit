@@ -1,11 +1,12 @@
 @php
+    use App\Domain\Access\Permission as P;
     $xIcon = '<svg class="i i-sm" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg>';
 @endphp
 <div style="display:flex;flex-direction:column;gap:20px">
     <div data-page-head style="display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:flex-end"><div style="display:flex;flex-direction:column;gap:4px"><h1 class="h1">Shop setup</h1></div></div>
 
     @if ($canApply)
-        <x-admin.settings-card title="Make it your own" sub="Steps to fit the shop to what you sell. Do them in any order and change them at any time.">
+        <x-admin.settings-card title="Make it your own" sub="Sell anything you like and use your own names. Do these in any order, skip what you do not need, and change them at any time.">
             @foreach ([
                 ['1. Categories', 'The groups customers browse, such as Shirts or Puzzles.', 'categories', 'admin.categories.index', null],
                 ['2. Product details', 'Facts you fill in on a product, such as Age, Fabric or RAM. Customers can filter by them.', 'details', 'admin.details.index', null],
@@ -18,15 +19,25 @@
                     <a href="{{ route($route) }}" wire:navigate class="btn btn-outline btn-sm" aria-label="{{ $label }}: {{ $counts[$part] ? 'open' : 'make your own' }}">{{ $counts[$part] ? 'Open' : 'Make your own' }}</a>
                 </div>
             @endforeach
+            <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+                <span class="help">Also yours to change:</span>
+                @foreach ([['Home page', 'admin.settings.storefront', P::ManageContent], ['Top menu', 'admin.settings.menu', P::ManageContent], ['Shop words', 'admin.settings.words', P::ManageContent], ['Order labels and cancel reasons', 'admin.settings.order-management', P::ManageOrderSync]] as [$text, $route, $permission])
+                    @can($permission->value)<a href="{{ route($route) }}" wire:navigate class="btn btn-ghost btn-sm" wire:key="also-{{ $route }}">{{ $text }}</a>@endcan
+                @endforeach
+            </div>
         </x-admin.settings-card>
 
-        <x-admin.settings-card title="Need an example?" sub="See how other shops do it, and copy only what you like. Nothing you already have is changed.">
+        <details class="card">
+            <summary class="card-h" style="cursor:pointer;list-style:none;border-bottom:0">Need an example? <span class="btn btn-ghost btn-sm sp">Show ideas</span></summary>
+            <div style="padding:0 20px 20px;display:flex;flex-direction:column;gap:16px">
+            <p class="help">You are not limited to these. They are only ideas: your shop does not have to match any of them, and you can skip this. Copy only what you like, from as many as you like. Nothing you already have is changed.</p>
             <div style="display:flex;flex-wrap:wrap;gap:8px">
                 @foreach ($types as $key => $type)
                     <button type="button" wire:key="type-{{ $key }}" wire:click="choose('{{ $key }}')" class="btn btn-ghost btn-sm" title="{{ $type['about'] }}" aria-label="Examples for {{ $type['name'] }}">{{ $type['name'] }}</button>
                 @endforeach
             </div>
-        </x-admin.settings-card>
+            </div>
+        </details>
     @endif
 
     <form wire:submit="save" style="display:flex;flex-direction:column;gap:20px">

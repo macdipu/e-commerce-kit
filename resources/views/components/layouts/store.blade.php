@@ -28,6 +28,7 @@
         ->with(['children' => fn ($q) => $q->where('is_active', true)->orderBy('position')->select(['id', 'parent_id', 'name', 'slug'])])
         ->get(['id', 'name', 'slug'])->map(fn ($c) => ['name' => $c->name, 'slug' => $c->slug, 'children' => $c->children->map(fn ($ch) => ['name' => $ch->name, 'slug' => $ch->slug])->all()])->all()))
         ->map(fn ($c) => (object) $c);
+    $menu = \App\Domain\Content\ShopMenu::items($navCategories);
     $cartService = app(\App\Domain\Cart\CartService::class);
     $cartCount = $cartService->count();
     $cartTotal = \App\Domain\Support\Money::format($cartCount ? $cartService->subtotal() : 0);
@@ -202,17 +203,16 @@
     <div class="hidden h-[50px] lg:block" x-data="{ pinned: false }" x-init="pinned = window.scrollY > $el.offsetTop" x-on:scroll.window.passive="pinned = window.scrollY > $el.offsetTop">
     <nav id="category-bar" aria-label="{{ __('Categories') }}" class="bg-brand-900" :class="pinned && 'hs-pinned'">
         <ul class="mx-auto flex h-[50px] max-w-[1512px] items-center gap-[16px] px-4 text-[13px] whitespace-nowrap text-white xl:gap-[30px] xl:text-[14px]">
-            <li><a href="{{ route('shop', ['offers' => 1]) }}" class="block py-4 hover:text-accent">{{ __('Offer Zone') }}</a></li>
-            @foreach ($navCategories as $nav)
-                @php $kids = $nav->children ?? []; @endphp
+            @foreach ($menu as $nav)
+                @php $kids = $nav['children']; @endphp
                 <li @if ($kids) class="group relative" @endif>
-                    <a href="{{ route('categories.show', $nav->slug) }}" @class(['flex items-center gap-1 py-4 hover:text-accent', 'text-accent' => $currentCategory === $nav->slug])>
-                        {{ $nav->name }}@if ($kids)<svg viewBox="0 0 10 6" class="mt-px h-[6px] w-[10px]" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m1 1 4 4 4-4"/></svg>@endif
+                    <a href="{{ $nav['url'] }}" @class(['flex items-center gap-1 py-4 hover:text-accent', 'text-accent' => $nav['slug'] && $currentCategory === $nav['slug']])>
+                        {{ $nav['name'] }}@if ($kids)<svg viewBox="0 0 10 6" class="mt-px h-[6px] w-[10px]" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m1 1 4 4 4-4"/></svg>@endif
                     </a>
                     @if ($kids)
                         <ul class="invisible absolute top-full left-0 z-40 w-56 rounded-b-md border border-stone-200 bg-white py-2 text-[#232930] opacity-0 shadow-lg transition group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100">
                             @foreach ($kids as $kid)
-                                <li><a href="{{ route('categories.show', $kid['slug']) }}" class="block px-4 py-2 hover:bg-stone-50 hover:text-accent">{{ $kid['name'] }}</a></li>
+                                <li><a href="{{ $kid['url'] }}" class="block px-4 py-2 hover:bg-stone-50 hover:text-accent">{{ $kid['name'] }}</a></li>
                             @endforeach
                         </ul>
                     @endif
@@ -249,12 +249,11 @@
             {{-- Categories --}}
             <div class="py-[13px]">
                 <ul class="rounded-lg bg-[#f4f4f4] px-4 py-2 text-[12px] leading-[18px] text-[#232930]">
-                    <li class="border-b border-[#ddd]"><a href="{{ route('shop', ['offers' => 1]) }}" class="block py-2">{{ __('Offer Zone') }}</a></li>
-                    @foreach ($navCategories as $nav)
-                        @php $kids = $nav->children ?? []; @endphp
+                    @foreach ($menu as $nav)
+                        @php $kids = $nav['children']; @endphp
                         <li class="border-b border-[#ddd] last:border-b-0" @if ($kids) x-data="{ open: false }" @endif>
                             <div class="relative">
-                                <a href="{{ route('categories.show', $nav->slug) }}" @class(['block py-2 pr-8', 'text-accent' => $currentCategory === $nav->slug]) @if ($kids) :class="open && 'text-accent'" @endif>{{ $nav->name }}</a>
+                                <a href="{{ $nav['url'] }}" @class(['block py-2 pr-8', 'text-accent' => $nav['slug'] && $currentCategory === $nav['slug']]) @if ($kids) :class="open && 'text-accent'" @endif>{{ $nav['name'] }}</a>
                                 @if ($kids)
                                     <button type="button" x-on:click="open = !open" :aria-expanded="open" aria-label="{{ __('Show more') }}"
                                             class="absolute top-1/2 right-0 grid size-[26px] -translate-y-1/2 place-items-center opacity-60" :class="open && 'text-accent opacity-100'">
@@ -265,7 +264,7 @@
                             @if ($kids)
                                 <ul x-cloak x-show="open">
                                     @foreach ($kids as $kid)
-                                        <li><a href="{{ route('categories.show', $kid['slug']) }}" class="block py-2 pr-1.5 pl-6">{{ $kid['name'] }}</a></li>
+                                        <li><a href="{{ $kid['url'] }}" class="block py-2 pr-1.5 pl-6">{{ $kid['name'] }}</a></li>
                                     @endforeach
                                 </ul>
                             @endif

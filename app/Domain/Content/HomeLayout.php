@@ -45,16 +45,19 @@ final class HomeLayout
 
     /**
      * Known keys only, each once, in the given order; sections missing from the list are put
-     * back right after the section that comes before them by default.
+     * back right after the section that comes before them by default. The owner's own sections
+     * (HomeBlocks) may stand anywhere; new ones go last.
      *
+     * @param  list<string>|null  $own  keys of the own sections (null = the saved ones)
      * @return list<string>
      */
-    public static function sanitizeOrder(mixed $raw): array
+    public static function sanitizeOrder(mixed $raw, ?array $own = null): array
     {
+        $own ??= array_keys(HomeBlocks::all());
         $keys = array_keys(self::SECTIONS);
         $order = [];
         foreach (is_array($raw) ? $raw : [] as $key) {
-            if (is_string($key) && isset(self::SECTIONS[$key]) && ! in_array($key, $order, true)) {
+            if (is_string($key) && (isset(self::SECTIONS[$key]) || in_array($key, $own, true)) && ! in_array($key, $order, true)) {
                 $order[] = $key;
             }
         }
@@ -73,11 +76,15 @@ final class HomeLayout
             array_splice($order, $at, 0, [$key]);
         }
 
-        return $order;
+        return [...$order, ...array_values(array_diff($own, $order))];
     }
 
     public static function on(string $key): bool
     {
+        if (HomeBlocks::isKey($key)) {
+            return HomeBlocks::all()[$key]['on'] ?? false;
+        }
+
         return isset(self::SECTIONS[$key]) && (bool) settings('storefront.'.self::SECTIONS[$key]['toggle'], true);
     }
 
@@ -145,11 +152,12 @@ final class HomeLayout
      */
     public static function render(string $key, array $data): string
     {
-        if (! isset(self::SECTIONS[$key])) {
+        $own = HomeBlocks::isKey($key) ? (HomeBlocks::all()[$key] ?? null) : null;
+        if (! isset(self::SECTIONS[$key]) && ! $own) {
             return '';
         }
         try {
-            return app(ViewFactory::class)->make('storefront.home.'.str_replace('_', '-', $key), $data)->render();
+            return app(ViewFactory::class)->make($own ? 'storefront.home.own' : 'storefront.home.'.str_replace('_', '-', $key), $own ? ['key' => $key, 'block' => $own] + $data : $data)->render();
         } catch (Throwable $e) {
             if (app()->runningUnitTests()) {
                 throw $e;

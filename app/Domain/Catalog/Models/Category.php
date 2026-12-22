@@ -2,6 +2,7 @@
 
 namespace App\Domain\Catalog\Models;
 
+use App\Domain\Content\ShopMenu;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -47,6 +48,32 @@ class Category extends Model
         return $this->hasMany(Category::class, 'parent_id')->orderBy('position')->orderBy('name');
     }
 
+    /**
+     * These categories and every active sub-category below them, however deep: a shop that grows may put
+     * its old main categories under a new one. One query.
+     *
+     * @param  iterable<int, int>  $ids
+     * @return array<int, list<int>> category id => its own id and all ids below it
+     */
+    public static function withSubs(iterable $ids): array
+    {
+        $under = self::query()->active()->whereNotNull('parent_id')->toBase()->get(['id', 'parent_id'])->groupBy('parent_id');
+        $out = [];
+        foreach ($ids as $id) {
+            $all = [(int) $id];
+            for ($i = 0; $i < count($all); $i++) {
+                foreach ($under->get($all[$i], []) as $child) {
+                    if (! in_array((int) $child->id, $all, true)) {
+                        $all[] = (int) $child->id;
+                    }
+                }
+            }
+            $out[(int) $id] = $all;
+        }
+
+        return $out;
+    }
+
     /** @return BelongsToMany<Product, $this> */
     public function products(): BelongsToMany
     {
@@ -80,7 +107,11 @@ class Category extends Model
     protected static function booted(): void
     {
         // The storefront menu is cached; refresh it whenever a category changes.
-        static::saved(fn () => cache()->forget(self::NAV_CACHE_KEY));
-        static::deleted(fn () => cache()->forget(self::NAV_CACHE_KEY));
+        $forget = function (): void {
+            cache()->forget(self::NAV_CACHE_KEY);
+            ShopMenu::forget();
+        };
+        static::saved($forget);
+        static::deleted($forget);
     }
 }

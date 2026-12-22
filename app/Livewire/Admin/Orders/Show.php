@@ -12,6 +12,7 @@ use App\Domain\Orders\Models\Order;
 use App\Domain\Orders\Models\OrderNote;
 use App\Domain\Orders\OrderEditor;
 use App\Domain\Orders\OrderStatusService;
+use App\Domain\Orders\OrderWords;
 use App\Domain\OrderSync\Models\OrderSyncRecord;
 use App\Domain\OrderSync\OrderSync;
 use App\Domain\Payments\Gateways\PaymentException;
@@ -30,6 +31,7 @@ use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use InvalidArgumentException;
@@ -59,6 +61,8 @@ class Show extends Component
     public string $correctTo = '';
 
     public string $note = '';
+
+    public string $cancelReason = '';
 
     public ?int $assignTo = null;
 
@@ -93,6 +97,31 @@ class Show extends Component
         return Order::query()->findOrFail($this->orderId);
     }
 
+    /** Cancelling asks for a reason first (Settings → Order management); choosing one is optional. */
+    public function askCancel(): void
+    {
+        $this->authorize(P::UpdateOrderStatus->value);
+        $this->reset('cancelReason', 'askCorrection');
+        $this->askStatus = OrderStatus::Cancelled->value;
+        $this->resetErrorBag();
+    }
+
+    /** Put one of the shop's own labels on the order, or take it off. Never touches status, stock or money. */
+    public function toggleLabel(string $label, AuditLogger $audit): void
+    {
+        $this->authorize(P::UpdateOrderStatus->value);
+        DB::transaction(function () use ($label, $audit) {
+            $order = Order::query()->lockForUpdate()->findOrFail($this->orderId);
+            $old = $order->labels ?? [];
+            $has = in_array($label, $old, true);
+            // A label deleted from the settings can still be taken off, but not put on.
+            abort_unless($has || in_array($label, OrderWords::labels(), true), 422);
+            $new = $has ? array_values(array_diff($old, [$label])) : [...$old, $label];
+            $order->forceFill(['labels' => $new ?: null])->save();
+            $audit->log('order.labels_changed', $order, ['labels' => $old], ['labels' => $new]);
+        });
+    }
+
     public function changeStatus(string $status, OrderStatusService $service, bool $correction = false): void
     {
         $this->authorize(P::UpdateOrderStatus->value);
@@ -118,9 +147,15 @@ class Show extends Component
             $this->validate(['returnCondition' => ['required', Rule::in(OrderStatusService::RETURN_CONDITIONS)]]);
         }
 
+        $note = trim($this->statusNote);
+        if ($target === OrderStatus::Cancelled && $this->cancelReason !== '') {
+            $this->validate(['cancelReason' => [Rule::in(OrderWords::reasons())]], ['cancelReason.in' => 'Choose a reason from the list.']);
+            $note = trim('Reason: '.$this->cancelReason.'. '.$note);
+        }
+
         try {
             $service->transition(
-                $this->order(), $target, auth()->user(), trim($this->statusNote) ?: null,
+                $this->order(), $target, auth()->user(), $note ?: null,
                 correction: $correction,
                 followUpAt: $target === OrderStatus::Scheduled ? Carbon::parse($this->followUpAt) : null,
                 returnCondition: $target === OrderStatus::Returned ? $this->returnCondition : 'restock',
@@ -135,7 +170,7 @@ class Show extends Component
             return;
         }
 
-        $this->reset('statusNote', 'askStatus', 'askCorrection', 'followUpAt', 'correctTo');
+        $this->reset('statusNote', 'askStatus', 'askCorrection', 'followUpAt', 'correctTo', 'cancelReason');
         $this->returnCondition = 'restock';
         session()->flash('status', 'Status changed to '.$target->label().'.');
     }
@@ -150,7 +185,7 @@ class Show extends Component
 
     public function cancelAsk(): void
     {
-        $this->reset('askStatus', 'askCorrection');
+        $this->reset('askStatus', 'askCorrection', 'cancelReason');
     }
 
     /** Log a confirmation call. An unanswered call on a pending order marks it "Call not received". */
@@ -455,6 +490,9 @@ class Show extends Component
             'order' => $order,
             'transitions' => $order->status->transitions(),
             'allStatuses' => OrderStatus::cases(),
+            'labels' => array_values(array_unique([...OrderWords::labels(), ...($order->labels ?? [])])),
+            'canLabel' => $user->can(P::UpdateOrderStatus->value),
+            'cancelReasons' => OrderWords::reasons(),
             'canEdit' => $mayEdit && $editable,
             'editBlocked' => $editBlocked,
             'canUpdate' => $user->can(P::UpdateOrderStatus->value) && ! $managed,

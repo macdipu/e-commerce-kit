@@ -95,6 +95,9 @@ Route::livewire('/settings/order-questions', Admin\OrderQuestions\Index::class)
 Route::livewire('/settings/words', Admin\Settings\Words::class)
     ->middleware('can:'.P::ManageContent->value)
     ->name('settings.words');
+Route::livewire('/settings/menu', Admin\Settings\TopMenu::class)
+    ->middleware('can:'.P::ManageContent->value)
+    ->name('settings.menu');
 Route::livewire('/settings/shop-setup', Admin\Settings\ShopSetup::class)
     ->middleware('can:'.P::ManageSettings->value)
     ->name('settings.shop-setup');

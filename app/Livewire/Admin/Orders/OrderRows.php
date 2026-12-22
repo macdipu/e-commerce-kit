@@ -201,6 +201,7 @@ class OrderRows
         $packing = [OrderStatus::Confirmed, OrderStatus::Processing, OrderStatus::ReadyToShip];
 
         return array_values(array_filter([
+            ...array_map(fn (string $label) => [$label, 'ol-tag'], $o->labels ?? []),
             $o->has_parcel && ! in_array($o->status, [OrderStatus::Shipped, OrderStatus::FailedDelivery, ...$packing], true) ? ['Parcel booked', 'good'] : null,
             $managed && ! in_array($o->status, $packing, true) ? ['In EcomDrive', 'link'] : null,
             $o->confirmation_attempts && ! in_array($o->status, [OrderStatus::Pending, OrderStatus::NoAnswer], true) ? [$o->confirmation_attempts.' '.($o->confirmation_attempts === 1 ? 'call' : 'calls'), ''] : null,

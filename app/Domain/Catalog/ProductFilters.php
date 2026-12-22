@@ -97,7 +97,7 @@ class ProductFilters
     {
         $this->sub = array_values(array_intersect($list('sub'), $children->pluck('slug')->all()));
         if ($this->sub !== []) {
-            $categoryIds = $children->whereIn('slug', $this->sub)->pluck('id');
+            $categoryIds = array_merge(...array_values(Category::withSubs($children->whereIn('slug', $this->sub)->pluck('id'))));
             $query->whereHas('categories', fn ($q) => $q->whereIn('categories.id', $categoryIds));
         }
 

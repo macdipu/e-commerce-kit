@@ -13,6 +13,7 @@ use App\Domain\Fraud\RiskEngine;
 use App\Domain\Orders\Enums\OrderStatus;
 use App\Domain\Orders\Models\Order;
 use App\Domain\Orders\OrderStatusService;
+use App\Domain\Orders\OrderWords;
 use App\Domain\OrderSync\Models\OrderSyncRecord;
 use App\Domain\OrderSync\OrderSync;
 use App\Domain\Reports\DashboardStats;
@@ -71,6 +72,10 @@ class Index extends Component
 
     #[Url(except: '')]
     public string $assigned = '';
+
+    /** One of the shop's own order labels. */
+    #[Url(except: '')]
+    public string $label = '';
 
     /** "high": open orders at or above the risky score (the Attention "High fraud risk" link). */
     #[Url(except: '')]
@@ -199,7 +204,7 @@ class Index extends Component
         if ($property === 'range' && $this->range !== 'custom') {
             $this->from = $this->to = '';
         }
-        if (in_array($property, ['search', 'status', 'queue', 'from', 'to', 'assigned', 'risk', 'range', 'sort', 'lead', 'step'], true)) {
+        if (in_array($property, ['search', 'status', 'queue', 'from', 'to', 'assigned', 'label', 'risk', 'range', 'sort', 'lead', 'step'], true)) {
             $this->resetPage();
             $this->selected = [];
         }
@@ -472,15 +477,15 @@ class Index extends Component
 
         $audit->log('orders.exported', null, [], [
             'count' => (clone $query)->count(),
-            'filters' => array_filter(['search' => trim($this->search), 'status' => $this->status, 'queue' => $this->queue, 'risk' => $this->risk, 'range' => $this->range, 'from' => $this->from, 'to' => $this->to, 'assigned' => $this->assigned]),
+            'filters' => array_filter(['search' => trim($this->search), 'status' => $this->status, 'queue' => $this->queue, 'risk' => $this->risk, 'range' => $this->range, 'from' => $this->from, 'to' => $this->to, 'assigned' => $this->assigned, 'label' => $this->label]),
             'phones' => $showPhone ? 'full' : 'masked',
         ]);
 
         return CsvDownload::make('orders', [
-            'Order', 'Placed', 'Status', 'Customer', 'Phone', 'Address', 'Thana', 'District', 'Products',
+            'Order', 'Placed', 'Status', 'Labels', 'Customer', 'Phone', 'Address', 'Thana', 'District', 'Products',
             'Subtotal', 'Discount', 'Delivery', 'Total', 'Paid', 'Payment method', 'Payment status', 'Source', 'Courier', 'Consignment', 'Risk score',
         ], $query, fn (Order $o) => [
-            $o->order_number, $o->placed_at->format('Y-m-d H:i'), $o->status->label(), $o->shipping_name,
+            $o->order_number, $o->placed_at->format('Y-m-d H:i'), $o->status->label(), implode(', ', $o->labels ?? []), $o->shipping_name,
             $showPhone ? $o->shipping_phone : Phone::mask($o->shipping_phone),
             $o->shipping_address, $o->thana_name, $o->district_name,
             $o->items->map(fn ($i) => $i->name.($i->variant_title ? ' ('.$i->variant_title.')' : '').' x'.$i->quantity)->implode('; '),
@@ -544,6 +549,7 @@ class Index extends Component
             }))
             ->when($this->validDate($this->from), fn ($q) => $q->where('placed_at', '>=', $this->from.' 00:00:00'))
             ->when($this->validDate($this->to), fn ($q) => $q->where('placed_at', '<=', $this->to.' 23:59:59'))
+            ->when($this->label !== '', fn ($q) => $q->whereJsonContains('labels', $this->label))
             ->when($this->assigned === 'me', fn ($q) => $q->where('assigned_to', auth()->id()))
             ->when($this->assigned === 'none', fn ($q) => $q->whereNull('assigned_to'))
             ->when($this->sort === 'oldest', fn ($q) => $q->oldest('placed_at'))
@@ -605,6 +611,7 @@ class Index extends Component
             'canCreate' => auth()->user()->can(P::CreateOrders->value),
             'sendCouriers' => array_map(fn ($d) => $d->label(), app(CourierManager::class)->available()),
             'sendTo' => $sendTo,
+            'labels' => OrderWords::labels(),
             'staff' => User::query()->where('is_active', true)->orderBy('name')->get(['id', 'name']),
             'canExport' => auth()->user()->can(P::ExportOrders->value),
             'riskyFrom' => DashboardStats::riskyFrom(),

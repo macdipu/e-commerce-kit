@@ -73,7 +73,7 @@ weight and low-stock warning per variation, stock history page.
 categories, details and size charts, so nothing is added automatically. Settings → Shop setup guides them, with examples to
 copy from (tick what you want, nothing is ticked beforehand) and a switch per module. Demo shops for Food, Toys, Clothing.
 
-**4b. Make it your own** — items 1–3 ✅ built 2026-12-22, not released; items 4–7 to do. Added 2026-12-22 on the owner's wish that everything can be customised. In this order:
+**4b. Make it your own** — ✅ built 2026-12-22, not released. Added 2026-12-22 on the owner's wish that everything can be customised. In this order:
 (1) own checkout questions, (2) questions on a product, such as a name to print or a gift message, (3) own words in the shop,
 in Bangla and English, (4) own order labels on top of the fixed order steps, (5) own cancel reasons, (6) own top menu,
 (7) own home page sections. Fixed on purpose: totals, stock, refunds, payment checks, the main order steps and the
@@ -83,8 +83,8 @@ in Bangla and English, (4) own order labels on top of the fixed order steps, (5)
 only if the file has a stock column. Photo addresses inside the network are refused.
 
 ### Release C: sell at a counter too (module)
-**9. Counter sales (POS)** — some shops have a counter and some do not, so this is **off by default**. Setup asks "Do you
-also sell at a counter?", and it can be switched on or off later in Settings.
+**9. Counter sales (POS)** — some shops have a counter and some do not, so this is **off by default**. It is switched on in
+Settings → Shop setup; installing the shop asks nothing new.
 - Off: no counter menu, page, permission or report is shown, and the online shop works exactly as before.
 - On: scan or search, walk-in customer, cash/bKash/card, change, receipt, cash drawer opened and closed per cashier,
   returns at the counter, barcode labels, and scanning with a phone or USB scanner.

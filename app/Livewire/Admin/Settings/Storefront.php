@@ -6,12 +6,14 @@ use App\Domain\Access\AuditLogger;
 use App\Domain\Access\Permission as P;
 use App\Domain\Catalog\Services\ImageProcessor;
 use App\Domain\Content\CustomCss;
+use App\Domain\Content\HomeBlocks;
 use App\Domain\Content\HomeLayout;
 use App\Domain\Content\ProductPageOptions;
 use App\Domain\Content\ShopLayoutOptions;
 use App\Domain\Content\StorefrontPreview;
 use App\Domain\Media\UploadRules;
 use App\Domain\Settings\SettingsRepository;
+use App\Livewire\Admin\Settings\Concerns\EditsHomeBlocks;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Attributes\Layout;
@@ -23,6 +25,7 @@ use Livewire\WithFileUploads;
 #[Title('Storefront')]
 class Storefront extends Component
 {
+    use EditsHomeBlocks;
     use WithFileUploads;
 
     public string $announcement = '';
@@ -110,6 +113,7 @@ class Storefront extends Component
         foreach (HomeLayout::SECTIONS as $def) {
             $this->sections[$def['toggle']] = (bool) $s->get('storefront.'.$def['toggle'], true);
         }
+        $this->blocks = HomeBlocks::all();
         $this->order = HomeLayout::order();
         $saved = HomeLayout::titles();
         foreach (HomeLayout::SECTIONS as $key => $def) {
@@ -143,9 +147,11 @@ class Storefront extends Component
         $this->authorize(P::ManageContent->value);
         $this->validateForm();
 
+        $before = HomeBlocks::all();
         foreach ($this->values() as $key => $value) {
             $s->set($key, $value);
         }
+        $this->deleteUnusedPhotos($before);
         StorefrontPreview::clear();
 
         if ($this->heroImage) {
@@ -233,8 +239,9 @@ class Storefront extends Component
      */
     private function values(): array
     {
-        $this->order = HomeLayout::sanitizeOrder($this->order);
+        $this->order = HomeLayout::sanitizeOrder($this->order, array_keys($this->blocks));
         $values = [
+            HomeBlocks::KEY => $this->blocks ?: null,
             'storefront.announcement' => trim($this->announcement) ?: null,
             'storefront.hero_title' => trim($this->heroTitle),
             'storefront.hero_subtitle' => trim($this->heroSubtitle),
@@ -279,7 +286,7 @@ class Storefront extends Component
     public function moveSection(mixed $from, mixed $to): void
     {
         $this->authorize(P::ManageContent->value);
-        $this->order = HomeLayout::sanitizeOrder($this->order);
+        $this->order = HomeLayout::sanitizeOrder($this->order, array_keys($this->blocks));
         $last = count($this->order) - 1;
         if (! is_numeric($from) || ! is_numeric($to)) {
             return;
@@ -315,7 +322,7 @@ class Storefront extends Component
     public function resetOrder(): void
     {
         $this->authorize(P::ManageContent->value);
-        $this->order = array_keys(HomeLayout::SECTIONS);
+        $this->order = HomeLayout::sanitizeOrder(null, array_keys($this->blocks));
     }
 
     /** "facebook.com/myshop" becomes "https://facebook.com/myshop"; empty stays empty. */
@@ -352,7 +359,8 @@ class Storefront extends Component
             'footerColumnLabels' => ShopLayoutOptions::FOOTER_COLUMNS,
             'shopButtonLabels' => ShopLayoutOptions::BUTTONS,
             'canEditCss' => auth()->user()?->can(P::ManageSettings->value) ?? false,
-            'orderList' => HomeLayout::sanitizeOrder($this->order),
+            'orderList' => HomeLayout::sanitizeOrder($this->order, array_keys($this->blocks)),
+            ...$this->blockWindow(),
             'whatsappSet' => filled($s->get('business.whatsapp')),
         ]);
     }

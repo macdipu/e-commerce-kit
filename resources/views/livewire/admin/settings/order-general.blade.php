@@ -2,7 +2,7 @@
     $x = '<svg class="i i-sm" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg>';
     $soon = 'Coming soon';
 @endphp
-{{-- The design's blocks of Settings → Order management. Only the order-number prefix has a backend today;
+{{-- The design's blocks of Settings → Order management. The order-number prefix, labels and cancel reasons work;
      the other controls are shown disabled ("Coming soon") so the page matches the design without faking anything. --}}
 <form wire:submit="save" style="display:flex;flex-direction:column;gap:20px">
     <div style="display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start">
@@ -25,16 +25,23 @@
                 <x-admin.settings-switch label="Send SMS when status changes" disabled :title="$soon" />
             </x-admin.settings-card>
 
-            <x-admin.settings-card title="Cancellation reasons">
-                <div style="display:flex;gap:8px;flex-wrap:wrap;opacity:.6" title="{{ $soon }}">
-                    @foreach (['Customer asked', 'Out of stock', 'Fake order', 'Wrong address'] as $reason)
-                        <span class="tag">{{ $reason }} {!! $x !!}</span>
-                    @endforeach
-                </div>
-                <x-admin.settings-field label="Add a reason" for="om-reason">
-                    <input id="om-reason" class="input" type="text" value="" placeholder="Type and press Enter" disabled title="{{ $soon }}">
-                </x-admin.settings-field>
-            </x-admin.settings-card>
+            @foreach ([
+                ['labels', 'newLabel', 'Order labels', 'Your own notes on an order, such as "Gift packed". Staff tick them on the order. They do not change its status, stock or money.', 'Add a label', $labels],
+                ['reasons', 'newReason', 'Cancellation reasons', 'Staff can pick one when they cancel an order. It is saved in the order history.', 'Add a reason', $reasons],
+            ] as [$list, $typed, $title, $about, $adder, $texts])
+                <x-admin.settings-card :title="$title" :sub="$about" wire:key="words-{{ $list }}">
+                    @if ($texts)
+                        <div style="display:flex;gap:8px;flex-wrap:wrap">
+                            @foreach ($texts as $i => $text)
+                                <span class="tag" wire:key="{{ $list }}-{{ md5((string) $text) }}">{{ $text }} <button type="button" wire:click="remove('{{ $list }}', {{ $i }})" aria-label="Remove {{ $text }}" style="display:inline-flex;vertical-align:middle">{!! $x !!}</button></span>
+                            @endforeach
+                        </div>
+                    @endif
+                    <x-admin.settings-field :label="$adder" for="om-{{ $list }}" :error="$typed">
+                        <div style="display:flex;gap:8px"><input id="om-{{ $list }}" class="input" type="text" wire:model="{{ $typed }}" wire:keydown.enter.prevent="add('{{ $list }}')" maxlength="{{ \App\Domain\Orders\OrderWords::MAX_LENGTH }}" autocomplete="off"><button type="button" class="btn btn-outline" wire:click="add('{{ $list }}')">Add</button></div>
+                    </x-admin.settings-field>
+                </x-admin.settings-card>
+            @endforeach
         </div>
 
         <div style="flex:0 1 340px;min-width:0;display:flex;flex-direction:column;gap:20px">

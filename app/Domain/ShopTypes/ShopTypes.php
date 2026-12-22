@@ -6,6 +6,7 @@ use App\Domain\Catalog\Enums\DetailKind;
 use App\Domain\Catalog\Models\Category;
 use App\Domain\Catalog\Models\ProductDetail;
 use App\Domain\Catalog\Models\SizeChart;
+use App\Domain\Content\ShopMenu;
 use App\Domain\Settings\SettingsRepository;
 use App\Domain\Support\Slugger;
 use Illuminate\Support\Facades\DB;
@@ -81,7 +82,7 @@ class ShopTypes
         $type = self::definition($key);
         $wanted = fn (string $part, string $name): bool => $only === null || in_array($name, $only[$part] ?? [], true);
 
-        $added = DB::transaction(function () use ($type, $wanted) {
+        $added = DB::transaction(function () use ($type, $wanted, $only) {
             $added = ['categories' => 0, 'details' => 0, 'size_charts' => 0];
             $firstCategories = ! Category::query()->exists();
 
@@ -132,9 +133,13 @@ class ShopTypes
                 foreach ($row['choices'] ?? [] as $i => $label) {
                     $detail->choices()->create(['label' => $label, 'position' => $i]);
                 }
-                // In a shop that had categories already, only ask in the categories of this type (none of them there = everywhere).
-                $ask = $row['categories'] ?? ($firstCategories ? [] : array_column($type['categories'], 'name'));
-                $detail->categories()->sync(collect($ask)->map(fn ($n) => $categories->get(self::same($n))?->id)->filter()->unique()->all());
+                // Ask only in the categories of this type, so a shop that also sells other things is not asked for
+                // "Age" on a shirt (none of them there = everywhere). A whole list in an empty shop asks everywhere.
+                $ask = $row['categories'] ?? ($only === null && $firstCategories ? [] : array_column($type['categories'], 'name'));
+                // A main category that was not copied: its sub-categories stand in for it.
+                $subs = array_column($type['categories'], 'children', 'name');
+                $ask = collect($ask)->flatMap(fn (string $n) => $categories->has(self::same($n)) ? [$n] : ($subs[$n] ?? []));
+                $detail->categories()->sync($ask->map(fn (string $n) => $categories->get(self::same($n))?->id)->filter()->unique()->all());
                 $have->push(self::same($row['name']));
                 $added['details']++;
             }
@@ -153,6 +158,7 @@ class ShopTypes
             }
         }
         cache()->forget(Category::NAV_CACHE_KEY);
+        ShopMenu::forget();
 
         return $added;
     }

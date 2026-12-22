@@ -63,6 +63,48 @@ it('asks for details everywhere in a new shop, and only in its own categories in
         ->and(ProductDetail::query()->where('name', 'Warranty')->sole()->categories()->count())->toBe(6);
 });
 
+it('fits a shop that sells several kinds of things together', function () {
+    $page = Livewire::actingAs($this->admin)->test(ShopSetup::class);
+    $page->call('choose', 'toys')->call('pickAll')->call('apply')->assertHasNoErrors();
+    $page->call('choose', 'clothing')->call('pickAll')->call('apply')->assertHasNoErrors();
+
+    $shirts = Category::query()->where('name', 'Shirts')->sole();
+    $toys = collect(ShopTypes::definition('toys')['categories'])->pluck('name');
+    $age = ProductDetail::query()->where('name', 'Age')->sole()->categories()->pluck('name');
+    expect($age->diff($toys)->all())->toBe([])->and($age)->not->toBeEmpty()->not->toContain($shirts->name);
+});
+
+it('lets a toy shop grow: kids clothing next year, something of its own after that', function () {
+    $page = Livewire::actingAs($this->admin)->test(ShopSetup::class);
+    $page->call('choose', 'toys')->call('pickAll')->call('apply');
+    $kites = Category::query()->create(['name' => 'Kites', 'slug' => 'kites', 'is_active' => true]);
+    Category::query()->where('name', 'Baby Toys')->sole()->update(['name' => 'For babies']);
+    $snapshot = fn (array $ids) => [Category::query()->whereIn('id', $ids)->orderBy('id')->get()->map->getAttributes()->all(),
+        ProductDetail::query()->where('name', 'Age')->with('categories:id')->get()->toArray()];
+    $ids = Category::query()->pluck('id')->all();
+    $year1 = $snapshot($ids);
+
+    // Year 2: only the parts wanted, beside the toys.
+    $page->call('choose', 'clothing')->set('picked.categories', ['Shirts'])->set('picked.details', ['Fabric'])->call('apply')->assertHasNoErrors();
+    // Year 3: a kind of goods that no example knows.
+    Category::query()->create(['name' => 'Aquarium fish', 'slug' => 'fish', 'is_active' => true]);
+
+    expect($snapshot($ids))->toBe($year1)
+        ->and(ProductDetail::query()->where('name', 'Fabric')->sole()->categories()->pluck('name')->all())->toBe(['Shirts']);
+    $this->get('/category/fish')->assertOk()->assertSee('Aquarium fish');
+    $this->get('/category/kites')->assertOk();
+
+    // The owner groups the old main category under a new one: nothing gets lost on the shop.
+    $toys = Category::query()->create(['name' => 'All our toys', 'slug' => 'all-toys', 'is_active' => true, 'show_on_home' => true]);
+    $rattles = Category::query()->create(['name' => 'Rattles', 'slug' => 'rattles', 'is_active' => true, 'parent_id' => $kites->id]);
+    $kites->update(['parent_id' => $toys->id]);
+    app(SaveProduct::class)->handle(null, ['attributes' => ['type' => 'simple', 'name' => 'Bell rattle', 'slug' => 'bell', 'price' => 50000, 'status' => 'active', 'published_at' => now()->subDay()], 'category_ids' => [$rattles->id], 'stock' => 5]);
+    $this->get('/category/all-toys')->assertOk()->assertSee('Bell rattle');
+    $this->get('/category/all-toys?sub[]=kites')->assertOk()->assertSee('Bell rattle');
+    $kites->update(['is_active' => false]);
+    $this->get('/category/all-toys')->assertOk()->assertDontSee('Bell rattle');
+});
+
 it('switches size charts for a whole list, but never off when they are used', function () {
     expect(Modules::on('size-charts'))->toBeTrue(); // existing shops: nothing changes
     $this->types->apply('toys');

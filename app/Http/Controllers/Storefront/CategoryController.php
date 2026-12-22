@@ -45,9 +45,8 @@ class CategoryController extends Controller
     {
         abort_unless($category->is_active, 404);
 
-        // Include products from active sub-categories (one level deep is typical).
-        $childIds = $category->children()->where('is_active', true)->pluck('id');
-        $ids = $childIds->push($category->id)->all();
+        // Include products from active sub-categories, at any depth.
+        $ids = Category::withSubs([$category->id])[$category->id];
 
         $query = Product::query()->visible()->forCards()->whereHas('categories', fn ($q) => $q->whereIn('categories.id', $ids));
         $children = $category->children()->where('is_active', true)->orderBy('position')->get();

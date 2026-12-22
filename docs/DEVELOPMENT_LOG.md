@@ -2,6 +2,19 @@
 
 Newest entries at the top.
 
+## 2026-12-22 — Own order labels, cancel reasons, top menu and home sections (step 4b, items 4–7)
+- Owner's wishes: no longer or harder setup, and nobody should feel stuck with the examples. The installer is unchanged.
+  Settings → Shop setup puts “Make it your own” first; the examples are folded away and say they are only ideas.
+- Settings → Order management: order labels and cancel reasons (`OrderWords`). Labels are kept on `orders.labels`, shown
+  and filtered in the orders list and in its CSV; they never change status, stock or money. Cancelling from the order page
+  asks for an optional reason, saved in the order history. Cancelling from the orders list does not ask.
+- Settings → Top menu (`ShopMenu`): automatic (offers + first 12 main categories) until the owner makes their own.
+- Settings → Storefront: own text, photo and chosen-product sections (`HomeBlocks`) in the same list and preview.
+- Links typed by the owner go through `ShopLink` (shop page or http(s) only).
+- Growing shops: a category page, its filter and home rows now include sub-categories at any depth
+  (`Category::withSubs`); details copied from an example are only asked in that example's categories.
+- Migration `2026_12_27_000100_add_labels_to_orders` (one nullable column). Not run: the Playwright suite.
+
 ## 2026-12-22 — Own questions and own words (step 4b, items 1–3)
 - Settings → Order questions (`order_questions`, `OrderQuestions`): asked once at checkout or on products (all, or chosen
   categories and products). Short or long text, list, yes/no, date. Checked in `PlaceOrder` for the shop, landing pages,
