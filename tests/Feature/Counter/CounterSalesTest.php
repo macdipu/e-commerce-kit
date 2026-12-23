@@ -20,6 +20,7 @@ use App\Domain\Orders\OrderEditor;
 use App\Domain\Orders\OrderStatusService;
 use App\Domain\Payments\Models\Payment;
 use App\Domain\Payments\Models\Refund;
+use App\Domain\Reports\DashboardStats;
 use App\Domain\Shipping\Models\District;
 use App\Livewire\Admin\Counter\Drawers;
 use App\Livewire\Admin\Counter\Sell;
@@ -232,4 +233,31 @@ it('takes back only counter sales, from a cashier with an open drawer', function
     $web->save();
     expect(fn () => app(CounterReturns::class)->handle($web, [$line->id => 1], 'cash', 'x', $this->cashier))->toThrow(CounterException::class, 'Only counter sales');
     Livewire::actingAs($this->cashier)->test(Sell::class)->call('startReturn')->set('returnNumber', 'HS-WEB1')->call('findSale')->assertHasErrors('returnNumber');
+});
+
+it('counts what came back out of the sales, and keeps counter sales out of courier figures', function () {
+    $stats = fn () => new DashboardStats('today');
+    $order = ($this->sale)([['product_id' => $this->honey->id, 'variant_id' => null, 'quantity' => 2]]);
+    expect($stats()->strip()['sales'][0])->toBe(100000)
+        ->and($stats()->rates()['delivered'])->toBeNull() // no parcel finished
+        ->and(collect($stats()->parcelMoney())->firstWhere('key', 'delivered')['count'] ?? 0)->toBe(0);
+
+    app(CounterReturns::class)->handle($order, [$order->items->first()->id => 1], 'cash', 'Cracked', $this->cashier);
+    expect($stats()->strip()['sales'][0])->toBe(50000)
+        ->and($stats()->monthSales())->toBe(50000)
+        ->and(array_sum($stats()->salesSeries()['this']))->toBe(50000);
+});
+
+it('lets a manager close a drawer the cashier forgot', function () {
+    ($this->sale)([['product_id' => $this->honey->id, 'variant_id' => null, 'quantity' => 1]]);
+    $manager = staff(Role::Manager);
+    Livewire::actingAs($manager)->test(Drawers::class)->assertSee('Close')
+        ->call('startClose', $this->drawer->id)->assertSee('Cash that should be in the drawer: ৳1,500')
+        ->set('countedCash', '1500')->call('closeFor')->assertHasErrors('closeNote')
+        ->set('closeNote', 'Rina went home')->call('closeFor')->assertHasNoErrors()->assertSet('closingId', null);
+    $closed = $this->drawer->fresh();
+    expect([$closed->isOpen(), $closed->difference(), $closed->closed_by, $closed->note])->toBe([false, 0, $manager->id, 'Rina went home']);
+
+    $this->actingAs($manager)->get(adminUrl('counter/drawers/'.$closed->id))->assertSee('by '.$manager->name);
+    Livewire::actingAs($this->cashier)->test(Drawers::class)->assertForbidden();
 });

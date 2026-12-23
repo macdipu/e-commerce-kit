@@ -2,6 +2,12 @@
 
 Newest entries at the top.
 
+## 2026-12-23 — Counter sales follow-ups
+- `DashboardStats`: sales figures (strip, month, series) use `SALE_VALUE` = total − counter returns of the order;
+  `rates()` and `parcelMoney()` delivered leave out `source = counter` (they are about parcels).
+- `Counter\Drawers`: "Close" on an open drawer for staff who see reports; counted cash and a note are required;
+  `closed_by` shows on the drawer report.
+
 ## 2026-12-23 — Counter sales, part 4: barcode labels
 - `ProductLabelsController` (`/admin/products/labels?ids=&size=&copies[<product>-<variant>]=`, Manage products) and
   `print/product-labels.blade.php`: one label per active variation with the existing `Printing\Code128::svg()`,

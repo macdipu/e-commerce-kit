@@ -114,6 +114,7 @@ const SCREEN_ONLY = [
     'Landing\Edit' => ['addSection', 'insertSection', 'moveSection', 'sortSection', 'duplicateSection', 'removeSection', 'addListItem', 'removeListItem', 'setUploadTarget', 'addProduct', 'removeProduct', 'selectSection'],
     'Marketing\Coupons' => ['cancel'],
     'Marketing\Offers' => ['addItem', 'removeItem', 'addTier', 'removeTier', 'cancel'],
+    'Counter\Drawers' => ['startClose', 'cancelClose'],
     'Counter\Sell' => ['changeQuantity', 'removeItem', 'clear', 'startClose', 'cancelClose', 'startReturn', 'cancelReturn'],
     'OrderQuestions\Index' => ['cancel', 'addProduct', 'removeProduct'],
     'Orders\Create' => ['removeItem'],

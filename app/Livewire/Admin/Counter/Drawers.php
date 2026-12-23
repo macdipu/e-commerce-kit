@@ -3,19 +3,26 @@
 namespace App\Livewire\Admin\Counter;
 
 use App\Domain\Access\Permission as P;
+use App\Domain\Counter\CashDrawer;
+use App\Domain\Counter\CounterException;
 use App\Domain\Counter\Models\CounterDrawer;
 use App\Domain\Counter\Models\CounterReturn;
 use App\Domain\Payments\Models\Payment;
 use App\Domain\ShopTypes\Modules;
+use App\Domain\Support\Money;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithPagination;
 
-/** Every cashier's drawers, newest first, with the cash that was missing or too much (for staff who see reports). */
+/**
+ * Every cashier's drawers, newest first, with the cash that was missing or too much (for staff who see reports).
+ * A drawer a cashier forgot to close can be counted and closed here.
+ */
 #[Layout('layouts::admin')]
 #[Title('Cash drawers')]
 class Drawers extends Component
@@ -26,10 +33,63 @@ class Drawers extends Component
     #[Url(except: '')]
     public string $show = '';
 
+    /** The open drawer being closed for its cashier. */
+    #[Locked]
+    public ?int $closingId = null;
+
+    public string $countedCash = '';
+
+    public string $closeNote = '';
+
     public function mount(): void
+    {
+        $this->allow();
+    }
+
+    private function allow(): void
     {
         $this->authorize(P::ViewReports->value);
         abort_unless(Modules::on('counter'), 404);
+    }
+
+    /** Screen only. */
+    public function startClose(int $id): void
+    {
+        $this->cancelClose();
+        $this->closingId = CounterDrawer::query()->whereKey($id)->whereNull('closed_at')->value('id');
+    }
+
+    /** Screen only. */
+    public function cancelClose(): void
+    {
+        $this->reset('closingId', 'countedCash', 'closeNote');
+        $this->resetValidation();
+    }
+
+    /** Close a drawer for its cashier: the cash is counted by whoever closes it, and a note says why. */
+    public function closeFor(CashDrawer $drawers): void
+    {
+        $this->allow();
+        $this->validate([
+            'countedCash' => ['required', 'regex:/^\d{1,7}(\.\d{1,2})?$/'],
+            'closeNote' => ['required', 'string', 'max:255'],
+        ], ['countedCash.regex' => 'Enter an amount like 5000 or 0.', 'countedCash.required' => 'Count the cash in the drawer and enter it.', 'closeNote.required' => 'Write why you close this drawer for the cashier.']);
+        $drawer = $this->closingId ? CounterDrawer::query()->find($this->closingId) : null;
+        if (! $drawer) {
+            $this->cancelClose();
+
+            return;
+        }
+        try {
+            $closed = $drawers->close($drawer, Money::toPoisha($this->countedCash), $this->closeNote, auth()->user());
+        } catch (CounterException $e) {
+            $this->addError('closeNote', $e->getMessage());
+
+            return;
+        }
+        $this->cancelClose();
+        $diff = (int) $closed->difference();
+        $this->dispatch('hs-toast', message: 'Drawer closed. '.($diff === 0 ? 'The cash is right.' : Money::format(abs($diff)).($diff < 0 ? ' missing.' : ' too much.')));
     }
 
     public function updatedShow(): void
@@ -50,7 +110,11 @@ class Drawers extends Component
             ->when($this->show === 'short', fn ($q) => $q->whereNotNull('closed_at')->whereColumn('counted_cash', '<', 'expected_cash'))
             ->latest('opened_at')->latest('id')->paginate(30);
 
+        $closing = $this->closingId ? CounterDrawer::query()->with('cashier:id,name')->whereNull('closed_at')->find($this->closingId) : null;
+
         return view('livewire.admin.counter.drawers', [
+            'closing' => $closing,
+            'closingTotals' => $closing ? app(CashDrawer::class)->totals($closing) : null,
             'drawers' => $drawers,
             'missing' => (int) CounterDrawer::query()->whereNotNull('closed_at')->whereColumn('counted_cash', '<', 'expected_cash')
                 ->where('closed_at', '>=', now()->subDays(30))->sum(DB::raw('expected_cash - counted_cash')),

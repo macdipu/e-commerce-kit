@@ -29,7 +29,7 @@
                             <td>{{ Money::format($d->expected_cash ?? max(0, $d->opening_cash + (int) $d->cash_taken - (int) $d->cash_back)) }}</td>
                             <td>{{ $d->counted_cash !== null ? Money::format($d->counted_cash) : '—' }}</td>
                             <td>@if ($diff === null)—@elseif ($diff === 0)Right @else<span class="{{ $diff < 0 ? 'bad' : '' }}">{{ ($diff < 0 ? '− ' : '+ ').Money::format(abs($diff)) }}</span>@if ($d->note)<span class="help" style="display:block">{{ $d->note }}</span>@endif @endif</td>
-                            <td><a class="link" href="{{ route('admin.counter.drawer', ['drawer' => $d->id]) }}" target="_blank" rel="noopener">Report</a></td>
+                            <td style="white-space:nowrap"><a class="link" href="{{ route('admin.counter.drawer', ['drawer' => $d->id]) }}" target="_blank" rel="noopener">Report</a>@if (! $d->closed_at) · <button type="button" class="link" wire:click="startClose({{ $d->id }})">Close</button>@endif</td>
                         </tr>
                     @endforeach
                 </tbody>
@@ -37,4 +37,33 @@
             <div style="padding:12px 20px">{{ $drawers->links() }}</div>
         @endif
     </section>
+
+    @if ($closing)
+        @php $counted = preg_match('/^\d{1,7}(\.\d{1,2})?$/', $countedCash) ? Money::toPoisha($countedCash) : null; @endphp
+        <div class="modal-bg" role="dialog" aria-modal="true" aria-labelledby="close-for-title" wire:keydown.escape="cancelClose">
+            <form wire:submit="closeFor" class="card modal" style="width:100%;max-width:480px">
+                <div class="card-h" style="font-size:18px"><span id="close-for-title">Close {{ $closing->cashier?->name ?? 'this cashier' }}'s drawer</span><button type="button" class="icon-btn sp" aria-label="Close" wire:click="cancelClose"><x-admin.lucide name="x" class="i" width="18" height="18" /></button></div>
+                <div style="padding:20px;display:flex;flex-direction:column;gap:16px">
+                    <p class="help">Opened {{ $closing->opened_at->format('d M, h:i A') }}. Count the cash in the drawer, then close it.</p>
+                    <p class="v">Cash that should be in the drawer: {{ Money::format($closingTotals['expected']) }}</p>
+                    <label class="field"><span>Cash you counted (৳)</span>
+                        <input id="cd-counted" class="input" type="text" inputmode="decimal" wire:model.live.debounce.300ms="countedCash" maxlength="10" @error('countedCash') aria-invalid="true" @enderror>
+                        @error('countedCash')<span class="err">{{ $message }}</span>@enderror
+                    </label>
+                    @if ($counted !== null)
+                        @php $diff = $counted - $closingTotals['expected']; @endphp
+                        <p class="v {{ $diff < 0 ? 'bad' : '' }}" role="status">{{ $diff === 0 ? 'The cash is right.' : Money::format(abs($diff)).($diff < 0 ? ' missing' : ' too much') }}</p>
+                    @endif
+                    <label class="field"><span>Why are you closing it?</span>
+                        <input id="cd-note" class="input" type="text" wire:model="closeNote" maxlength="255" placeholder="e.g. Cashier went home without closing" @error('closeNote') aria-invalid="true" @enderror>
+                        @error('closeNote')<span class="err">{{ $message }}</span>@enderror
+                    </label>
+                </div>
+                <div style="display:flex;gap:12px;justify-content:flex-end;padding:16px 20px;border-top:1px solid var(--line)">
+                    <button type="button" class="btn btn-ghost" wire:click="cancelClose">Cancel</button>
+                    <button type="submit" class="btn btn-primary" wire:loading.attr="disabled" wire:target="closeFor">Close drawer</button>
+                </div>
+            </form>
+        </div>
+    @endif
 </div>

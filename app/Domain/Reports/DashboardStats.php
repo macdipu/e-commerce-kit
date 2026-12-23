@@ -23,6 +23,9 @@ use Illuminate\Support\Facades\DB;
  */
 class DashboardStats
 {
+    /** What an order sold for: its total, less what came back at the counter (App\Domain\Counter\CounterReturns). */
+    private const SALE_VALUE = 'orders.total - coalesce((select sum(cr.amount) from counter_returns cr where cr.order_id = orders.id), 0)';
+
     /** Open order stages the board shows, in the order staff work them. */
     /** Board groups: waiting for the call, parked, waiting for a courier booking, failed delivery. */
     public const CONFIRM = ['pending', 'no_answer'];
@@ -91,7 +94,7 @@ class DashboardStats
         $oldestPending = (clone $pending)->min('placed_at');
 
         return [
-            'sales' => $this->pair(fn ($a, $b) => $placed($a, $b)->whereNotIn('status', OrderStatus::voidValues())->sum('total')),
+            'sales' => $this->pair(fn ($a, $b) => $placed($a, $b)->whereNotIn('status', OrderStatus::voidValues())->sum(DB::raw(self::SALE_VALUE))),
             'orders' => $this->pair(fn ($a, $b) => $placed($a, $b)->count()),
             'toConfirm' => (int) $pending->count(),
             'oldestPending' => $oldestPending ? CarbonImmutable::parse($oldestPending) : null,
@@ -119,8 +122,10 @@ class DashboardStats
     public function rates(bool $previous = false): array
     {
         [$since, $end] = $previous ? [$this->prevFrom, $this->prevTo] : [$this->from, $this->to];
-        $delivered = Order::query()->whereBetween('delivered_at', [$since, $end])->count();
-        $returned = DB::table('order_status_histories')->whereIn('to_status', ['returning', 'returned'])->whereBetween('created_at', [$since, $end])->distinct()->count('order_id');
+        // Parcels only: a counter sale is handed over in the shop.
+        $delivered = Order::query()->whereBetween('delivered_at', [$since, $end])->where('source', '!=', Order::COUNTER)->count();
+        $returned = DB::table('order_status_histories as h')->join('orders as o', 'o.id', '=', 'h.order_id')->where('o.source', '!=', Order::COUNTER)
+            ->whereIn('h.to_status', ['returning', 'returned'])->whereBetween('h.created_at', [$since, $end])->distinct()->count('h.order_id');
         $finished = $delivered + $returned;
 
         return [
@@ -250,7 +255,7 @@ class DashboardStats
     public function monthSales(): int
     {
         return (int) Order::query()->whereBetween('placed_at', [$this->to->startOfMonth(), $this->to])
-            ->whereNotIn('status', OrderStatus::voidValues())->sum('total');
+            ->whereNotIn('status', OrderStatus::voidValues())->sum(DB::raw(self::SALE_VALUE));
     }
 
     /**
@@ -291,7 +296,7 @@ class DashboardStats
             ->where(fn ($q) => $q->where('status', 'returning')
                 ->orWhere(fn ($q) => $q->whereIn('status', self::BACK)->whereIn('id', $backIn)))
             ->selectRaw('count(*) as c, coalesce(sum(total), 0) as t')->first();
-        $delivered = Order::query()->whereBetween('delivered_at', [$this->from, $this->to])
+        $delivered = Order::query()->whereBetween('delivered_at', [$this->from, $this->to])->where('source', '!=', Order::COUNTER)
             ->selectRaw('count(*) as c, coalesce(sum(total), 0) as t')->first();
 
         $row = fn (string $key, string $label, $r, string $tone, array $params) => [
@@ -398,7 +403,7 @@ class DashboardStats
         $days = max(2, min(90, $days));
         $start = $this->to->subDays($days * 2 - 1)->startOfDay();
         $daily = Order::query()->whereBetween('placed_at', [$start, $this->to])->whereNotIn('status', OrderStatus::voidValues())
-            ->selectRaw('date(placed_at) as d, sum(total) as t')->groupBy('d')->pluck('t', 'd');
+            ->selectRaw('date(placed_at) as d, sum('.self::SALE_VALUE.') as t')->groupBy('d')->pluck('t', 'd');
         $day = fn (int $ago) => (int) ($daily[$this->to->subDays($ago)->toDateString()] ?? 0);
         $current = array_map($day, range($days - 1, 0));
         $last = array_map($day, range($days * 2 - 1, $days));
