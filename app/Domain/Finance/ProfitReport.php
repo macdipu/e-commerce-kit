@@ -1,0 +1,179 @@
+<?php
+
+namespace App\Domain\Finance;
+
+use App\Domain\Finance\Models\Expense;
+use App\Domain\Orders\Models\Order;
+use Carbon\CarbonImmutable;
+use Illuminate\Database\Query\Builder;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * What the shop earned in a month: sales − goods − couriers − goods lost − expenses. No VAT.
+ *
+ * An order counts in the month it ended:
+ *  - delivered: its total, less money given back; goods at the cost saved when they were sold, less those brought back;
+ *  - partly delivered: only the money received (which items came back is not recorded), with the cost of all goods;
+ *  - returned, or cancelled after it was sent: money the shop kept (an advance), the courier's charge, and the
+ *    goods when they came back damaged.
+ * The courier's charge is the one in a confirmed payout, else the one given when the parcel was booked.
+ * What is not known (no cost price, no courier charge) is counted as 0 and reported, so the page can say so.
+ */
+class ProfitReport
+{
+    private const ENDED = "case orders.status when 'delivered' then orders.delivered_at when 'cancelled' then orders.cancelled_at
+        else (select max(h.created_at) from order_status_histories h where h.order_id = orders.id and h.to_status = orders.status) end";
+
+    /**
+     * One row per month, oldest first.
+     *
+     * @return array<string, array{sales: int, goods: int, courier: int, lost: int, expenses: int, profit: int, orders: int}> "2027-01" => figures
+     */
+    public function months(CarbonImmutable $last, int $count): array
+    {
+        $from = $last->startOfMonth()->subMonths($count - 1);
+        $to = $last->endOfMonth();
+        /** @var array<string, array{sales: int, goods: int, courier: int, lost: int, expenses: int, orders: int}> $months */
+        $months = [];
+        for ($m = $from; $m <= $to; $m = $m->addMonth()) {
+            $months[$m->format('Y-m')] = ['sales' => 0, 'goods' => 0, 'courier' => 0, 'lost' => 0, 'expenses' => 0, 'orders' => 0];
+        }
+        foreach ($this->orderQuery($from, $to)->cursor() as $row) {
+            $order = self::order($row);
+            $key = substr($order['ended'], 0, 7);
+            foreach (['sales', 'goods', 'courier', 'lost'] as $part) {
+                $months[$key][$part] += $order[$part];
+            }
+            $months[$key]['orders']++;
+        }
+        foreach ($this->stockLost($from, $to) as $key => $amount) {
+            $months[$key]['lost'] += $amount;
+        }
+        $spent = Expense::query()->toBase()->whereBetween('spent_on', [$from->toDateString(), $to->toDateString()])
+            ->selectRaw("date_format(spent_on, '%Y-%m') as m, sum(amount) as t")->groupBy('m')->pluck('t', 'm');
+        foreach ($spent as $key => $amount) {
+            $months[$key]['expenses'] += (int) $amount;
+        }
+
+        $out = [];
+        foreach ($months as $key => $m) {
+            ['sales' => $sales, 'goods' => $goods, 'courier' => $courier, 'lost' => $lost, 'expenses' => $expenses, 'orders' => $orders] = $m;
+            $out[(string) $key] = compact('sales', 'goods', 'courier', 'lost', 'expenses', 'orders') + ['profit' => $sales - $goods - $courier - $lost - $expenses];
+        }
+
+        return $out;
+    }
+
+    /**
+     * Every order that ended in the month.
+     *
+     * @return Collection<int, array{id: int, number: string, status: string, ended: string, sales: int, goods: int, courier: int, lost: int, profit: int, no_cost: bool, no_courier: bool}>
+     */
+    public function orders(CarbonImmutable $month): Collection
+    {
+        return $this->orderQuery($month->startOfMonth(), $month->endOfMonth())->get()->map(fn (object $row) => self::order($row));
+    }
+
+    /**
+     * Delivered goods of the month: what each product sold for (after order discounts, without delivery) and cost.
+     * Partly delivered orders are left out: which items were kept is not recorded.
+     *
+     * @return Collection<int, object{product_id: int|null, name: string, units: int, sales: int, goods: int|null, profit: int|null}&\stdClass>
+     */
+    public function products(CarbonImmutable $month): Collection
+    {
+        $back = DB::table('counter_return_items')->selectRaw('order_item_id, sum(quantity) as units')->groupBy('order_item_id');
+
+        return DB::table('order_items as i')->join('orders', 'orders.id', '=', 'i.order_id')->leftJoinSub($back, 'b', 'b.order_item_id', '=', 'i.id')
+            ->where('orders.status', 'delivered')->whereBetween('orders.delivered_at', [$month->startOfMonth(), $month->endOfMonth()])
+            ->groupBy('i.product_id', DB::raw('if(i.product_id is null, i.name, null)'))
+            ->selectRaw('i.product_id, max(i.name) as name, sum(i.quantity - coalesce(b.units, 0)) as units,
+                sum(if(orders.subtotal = 0 or i.quantity = 0, 0, i.line_total * ((i.quantity - coalesce(b.units, 0)) / i.quantity)
+                    * ((cast(orders.total as signed) - cast(orders.delivery_charge as signed)) / orders.subtotal))) as sales,
+                sum((i.quantity - coalesce(b.units, 0)) * i.cost_price) as goods,
+                sum(i.cost_price is null and i.quantity > coalesce(b.units, 0)) as no_cost')
+            ->havingRaw('units > 0')->get()
+            ->map(function (object $r) {
+                $goods = $r->no_cost > 0 ? null : (int) $r->goods;
+                $sales = (int) round((float) $r->sales);
+
+                return (object) ['product_id' => $r->product_id === null ? null : (int) $r->product_id, 'name' => (string) $r->name, 'units' => (int) $r->units, 'sales' => $sales, 'goods' => $goods, 'profit' => $goods === null ? null : $sales - $goods];
+            });
+    }
+
+    /** @return Collection<string, int> what was spent in the month, by kind, most first */
+    public function expenses(CarbonImmutable $month): Collection
+    {
+        return Expense::query()->toBase()->whereBetween('spent_on', [$month->startOfMonth()->toDateString(), $month->endOfMonth()->toDateString()])
+            ->selectRaw('kind, sum(amount) as t')->groupBy('kind')->orderByDesc('t')->pluck('t', 'kind')->map(fn ($t) => (int) $t);
+    }
+
+    private function orderQuery(CarbonImmutable $from, CarbonImmutable $to): Builder
+    {
+        $items = fn (string $what) => "(select $what from order_items i where i.order_id = orders.id)";
+
+        return DB::table('orders')
+            ->where(fn ($q) => $q->whereIn('orders.status', ['delivered', 'partial_delivered', 'returned'])
+                ->orWhere(fn ($q) => $q->where('orders.status', 'cancelled')->whereNotNull('orders.shipped_at')))
+            ->whereRaw('('.self::ENDED.') between ? and ?', [$from->toDateTimeString(), $to->toDateTimeString()])
+            ->select(['orders.id', 'orders.order_number', 'orders.status', 'orders.total', 'orders.paid_amount', 'orders.return_condition', 'orders.source', 'orders.shipped_at'])
+            ->selectRaw('('.self::ENDED.') as ended')
+            ->selectRaw($items('coalesce(sum(i.quantity * i.cost_price), 0)').' as goods')
+            ->selectRaw($items('coalesce(sum(i.cost_price is null), 0)').' as no_cost')
+            ->selectRaw('(select coalesce(sum(r.quantity * i.cost_price), 0) from counter_return_items r join order_items i on i.id = r.order_item_id where i.order_id = orders.id) as goods_back')
+            ->selectRaw("(select coalesce(sum(p.amount), 0) from payments p where p.order_id = orders.id and p.status in ('paid', 'refunded')) as paid_in")
+            ->selectRaw("(select coalesce(sum(f.amount), 0) from refunds f join payments p on p.id = f.payment_id where p.order_id = orders.id and f.status in ('refunded', 'manual')) as paid_back")
+            ->selectRaw("(select coalesce(sum(coalesce((select sum(l.fee) from courier_payout_lines l where l.shipment_id = s.id and l.posted = 1), if(s.status = 'cancelled', 0, s.courier_fee))), 0)
+                from shipments s where s.order_id = orders.id) as courier")
+            // A sent order needs a parcel whose charge is known.
+            ->selectRaw("(select count(*) from shipments s where s.order_id = orders.id and s.status <> 'cancelled' and (s.courier_fee is not null
+                or exists (select 1 from courier_payout_lines l where l.shipment_id = s.id and l.posted = 1))) as charged_parcels")
+            ->orderBy('orders.id');
+    }
+
+    /** @return array{id: int, number: string, status: string, ended: string, sales: int, goods: int, courier: int, lost: int, profit: int, no_cost: bool, no_courier: bool} */
+    private static function order(object $r): array
+    {
+        $delivered = $r->status === 'delivered';
+        $sold = $delivered || $r->status === 'partial_delivered';
+        $damaged = $r->status === 'returned' && $r->return_condition === 'damaged';
+        // Paying back what was paid too much is not a loss of sales.
+        $givenBack = max(0, (int) $r->paid_back - max(0, (int) $r->paid_in - (int) $r->total));
+        $sales = $delivered ? max(0, (int) $r->total - $givenBack) : (int) $r->paid_amount;
+        $goods = $sold ? (int) $r->goods - (int) $r->goods_back : 0;
+        $lost = $damaged ? (int) $r->goods : 0;
+
+        return [
+            'id' => (int) $r->id, 'number' => (string) $r->order_number, 'status' => (string) $r->status, 'ended' => (string) $r->ended,
+            'sales' => $sales, 'goods' => $goods, 'courier' => (int) $r->courier, 'lost' => $lost,
+            'profit' => $sales - $goods - (int) $r->courier - $lost,
+            'no_cost' => ($sold || $damaged) && $r->no_cost > 0,
+            'no_courier' => $r->source !== Order::COUNTER && $r->shipped_at !== null && (int) $r->charged_parcels === 0,
+        ];
+    }
+
+    /**
+     * Goods missing (or found) in stock counts at the cost of that moment, and goods written off by hand as damaged
+     * at today's cost.
+     *
+     * @return array<string, int> "2027-01" => poisha
+     */
+    private function stockLost(CarbonImmutable $from, CarbonImmutable $to): array
+    {
+        $counts = DB::table('stock_count_items as i')->join('stock_counts as c', 'c.id', '=', 'i.stock_count_id')
+            ->where('c.status', 'applied')->whereBetween('c.closed_at', [$from, $to])->whereNotNull('i.applied_change')
+            ->selectRaw("date_format(c.closed_at, '%Y-%m') as m, -sum(i.applied_change * cast(i.unit_cost as signed)) as t")->groupBy('m')->pluck('t', 'm');
+        $damaged = DB::table('inventory_movements as v')->join('products as p', 'p.id', '=', 'v.product_id')->leftJoin('product_variants as pv', 'pv.id', '=', 'v.product_variant_id')
+            ->where('v.reason', 'damaged')->whereNull('v.reference_type')->whereBetween('v.created_at', [$from, $to])
+            ->selectRaw("date_format(v.created_at, '%Y-%m') as m, -sum(v.`change` * cast(coalesce(pv.cost_price, p.cost_price) as signed)) as t")->groupBy('m')->pluck('t', 'm');
+        $out = [];
+        foreach ([$counts, $damaged] as $set) {
+            foreach ($set as $month => $amount) {
+                $out[$month] = ($out[$month] ?? 0) + (int) $amount;
+            }
+        }
+
+        return $out;
+    }
+}

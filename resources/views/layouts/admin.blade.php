@@ -12,6 +12,8 @@
             ['label' => 'Orders', 'icon' => 'cart', 'route' => 'admin.orders.index', 'match' => 'admin.orders.*', 'can' => P::ManageOrders, 'badge' => 'pending'],
             ['label' => 'Counter', 'icon' => 'bag', 'route' => 'admin.counter', 'match' => 'admin.counter*', 'can' => P::SellAtCounter, 'module' => 'counter'],
             ['label' => 'Courier cash', 'icon' => 'wallet', 'route' => 'admin.courier-cash.index', 'match' => 'admin.courier-cash.*', 'can' => P::ManageCourierPayouts],
+            ['label' => 'Profit', 'icon' => 'chart', 'route' => 'admin.profit', 'can' => P::ViewProfit],
+            ['label' => 'Expenses', 'icon' => 'banknote', 'route' => 'admin.expenses', 'can' => P::ManageExpenses],
             ['label' => 'Fraud check', 'icon' => 'shield-check', 'route' => 'admin.customers.check', 'can' => P::CheckCourierRecords],
             ['label' => 'Products', 'icon' => 'package', 'route' => 'admin.products.index', 'match' => 'admin.products.*', 'can' => P::ManageProducts],
             ['label' => 'Categories', 'icon' => 'folder', 'route' => 'admin.categories.index', 'can' => P::ManageCategories],

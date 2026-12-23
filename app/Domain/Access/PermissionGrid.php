@@ -28,6 +28,8 @@ final class PermissionGrid
             'Sales' => [
                 'Dashboard' => ['view' => P::ViewDashboard],
                 'Reports' => ['view' => P::ViewReports],
+                'Profit' => ['view' => P::ViewProfit],
+                'Expenses' => ['edit' => P::ManageExpenses],
                 'Orders' => ['view' => P::ManageOrders, 'create' => P::CreateOrders, 'edit' => P::EditOrders, 'export' => P::ExportOrders],
                 'Staff discounts & order prices' => ['edit' => P::GiveDiscounts],
                 'Incomplete checkouts' => ['view' => P::ManageIncompleteCheckouts],

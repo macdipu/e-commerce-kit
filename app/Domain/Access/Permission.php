@@ -14,6 +14,8 @@ enum Permission: string
 {
     case ViewDashboard = 'dashboard.view';
     case ViewReports = 'reports.view';
+    case ViewProfit = 'profit.view';
+    case ManageExpenses = 'expenses.manage';
 
     case ManageProducts = 'products.manage';
     case CreateProducts = 'products.create';
@@ -70,6 +72,8 @@ enum Permission: string
         return match ($this) {
             self::ViewDashboard => 'View dashboard',
             self::ViewReports => 'View reports',
+            self::ViewProfit => 'See what the shop earns (profit)',
+            self::ManageExpenses => 'Record expenses',
             self::ManageProducts => 'Manage products (list & view)',
             self::CreateProducts => 'Create products',
             self::EditProducts => 'Edit products',
@@ -117,7 +121,7 @@ enum Permission: string
     public function group(): string
     {
         return match ($this) {
-            self::ViewDashboard, self::ViewReports => 'General',
+            self::ViewDashboard, self::ViewReports, self::ViewProfit, self::ManageExpenses => 'General',
             self::ManageProducts, self::CreateProducts, self::EditProducts,
             self::DeleteProducts, self::DesignProductPages, self::ManageCategories, self::ManageInventory, self::ManagePurchases, self::ExportProducts => 'Catalog',
             self::ManageOrders, self::UpdateOrderStatus, self::CreateOrders, self::EditOrders, self::GiveDiscounts,

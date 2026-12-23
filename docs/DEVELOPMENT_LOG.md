@@ -2,6 +2,18 @@
 
 Newest entries at the top.
 
+## 2026-12-23 — Step 7, part 1: expenses and profit
+- Migration `2027_01_03_000100_create_expenses_table`; permissions `profit.view` and `expenses.manage`, given to the
+  super-admin and admin roles only (managers do not get them by default).
+- `App\Domain\Finance\ProfitReport`: an order counts in the month it ended (delivered, partly delivered, returned, or
+  cancelled after it was sent). Refunds and counter returns come off the sale. Courier charge = the confirmed payout's,
+  else the booking's. Damaged returns, stock count differences and goods written off by hand are "damaged or missing".
+- Unknown cost prices and courier charges count as 0 and are reported on the page ("not complete", "at most").
+- Decided here: partly delivered orders count with the money received and the cost of all goods, because which items
+  came back is not recorded; a counter return changes the month of the sale, not the month of the return.
+- Admin: Profit (`/admin/profit`), Expenses (`/admin/expenses`). Tests: `tests/Feature/Finance/ProfitTest.php`.
+- RES-005 now uses `fakeServer()`, so it no longer depends on the computer it runs on.
+
 ## 2026-12-23 — Step 6, part 2: stock count
 - Migration `2027_01_02_000100_create_stock_counts`: `stock_counts` (SC-00001, open → applied / cancelled) and
   `stock_count_items` (counted, expected, cost at that moment, `applied_change`). Permission: `inventory.manage`.
@@ -13,8 +25,6 @@ Newest entries at the top.
   be counted again; otherwise it would be corrected twice.
 - The sheet shows units sold in orders that have not been sent, because their stock is already taken off.
 - Tests: `tests/Feature/Catalog/StockCountTest.php`. Tried in Chrome at 1366 and 390 px: 12 fast scans gave 12 units.
-- RES-005 (`ResourceUsageTest`) fails on this computer, also on the commit before this work: it reads the real server's
-  load. It should use `fakeServer()` like its neighbours.
 
 ## 2026-12-23 — Step 6, part 1: suppliers and purchases
 - Migration `2027_01_01_000100_create_purchasing_tables`: `suppliers`, `purchases` (PO-00001, ordered → partly_received →

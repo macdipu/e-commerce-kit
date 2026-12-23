@@ -91,7 +91,7 @@ to 3 options and 100 combinations, each with its own price, stock and SKU (Produ
 | ~~G3~~ | Fixed: Admin → Product details. Was: no custom product details (fabric, material, RAM) | `products` table |
 | ~~G4~~ | Fixed: `Catalog/ProductFilters`. Was: only sub-category, price and new / best / offer. No size, colour, brand or availability | `CategoryController::filter` |
 | G5 | No VAT calculation, only a BIN number on invoices | `PricingEngine` |
-| G6 | No profit report: cost price is saved but no report uses it. Variations have a cost column but no field | `DashboardStats`, `product_variants.cost_price` |
+| G6 | **Fixed 2026-12-23 (Profit page).** Was: no profit report: cost price is saved but no report uses it. Variations have a cost column but no field | `DashboardStats`, `product_variants.cost_price` |
 | G7 | Customers cannot cancel, return, exchange or reorder from their account | `Storefront/Account` |
 | G8 | No customer e-mails; order updates are SMS only | Settings → Email shows them as "Coming soon" |
 

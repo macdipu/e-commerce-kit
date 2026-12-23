@@ -105,6 +105,7 @@ each purchase, stock count with a list of differences (by scanner when counter s
 
 **7. Expenses, profit and VAT** (G5, G6) — expenses by kind (ads, rent, packaging), profit per order, product and month:
 sales − goods − courier − returns − expenses. VAT per product. **Ask an accountant for the VAT rules first.**
+*Part 1 built 2026-12-23:* expenses and profit. *Still to build:* VAT.
 
 ### Release E: after the sale
 **8. Returns, gifts and messages** (G7, G8) — cancel before confirmation, return or exchange request with a photo, reorder;

@@ -81,6 +81,14 @@ Route::middleware('can:'.P::ManagePurchases->value)->group(function () {
     Route::livewire('/purchases/{purchase}/edit', Admin\Purchases\Form::class)->name('purchases.edit');
 });
 
+// Profit, and what the shop spends
+Route::livewire('/profit', Admin\Finance\Profit::class)
+    ->middleware('can:'.P::ViewProfit->value)
+    ->name('profit');
+Route::livewire('/expenses', Admin\Finance\Expenses::class)
+    ->middleware('can:'.P::ManageExpenses->value)
+    ->name('expenses');
+
 // Cash the couriers collected and paid out
 Route::livewire('/counter', Admin\Counter\Sell::class)
     ->middleware(['can:'.P::SellAtCounter->value, 'module:counter'])

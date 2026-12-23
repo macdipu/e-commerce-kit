@@ -55,6 +55,7 @@ it('RES-004 sorts paths into parts of the shop', function (string $path, Area $a
 ]);
 
 it('RES-005 only opens with its own permission', function () {
+    fakeServer();
     $this->actingAs(staff(Role::Manager))->get(adminUrl('resources'))->assertForbidden();
     $this->actingAs(staff(Role::Admin))->get(adminUrl('resources'))->assertOk()->assertSee('Resource usage')->assertSee('Nothing to do yet');
 });
