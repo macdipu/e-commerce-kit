@@ -64,6 +64,7 @@ use Illuminate\Support\Collection;
  * @property int $booking_days how many days ahead
  * @property int $booking_notice hours
  * @property int|null $min_age
+ * @property int|null $vat_rate hundredths of a percent; null: the shop's rate (Finance\Vat)
  * @property bool $has_serials staff write down the serial number of each unit sold
  * @property string|null $unit_label
  * @property string|null $video_url
@@ -109,7 +110,7 @@ class Product extends Model
         'price', 'compare_at_price', 'cost_price', 'track_stock', 'low_stock_threshold',
         'allow_backorder', 'preorder_mode', 'preorder_advance_percent', 'preorder_note', 'bundle_stock_mode', 'status', 'is_featured', 'weight_grams',
         'delivery_charge_mode', 'delivery_charge',
-        'unit_label', 'warranty_months', 'has_serials', 'video_url', 'seo_title', 'seo_description', 'position', 'published_at',
+        'unit_label', 'vat_rate', 'warranty_months', 'has_serials', 'video_url', 'seo_title', 'seo_description', 'position', 'published_at',
         'custom_path',
     ];
 
@@ -139,6 +140,7 @@ class Product extends Model
             'booking_days' => 'integer',
             'booking_notice' => 'integer',
             'min_age' => 'integer',
+            'vat_rate' => 'integer',
             'has_serials' => 'boolean',
             'stock' => 'integer',
             'track_stock' => 'boolean',

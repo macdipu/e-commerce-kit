@@ -3,6 +3,7 @@
 namespace App\Domain\Printing;
 
 use App\Domain\Checkout\OrderQuestions;
+use App\Domain\Finance\Vat;
 use App\Domain\Orders\Models\Order;
 use App\Domain\Orders\Models\OrderItem;
 use App\Domain\Shipping\Models\Shipment;
@@ -49,6 +50,7 @@ final class PrintableOrder
         public readonly int $gift = 0,
         public readonly bool $isGift = false,
         public readonly ?string $giftMessage = null,
+        public readonly int $vat = 0, // already inside the total
         public readonly int $owed = 0, // bought on account: nothing to collect, but not paid
     ) {}
 
@@ -105,6 +107,7 @@ final class PrintableOrder
             trackUrl: route('orders.track', ['order' => $order->order_number]),
             gift: $order->gift_charge,
             isGift: $order->is_gift,
+            vat: Vat::of($order),
             owed: $order->owed(),
             giftMessage: $order->gift_message,
         );

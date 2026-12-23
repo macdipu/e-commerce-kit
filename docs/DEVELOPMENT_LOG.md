@@ -2,6 +2,15 @@
 
 Newest entries at the top.
 
+## 2026-12-23 — Step 7, part 2: VAT
+- Module `vat`, off by default. **Prices include VAT; no total ever changes.** `Finance\Vat` works out the part that is VAT. Migration
+  `2027_01_16_000100`: a rate on products (empty = the shop's rate), copied to `order_items.vat_rate` and `orders.charges_vat_rate`
+  (delivery and gift wrap), so a new rate never changes an old order.
+- Shown on invoices, receipts and the Profit page (taken off the profit, and listed by rate). An order discount or money given back lowers
+  the VAT in proportion.
+- Not built, on purpose until an accountant has looked: prices without VAT, official VAT papers, VAT paid when buying goods.
+- Tests: `tests/Feature/Finance/VatTest.php`.
+
 ## 2026-12-23 — Step 12, part 3: products sent online, bookings, age limits (step 12 done)
 - Modules `digital`, `bookings`, `age`, all off by default. Migration `2027_01_15_000100`: `products.kind` (goods / online / booking) and
   settings, `product_files`, `booking_times`, times on order lines, `orders.min_age`. Page: product → "How it is sold" (`Products\Kind`).

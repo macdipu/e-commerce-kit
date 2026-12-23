@@ -10,6 +10,7 @@ All notable changes are documented here. Format: [Keep a Changelog](https://keep
 - Size charts are now Table specifications. Each old chart is copied for the same categories and products, with the "Size chart" button kept. The separate Size charts page, its menu item and the size chart pickers in Categories and the product form are gone. The old `size_charts` table is kept, unused.
 
 ### Added
+- VAT (Settings → Shop setup, off by default): enter your VAT rate in Settings → Business, or another one on a product. Prices and totals stay the same: invoices and receipts say how much of the total is VAT, and the Profit page takes it off and lists it by rate. Ask your accountant which rates apply.
 - Products sent online (Settings → Shop setup, off by default): e-books, courses, software or designs. On the product, choose "How it is sold", add files (up to 200 MB each) or a text with a link. Customers pay online, give no address, and find everything on their order page as soon as they paid; the order is then delivered by itself.
 - Bookings (Settings → Shop setup, off by default): services with a time. Set the days, times and places on the product; customers choose a free time. The Bookings page shows who comes when, and staff can change a time. The customer comes to you, or you go to them.
 - Age limits (Settings → Shop setup, off by default): set an age on a product. Customers confirm it when they order, and the invoice says to check it.

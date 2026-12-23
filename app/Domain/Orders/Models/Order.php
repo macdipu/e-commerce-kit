@@ -40,6 +40,7 @@ use Illuminate\Support\Str;
  * @property string|null $gift_message printed on the gift slip
  * @property int $total
  * @property int $paid_amount
+ * @property int|null $charges_vat_rate VAT inside the delivery charge and gift wrap (Finance\Vat)
  * @property int|null $min_age the customer confirmed being at least this old
  * @property int $owed_off taken off the bill of an order on account, for goods that came back
  * @property string|null $coupon_code
@@ -105,6 +106,7 @@ class Order extends Model
             'delivery_charge' => 'integer',
             'is_gift' => 'boolean',
             'gift_charge' => 'integer',
+            'charges_vat_rate' => 'integer',
             'total' => 'integer',
             'paid_amount' => 'integer',
             'owed_off' => 'integer',

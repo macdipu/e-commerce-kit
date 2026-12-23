@@ -61,6 +61,15 @@
                     </x-admin.settings-field>
                 </x-admin.settings-card>
 
+                @if (\App\Domain\ShopTypes\Modules::on('vat'))
+                    <x-admin.settings-card title="VAT" sub="Your prices already include VAT. This only works out how much of them it is, for invoices and the Profit page. Ask your accountant which rates apply to you.">
+                        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px">
+                            <x-admin.settings-field label="VAT on your products (%)" for="f-vat" error="vatRate" help="A product can have its own rate. Counts for new orders only."><input id="f-vat" class="input" type="text" inputmode="decimal" maxlength="5" wire:model="vatRate"></x-admin.settings-field>
+                            <x-admin.settings-field label="VAT on delivery and gift wrap (%)" for="f-vat-charges" error="vatCharges" help="0 when there is none."><input id="f-vat-charges" class="input" type="text" inputmode="decimal" maxlength="5" wire:model="vatCharges"></x-admin.settings-field>
+                        </div>
+                    </x-admin.settings-card>
+                @endif
+
                 {{-- Extras (not in the design): website name, tagline, currency symbol, social links and the licence credit. --}}
                 <x-admin.settings-card title="More shop details">
                     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px">

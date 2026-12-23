@@ -22,6 +22,7 @@ use App\Domain\Catalog\Models\ProductImage;
 use App\Domain\Catalog\Models\ProductVariant;
 use App\Domain\Catalog\ProductLinks;
 use App\Domain\Catalog\Services\ImageProcessor;
+use App\Domain\Finance\Vat;
 use App\Domain\Media\UploadRules;
 use App\Domain\Payments\PaymentManager;
 use App\Domain\Recommendations\FrequentlyBoughtTogether;
@@ -98,6 +99,9 @@ class Form extends Component
     public string $weightGrams = '';
 
     public string $unitLabel = '';
+
+    /** Percent; empty = the shop's rate (Settings → Business). */
+    public string $vatRate = '';
 
     public string $warrantyMonths = '';
 
@@ -268,6 +272,7 @@ class Form extends Component
         $this->isFeatured = $p->is_featured;
         $this->weightGrams = (string) $p->weight_grams;
         $this->unitLabel = (string) $p->unit_label;
+        $this->vatRate = Vat::text($p->vat_rate);
         $this->warrantyMonths = (string) $p->warranty_months;
         $this->hasSerials = $p->has_serials;
         $this->videoUrl = (string) $p->video_url;
@@ -592,6 +597,7 @@ class Form extends Component
             'isFeatured' => ['boolean'],
             'weightGrams' => ['nullable', 'integer', 'min:0', 'max:1000000'],
             'unitLabel' => ['nullable', 'string', 'max:40'],
+            'vatRate' => Vat::RULE,
             'warrantyMonths' => ['nullable', 'integer', 'min:0', 'max:'.Warranty::MAX_MONTHS],
             'hasSerials' => ['boolean'],
             'videoUrl' => ['nullable', 'string', 'max:255', function ($attr, $value, $fail) {
@@ -857,6 +863,7 @@ class Form extends Component
                 'is_featured' => $this->isFeatured,
                 'weight_grams' => $this->weightGrams === '' ? null : (int) $this->weightGrams,
                 'unit_label' => trim($this->unitLabel) ?: null,
+                'vat_rate' => Vat::parse($this->vatRate),
                 'warranty_months' => (int) $this->warrantyMonths ?: null,
                 'has_serials' => $this->hasSerials,
                 'video_url' => trim($this->videoUrl) ?: null,

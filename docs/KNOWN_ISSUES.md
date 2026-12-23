@@ -90,7 +90,7 @@ to 3 options and 100 combinations, each with its own price, stock and SKU (Produ
 | ~~G2~~ | Fixed in step 5: Admin → Products → Import. Was: lists could only be exported as CSV | `Catalog/Import` |
 | ~~G3~~ | Fixed: Admin → Product details. Was: no custom product details (fabric, material, RAM) | `products` table |
 | ~~G4~~ | Fixed: `Catalog/ProductFilters`. Was: only sub-category, price and new / best / offer. No size, colour, brand or availability | `CategoryController::filter` |
-| G5 | No VAT calculation, only a BIN number on invoices | `PricingEngine` |
+| G5 | VAT: prices always include it. No prices without VAT, official VAT papers or VAT on purchases | `Finance\Vat` |
 | G6 | **Fixed 2026-12-23 (Profit page).** Was: no profit report: cost price is saved but no report uses it. Variations have a cost column but no field | `DashboardStats`, `product_variants.cost_price` |
 | G7 | **Fixed 2026-12-23.** Was: customers could not cancel, return, exchange or reorder | `Storefront/Account` |
 | G8 | **Fixed 2026-12-23** (off by default). Was: no customer e-mails. Still missing: review request after delivery | Settings → Email |

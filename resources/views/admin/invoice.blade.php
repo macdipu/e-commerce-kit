@@ -73,6 +73,7 @@
                     <div style="display:flex;justify-content:space-between"><span>Subtotal</span><span>{{ Money::format($order->subtotal) }}</span></div>
                     @if ($order->discount_amount)<div style="display:flex;justify-content:space-between"><span>Discount @if ($order->coupon_code)({{ $order->coupon_code }})@endif</span><span>-{{ Money::format($order->discount_amount) }}</span></div>@endif
                     <div style="display:flex;justify-content:space-between"><span>Delivery</span><span>{{ Money::format($order->delivery_charge) }}</span></div>
+                    @if ($vat = \App\Domain\Finance\Vat::of($order))<div style="display:flex;justify-content:space-between"><span>VAT included</span><span>{{ Money::format($vat) }}</span></div>@endif
                     @if ($order->paid_amount)
                         <div style="display:flex;justify-content:space-between"><span>Total</span><span>{{ Money::format($order->total) }}</span></div>
                         <div style="display:flex;justify-content:space-between"><span>Paid</span><span>-{{ Money::format($order->paid_amount) }}</span></div>

@@ -31,6 +31,7 @@
             <table class="tbl">
                 <tbody>
                     <tr><td>Sales<span class="help" style="display:block">{{ number_format($figures['orders']) }} {{ $figures['orders'] === 1 ? 'order' : 'orders' }} ended this month, delivery charges included</span></td><td class="v" style="text-align:right">{{ $taka($figures['sales']) }}</td></tr>
+                    @if ($vat->isNotEmpty())<tr><td>VAT in these sales</td><td class="v" style="text-align:right">{{ $minus($figures['vat']) }}</td></tr>@endif
                     <tr><td>Cost of the goods sold</td><td class="v" style="text-align:right">{{ $minus($figures['goods']) }}</td></tr>
                     <tr><td>Courier charges</td><td class="v" style="text-align:right">{{ $minus($figures['courier']) }}</td></tr>
                     <tr><td>Goods damaged or missing</td><td class="v" style="text-align:right">{{ $minus($figures['lost']) }}</td></tr>
@@ -38,22 +39,30 @@
                         <tr wire:key="kind-{{ $kind }}"><td>{{ Expense::KINDS[$kind] ?? $kind }}</td><td class="v" style="text-align:right">{{ $minus($amount) }}</td></tr>
                     @endforeach
                     @if ($expenses->isEmpty())<tr><td>Expenses<span class="help" style="display:block">None added for this month</span></td><td class="v" style="text-align:right">{{ Money::format(0) }}</td></tr>@endif
-                    <tr><td class="v">{{ $figures['profit'] < 0 ? 'Loss' : 'Profit' }}{{ $noCost || $noCourier ? ($figures['profit'] < 0 ? ', at least' : ', at most') : '' }}<span class="help" style="display:block">Before VAT and tax</span></td><td class="num" style="text-align:right;{{ $bad($figures['profit']) }}">{{ $taka($figures['profit']) }}</td></tr>
+                    <tr><td class="v">{{ $figures['profit'] < 0 ? 'Loss' : 'Profit' }}{{ $noCost || $noCourier ? ($figures['profit'] < 0 ? ', at least' : ', at most') : '' }}<span class="help" style="display:block">{{ $vat->isNotEmpty() ? 'Before tax on profit' : 'Before VAT and tax' }}</span></td><td class="num" style="text-align:right;{{ $bad($figures['profit']) }}">{{ $taka($figures['profit']) }}</td></tr>
                 </tbody>
             </table>
         </section>
         <section class="card" style="flex:2 1 460px;min-width:0">
             <div class="card-h"><h2 class="h2">Last 6 months</h2></div>
             <div class="scroll-x"><table class="tbl" style="min-width:460px">
-                <thead><tr><th scope="col">Month</th><th scope="col">Sales</th><th scope="col">Goods, couriers, losses</th><th scope="col">Expenses</th><th scope="col">Profit</th></tr></thead>
+                <thead><tr><th scope="col">Month</th><th scope="col">Sales</th><th scope="col">Goods, couriers, losses{{ $vat->isNotEmpty() ? ', VAT' : '' }}</th><th scope="col">Expenses</th><th scope="col">Profit</th></tr></thead>
                 <tbody>
                     @foreach ($months as $key => $m)
-                        <tr wire:key="month-{{ $key }}"><td style="white-space:nowrap">{{ \Carbon\CarbonImmutable::parse($key.'-01')->format('M Y') }}</td><td>{{ $taka($m['sales']) }}</td><td>{{ $taka($m['goods'] + $m['courier'] + $m['lost']) }}</td><td>{{ $taka($m['expenses']) }}</td><td class="v" style="{{ $bad($m['profit']) }}">{{ $taka($m['profit']) }}</td></tr>
+                        <tr wire:key="month-{{ $key }}"><td style="white-space:nowrap">{{ \Carbon\CarbonImmutable::parse($key.'-01')->format('M Y') }}</td><td>{{ $taka($m['sales']) }}</td><td>{{ $taka($m['goods'] + $m['courier'] + $m['lost'] + $m['vat']) }}</td><td>{{ $taka($m['expenses']) }}</td><td class="v" style="{{ $bad($m['profit']) }}">{{ $taka($m['profit']) }}</td></tr>
                     @endforeach
                 </tbody>
             </table></div>
         </section>
     </div>
+
+    @if ($vat->isNotEmpty())
+        <section class="card"><div class="card-h"><h2 class="h2">VAT in the sales of {{ $chosen->format('F Y') }}</h2></div>
+            <div class="scroll-x"><table class="tbl" style="min-width:360px"><thead><tr><th scope="col">Rate</th><th scope="col">Sales, VAT included</th><th scope="col">VAT</th></tr></thead>
+                <tbody>@foreach ($vat as $r)<tr wire:key="vat-{{ $r->rate }}"><td class="v">{{ \App\Domain\Finance\Vat::text($r->rate) }}%</td><td>{{ $taka($r->sales) }}</td><td>{{ $taka($r->vat) }}</td></tr>@endforeach</tbody></table></div>
+            <p class="help" style="padding:12px 20px">Worked out with the rates you entered, for orders that ended this month. VAT you paid when buying goods is not taken off. Check it with your accountant before you use it for a VAT return, and do not also add VAT payments as an expense.</p>
+        </section>
+    @endif
 
     <div class="seg-tabs" role="group" aria-label="Show">
         @foreach (Profit::TABS as $key => $label)<button type="button" wire:click="setTab('{{ $key }}')" aria-pressed="{{ $tab === $key ? 'true' : 'false' }}">{{ $label }}</button>@endforeach

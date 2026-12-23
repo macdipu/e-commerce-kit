@@ -7,5 +7,6 @@
         <div><span>Total</span><span class="nw">{{ $k->money($o->total) }}</span></div>
         <div><span>Paid</span><span class="nw">−{{ $k->money($o->paid) }}</span></div>
     @endif
+    @if ($o->vat)<div><span>VAT included</span><span>{{ $k->money($o->vat) }}</span></div>@endif
     <div class="due"><span>{{ $totDue ?? ($o->isCod() ? 'Amount due' : $o->paidWord('Paid in full')) }}</span><span class="nw">{{ $k->money($o->due) }}</span></div>
 </div>

@@ -11,7 +11,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 /**
- * What the shop earned in a month: sales − goods − couriers − goods lost − expenses. No VAT.
+ * What the shop earned in a month: sales − VAT inside them (Vat) − goods − couriers − goods lost − expenses.
  *
  * An order counts in the month it ended:
  *  - delivered: its total, less money given back; goods at the cost saved when they were sold, less those brought back;
@@ -30,21 +30,21 @@ class ProfitReport
     /**
      * One row per month, oldest first.
      *
-     * @return array<string, array{sales: int, goods: int, courier: int, lost: int, expenses: int, profit: int, orders: int}> "2027-01" => figures
+     * @return array<string, array{sales: int, vat: int, goods: int, courier: int, lost: int, expenses: int, profit: int, orders: int}> "2027-01" => figures
      */
     public function months(CarbonImmutable $last, int $count): array
     {
         $from = $last->startOfMonth()->subMonths($count - 1);
         $to = $last->endOfMonth();
-        /** @var array<string, array{sales: int, goods: int, courier: int, lost: int, expenses: int, orders: int}> $months */
+        /** @var array<string, array{sales: int, vat: int, goods: int, courier: int, lost: int, expenses: int, orders: int}> $months */
         $months = [];
         for ($m = $from; $m <= $to; $m = $m->addMonth()) {
-            $months[$m->format('Y-m')] = ['sales' => 0, 'goods' => 0, 'courier' => 0, 'lost' => 0, 'expenses' => 0, 'orders' => 0];
+            $months[$m->format('Y-m')] = ['sales' => 0, 'vat' => 0, 'goods' => 0, 'courier' => 0, 'lost' => 0, 'expenses' => 0, 'orders' => 0];
         }
         foreach ($this->orderQuery($from, $to)->cursor() as $row) {
             $order = self::order($row);
             $key = substr($order['ended'], 0, 7);
-            foreach (['sales', 'goods', 'courier', 'lost'] as $part) {
+            foreach (['sales', 'vat', 'goods', 'courier', 'lost'] as $part) {
                 $months[$key][$part] += $order[$part];
             }
             $months[$key]['orders']++;
@@ -60,8 +60,8 @@ class ProfitReport
 
         $out = [];
         foreach ($months as $key => $m) {
-            ['sales' => $sales, 'goods' => $goods, 'courier' => $courier, 'lost' => $lost, 'expenses' => $expenses, 'orders' => $orders] = $m;
-            $out[(string) $key] = compact('sales', 'goods', 'courier', 'lost', 'expenses', 'orders') + ['profit' => $sales - $goods - $courier - $lost - $expenses];
+            ['sales' => $sales, 'vat' => $vat, 'goods' => $goods, 'courier' => $courier, 'lost' => $lost, 'expenses' => $expenses, 'orders' => $orders] = $m;
+            $out[(string) $key] = compact('sales', 'vat', 'goods', 'courier', 'lost', 'expenses', 'orders') + ['profit' => $sales - $vat - $goods - $courier - $lost - $expenses];
         }
 
         return $out;
@@ -70,7 +70,7 @@ class ProfitReport
     /**
      * Every order that ended in the month.
      *
-     * @return Collection<int, array{id: int, branch: int|null, number: string, status: string, ended: string, sales: int, goods: int, courier: int, lost: int, profit: int, partly: bool, no_cost: bool, no_courier: bool}>
+     * @return Collection<int, array{id: int, branch: int|null, number: string, status: string, ended: string, sales: int, vat: int, goods: int, courier: int, lost: int, profit: int, partly: bool, no_cost: bool, no_courier: bool}>
      */
     public function orders(CarbonImmutable $month): Collection
     {
@@ -82,7 +82,7 @@ class ProfitReport
      * Partly delivered orders are left out until staff record which items came back. After an exchange the sale stays
      * with the product sold first; only its cost goes, because the other goods are an order of their own.
      *
-     * @return Collection<int, object{product_id: int|null, name: string, units: int, sales: int, goods: int|null, profit: int|null}&\stdClass>
+     * @return Collection<int, object{product_id: int|null, name: string, units: int, sales: int, vat: int, goods: int|null, profit: int|null}&\stdClass>
      */
     public function products(CarbonImmutable $month): Collection
     {
@@ -92,22 +92,25 @@ class ProfitReport
                 ->selectRaw('ri.order_item_id, if(r.is_exchange, 0, ri.quantity) as units, ri.quantity as home')), 'x')
             ->selectRaw('order_item_id, sum(units) as units, sum(home) as home')->groupBy('order_item_id');
 
+        $sold = 'if(orders.subtotal = 0 or i.quantity = 0, 0, i.line_total * ((i.quantity - coalesce(b.units, 0)) / i.quantity)
+                    * ((cast(orders.total as signed) - cast(orders.delivery_charge as signed) - cast(orders.gift_charge as signed)) / orders.subtotal))';
+
         return DB::table('order_items as i')->join('orders', 'orders.id', '=', 'i.order_id')->leftJoinSub($back, 'b', 'b.order_item_id', '=', 'i.id')
             ->where(fn ($q) => $q->where('orders.status', 'delivered')
                 ->orWhere(fn ($q) => $q->where('orders.status', 'partial_delivered')->whereRaw('exists (select 1 from order_returns r where r.order_id = orders.id)')))
             ->whereRaw('('.self::ENDED.') between ? and ?', [$month->startOfMonth()->toDateTimeString(), $month->endOfMonth()->toDateTimeString()])
             ->groupBy('i.product_id', DB::raw('if(i.product_id is null, i.name, null)'))
-            ->selectRaw('i.product_id, max(i.name) as name, sum(i.quantity - coalesce(b.units, 0)) as units,
-                sum(if(orders.subtotal = 0 or i.quantity = 0, 0, i.line_total * ((i.quantity - coalesce(b.units, 0)) / i.quantity)
-                    * ((cast(orders.total as signed) - cast(orders.delivery_charge as signed) - cast(orders.gift_charge as signed)) / orders.subtotal))) as sales,
+            ->selectRaw("i.product_id, max(i.name) as name, sum(i.quantity - coalesce(b.units, 0)) as units,
+                sum($sold) as sales, sum($sold * coalesce(i.vat_rate, 0) / (10000 + coalesce(i.vat_rate, 0))) as vat,
                 sum((i.quantity - coalesce(b.home, 0)) * i.cost_price) as goods,
-                sum(i.cost_price is null and i.quantity > coalesce(b.home, 0)) as no_cost')
+                sum(i.cost_price is null and i.quantity > coalesce(b.home, 0)) as no_cost")
             ->havingRaw('units > 0')->get()
             ->map(function (object $r) {
                 $goods = $r->no_cost > 0 ? null : (int) $r->goods;
                 $sales = (int) round((float) $r->sales);
+                $vat = (int) round((float) $r->vat);
 
-                return (object) ['product_id' => $r->product_id === null ? null : (int) $r->product_id, 'name' => (string) $r->name, 'units' => (int) $r->units, 'sales' => $sales, 'goods' => $goods, 'profit' => $goods === null ? null : $sales - $goods];
+                return (object) ['product_id' => $r->product_id === null ? null : (int) $r->product_id, 'name' => (string) $r->name, 'units' => (int) $r->units, 'sales' => $sales, 'vat' => $vat, 'goods' => $goods, 'profit' => $goods === null ? null : $sales - $vat - $goods];
             });
     }
 
@@ -126,7 +129,8 @@ class ProfitReport
             ->where(fn ($q) => $q->whereIn('orders.status', ['delivered', 'partial_delivered', 'returned'])
                 ->orWhere(fn ($q) => $q->where('orders.status', 'cancelled')->whereNotNull('orders.shipped_at')))
             ->whereRaw('('.self::ENDED.') between ? and ?', [$from->toDateTimeString(), $to->toDateTimeString()])
-            ->select(['orders.id', 'orders.order_number', 'orders.status', 'orders.total', 'orders.paid_amount', 'orders.payment_method', 'orders.owed_off', 'orders.return_condition', 'orders.source', 'orders.handover', 'orders.rider_id', 'orders.branch_id', 'orders.shipped_at'])
+            ->select(['orders.id', 'orders.order_number', 'orders.status', 'orders.total', 'orders.paid_amount', 'orders.payment_method', 'orders.owed_off', 'orders.return_condition', 'orders.source', 'orders.handover', 'orders.rider_id', 'orders.branch_id', 'orders.shipped_at', 'orders.subtotal', 'orders.delivery_charge', 'orders.gift_charge', 'orders.charges_vat_rate'])
+            ->selectRaw($items('coalesce(sum(i.line_total * coalesce(i.vat_rate, 0) / (10000 + coalesce(i.vat_rate, 0))), 0)').' as goods_vat')
             ->selectRaw('('.self::ENDED.') as ended')
             ->selectRaw($items('coalesce(sum(i.quantity * i.cost_price), 0)').' as goods')
             ->selectRaw($items('coalesce(sum(i.cost_price is null), 0)').' as no_cost')
@@ -146,7 +150,7 @@ class ProfitReport
             ->orderBy('orders.id');
     }
 
-    /** @return array{id: int, branch: int|null, number: string, status: string, ended: string, sales: int, goods: int, courier: int, lost: int, profit: int, partly: bool, no_cost: bool, no_courier: bool} */
+    /** @return array{id: int, branch: int|null, number: string, status: string, ended: string, sales: int, vat: int, goods: int, courier: int, lost: int, profit: int, partly: bool, no_cost: bool, no_courier: bool} */
     private static function order(object $r): array
     {
         $delivered = $r->status === 'delivered';
@@ -158,17 +162,55 @@ class ProfitReport
         if ($r->payment_method === Order::ACCOUNT && ($delivered || ($sold && $r->returns > 0))) {
             $sales = max(0, (int) $r->total - (int) $r->owed_off); // sold, also while the customer still owes it
         }
+        $vat = (int) round($sales * self::perTaka($r, (float) $r->goods_vat, Vat::inside($r->delivery_charge + $r->gift_charge, (int) $r->charges_vat_rate)));
         $goods = $sold ? (int) $r->goods - (int) $r->goods_back : 0;
         $lost = (int) $r->goods_damaged + ($damaged ? (int) $r->goods - (int) $r->goods_back : 0);
 
         return [
             'id' => (int) $r->id, 'branch' => $r->branch_id !== null ? (int) $r->branch_id : null, 'number' => (string) $r->order_number, 'status' => (string) $r->status, 'ended' => (string) $r->ended,
-            'sales' => $sales, 'goods' => $goods, 'courier' => (int) $r->courier, 'lost' => $lost,
-            'profit' => $sales - $goods - (int) $r->courier - $lost,
+            'sales' => $sales, 'vat' => $vat, 'goods' => $goods, 'courier' => (int) $r->courier, 'lost' => $lost,
+            'profit' => $sales - $vat - $goods - (int) $r->courier - $lost,
             'partly' => $r->status === 'partial_delivered' && (int) $r->returns === 0,
             'no_cost' => ($sold || $damaged) && $r->no_cost > 0,
             'no_courier' => $r->source !== Order::COUNTER && $r->handover === Handover::DELIVERY && $r->rider_id === null && $r->shipped_at !== null && (int) $r->charged_parcels === 0,
         ];
+    }
+
+    /** What part of the order's money a part of its goods and of its charges is. Money given back lowers both alike. */
+    private static function perTaka(object $r, float $goods, float $charges): float
+    {
+        $charged = (int) $r->delivery_charge + (int) $r->gift_charge;
+
+        return $r->total > 0 ? (($r->subtotal > 0 ? $goods * max(0, (int) $r->total - $charged) / (int) $r->subtotal : 0) + $charges) / (int) $r->total : 0.0;
+    }
+
+    /**
+     * The month's sales and the VAT inside them, by rate, highest first. Empty when no order has a rate.
+     *
+     * @return Collection<int, object{rate: int, sales: int, vat: int}&\stdClass>
+     */
+    public function vat(CarbonImmutable $month): Collection
+    {
+        $orders = $this->orders($month)->pluck('sales', 'id');
+        $rows = $this->orderQuery($month->startOfMonth(), $month->endOfMonth())->get();
+        $lines = collect();
+        foreach ($orders->keys()->chunk(1000) as $ids) {
+            $lines = $lines->concat(DB::table('order_items')->whereIn('order_id', $ids)->whereNotNull('vat_rate')
+                ->groupBy('order_id', 'vat_rate')->selectRaw('order_id, vat_rate, sum(line_total) as t')->get());
+        }
+        $lines = $lines->groupBy('order_id');
+        $sums = [];
+        foreach ($rows as $r) {
+            foreach ($lines[$r->id] ?? [] as $line) {
+                $sums[(int) $line->vat_rate] = ($sums[(int) $line->vat_rate] ?? 0) + $orders[$r->id] * self::perTaka($r, (float) $line->t, 0);
+            }
+            if ($r->charges_vat_rate !== null && $r->delivery_charge + $r->gift_charge > 0) {
+                $sums[(int) $r->charges_vat_rate] = ($sums[(int) $r->charges_vat_rate] ?? 0) + $orders[$r->id] * self::perTaka($r, 0, $r->delivery_charge + $r->gift_charge);
+            }
+        }
+        krsort($sums);
+
+        return collect($sums)->map(fn (float|int $sales, int $rate) => (object) ['rate' => $rate, 'sales' => (int) round($sales), 'vat' => (int) round(Vat::inside($sales, $rate))])->values();
     }
 
     /**

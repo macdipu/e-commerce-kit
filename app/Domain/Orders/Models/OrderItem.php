@@ -29,6 +29,7 @@ use Illuminate\Support\Carbon;
  * @property int $line_total
  * @property list<array{product_id: int, variant_id: int|null, name: string, quantity: int}>|null $bundle_components
  * @property int|null $warranty_months as it was when sold
+ * @property int|null $vat_rate as it was when sold
  * @property int|null $booking_time_id
  * @property Carbon|null $booked_from the time of a booking (Bookings)
  * @property Carbon|null $booked_until
@@ -45,7 +46,7 @@ class OrderItem extends Model
     {
         return [
             'unit_price' => 'integer', 'cost_price' => 'integer', 'quantity' => 'integer', 'discount_amount' => 'integer',
-            'line_total' => 'integer', 'bundle_components' => 'array', 'answers' => 'array', 'warranty_months' => 'integer', 'booked_from' => 'datetime', 'booked_until' => 'datetime',
+            'line_total' => 'integer', 'bundle_components' => 'array', 'answers' => 'array', 'warranty_months' => 'integer', 'vat_rate' => 'integer', 'booked_from' => 'datetime', 'booked_until' => 'datetime',
         ];
     }
 

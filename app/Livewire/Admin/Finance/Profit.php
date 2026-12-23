@@ -55,6 +55,7 @@ class Profit extends Component
             'figures' => $months[$month->format('Y-m')],
             'months' => array_reverse($months, true),
             'expenses' => $report->expenses($month),
+            'vat' => $report->vat($month),
             'noCost' => $orders->where('no_cost', true)->count(),
             'noCourier' => $orders->where('no_courier', true)->count(),
             'partly' => $orders->where('partly', true)->count(),

@@ -17,6 +17,7 @@ use App\Domain\Checkout\OrderQuestions;
 use App\Domain\Credit\CustomerCredit;
 use App\Domain\Customers\CustomerAccounts;
 use App\Domain\Customers\Models\Customer;
+use App\Domain\Finance\Vat;
 use App\Domain\Fraud\Models\RiskAssessment;
 use App\Domain\Fraud\RiskDecision;
 use App\Domain\Handover\Handover;
@@ -277,6 +278,7 @@ class PlaceOrder
             'delivery_charge' => $deliveryCharge,
             'is_gift' => $request->gift,
             'gift_charge' => $quote->giftCharge,
+            'charges_vat_rate' => Vat::chargesRate(),
             'gift_message' => $request->gift ? GiftWrap::message($request->giftMessage) : null,
             'total' => $subtotal - $discount + $deliveryCharge + $quote->giftCharge,
             'shipping_name' => $request->name,
@@ -453,6 +455,7 @@ class PlaceOrder
             'bundle_components' => $components,
             'answers' => $line->answers,
             'warranty_months' => $line->product->warranty_months,
+            'vat_rate' => Vat::rateFor($line->product),
             'booking_time_id' => $line->booking['booking_time_id'] ?? null,
             'booked_from' => $line->booking['booked_from'] ?? null,
             'booked_until' => $line->booking['booked_until'] ?? null,

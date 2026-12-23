@@ -5,9 +5,11 @@ namespace App\Livewire\Admin\Settings;
 use App\Domain\Access\AuditLogger;
 use App\Domain\Access\Permission as P;
 use App\Domain\Catalog\Services\ImageProcessor;
+use App\Domain\Finance\Vat;
 use App\Domain\Media\UploadRules;
 use App\Domain\Settings\SettingsRepository;
 use App\Domain\Settings\SiteSettings;
+use App\Domain\ShopTypes\Modules;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Storage;
@@ -45,6 +47,11 @@ class Business extends Component
     /** Shop language (buttons and labels in the shop); stored as site.locale. */
     public string $locale = 'en';
 
+    /** VAT rates in percent, only while VAT is switched on. */
+    public string $vatRate = '';
+
+    public string $vatCharges = '';
+
     #[Locked]
     public ?string $logoPath = null;
 
@@ -64,6 +71,8 @@ class Business extends Component
             $this->form['currency'] = 'BDT';
             $this->form['currency_symbol'] = '৳';
         }
+        $this->vatRate = Vat::text((int) $settings->get('vat.rate', 0));
+        $this->vatCharges = Vat::text((int) $settings->get('vat.charges_rate', 0));
         $this->locale = (string) config('app.locale');
         $this->logoPath = $settings->get('business.logo_path');
         $this->faviconPath = $settings->get('business.favicon_path');
@@ -94,6 +103,8 @@ class Business extends Component
             'form.invoice_name' => ['nullable', 'string', 'max:100'],
             'form.bin' => ['nullable', 'string', 'max:40', 'regex:/^[A-Za-z0-9\/ -]+$/'],
             'form.invoice_footer' => ['nullable', 'string', 'max:300'],
+            'vatRate' => Vat::RULE,
+            'vatCharges' => Vat::RULE,
             'locale' => ['required', Rule::in(array_keys(SiteSettings::LOCALES))],
             // Raster images only: SVG can contain scripts.
             'logo' => UploadRules::photo(),
@@ -113,6 +124,8 @@ class Business extends Component
             'form.whatsapp.regex' => 'Enter a valid Bangladeshi mobile number, e.g. 01712345678.',
             'form.primary_color.regex' => 'Use a colour like #0d5652.',
             'form.accent_color.regex' => 'Use a colour like #f2852a.',
+            'vatRate.*' => 'Enter a percentage like 15 or 7.5.',
+            'vatCharges.*' => 'Enter a percentage like 15 or 7.5.',
             'form.bin.regex' => 'Use letters, numbers, dashes or slashes only.',
         ];
     }
@@ -131,6 +144,14 @@ class Business extends Component
         $this->form = Arr::only($this->form, self::FIELDS);
         $settings->setMany('business', array_map(fn ($v) => is_string($v) ? trim($v) : $v, $this->form));
         $settings->set('site.locale', $this->locale);
+        if (Modules::on('vat')) {
+            $rates = ['rate' => Vat::parse($this->vatRate) ?? 0, 'charges_rate' => Vat::parse($this->vatCharges) ?? 0];
+            $before = ['rate' => (int) $settings->get('vat.rate', 0), 'charges_rate' => (int) $settings->get('vat.charges_rate', 0)];
+            if ($rates !== $before) {
+                $settings->setMany('vat', $rates);
+                $audit->log('settings.vat_updated', null, $before, $rates);
+            }
+        }
 
         if ($this->logo) {
             $this->logoPath = $this->storeImage($this->logo, 'logo', $this->logoPath);

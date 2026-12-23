@@ -61,6 +61,7 @@
             @if ($offers > 0)<tr><td>Offers</td><td class="n">− {{ Money::format($offers) }}</td></tr>@endif
             @if ($order->staff_discount > 0)<tr><td>Discount</td><td class="n">− {{ Money::format($order->staff_discount) }}</td></tr>@endif
             <tr class="big"><td>Total</td><td class="n">{{ Money::format($order->total) }}</td></tr>
+            @if ($vat = \App\Domain\Finance\Vat::of($order))<tr><td>VAT included</td><td class="n">{{ Money::format($vat) }}</td></tr>@endif
             @if ($order->onAccount())
                 <tr class="big"><td>On account, to pay</td><td class="n">{{ Money::format($order->owed()) }}</td></tr>
             @elseif ($payment)

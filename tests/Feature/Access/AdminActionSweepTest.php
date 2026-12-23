@@ -41,7 +41,7 @@ beforeEach(function () {
     Mail::fake();
     Storage::fake('public');
     $this->seed(LocationSeeder::class);
-    foreach (['pickup', 'slots', 'restaurant', 'riders', 'branches', 'wholesale', 'due', 'expiry', 'digital', 'bookings', 'age'] as $module) {
+    foreach (['pickup', 'slots', 'restaurant', 'riders', 'branches', 'wholesale', 'due', 'expiry', 'digital', 'bookings', 'age', 'vat'] as $module) {
         settings()->set('modules.'.$module, true);
     }
     settings()->set('modules.counter', true); // so its screens open; staff without the permission still get 403
