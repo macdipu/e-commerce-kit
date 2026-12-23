@@ -94,7 +94,8 @@ Settings → Shop setup; installing the shop asks nothing new.
 - 🔨 **Part 1 built 2026-12-23, not released:** the switch, the "Sell at the counter" permission, the Counter page
   (scan or search, walk-in buyer with or without a phone, cash/bKash/Nagad/card, change, staff discount), payment
   records, a 58/80 mm receipt. Part 2: cash drawer per cashier with the difference and a drawer list. Part 3:
-  returns at the counter (all or part, money back by hand). **Still to build:** barcode labels.
+  returns at the counter (all or part, money back by hand). Part 4: barcode labels. Step 9 is built; left over: a
+  manager closing a forgotten drawer, and part returns in the dashboard sales figures.
 
 ### Release D: know your profit
 **6. Buying and stock control** — suppliers, purchases (ordered → received, also partly), what you owe, average cost after

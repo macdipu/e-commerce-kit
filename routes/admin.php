@@ -18,6 +18,7 @@ use App\Http\Controllers\Admin\InvoiceController;
 use App\Http\Controllers\Admin\LandingPreviewController;
 use App\Http\Controllers\Admin\LandingVideoController;
 use App\Http\Controllers\Admin\OrderSearchController;
+use App\Http\Controllers\Admin\ProductLabelsController;
 use App\Livewire\Admin;
 use Illuminate\Support\Facades\Route;
 
@@ -38,6 +39,9 @@ Route::livewire('/', Admin\Dashboard::class)
 Route::livewire('/products', Admin\Products\Index::class)
     ->middleware('can:'.P::ManageProducts->value)
     ->name('products.index');
+Route::get('/products/labels', ProductLabelsController::class)
+    ->middleware('can:'.P::ManageProducts->value)
+    ->name('products.labels');
 Route::livewire('/products/create', Admin\Products\Form::class)
     ->middleware(['can:'.P::ManageProducts->value, 'can:'.P::CreateProducts->value])
     ->name('products.create');

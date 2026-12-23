@@ -5,9 +5,9 @@
 > are Table specifications now. Later, once every shop has migrated: drop the unused `size_charts` table and the two
 > `size_chart_id` columns.
 >
-> **Step 9 parts 1–3 are built** (Counter page, payments, receipt, cash drawer, returns). Next for step 9: (a) barcode
-> labels to print from Products; (b) let a manager close a forgotten drawer; (c) subtract part returns from the dashboard
-> sales figures. Then the Playwright suite with the module on and off.
+> **Step 9 is built** (Counter page, payments, receipt, cash drawer, returns, barcode labels). Small follow-ups: let a
+> manager close a forgotten drawer; subtract part returns from the dashboard sales figures. Then the Playwright suite
+> with the module on and off, and a real USB scanner and receipt printer test.
 
 State: shop plan steps 1–5 and 4b are committed on `main`, **not released**. Check `git status` for what is not pushed yet. 1,385 Pest tests pass.
 

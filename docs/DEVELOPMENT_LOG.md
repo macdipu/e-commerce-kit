@@ -2,6 +2,12 @@
 
 Newest entries at the top.
 
+## 2026-12-23 — Counter sales, part 4: barcode labels
+- `ProductLabelsController` (`/admin/products/labels?ids=&size=&copies[<product>-<variant>]=`, Manage products) and
+  `print/product-labels.blade.php`: one label per active variation with the existing `Printing\Code128::svg()`,
+  sizes 38×25, 50×30 (one label per page) and A4 3×8. Products without a SKU are listed with a link to give them one.
+  "Print barcode labels" in the Products bulk bar. Tests: `tests/Feature/Catalog/ProductLabelsTest.php`.
+
 ## 2026-12-23 — Counter sales, part 3: returns at the counter
 - Migration `2026_12_31_000300_create_counter_returns`: `counter_returns` (order, drawer, cashier, refund, method,
   amount, reason) and `counter_return_items` (order item, units).

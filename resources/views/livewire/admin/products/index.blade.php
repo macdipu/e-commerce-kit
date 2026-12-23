@@ -39,6 +39,7 @@
             <button type="button" wire:click="bulkStatus('active')" class="btn btn-ghost btn-sm">Show in shop</button>
             <button type="button" wire:click="bulkStatus('draft')" class="btn btn-ghost btn-sm">Make draft</button>
             <button type="button" wire:click="bulkStatus('archived')" class="btn btn-ghost btn-sm">Archive</button>
+            <a href="{{ route('admin.products.labels', ['ids' => implode(',', array_map('intval', $selected))]) }}" target="_blank" rel="noopener" class="btn btn-ghost btn-sm">Print barcode labels</a>
             <button type="button" wire:click="$set('selected', [])" class="btn btn-ghost btn-sm" style="margin-left:auto">Clear</button>
         </div>
     @endif
