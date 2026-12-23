@@ -17,6 +17,7 @@ use App\Domain\Checkout\OrderQuestions;
 use App\Domain\Customers\Models\Customer;
 use App\Domain\Fraud\CourierHistoryService;
 use App\Domain\Fraud\CourierSummary;
+use App\Domain\Handover\Handover;
 use App\Domain\Orders\Enums\OrderStatus;
 use App\Domain\Orders\OrderStatusService;
 use App\Domain\Promotions\PricingEngine;
@@ -65,6 +66,9 @@ class Create extends Component
     public string $name = '';
 
     public string $phone = '';
+
+    /** Delivery, or how else the customer gets it (Handover). */
+    public string $handover = Handover::DELIVERY;
 
     public string $address = '';
 
@@ -240,6 +244,7 @@ class Create extends Component
         $phone = $this->phone !== '' ? $this->phone : (string) $this->prefilledPhone();
         $usePrefilled = $this->phone === '' && Phone::isValid($phone);
 
+        $delivers = $this->handover === Handover::DELIVERY;
         $this->validate([
             'items' => ['required', 'array', 'min:1', 'max:30'],
             'items.*.product_id' => ['required', 'integer', Rule::exists('products', 'id')],
@@ -247,8 +252,9 @@ class Create extends Component
             'items.*.quantity' => ['required', 'integer', 'min:1', 'max:'.CartService::MAX_QUANTITY],
             'name' => ['required', 'string', 'max:120'],
             'phone' => [$usePrefilled ? 'nullable' : 'required', fn ($a, $v, $fail) => Phone::isValid($v) ? null : $fail('Enter a valid Bangladeshi mobile number.')],
-            'address' => ['required', 'string', 'max:500'],
-            'districtId' => ['required', 'integer', Rule::exists('districts', 'id')],
+            'handover' => ['required', Rule::in([...array_keys(Handover::options())])],
+            'address' => [$delivers ? 'required' : 'nullable', 'string', 'max:500'],
+            'districtId' => [$delivers ? 'required' : 'nullable', 'integer', Rule::exists('districts', 'id')],
             'thanaId' => ['nullable', 'integer', Rule::exists('thanas', 'id')->where('district_id', $this->districtId)],
             'note' => ['nullable', 'string', 'max:500'],
             'source' => ['required', Rule::in(['phone', 'admin'])],
@@ -285,6 +291,7 @@ class Create extends Component
                 staffDiscount: $this->staffDiscount !== '' ? Money::toPoisha($this->staffDiscount) : 0,
                 gift: $this->gift,
                 giftMessage: $this->giftMessage,
+                handover: $this->handover,
             ));
         } catch (CheckoutException $e) {
             $this->error = $e->getMessage();
@@ -327,14 +334,14 @@ class Create extends Component
         $zone = $this->districtId ? $calculator->zoneFor($this->districtId, $this->thanaId) : null;
         // Display only: the same PricingEngine runs again when the order is saved.
         $code = strtoupper(trim($this->couponCode));
-        $quote = $lines->isNotEmpty() ? app(PricingEngine::class)->quote($lines->pluck('line')->values(), $code !== '' ? $code : null, Phone::normalize($this->phone), $zone) : null;
+        $quote = $lines->isNotEmpty() ? app(PricingEngine::class)->quote($lines->pluck('line')->values(), $code !== '' ? $code : null, Phone::normalize($this->phone), $zone, delivers: $this->handover === Handover::DELIVERY) : null;
         $discount = (int) ($quote->discountTotal ?? 0);
         // Display only: PlaceOrder applies the same cap (never more than what is left after offers).
         $staffDiscount = $this->staffDiscount !== '' && preg_match('/^\d{1,6}(\.\d{1,2})?$/', $this->staffDiscount)
             ? min(Money::toPoisha($this->staffDiscount), max(0, $subtotal - $discount)) : 0;
-        $delivery = $this->deliveryChargeOverride !== '' && preg_match('/^\d{1,6}(\.\d{1,2})?$/', $this->deliveryChargeOverride)
+        $delivery = $this->handover !== Handover::DELIVERY ? 0 : ($this->deliveryChargeOverride !== '' && preg_match('/^\d{1,6}(\.\d{1,2})?$/', $this->deliveryChargeOverride)
             ? Money::toPoisha($this->deliveryChargeOverride)
-            : (int) ($quote->deliveryCharge ?? $calculator->chargeFor($zone, $lines->map(fn ($l) => $l['line']->product), $subtotal) ?? 0);
+            : (int) ($quote->deliveryCharge ?? $calculator->chargeFor($zone, $lines->map(fn ($l) => $l['line']->product), $subtotal) ?? 0));
 
         // Returning-customer hint: from the typed number, or the checkout's number kept server-side.
         $hidden = $this->prefilledPhone();
@@ -346,6 +353,7 @@ class Create extends Component
         $canCheck = auth()->user()->can(P::CheckCourierRecords->value);
 
         return view('livewire.admin.orders.create', [
+            'handovers' => Handover::options(),
             'questions' => app(OrderQuestions::class),
             'discount' => $discount,
             'giftCharge' => $this->gift && GiftWrap::enabled() ? GiftWrap::price() : 0,

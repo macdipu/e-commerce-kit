@@ -17,6 +17,7 @@ use App\Domain\Checkout\OrderQuestions;
 use App\Domain\Customers\Models\Customer;
 use App\Domain\Fraud\Models\RiskAssessment;
 use App\Domain\Fraud\RiskDecision;
+use App\Domain\Handover\Handover;
 use App\Domain\Landing\Models\LandingPage;
 use App\Domain\Orders\Enums\OrderStatus;
 use App\Domain\Orders\Events\OrderPlaced;
@@ -144,11 +145,15 @@ class PlaceOrder
         }
 
         // 3. Delivery, offers and coupon — computed by the shared PricingEngine.
-        $district = $request->districtId ? District::query()->find($request->districtId) : null;
-        $thana = $request->thanaId ? Thana::query()->where('district_id', $district?->id)->find($request->thanaId) : null;
-        $zone = $this->delivery->zoneFor($district?->id, $thana?->id);
+        if (! Handover::allowed($request->handover)) {
+            throw new CheckoutException(__('Collecting from the shop is not possible right now. Please choose delivery.'));
+        }
+        $delivers = $request->handover === Handover::DELIVERY;
+        $district = $delivers && $request->districtId ? District::query()->find($request->districtId) : null;
+        $thana = $district && $request->thanaId ? Thana::query()->where('district_id', $district->id)->find($request->thanaId) : null;
+        $zone = $delivers ? $this->delivery->zoneFor($district?->id, $thana?->id) : null;
         $landingPage = $request->landingPageId ? LandingPage::query()->find($request->landingPageId) : null;
-        $quote = $this->pricing->quote(collect($lines), $request->couponCode, $phone, $zone, $landingPage?->isLive() ? $landingPage : null, lockCoupon: true, gift: $request->gift);
+        $quote = $this->pricing->quote(collect($lines), $request->couponCode, $phone, $zone, $landingPage?->isLive() ? $landingPage : null, lockCoupon: true, gift: $request->gift, delivers: $delivers);
 
         if ($request->couponCode && $quote->couponError) {
             throw new CheckoutException($quote->couponError);
@@ -163,7 +168,7 @@ class PlaceOrder
         // A staff member's own discount (staff orders only), on top of offers and coupons, never below zero.
         $staffDiscount = $request->createdBy !== null ? max(0, min($request->staffDiscount, $subtotal - $discount)) : 0;
         $discount += $staffDiscount;
-        $deliveryCharge = $request->deliveryChargeOverride ?? (int) $quote->deliveryCharge;
+        $deliveryCharge = $delivers ? ($request->deliveryChargeOverride ?? (int) $quote->deliveryCharge) : 0;
 
         // Pre-orders always wait for their advance payment (decided here, never by the browser).
         $advance = self::preorderAdvance($lines, $landingPage);
@@ -218,7 +223,7 @@ class PlaceOrder
             'total' => $subtotal - $discount + $deliveryCharge + $quote->giftCharge,
             'shipping_name' => $request->name,
             'shipping_phone' => $phone,
-            'shipping_address' => $request->address,
+            'shipping_address' => $delivers ? $request->address : '',
             'district_id' => $district?->id,
             'thana_id' => $thana?->id,
             'district_name' => $district?->name,
@@ -229,6 +234,7 @@ class PlaceOrder
             'customer_note' => $request->note,
             'answers' => OrderQuestions::copy($orderQuestions, $request->answers),
             'source' => $request->source,
+            'handover' => $request->handover,
             'landing_page_id' => $request->landingPageId,
             'tracking_context' => $request->trackingContext ?: null,
             'created_by' => $request->createdBy,

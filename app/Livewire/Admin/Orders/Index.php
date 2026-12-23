@@ -10,6 +10,7 @@ use App\Domain\Checkout\Models\CheckoutSession;
 use App\Domain\Fraud\CourierHistoryService;
 use App\Domain\Fraud\CourierSummary;
 use App\Domain\Fraud\RiskEngine;
+use App\Domain\Handover\Handover;
 use App\Domain\Orders\Enums\OrderStatus;
 use App\Domain\Orders\Models\Order;
 use App\Domain\Orders\OrderStatusService;
@@ -290,8 +291,14 @@ class Index extends Component
      *
      * @return list<array{label: string, kind: string, to?: string, style: string, confirm?: string, icon: string}>
      */
-    public static function nextActions(OrderStatus $status): array
+    public static function nextActions(OrderStatus $status, bool $delivers = true): array
     {
+        if (! $delivers && $status === OrderStatus::ReadyToShip) {
+            return [
+                ['label' => 'Handed over', 'kind' => 'open', 'style' => 'primary', 'icon' => 'check'],
+                ['label' => 'Cancel order', 'kind' => 'status', 'to' => OrderStatus::Cancelled->value, 'style' => 'danger', 'confirm' => 'Cancel this order? Its stock goes back to inventory.', 'icon' => 'x'],
+            ];
+        }
         $cancel = ['label' => 'Cancel order', 'kind' => 'status', 'to' => OrderStatus::Cancelled->value, 'style' => 'danger', 'confirm' => 'Cancel this order? Its stock goes back to inventory.'];
         $hold = ['label' => 'Hold', 'kind' => 'status', 'to' => OrderStatus::OnHold->value, 'style' => 'ghost'];
         $open = ['label' => 'View order', 'kind' => 'open', 'style' => 'ghost'];
@@ -304,7 +311,7 @@ class Index extends Component
                 ['label' => 'Resume order', 'kind' => 'status', 'to' => OrderStatus::Pending->value, 'style' => 'primary'], $cancel],
             OrderStatus::Confirmed => [
                 ['label' => 'Book courier', 'kind' => 'book', 'style' => 'primary'],
-                ['label' => 'Ready to ship', 'kind' => 'status', 'to' => OrderStatus::ReadyToShip->value, 'style' => 'ghost'], $cancel],
+                ['label' => $delivers ? 'Ready to ship' : 'Ready to collect', 'kind' => 'status', 'to' => OrderStatus::ReadyToShip->value, 'style' => 'ghost'], $cancel],
             OrderStatus::Processing => [
                 ['label' => 'Mark packed', 'kind' => 'status', 'to' => OrderStatus::ReadyToShip->value, 'style' => 'primary'], $cancel],
             OrderStatus::ReadyToShip => [
@@ -353,7 +360,7 @@ class Index extends Component
     {
         $this->authorize(P::UpdateOrderStatus->value);
         $order = Order::query()->findOrFail($orderId);
-        $allowed = collect(self::nextActions($order->status))->where('kind', 'status')->pluck('to')->all();
+        $allowed = collect(self::nextActions($order->status, $order->isDelivery()))->where('kind', 'status')->pluck('to')->all();
         $target = OrderStatus::tryFrom($to);
         if (! $target || ! in_array($target->value, $allowed, true)) {
             $this->toast($order->order_number.' has changed. Open it to see what can be done now.', true);
@@ -372,7 +379,7 @@ class Index extends Component
 
             return;
         }
-        $this->toast($order->order_number.' is now '.mb_strtolower($target->label()).'.');
+        $this->toast($order->order_number.' is now '.mb_strtolower($order->stepLabel($target)).'.');
     }
 
     /** Incomplete tab is shown only to staff who may see unfinished checkouts. */
@@ -483,7 +490,7 @@ class Index extends Component
 
         return CsvDownload::make('orders', [
             'Order', 'Placed', 'Status', 'Labels', 'Customer', 'Phone', 'Address', 'Thana', 'District', 'Products',
-            'Subtotal', 'Discount', 'Delivery', 'Total', 'Paid', 'Payment method', 'Payment status', 'Source', 'Courier', 'Consignment', 'Risk score', 'Gift wrap',
+            'Subtotal', 'Discount', 'Delivery', 'Total', 'Paid', 'Payment method', 'Payment status', 'Source', 'Courier', 'Consignment', 'Risk score', 'Gift wrap', 'Delivery or pickup',
         ], $query, fn (Order $o) => [
             $o->order_number, $o->placed_at->format('Y-m-d H:i'), $o->status->label(), implode(', ', $o->labels ?? []), $o->shipping_name,
             $showPhone ? $o->shipping_phone : Phone::mask($o->shipping_phone),
@@ -491,7 +498,7 @@ class Index extends Component
             $o->items->map(fn ($i) => $i->name.($i->variant_title ? ' ('.$i->variant_title.')' : '').' x'.$i->quantity)->implode('; '),
             CsvDownload::taka($o->subtotal), CsvDownload::taka($o->discount_amount), CsvDownload::taka($o->delivery_charge),
             CsvDownload::taka($o->total), CsvDownload::taka($o->paid_amount), $o->payment_method, $o->payment_status, $o->source,
-            $o->shipments->first()?->courier, $o->shipments->first()?->consignment_id, $o->risk_score, $o->is_gift ? CsvDownload::taka($o->gift_charge) : '',
+            $o->shipments->first()?->courier, $o->shipments->first()?->consignment_id, $o->risk_score, $o->is_gift ? CsvDownload::taka($o->gift_charge) : '', Handover::label($o->handover),
         ]);
     }
 

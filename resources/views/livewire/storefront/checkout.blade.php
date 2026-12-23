@@ -71,7 +71,24 @@
 
                 {{-- Shipping address --}}
                 <section class="{{ $card }}" aria-labelledby="h-delivery">
-                    <h2 id="h-delivery" class="{{ $title }}">{{ __('Shipping Address') }}</h2>
+                    <h2 id="h-delivery" class="{{ $title }}">{{ $delivers ? __('Shipping Address') : __('Your details') }}</h2>
+                    @if (count(\App\Domain\Handover\Handover::options()) > 1)
+                        <div class="mb-4 grid grid-cols-2 gap-3" role="radiogroup" aria-label="{{ __('How do you want to get it?') }}">
+                            @foreach (['delivery' => __('Delivery'), 'pickup' => __('Collect from the shop')] as $key => $name)
+                                <label @class(['flex min-h-11 cursor-pointer items-center justify-center rounded-md border px-3 py-2 text-center text-[14px] font-medium text-[#232930] focus-within:ring-2 focus-within:ring-accent', 'border-accent bg-[#eef2ff]' => $handover === $key, 'border-stone-300' => $handover !== $key])>
+                                    <input type="radio" name="handover" wire:model.live="handover" value="{{ $key }}" class="sr-only">{{ $name }}
+                                </label>
+                            @endforeach
+                        </div>
+                    @endif
+                    @if (! $delivers)
+                        <div class="mb-4 rounded-md bg-stone-50 px-3 py-2.5 text-[14px] text-[#444]">
+                            <p class="font-medium text-[#232930]">{{ __('Collect it here') }}</p>
+                            @if ($where = \App\Domain\Handover\Handover::pickupAddress())<p>{{ $where }}</p>@endif
+                            @if ($more = \App\Domain\Handover\Handover::pickupNote())<p>{{ $more }}</p>@endif
+                            <p>{{ __('We tell you when it is ready.') }}</p>
+                        </div>
+                    @endif
                     <div class="grid grid-cols-2 gap-x-3 gap-y-3 md:gap-4">
                         <div class="col-span-2 lg:col-span-1">
                             <label for="name" class="sr-only">{{ __('Full name') }}</label>
@@ -93,6 +110,7 @@
                                 @error('email')<p class="hs-error">{{ $message }}</p>@enderror
                             </div>
                         @endif
+                        @if ($delivers)
                         <div class="col-span-2">
                             <label for="address" class="sr-only">{{ __('Full address') }}</label>
                             <input id="address" type="text" wire:model.blur="address" autocomplete="street-address" placeholder="{{ __('ex: House no. / building / street / area') }}" class="{{ $field }}" @error('address') aria-invalid="true" @enderror>
@@ -114,6 +132,7 @@
                             </select>
                             @error('thanaId')<p class="hs-error">{{ $message }}</p>@enderror
                         </div>
+                        @endif
                     </div>
                 </section>
 
@@ -149,7 +168,7 @@
                         @if ($codEnabled)
                             <label @class(['relative flex h-11 items-center gap-2.5 rounded-md border px-3 text-[14px] text-[#232930]', 'cursor-pointer' => ! $codBlockedAction, 'cursor-not-allowed border-stone-200 bg-stone-50 opacity-60' => $codBlockedAction, 'border-accent bg-[#eef2ff]' => ! $codBlockedAction && $paymentMethod === 'cod', 'border-stone-300' => ! $codBlockedAction && $paymentMethod !== 'cod']) @if ($codBlockedAction) aria-disabled="true" @endif>
                                 <input type="radio" wire:model.live="paymentMethod" value="cod" class="sr-only" @disabled($codBlockedAction)>
-                                <x-icon name="banknotes" class="size-5 text-emerald-600" /> <span @class(['line-through' => $codBlockedAction])>{{ __('Cash on delivery') }}</span>
+                                <x-icon name="banknotes" class="size-5 text-emerald-600" /> <span @class(['line-through' => $codBlockedAction])>{{ $delivers ? __('Cash on delivery') : __('Pay when you collect') }}</span>
                                 @if (! $codBlockedAction && $paymentMethod === 'cod')<span class="absolute right-2.5 grid size-5 place-items-center rounded-full bg-accent text-white"><x-icon name="check" class="size-3.5 stroke-2" /></span>@endif
                             </label>
                         @endif
@@ -223,10 +242,10 @@
                         @foreach ($quote->discounts as $d)
                             @if ($d['amount'] > 0)<div class="flex justify-between text-emerald-700"><dt>{{ $d['label'] }}</dt><dd>-{{ Money::format($d['amount']) }}</dd></div>@endif
                         @endforeach
-                        <div class="flex justify-between">
+                        @if ($delivers)<div class="flex justify-between">
                             <dt class="text-[#646464]">{{ __('Delivery cost') }} @if ($zone)<span class="text-[#999]">({{ $zone->label() }})</span>@endif</dt>
                             <dd class="text-[#232930]">{{ $quote->deliveryCharge === null ? __('Select district') : ($quote->deliveryCharge === 0 ? __('Free') : Money::format($quote->deliveryCharge)) }}</dd>
-                        </div>
+                        </div>@endif
                         @if ($gift)<div class="flex justify-between"><dt class="text-[#646464]">{{ __('Gift wrap') }}</dt><dd class="text-[#232930]">{{ $quote->giftCharge ? Money::format($quote->giftCharge) : __('Free') }}</dd></div>@endif
                         <div class="flex justify-between border-t border-stone-100 pt-4 text-[17px] font-semibold text-[#232930]"><dt>{{ __('Total') }}</dt><dd>{{ Money::format($quote->total()) }}</dd></div>
                     </dl>

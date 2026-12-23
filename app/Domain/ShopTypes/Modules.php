@@ -2,6 +2,7 @@
 
 namespace App\Domain\ShopTypes;
 
+use App\Domain\Handover\Handover;
 use App\Domain\Orders\Models\Order;
 
 /**
@@ -15,6 +16,7 @@ class Modules
     /** @var array<string, array{name: string, about: string, default: bool}> default: on or off in a shop that never chose */
     public const LIST = [
         'counter' => ['name' => 'Counter sales', 'about' => 'Sell to people who walk into your shop: scan or search, take cash, bKash or card, print a receipt. Uses the same stock as the website.', 'default' => false],
+        'pickup' => ['name' => 'Collect from the shop', 'about' => 'Customers can choose to collect their order from your shop, without a delivery charge. You mark it ready, then handed over.', 'default' => false],
     ];
 
     /** @return array<string, array{name: string, about: string, default: bool}> */
@@ -35,6 +37,7 @@ class Modules
     {
         return match ($key) {
             'counter' => Order::query()->where('source', Order::COUNTER)->exists(),
+            'pickup' => Order::query()->where('handover', Handover::PICKUP)->exists(),
             default => false,
         };
     }

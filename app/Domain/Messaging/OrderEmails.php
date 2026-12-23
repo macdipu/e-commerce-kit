@@ -18,6 +18,7 @@ final class OrderEmails
 
     public const EVENTS = [
         'order_placed' => ['Order confirmation', 'When the order is placed'],
+        'order_ready' => ['Ready to collect', 'When an order the customer collects from the shop is ready'],
         'order_shipped' => ['Shipping update', 'When the parcel is sent, with its tracking number'],
         'order_delivered' => ['Order delivered', 'When the parcel is delivered'],
         'order_cancelled' => ['Order cancelled', 'When the order is cancelled'],

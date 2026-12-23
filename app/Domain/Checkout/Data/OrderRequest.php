@@ -2,6 +2,8 @@
 
 namespace App\Domain\Checkout\Data;
 
+use App\Domain\Handover\Handover;
+
 /**
  * Everything needed to place an order. Built from VALIDATED input only.
  * `items` carries product/variation/quantity — never prices.
@@ -44,5 +46,7 @@ final class OrderRequest
         /** Wrap it as a gift; the price is added on the server (GiftWrap). */
         public readonly bool $gift = false,
         public readonly ?string $giftMessage = null,
+        /** Handover::DELIVERY or another way the customer gets it; checked again in PlaceOrder. */
+        public readonly string $handover = Handover::DELIVERY,
     ) {}
 }

@@ -3,6 +3,7 @@
 namespace App\Domain\OrderSync;
 
 use App\Domain\Checkout\Models\CheckoutSession;
+use App\Domain\Handover\Handover;
 use App\Domain\Orders\Enums\OrderStatus;
 use App\Domain\Orders\Models\Order;
 use App\Domain\Orders\OrderStatusService;
@@ -94,7 +95,7 @@ class OrderSync
     /** Queue a new order for sending. Online-payment orders wait until they are paid. */
     public function queueOrder(Order $order): void
     {
-        if (! $this->active() || $order->status->isVoid() || $order->status === OrderStatus::PaymentPending || $order->isCounterSale()) {
+        if (! $this->active() || $order->status->isVoid() || $order->status === OrderStatus::PaymentPending || $order->isCounterSale() || ! $order->isDelivery()) {
             return;
         }
 
@@ -129,7 +130,7 @@ class OrderSync
             return 0;
         }
         $count = 0;
-        Order::query()
+        Order::query()->where('handover', Handover::DELIVERY)
             ->whereIn('status', array_map(fn (OrderStatus $s) => $s->value, self::OPEN_STATUSES))
             ->where('created_at', '>=', now()->subDays(max(1, min($days, 30))))
             ->whereDoesntHave('shipments', fn ($q) => $q->where('is_active', true))

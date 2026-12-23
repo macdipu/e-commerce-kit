@@ -67,7 +67,7 @@ class AamarPayGateway implements PaymentGateway
                 'cus_name' => Str::limit($order->shipping_name, 50, ''),
                 'cus_email' => $order->customer_email ?: 'no-email@example.com',
                 'cus_phone' => $order->shipping_phone,
-                'cus_add1' => Str::limit($order->shipping_address, 100, ''),
+                'cus_add1' => Str::limit($order->shipping_address ?: 'Collects from the shop', 100, ''),
                 'cus_city' => $order->district_name ?: 'Dhaka',
                 'cus_country' => 'Bangladesh',
                 'success_url' => $returnUrl,

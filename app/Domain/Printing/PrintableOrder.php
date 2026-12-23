@@ -3,6 +3,7 @@
 namespace App\Domain\Printing;
 
 use App\Domain\Checkout\OrderQuestions;
+use App\Domain\Handover\Handover;
 use App\Domain\Orders\Models\Order;
 use App\Domain\Orders\Models\OrderItem;
 use App\Domain\Shipping\Models\Shipment;
@@ -84,7 +85,7 @@ final class PrintableOrder
             date: $order->placed_at,
             name: $order->shipping_name,
             phone: $showPhone ? $order->shipping_phone : Phone::mask($order->shipping_phone),
-            address: trim($order->shipping_address),
+            address: $order->isDelivery() ? trim($order->shipping_address) : Handover::label($order->handover),
             area: collect([$order->thana_name, $order->district_name])->filter()->implode(', '),
             items: $items,
             subtotal: $order->subtotal,

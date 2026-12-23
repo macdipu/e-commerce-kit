@@ -39,7 +39,7 @@
 <div style="display:flex;flex-direction:column;gap:20px">
     <nav class="crumb" aria-label="Breadcrumb"><a href="{{ route('admin.dashboard') }}" wire:navigate>Home</a>{!! $chev !!}<a href="{{ route('admin.orders.index') }}" wire:navigate>Orders</a>{!! $chev !!}<b>Order #{{ $order->order_number }}</b></nav>
     <div data-page-head style="display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:center">
-        <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><h1 class="h1">Order #{{ $order->order_number }}</h1><span class="{{ $order->status->chipClass() }}" title="{{ $order->status->hint() }}">{{ $order->status->label() }}</span>@if ($order->staff_discount > 0)<span class="ol-tag xs" title="Given by {{ $order->discountGiver?->name ?? 'staff' }}">Staff discount {{ Money::format($order->staff_discount) }}</span>@endif @if ($order->edited_at)<span class="ol-tag ol-tag-edit xs" title="{{ $order->edited_at->format('d M, h:i A') }} · see History for what changed">Edited{{ $order->editor ? ' by '.$order->editor->name : '' }}</span>@endif</div>
+        <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><h1 class="h1">Order #{{ $order->order_number }}</h1><span class="{{ $order->status->chipClass() }}" title="{{ $order->status->hint() }}">{{ $order->stepLabel() }}</span>@if ($order->staff_discount > 0)<span class="ol-tag xs" title="Given by {{ $order->discountGiver?->name ?? 'staff' }}">Staff discount {{ Money::format($order->staff_discount) }}</span>@endif @if ($order->edited_at)<span class="ol-tag ol-tag-edit xs" title="{{ $order->edited_at->format('d M, h:i A') }} · see History for what changed">Edited{{ $order->editor ? ' by '.$order->editor->name : '' }}</span>@endif</div>
         <div class="no-print" style="display:flex;gap:12px;flex-wrap:wrap;align-items:center">
             @if ($canUpdate && $transitions)
                 {{-- Same look as x-admin.select-menu; picking a row changes the status (voiding ones ask first). --}}
@@ -47,14 +47,14 @@
                         pick(v, label) { this.open = false; if (v === 'cancelled') { this.$wire.askCancel(); return; } if (this.voids.includes(v) && ! confirm('Mark this order as ' + label + '? Its stock goes back to inventory.')) return; this.$wire.changeStatus(v); } })"
                      x-on:click.outside="open = false" x-on:keydown.escape="open = false; $refs.btn.focus()">
                     <button type="button" class="select" x-ref="btn" x-on:click="toggle()" x-on:keydown.arrow-down.prevent="if (! open) toggle(); else go(1)"
-                        aria-haspopup="menu" x-bind:aria-expanded="open" aria-label="Change order status, now {{ $order->status->label() }}">
-                        Status: <b>{{ $order->status->label() }}</b><svg class="i i-sm" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>
+                        aria-haspopup="menu" x-bind:aria-expanded="open" aria-label="Change order status, now {{ $order->stepLabel() }}">
+                        Status: <b>{{ $order->stepLabel() }}</b><svg class="i i-sm" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>
                     </button>
                     <div class="pop sel-menu" x-bind:class="left && 'to-left'" x-ref="menu" role="menu" aria-label="Change status to" x-show="open" x-cloak x-transition.opacity.duration.100ms
                          x-on:keydown.arrow-down.prevent="go(1)" x-on:keydown.arrow-up.prevent="go(-1)">
                         <p class="k" style="padding:6px 10px 4px">Change to</p>
                         @foreach ($transitions as $t)
-                            <button type="button" role="menuitem" class="pop-i" x-on:click="pick(@js($t->value), @js($t->label()))">{{ $t->label() }}</button>
+                            <button type="button" role="menuitem" class="pop-i" x-on:click="pick(@js($t->value), @js($order->stepLabel($t)))">{{ $order->stepLabel($t) }}</button>
                         @endforeach
                     </div>
                 </div>
@@ -77,7 +77,7 @@
     {{-- A status that needs one more answer (Scheduled: date, Returned: good or damaged) --}}
     @if ($asking && $canUpdate)
         <section class="card" wire:key="ask-{{ $asking->value }}">
-            <div class="card-h">{{ $asking === OrderStatus::Cancelled ? 'Cancel this order?' : 'Mark as '.$asking->label() }}</div>
+            <div class="card-h">{{ $asking === OrderStatus::Cancelled ? 'Cancel this order?' : 'Mark as '.$order->stepLabel($asking) }}</div>
             <div style="padding:20px;display:flex;flex-direction:column;gap:16px">
                 @if ($asking === OrderStatus::Scheduled)
                     <div class="field" style="max-width:320px">
@@ -134,7 +134,7 @@
                 <div><p class="k">Order date</p><p class="v" style="{{ $big }}" title="{{ $order->placed_at->format('g:i a') }}">{{ $order->placed_at->format('j M Y') }}</p></div>
                 <div><p class="k">Payment</p><p class="v" style="{{ $big }}">{{ $method }}</p></div>
                 <div><p class="k">Source</p><p class="v" style="{{ $big }}">{{ $sourceLabel }}</p></div>
-                <div><p class="k">Courier</p><p class="v" style="{{ $big }}">{{ $active ? Str::headline($active->courier) : ($syncRecord?->courier ?: 'Not booked') }}</p>@if ($active)<p class="k">{{ $active->consignment_id }}</p>@endif</div>
+                <div><p class="k">Courier</p><p class="v" style="{{ $big }}">{{ $active ? Str::headline($active->courier) : ($syncRecord?->courier ?: ($order->isDelivery() ? 'Not booked' : 'Not needed')) }}</p>@if ($active)<p class="k">{{ $active->consignment_id }}</p>@endif</div>
             </div>
         </section>
 
@@ -298,6 +298,11 @@
                                 </div>
                             </div>
                             <p class="k">Every update from {{ Str::headline($active->courier) }} shows in Activity above.</p>
+                        @elseif (! $order->isDelivery())
+                            <p class="sub">{{ $order->status === OrderStatus::Delivered ? 'The customer has it.' : 'The customer collects this order from the shop. No courier is needed.' }}</p>
+                            @if ($canUpdate && $order->canMoveTo(OrderStatus::Delivered))
+                                <button type="button" wire:click="handOver" wire:loading.attr="disabled" wire:target="handOver" wire:confirm="{{ $due > 0 ? 'Did you take '.Money::format($due).' from the customer?' : 'Give the order to the customer now?' }}" class="btn btn-primary" style="align-self:flex-start">{{ $due > 0 ? 'Take '.Money::format($due).' and hand over' : 'Hand over' }}</button>
+                            @endif
                         @elseif ($managed)
                             <p class="sub">The courier is booked in {{ $syncLabel }}. The courier and tracking number show here once it is booked.</p>
                         @elseif (($bookable || $confirmable) && $canUpdate)
@@ -339,7 +344,7 @@
                                 <p class="sub">No courier is connected yet.@if ($canSetUpCouriers) <a href="{{ route('admin.settings.couriers') }}" wire:navigate class="link">Set up a courier</a>.@endif</p>
                             @endif
                         @else
-                            <p class="sub">{{ $order->status->label() }} orders cannot be sent to a courier.</p>
+                            <p class="sub">{{ $order->stepLabel() }} orders cannot be sent to a courier.</p>
                         @endif
                         @error('courier')<p class="err">{{ $message }}</p>@enderror
                     </div>
@@ -356,8 +361,8 @@
                                     @foreach ($transitions as $t)
                                         @php $asks = in_array($t, [OrderStatus::Scheduled, OrderStatus::Returned], true); @endphp
                                         <button type="button" wire:click="changeStatus('{{ $t->value }}')" title="{{ $t->hint() }}"
-                                                @if ($t->releasesStock() && ! $asks) wire:confirm="Mark as {{ $t->label() }}? Stock will be returned to inventory." @endif
-                                                @class(['btn btn-sm', 'btn-danger' => $t->isVoid(), 'btn-primary' => ! $t->isVoid() && $loop->first, 'btn-ghost' => ! $t->isVoid() && ! $loop->first])>{{ $t->label() }}</button>
+                                                @if ($t->releasesStock() && ! $asks) wire:confirm="Mark as {{ $order->stepLabel($t) }}? Stock will be returned to inventory." @endif
+                                                @class(['btn btn-sm', 'btn-danger' => $t->isVoid(), 'btn-primary' => ! $t->isVoid() && $loop->first, 'btn-ghost' => ! $t->isVoid() && ! $loop->first])>{{ $order->stepLabel($t) }}</button>
                                     @endforeach
                                 </div>
                             @endif
@@ -419,7 +424,7 @@
                         @if ($order->customer_email)
                             <div style="display:flex;gap:12px"><span class="tile t-soft" style="width:36px;height:36px"><svg class="i i-sm" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"></rect><path d="m22 7-10 6L2 7"></path></svg></span><div style="min-width:0"><p class="k">Email</p><p class="v" style="overflow-wrap:anywhere">{{ $order->customer_email }}</p></div></div>
                         @endif
-                        <div style="display:flex;gap:12px"><span class="tile t-soft" style="width:36px;height:36px"><svg class="i i-sm" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path><circle cx="12" cy="10" r="3"></circle></svg></span><div style="min-width:0"><p class="k">Shipping address</p><p class="v">{{ $order->shipping_address }}@if ($area = collect([$order->thana_name, $order->district_name])->filter()->implode(', ')), {{ $area }}@endif</p></div></div>
+                        <div style="display:flex;gap:12px"><span class="tile t-soft" style="width:36px;height:36px"><svg class="i i-sm" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path><circle cx="12" cy="10" r="3"></circle></svg></span><div style="min-width:0"><p class="k">{{ $order->isDelivery() ? 'Shipping address' : 'How they get it' }}</p><p class="v">{{ $order->isDelivery() ? $order->shipping_address : \App\Domain\Handover\Handover::label($order->handover) }}@if ($area = collect([$order->thana_name, $order->district_name])->filter()->implode(', ')), {{ $area }}@endif</p></div></div>
                         <div style="display:flex;gap:12px"><span class="tile t-soft" style="width:36px;height:36px"><svg class="i i-sm" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"></path><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"></path></svg></span><div><p class="k">Payment</p><p class="v">{{ $method }}</p></div></div>
                         @if ($order->billing_address)<p class="help">Billing: {{ $order->billing_address['name'] ?? '' }}, {{ $order->billing_address['address'] ?? '' }}</p>@endif
 

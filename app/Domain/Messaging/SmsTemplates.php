@@ -31,6 +31,12 @@ final class SmsTemplates
                 'bn' => 'আপনার অর্ডার {order} নিশ্চিত হয়েছে। প্যাক করা হচ্ছে। - {shop}',
                 'en' => 'Your order {order} is confirmed and being packed. - {shop}',
             ],
+            'order_ready' => [
+                'label' => 'Ready to collect (orders collected from the shop)',
+                'default_on' => true,
+                'bn' => 'আপনার অর্ডার {order} প্রস্তুত। দোকান থেকে নিয়ে যান। দিতে হবে {due}। - {shop}',
+                'en' => 'Your order {order} is ready. Please collect it from our shop. To pay: {due}. - {shop}',
+            ],
             'order_shipped' => [
                 'label' => 'Order shipped',
                 'default_on' => true,

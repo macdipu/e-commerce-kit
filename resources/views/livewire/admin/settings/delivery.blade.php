@@ -86,6 +86,16 @@
             </div>
 
             <div style="flex:0 1 340px;min-width:0;display:flex;flex-direction:column;gap:20px">
+                @if (\App\Domain\ShopTypes\Modules::on('pickup'))
+                    <x-admin.settings-card title="Collect from the shop">
+                        <x-admin.settings-field label="Where to collect" for="pickupAddress" error="pickupAddress" help="Leave empty to show the shop address from Settings → Business.">
+                            <input id="pickupAddress" class="input" type="text" wire:model="pickupAddress" maxlength="300" placeholder="{{ settings('business.address') ?: 'House, road, area' }}">
+                        </x-admin.settings-field>
+                        <x-admin.settings-field label="Good to know" for="pickupNote" error="pickupNote" help="Shown to customers who collect their order.">
+                            <input id="pickupNote" class="input" type="text" wire:model="pickupNote" maxlength="300" placeholder="e.g. Open 10 am to 8 pm. Bring your order number.">
+                        </x-admin.settings-field>
+                    </x-admin.settings-card>
+                @endif
                 <x-admin.settings-card title="Rules">
                     <x-admin.settings-field label="Minimum order (৳)" for="minOrder" error="minOrder">
                         <input id="minOrder" class="input" type="text" inputmode="numeric" wire:model="minOrder" placeholder="No minimum">

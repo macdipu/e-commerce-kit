@@ -50,6 +50,7 @@ class OrderStatusService
             /** @var Order $locked */
             $locked = Order::query()->whereKey($order->id)->lockForUpdate()->firstOrFail();
             $from = $locked->status;
+            $usual = $locked->canMoveTo($to);
 
             if ($from === $to && $to !== OrderStatus::Scheduled) {
                 return [$locked, $from];
@@ -59,7 +60,7 @@ class OrderStatusService
             if (! OrderSync::$applying && $sync->manages($locked)) {
                 throw new InvalidArgumentException($sync->lockedMessage());
             }
-            if ($from !== $to && ! $correction && ! $from->canTransitionTo($to)) {
+            if ($from !== $to && ! $correction && ! $usual) {
                 throw new InvalidArgumentException("An order cannot go from “{$from->label()}” to “{$to->label()}”.");
             }
 
@@ -110,7 +111,7 @@ class OrderStatusService
             if ($to === OrderStatus::Scheduled) {
                 $note = trim('Follow up on '.$followUpAt->format('d M Y, h:i A').'. '.($note ?? ''));
             }
-            if ($correction && $from !== $to && ! $from->canTransitionTo($to)) {
+            if ($correction && $from !== $to && ! $usual) {
                 $note = trim('Status corrected. '.($note ?? ''));
             }
 

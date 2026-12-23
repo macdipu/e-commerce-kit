@@ -77,7 +77,7 @@ class SslCommerzGateway implements PaymentGateway
                 'ipn_url' => route('webhooks.payment.ipn', 'sslcommerz'),
                 'cus_name' => Str::limit($order->shipping_name, 50, ''),
                 'cus_email' => $order->customer_email ?: 'no-email@example.com',
-                'cus_add1' => Str::limit($order->shipping_address, 50, ''),
+                'cus_add1' => Str::limit($order->shipping_address ?: 'Collects from the shop', 50, ''),
                 'cus_city' => $order->district_name ?: 'Dhaka',
                 'cus_postcode' => '1000',
                 'cus_country' => 'Bangladesh',

@@ -710,5 +710,17 @@
     "Warranty until :date": ":date পর্যন্ত ওয়ারেন্টি আছে",
     "Warranty ended on :date": ":date তারিখে ওয়ারেন্টি শেষ হয়েছে",
     "Serial number": "সিরিয়াল নম্বর",
-    "Choose at most :count.": "সর্বোচ্চ :countটি বেছে নিন।"
+    "Choose at most :count.": "সর্বোচ্চ :countটি বেছে নিন।",
+    "Collecting from the shop is not possible right now. Please choose delivery.": "এখন দোকান থেকে নেওয়া যাচ্ছে না। ডেলিভারি বেছে নিন।",
+    "Ready to collect": "নেওয়ার জন্য প্রস্তুত",
+    "Collected": "নেওয়া হয়েছে",
+    "Your order is ready to collect": "আপনার অর্ডার নেওয়ার জন্য প্রস্তুত",
+    "Please collect it from our shop.": "আমাদের দোকান থেকে নিয়ে যান।",
+    "How do you want to get it?": "কীভাবে নিতে চান?",
+    "Collect from the shop": "দোকান থেকে নেব",
+    "Collect it here": "এখান থেকে নেবেন",
+    "We tell you when it is ready.": "প্রস্তুত হলে আমরা জানাব।",
+    "Pay when you collect": "নেওয়ার সময় পরিশোধ",
+    "To pay when you collect": "নেওয়ার সময় দিতে হবে",
+    "Cash": "নগদ"
 }

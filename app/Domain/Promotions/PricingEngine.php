@@ -24,7 +24,8 @@ use Illuminate\Support\Collection;
  *   2. Coupon on what is left (never below zero)
  *   3. Delivery charge (free if the landing page or coupon says so,
  *      or above the zone's free-delivery threshold; products with their own
- *      "free" or "fixed" delivery setting: see DeliveryCalculator::chargeFor)
+ *      "free" or "fixed" delivery setting: see DeliveryCalculator::chargeFor;
+ *      nothing when the customer collects the order)
  *   4. Gift wrap, one price per order (no discount touches it)
  */
 class PricingEngine
@@ -40,6 +41,7 @@ class PricingEngine
         ?LandingPage $landingPage = null,
         bool $lockCoupon = false,
         bool $gift = false,
+        bool $delivers = true,
     ): Quote {
         $lines = $lines->filter(fn (CartLine $l) => $l->purchasable)->values();
         $subtotal = (int) $lines->sum(fn (CartLine $l) => $l->total());
@@ -71,7 +73,7 @@ class PricingEngine
 
         $discountTotal = min($subtotal, array_sum(array_column($discounts, 'amount')));
         // Each product's own delivery setting (shop default / free / fixed) is applied here.
-        $deliveryCharge = $this->delivery->chargeFor($zone, $lines->map(fn (CartLine $l) => $l->product), $subtotal - $discountTotal, $freeDelivery);
+        $deliveryCharge = ! $delivers ? 0 : $this->delivery->chargeFor($zone, $lines->map(fn (CartLine $l) => $l->product), $subtotal - $discountTotal, $freeDelivery);
 
         return new Quote($lines, $subtotal, $discounts, $discountTotal, $freeDelivery, $deliveryCharge, $zone, $coupon, $couponError, $gift && GiftWrap::enabled() ? GiftWrap::price() : 0);
     }

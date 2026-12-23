@@ -3,6 +3,7 @@
 namespace App\Domain\Orders\Models;
 
 use App\Domain\Customers\Models\Customer;
+use App\Domain\Handover\Handover;
 use App\Domain\Orders\Enums\OrderStatus;
 use App\Domain\Payments\Models\Payment;
 use App\Domain\Shipping\Models\DeliveryZone;
@@ -38,7 +39,7 @@ use Illuminate\Support\Carbon;
  * @property string|null $coupon_code
  * @property string $shipping_name
  * @property string $shipping_phone '' for a counter sale without a phone number
- * @property string $shipping_address '' for a counter sale
+ * @property string $shipping_address '' for a counter sale or an order that is collected
  * @property int|null $district_id
  * @property int|null $thana_id
  * @property string|null $district_name
@@ -49,6 +50,7 @@ use Illuminate\Support\Carbon;
  * @property string|null $customer_note
  * @property list<array{id: int, question: string, answer: string}>|null $answers the owner's own questions, copied
  * @property string $source
+ * @property string $handover delivery | pickup (App\Domain\Handover\Handover)
  * @property int|null $assigned_to
  * @property int $confirmation_attempts
  * @property array<string, mixed>|null $tracking_context
@@ -140,6 +142,64 @@ class Order extends Model
     public function isCounterSale(): bool
     {
         return $this->source === self::COUNTER;
+    }
+
+    /** Orders built in memory know it too, not only those read from the database. */
+    protected $attributes = ['handover' => Handover::DELIVERY];
+
+    /** False when the customer collects it: no address, delivery charge or courier. Counter sales count as delivery here. */
+    public function isDelivery(): bool
+    {
+        return $this->handover === Handover::DELIVERY;
+    }
+
+    /**
+     * The usual next steps of this order. One that is collected is never "on the way": it is ready, then handed over.
+     *
+     * @return list<OrderStatus>
+     */
+    public function nextSteps(): array
+    {
+        $steps = $this->status->transitions();
+        if ($this->isDelivery()) {
+            return $steps;
+        }
+
+        return match ($this->status) {
+            OrderStatus::Confirmed, OrderStatus::Processing => [OrderStatus::ReadyToShip, OrderStatus::Delivered, ...array_slice($steps, 1)],
+            OrderStatus::ReadyToShip => [OrderStatus::Delivered, ...array_slice($steps, 1)],
+            OrderStatus::Delivered, OrderStatus::PartialDelivered => [OrderStatus::Returned],
+            default => $steps,
+        };
+    }
+
+    public function canMoveTo(OrderStatus $to): bool
+    {
+        return in_array($to, $this->nextSteps(), true);
+    }
+
+    /** A status in words that fit this order (staff). */
+    public function stepLabel(?OrderStatus $status = null): string
+    {
+        $status ??= $this->status;
+
+        return $this->isDelivery() ? $status->label() : match ($status) {
+            OrderStatus::ReadyToShip => 'Ready to collect',
+            OrderStatus::Delivered => 'Handed over',
+            default => $status->label(),
+        };
+    }
+
+    /** The same for the customer (translated). */
+    public function customerStepLabel(?OrderStatus $status = null): string
+    {
+        $status ??= $this->status;
+
+        return $this->isDelivery() ? $status->customerLabel() : match ($status) {
+            OrderStatus::ReadyToShip => __('Ready to collect'),
+            OrderStatus::Delivered => __('Collected'),
+            default => $status->customerLabel(),
+        };
     }
 
     /** @return BelongsTo<Customer, $this> */

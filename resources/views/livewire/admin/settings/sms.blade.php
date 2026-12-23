@@ -1,6 +1,6 @@
 @php
     $svg = 'fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"';
-    $designLabels = ['order_placed' => 'Order placed', 'order_confirmed' => 'Order confirmed', 'order_shipped' => 'Shipped with tracking ID', 'order_delivered' => 'Delivered', 'order_cancelled' => 'Cancelled'];
+    $designLabels = ['order_placed' => 'Order placed', 'order_confirmed' => 'Order confirmed', 'order_ready' => 'Ready to collect from the shop', 'order_shipped' => 'Shipped with tracking ID', 'order_delivered' => 'Delivered', 'order_cancelled' => 'Cancelled'];
     $tplKey = 'order_confirmed_'.($language === 'en' ? 'en' : 'bn');
 @endphp
 <div style="display:flex;flex-direction:column;gap:20px">

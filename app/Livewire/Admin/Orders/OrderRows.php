@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Admin\Orders;
 
+use App\Domain\Handover\Handover;
 use App\Domain\Orders\Enums\OrderStatus;
 use App\Domain\Orders\Models\Order;
 use App\Domain\Orders\OrderSource;
@@ -64,7 +65,7 @@ class OrderRows
                     ? $items[0]['name'].($items[0]['variant'] ? ' · '.$items[0]['variant'] : '').' · Qty '.$items[0]['qty']
                     : (count($items) === 0 ? 'No items' : count($items).' products · '.$pcs.' pcs'),
                 'pcs' => $pcs,
-                'address' => $o->shipping_address,
+                'address' => $o->isDelivery() ? $o->shipping_address : Handover::label($o->handover),
                 'area' => collect([$o->thana_name, $o->district_name])->filter()->implode(', '),
                 'zone' => $area['zone'],
                 'zoneOk' => $area['ok'],
@@ -76,8 +77,8 @@ class OrderRows
                 'collect' => $due > 0 ? 'Collect '.Money::format($due) : 'Nothing to collect',
                 'status' => [
                     'class' => $o->status->chipClass(),
-                    'label' => $o->status->label(),
-                    'hint' => $o->status->hint(),
+                    'label' => $o->stepLabel(),
+                    'hint' => $o->isDelivery() ? $o->status->hint() : '',
                     'line' => self::statusLine($o, $parcel, $managed),
                 ],
                 'risk' => $risk,
@@ -118,13 +119,13 @@ class OrderRows
             'paid' => ['c-paid', 'Paid'],
             'partial' => ['c-confirmed', 'Advance paid'],
             'refunded' => ['c-hold', 'Refunded'],
-            default => $method === 'cod' || $method === '' ? ['c-hold', 'COD'] : ['c-pending', Str::headline($method).' unpaid'],
+            default => $method === 'cod' || $method === '' ? ['c-hold', $o->isDelivery() ? 'COD' : 'Cash'] : ['c-pending', Str::headline($method).' unpaid'],
         };
     }
 
     private static function payText(Order $o): string
     {
-        $method = strtolower((string) $o->payment_method) === 'cod' ? 'Cash on delivery' : Str::headline((string) $o->payment_method);
+        $method = strtolower((string) $o->payment_method) === 'cod' ? ($o->isDelivery() ? 'Cash on delivery' : 'Cash') : Str::headline((string) $o->payment_method);
 
         return match ($o->payment_status) {
             'paid' => 'Paid in full ('.$method.')',
@@ -137,6 +138,14 @@ class OrderRows
     /** A short line under the status: what happens next or what happened. */
     private static function statusLine(Order $o, mixed $parcel, bool $managed): string
     {
+        if (! $o->isDelivery() && in_array($o->status, [OrderStatus::Confirmed, OrderStatus::Processing, OrderStatus::ReadyToShip, OrderStatus::Delivered], true)) {
+            return match ($o->status) {
+                OrderStatus::ReadyToShip => 'Waiting for the customer',
+                OrderStatus::Delivered => 'Handed over '.$o->delivered_at?->format('d M'),
+                default => 'Pack it, then mark it ready',
+            };
+        }
+
         return match ($o->status) {
             OrderStatus::Pending, OrderStatus::NoAnswer => $o->confirmation_attempts
                 ? $o->confirmation_attempts.' '.($o->confirmation_attempts === 1 ? 'call' : 'calls').' so far, call again'
@@ -171,9 +180,9 @@ class OrderRows
         }
 
         $actions = [];
-        foreach (Index::nextActions($o->status) as $a) {
+        foreach (Index::nextActions($o->status, $o->isDelivery()) as $a) {
             // Booking needs a ready courier and no parcel yet; otherwise the next button is used.
-            if ($a['kind'] === 'book' && (! $ctx['sendTo'] || $o->has_parcel || ! in_array($o->status, $ctx['bookable'], true))) {
+            if ($a['kind'] === 'book' && (! $o->isDelivery() || ! $ctx['sendTo'] || $o->has_parcel || ! in_array($o->status, $ctx['bookable'], true))) {
                 continue;
             }
             if ($a['kind'] === 'label' && ! $o->has_parcel && $ctx['sendTo']) {

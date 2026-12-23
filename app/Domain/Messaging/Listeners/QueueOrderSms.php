@@ -22,7 +22,8 @@ class QueueOrderSms
             default => [$event->order->id, match ($event->to) {
                 OrderStatus::Confirmed => 'order_confirmed',
                 OrderStatus::Shipped => 'order_shipped',
-                OrderStatus::Delivered => 'order_delivered',
+                OrderStatus::ReadyToShip => $event->order->isDelivery() ? null : 'order_ready',
+                OrderStatus::Delivered => $event->order->isDelivery() ? 'order_delivered' : null, // the customer was at the shop
                 OrderStatus::Cancelled => 'order_cancelled',
                 default => null,
             }],

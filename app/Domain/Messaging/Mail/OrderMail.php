@@ -2,6 +2,7 @@
 
 namespace App\Domain\Messaging\Mail;
 
+use App\Domain\Handover\Handover;
 use App\Domain\Orders\Models\Order;
 use App\Domain\Returns\Models\CustomerRequest;
 use App\Domain\Shipping\Models\Shipment;
@@ -43,6 +44,7 @@ class OrderMail extends Mailable
     {
         return match ($this->event) {
             'order_placed' => __('We received your order'),
+            'order_ready' => __('Your order is ready to collect'),
             'order_shipped' => __('Your order is on the way'),
             'order_delivered' => __('Your order was delivered'),
             'order_cancelled' => __('Your order was cancelled'),
@@ -55,6 +57,7 @@ class OrderMail extends Mailable
     {
         return match ($this->event) {
             'order_placed' => [__('Thank you for your order. You can follow it with the button below.')],
+            'order_ready' => array_values(array_filter([__('Please collect it from our shop.'), Handover::pickupAddress(), Handover::pickupNote()])),
             'order_shipped' => [__('We gave your parcel to the courier.')],
             'order_delivered' => [__('Thank you for shopping with us!')],
             'order_cancelled' => [__('If you did not expect this, please call us.')],

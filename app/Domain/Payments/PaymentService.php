@@ -351,6 +351,28 @@ class PaymentService
         $this->moneyNote($order, $by, 'Courier payout undone: '.Money::format($payment->amount).' taken off');
     }
 
+    /**
+     * Money the customer still had to pay, taken by hand when the order was handed over. Call it inside a
+     * transaction. Null when nothing was left to pay (also when the button was pressed twice).
+     */
+    public function recordCash(Order $order, User $by): ?Payment
+    {
+        $order = Order::query()->whereKey($order->id)->lockForUpdate()->firstOrFail();
+        $due = $order->amountDue();
+        if ($due <= 0) {
+            return null;
+        }
+        $payment = (new Payment)->forceFill([
+            'order_id' => $order->id, 'gateway' => Payment::CASH, 'purpose' => 'cash', 'attempt_id' => 'CS'.$order->id.'-'.Str::upper(Str::random(10)),
+            'amount' => $due, 'status' => 'paid', 'reviewed_by' => $by->id, 'verified_at' => now(),
+        ]);
+        $payment->save();
+        $order->forceFill(['paid_amount' => $order->paid_amount + $due, 'payment_status' => 'paid'])->save();
+        $this->moneyNote($order, $by, 'Cash received: '.Money::format($due));
+
+        return $payment;
+    }
+
     private function moneyNote(Order $order, User $by, string $note): void
     {
         (new OrderStatusHistory)->forceFill(['order_id' => $order->id, 'from_status' => $order->status, 'to_status' => $order->status, 'user_id' => $by->id, 'note' => $note])->save();
@@ -431,7 +453,7 @@ class PaymentService
         $refund->save();
 
         // Cash from a courier or the counter is given back by hand: there is no gateway to ask.
-        if ($manual || in_array($payment->gateway, [Payment::COURIER, Payment::COUNTER], true) || ! $this->gateways->driver($payment->gateway)->supportsRefund()) {
+        if ($manual || in_array($payment->gateway, [Payment::COURIER, Payment::COUNTER, Payment::CASH], true) || ! $this->gateways->driver($payment->gateway)->supportsRefund()) {
             $refund->forceFill(['status' => 'manual'])->save();
         } else {
             try {

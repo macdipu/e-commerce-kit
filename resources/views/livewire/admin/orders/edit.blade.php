@@ -74,13 +74,20 @@
                 </div>
             </section>
 
-            <section class="card"><div class="card-h">Delivery address</div>
+            <section class="card"><div class="card-h">{{ $handover === 'delivery' ? 'Delivery address' : 'Handing over' }}</div>
                 <div style="padding:20px;display:flex;flex-direction:column;gap:16px">
+                    @if (count($handovers) > 1)
+                        <label class="field"><span>How does the customer get it?</span><select class="input" wire:model.live="handover">@foreach ($handovers as $k => $name)<option value="{{ $k }}">{{ $name }}</option>@endforeach</select>@error('handover')<span class="err">{{ $message }}</span>@enderror</label>
+                    @endif
+                    @if ($handover === 'delivery')
                     <label class="field"><span>Address</span><input class="input" type="text" wire:model="address" @error('address') aria-invalid="true" @enderror>@error('address')<span class="err">{{ $message }}</span>@enderror</label>
+                    @endif
                     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px">
+                        @if ($handover === 'delivery')
                         <label class="field"><span>District</span><select class="input" wire:model.live="districtId"><option value="">Select…</option>@foreach ($districts as $d)<option value="{{ $d->id }}">{{ $d->name }}</option>@endforeach</select>@error('districtId')<span class="err">{{ $message }}</span>@enderror</label>
                         <label class="field"><span>Delivery area</span><select class="input" wire:model="thanaId" @disabled(! $districtId)><option value="">—</option>@foreach ($thanas as $t)<option value="{{ $t->id }}">{{ $t->name }}</option>@endforeach</select>@error('thanaId')<span class="err">{{ $message }}</span>@enderror</label>
                         <label class="field"><span>Courier</span><select class="input" disabled title="Coming soon: pick the courier here. For now book it from the order page."><option>Decide later</option></select></label>
+                        @endif
                     </div>
                     @if ($order->answers)
                         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px">@foreach ($order->answers as $n => $a)<label class="field" wire:key="oa-{{ $n }}"><span>{{ $a['question'] }}</span><input class="input" type="text" maxlength="500" wire:model="orderAnswers.{{ $n }}"></label>@endforeach</div>

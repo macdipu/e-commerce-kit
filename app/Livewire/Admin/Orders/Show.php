@@ -216,6 +216,29 @@ class Show extends Component
         }
     }
 
+    /** The customer is at the shop: take what is left to pay and hand the order over, in one step. */
+    public function handOver(PaymentService $payments, OrderStatusService $service): void
+    {
+        $this->authorize(P::UpdateOrderStatus->value);
+        $order = $this->order();
+        if ($order->isDelivery() || ! $order->canMoveTo(OrderStatus::Delivered)) {
+            $this->addError('status', 'Confirm the order first.');
+
+            return;
+        }
+        try {
+            DB::transaction(function () use ($order, $payments, $service) {
+                $payments->recordCash($order, auth()->user());
+                $service->transition($order, OrderStatus::Delivered, auth()->user());
+            });
+        } catch (InvalidArgumentException|InsufficientStock $e) {
+            $this->addError('status', $e->getMessage());
+
+            return;
+        }
+        session()->flash('status', 'Order handed over.');
+    }
+
     public string $courier = '';
 
     /**
@@ -227,6 +250,11 @@ class Show extends Component
         $this->authorize(P::UpdateOrderStatus->value);
         $key = $this->courier ?: (string) $couriers->defaultKey();
         $order = $this->order();
+        if (! $order->isDelivery()) {
+            $this->addError('courier', 'The customer collects this order from the shop, so it needs no courier.');
+
+            return;
+        }
         $confirmedNow = false;
         if (! in_array($order->status, ShipmentService::BOOKABLE, true) && $order->status->canTransitionTo(OrderStatus::Confirmed)) {
             if (! isset($couriers->available()[$key])) {
@@ -435,7 +463,7 @@ class Show extends Component
             }
             $items[] = [
                 'at' => $h->created_at,
-                'title' => $h->to_status->label(),
+                'title' => $order->stepLabel($h->to_status),
                 'text' => collect(['from '.mb_strtolower($h->from_status->label()), $h->user->name ?? 'customer or system', $h->note ? '“'.$h->note.'”' : null])->filter()->implode(' · '),
                 'tone' => $h->to_status->isVoid() || $h->to_status === OrderStatus::FailedDelivery ? 'bad' : 'done',
                 'icon' => 'check',
@@ -489,7 +517,7 @@ class Show extends Component
         if ($order->status->needsConfirmation()) {
             $todo[] = ['at' => null, 'title' => $order->status === OrderStatus::Scheduled && $order->follow_up_at ? 'Follow up on '.$order->follow_up_at->format('d M, g:i a') : 'Waiting for confirmation call', 'text' => $order->assignee ? 'assigned to '.$order->assignee->name : 'call the customer to confirm', 'tone' => 'todo', 'icon' => 'phone'];
         }
-        if (! $order->status->isFinal() && ! $shipments->contains('is_active', true) && ! in_array($order->status, [OrderStatus::Shipped, OrderStatus::FailedDelivery, OrderStatus::Returning], true)) {
+        if (! $order->status->isFinal() && ! $shipments->contains('is_active', true) && ! in_array($order->status, [OrderStatus::Shipped, OrderStatus::FailedDelivery, OrderStatus::Returning], true) && $order->isDelivery()) {
             $todo[] = ['at' => null, 'title' => 'Courier booking', 'text' => $order->status->needsConfirmation() ? 'after confirmation' : 'book the parcel', 'tone' => 'todo', 'icon' => 'truck'];
         }
 
@@ -517,7 +545,7 @@ class Show extends Component
 
         return view('livewire.admin.orders.show', [
             'order' => $order,
-            'transitions' => $order->status->transitions(),
+            'transitions' => $order->nextSteps(),
             'allStatuses' => OrderStatus::cases(),
             'labels' => array_values(array_unique([...OrderWords::labels(), ...($order->labels ?? [])])),
             'canLabel' => $user->can(P::UpdateOrderStatus->value),

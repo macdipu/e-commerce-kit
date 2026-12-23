@@ -10,6 +10,7 @@ use App\Domain\Catalog\Models\ProductVariant;
 use App\Domain\Checkout\GiftWrap;
 use App\Domain\Checkout\OrderQuestions;
 use App\Domain\Fraud\CourierSummary;
+use App\Domain\Handover\Handover;
 use App\Domain\Orders\Models\Order;
 use App\Domain\Orders\Models\OrderItem;
 use App\Domain\Orders\OrderEditor;
@@ -39,6 +40,9 @@ class Edit extends Component
     public string $name = '';
 
     public string $phone = '';
+
+    /** Delivery, or how else the customer gets it (Handover). */
+    public string $handover = Handover::DELIVERY;
 
     public string $address = '';
 
@@ -85,6 +89,7 @@ class Edit extends Component
         // The full number is only sent to the browser for staff allowed to see it.
         // Everyone else gets an empty box (empty = keep the saved number).
         $this->phone = $this->canSeePhone() ? $order->shipping_phone : '';
+        $this->handover = $order->handover;
         $this->address = $order->shipping_address;
         $this->districtId = $order->district_id;
         $this->thanaId = $order->thana_id;
@@ -160,6 +165,12 @@ class Edit extends Component
         $this->items = array_values($this->items);
     }
 
+    /** An order keeps how it is handed over, also when the shop no longer offers that. */
+    private function savedHandover(): string
+    {
+        return (string) Order::query()->whereKey($this->orderId)->value('handover');
+    }
+
     /** Use the delivery charge of the chosen area again. */
     public function autoDelivery(DeliveryCalculator $calculator): void
     {
@@ -180,6 +191,7 @@ class Edit extends Component
         $this->phone = trim($this->phone);
         $keepSavedPhone = ! $this->canSeePhone() && $this->phone === '';
 
+        $delivers = $this->handover === Handover::DELIVERY;
         $this->validate([
             'items' => ['required', 'array', 'min:1', 'max:30'],
             'items.*.item_id' => ['nullable', 'integer'],
@@ -189,8 +201,9 @@ class Edit extends Component
             'items.*.price' => $money,
             'name' => ['required', 'string', 'max:120'],
             'phone' => [$keepSavedPhone ? 'nullable' : 'required', fn ($a, $v, $fail) => Phone::isValid($v) ? null : $fail('Enter a valid Bangladeshi mobile number.')],
-            'address' => ['required', 'string', 'max:500'],
-            'districtId' => ['required', 'integer', Rule::exists('districts', 'id')],
+            'handover' => ['required', Rule::in([$this->savedHandover(), ...array_keys(Handover::options())])],
+            'address' => [$delivers ? 'required' : 'nullable', 'string', 'max:500'],
+            'districtId' => [$delivers ? 'required' : 'nullable', 'integer', Rule::exists('districts', 'id')],
             'thanaId' => ['nullable', 'integer', Rule::exists('thanas', 'id')->where('district_id', $this->districtId)],
             'note' => ['nullable', 'string', 'max:500'],
             'deliveryCharge' => $money,
@@ -212,7 +225,7 @@ class Edit extends Component
                     'unit_price' => $this->canChangePrice() ? Money::toPoisha($i['price']) : null,
                     'answers' => (array) ($i['answers'] ?? []),
                 ], $this->items),
-                ['name' => $this->name, 'phone' => $keepSavedPhone ? $order->shipping_phone : $this->phone, 'address' => $this->address, 'district_id' => (int) $this->districtId, 'thana_id' => $this->thanaId, 'note' => $this->note, 'answers' => $this->orderAnswers, 'gift' => $this->gift, 'gift_message' => $this->giftMessage],
+                ['name' => $this->name, 'phone' => $keepSavedPhone ? $order->shipping_phone : $this->phone, 'handover' => $this->handover, 'address' => $this->address, 'district_id' => $this->districtId, 'thana_id' => $this->thanaId, 'note' => $this->note, 'answers' => $this->orderAnswers, 'gift' => $this->gift, 'gift_message' => $this->giftMessage],
                 Money::toPoisha($this->deliveryCharge),
                 // Only staff allowed to give discounts can change it; others keep the order's discount.
                 auth()->user()->can(P::GiveDiscounts->value) ? Money::toPoisha($this->discount) : $order->discount_amount,
@@ -248,7 +261,7 @@ class Edit extends Component
         $order = Order::query()->findOrFail($this->orderId);
         $valid = fn (string $v) => preg_match('/^\d{1,7}(\.\d{1,2})?$/', $v) === 1;
         $subtotal = $this->subtotal();
-        $delivery = $valid($this->deliveryCharge) ? Money::toPoisha($this->deliveryCharge) : 0;
+        $delivery = $this->handover === Handover::DELIVERY && $valid($this->deliveryCharge) ? Money::toPoisha($this->deliveryCharge) : 0;
         $discount = $valid($this->discount) ? min(Money::toPoisha($this->discount), $subtotal) : 0;
 
         $giftPrice = $order->is_gift ? $order->gift_charge : GiftWrap::price();
@@ -257,6 +270,7 @@ class Edit extends Component
             'giftPrice' => $giftPrice,
             'giftCharge' => $this->gift ? $giftPrice : 0,
             'order' => $order,
+            'handovers' => Handover::options() + [$order->handover => Handover::label($order->handover)],
             'questions' => app(OrderQuestions::class),
             'editable' => OrderEditor::isEditable($order),
             'canSeePhone' => $this->canSeePhone(),

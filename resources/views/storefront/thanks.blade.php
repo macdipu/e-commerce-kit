@@ -28,16 +28,22 @@
             <dl class="space-y-2 border-t border-stone-200 bg-stone-50 px-5 py-4 text-sm">
                 <div class="flex justify-between"><dt class="text-stone-600">{{ __('Subtotal') }}</dt><dd>{{ Money::format($order->subtotal) }}</dd></div>
                 @if ($order->discount_amount)<div class="flex justify-between"><dt class="text-stone-600">{{ __('Discount') }}</dt><dd>-{{ Money::format($order->discount_amount) }}</dd></div>@endif
-                <div class="flex justify-between"><dt class="text-stone-600">{{ __('Delivery') }}</dt><dd>{{ $order->delivery_charge ? Money::format($order->delivery_charge) : __('Free') }}</dd></div>
+                @if ($order->isDelivery())<div class="flex justify-between"><dt class="text-stone-600">{{ __('Delivery') }}</dt><dd>{{ $order->delivery_charge ? Money::format($order->delivery_charge) : __('Free') }}</dd></div>@endif
                 @if ($order->is_gift)<div class="flex justify-between"><dt class="text-stone-600">{{ __('Gift wrap') }}</dt><dd>{{ $order->gift_charge ? Money::format($order->gift_charge) : __('Free') }}</dd></div>@endif
-                <div class="flex justify-between text-base font-bold"><dt>{{ __('Total to pay on delivery') }}</dt><dd class="text-brand-700">{{ Money::format($order->amountDue()) }}</dd></div>
+                <div class="flex justify-between text-base font-bold"><dt>{{ $order->isDelivery() ? __('Total to pay on delivery') : __('To pay when you collect') }}</dt><dd class="text-brand-700">{{ Money::format($order->amountDue()) }}</dd></div>
             </dl>
         </div>
 
         <div class="mt-6 rounded-2xl border border-stone-200 p-5 text-sm">
-            <p class="font-semibold text-stone-900">{{ __('Delivery to') }}</p>
+            <p class="font-semibold text-stone-900">{{ $order->isDelivery() ? __('Delivery to') : __('Collect from the shop') }}</p>
             <p class="mt-1 text-stone-700">{{ $order->shipping_name }} · {{ $order->shipping_phone }}</p>
+            @if ($order->isDelivery())
             <p class="text-stone-700">{{ $order->shipping_address }}@if ($order->thana_name), {{ $order->thana_name }}@endif @if ($order->district_name), {{ $order->district_name }}@endif</p>
+            @else
+                <p class="text-stone-700">{{ \App\Domain\Handover\Handover::pickupAddress() }}</p>
+                <p class="text-stone-500">{{ \App\Domain\Handover\Handover::pickupNote() }}</p>
+                <p class="mt-2 text-stone-500">{{ __('We tell you when it is ready.') }}</p>
+            @endif
             @if ($order->zone?->estimated_days)<p class="mt-2 text-stone-500">{{ __('Estimated delivery: :days days', ['days' => $order->zone->estimated_days]) }}</p>@endif
         </div>
 

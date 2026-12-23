@@ -37,6 +37,9 @@ class Payment extends Model
     /** `gateway` of money taken at the shop's counter (App\Domain\Counter); `purpose` says how: counter_cash, counter_bkash… */
     public const COUNTER = 'counter';
 
+    /** `gateway` of money staff took by hand for an order that no courier delivers. */
+    public const CASH = 'cash';
+
     public const OPEN = ['initiated', 'pending'];
 
     public const TERMINAL = ['paid', 'failed', 'cancelled', 'expired', 'needs_review', 'refunded'];
@@ -76,7 +79,7 @@ class Payment extends Model
     public function mayStillSucceed(): bool
     {
         return in_array($this->status, self::REVIVABLE, true)
-            && ! in_array($this->gateway, ['manual', self::COURIER, self::COUNTER], true)
+            && ! in_array($this->gateway, ['manual', self::COURIER, self::COUNTER, self::CASH], true)
             && $this->created_at !== null && $this->created_at->gt(now()->subDays(2));
     }
 
@@ -92,6 +95,7 @@ class Payment extends Model
             'partial' => __('Advance payment'),
             'preorder' => __('Pre-order advance'),
             'cod' => __('Cash on delivery'),
+            'cash' => __('Cash'),
             'counter_cash' => __('Cash at the counter'),
             'counter_bkash' => __('bKash at the counter'),
             'counter_nagad' => __('Nagad at the counter'),

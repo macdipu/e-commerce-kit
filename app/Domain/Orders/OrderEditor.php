@@ -12,6 +12,7 @@ use App\Domain\Checkout\Actions\PlaceOrder;
 use App\Domain\Checkout\GiftWrap;
 use App\Domain\Checkout\OrderQuestions;
 use App\Domain\Customers\Models\Customer;
+use App\Domain\Handover\Handover;
 use App\Domain\Orders\Enums\OrderStatus;
 use App\Domain\Orders\Models\Order;
 use App\Domain\Orders\Models\OrderItem;
@@ -58,7 +59,7 @@ class OrderEditor
 
     /**
      * @param  list<array{item_id: int|null, product_id: int, variant_id: int|null, quantity: int, unit_price?: int|null, answers?: array<int|string, mixed>}>  $items  unit_price null = keep the sold price (new products: today's price)
-     * @param  array{name: string, phone: string, address: string, district_id: int, thana_id: int|null, note: string|null, answers?: array<int|string, mixed>, gift?: bool, gift_message?: string|null}  $customer  without "gift" the wrapping stays as it is
+     * @param  array{name: string, phone: string, address: string, district_id: int|null, thana_id: int|null, note: string|null, handover?: string, answers?: array<int|string, mixed>, gift?: bool, gift_message?: string|null}  $customer  without "gift" or "handover" that stays as it is
      *
      * @throws InvalidArgumentException|InsufficientStock
      */
@@ -102,8 +103,14 @@ class OrderEditor
             }
 
             // 2. Customer details (a new phone number moves the order to that customer).
-            $district = District::query()->findOrFail($customer['district_id']);
-            $thana = $customer['thana_id'] ? Thana::query()->where('district_id', $district->id)->find($customer['thana_id']) : null;
+            $handover = $customer['handover'] ?? $locked->handover;
+            if ($handover !== $locked->handover && ! Handover::allowed($handover)) {
+                throw new InvalidArgumentException('“'.Handover::label($handover).'” is switched off (Settings → Shop setup).');
+            }
+            $delivers = $handover === Handover::DELIVERY;
+            $deliveryCharge = $delivers ? $deliveryCharge : 0;
+            $district = $delivers ? District::query()->findOrFail($customer['district_id']) : null;
+            $thana = $district && $customer['thana_id'] ? Thana::query()->where('district_id', $district->id)->find($customer['thana_id']) : null;
             if ($phone !== $locked->shipping_phone) {
                 $this->moveToCustomer($locked, $phone);
             }
@@ -130,12 +137,13 @@ class OrderEditor
             $locked->forceFill([
                 'shipping_name' => trim($customer['name']),
                 'shipping_phone' => $phone,
-                'shipping_address' => trim($customer['address']),
-                'district_id' => $district->id,
+                'handover' => $handover,
+                'shipping_address' => $delivers ? trim($customer['address']) : '',
+                'district_id' => $district?->id,
                 'thana_id' => $thana?->id,
-                'district_name' => $district->name,
+                'district_name' => $district?->name,
                 'thana_name' => $thana?->name,
-                'delivery_zone_id' => $this->delivery->zoneFor($district->id, $thana?->id)?->id,
+                'delivery_zone_id' => $district ? $this->delivery->zoneFor($district->id, $thana?->id)?->id : null,
                 'customer_note' => $customer['note'] !== null && trim($customer['note']) !== '' ? trim($customer['note']) : null,
                 'answers' => OrderQuestions::correct($locked->answers, $customer['answers'] ?? []),
                 'subtotal' => $subtotal,
@@ -265,6 +273,7 @@ class OrderEditor
             'items' => $order->items->map(fn (OrderItem $i) => $i->name.($i->variant_title ? ' ('.$i->variant_title.')' : '').($i->answers ? ' ['.OrderQuestions::text($i->answers).']' : '').' × '.$i->quantity.' @ '.Money::format((int) $i->unit_price))->sort()->values()->all(),
             'name' => $order->shipping_name,
             'phone' => $order->shipping_phone,
+            'handover' => Handover::label($order->handover),
             'address' => $order->shipping_address,
             'area' => trim($order->district_name.', '.$order->thana_name, ', '),
             'note' => $order->customer_note,
@@ -288,7 +297,7 @@ class OrderEditor
         if ($a['items'] !== $b['items']) {
             $out[] = 'products now '.implode(', ', $b['items']);
         }
-        foreach (['name' => 'name', 'phone' => 'phone', 'address' => 'address', 'area' => 'area', 'note' => 'note', 'answers' => 'answers', 'gift' => 'gift wrap'] as $key => $label) {
+        foreach (['name' => 'name', 'phone' => 'phone', 'handover' => 'how the customer gets it', 'address' => 'address', 'area' => 'area', 'note' => 'note', 'answers' => 'answers', 'gift' => 'gift wrap'] as $key => $label) {
             if ($a[$key] !== $b[$key]) {
                 $out[] = $label.' changed';
             }

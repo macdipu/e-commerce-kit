@@ -23,7 +23,7 @@
                 @if ($order->gift_charge > 0)<tr><td style="padding:2px 8px 2px 0">{{ __('Gift wrap') }}</td><td align="right">{{ Money::format($order->gift_charge) }}</td></tr>@endif
                 @if ($order->discount_amount > 0)<tr><td style="padding:2px 8px 2px 0">{{ __('Discount') }}</td><td align="right">−{{ Money::format($order->discount_amount) }}</td></tr>@endif
                 <tr><td style="padding:2px 8px 2px 0"><strong>{{ __('Total') }}</strong></td><td align="right"><strong>{{ Money::format($order->total) }}</strong></td></tr>
-                @if (in_array($event, ['order_placed', 'order_shipped'], true))<tr><td style="padding:2px 8px 2px 0"><strong>{{ __('To pay on delivery') }}</strong></td><td align="right"><strong>{{ Money::format($order->amountDue()) }}</strong></td></tr>@endif
+                @if (in_array($event, ['order_placed', 'order_ready', 'order_shipped'], true))<tr><td style="padding:2px 8px 2px 0"><strong>{{ $order->isDelivery() ? __('To pay on delivery') : __('To pay when you collect') }}</strong></td><td align="right"><strong>{{ Money::format($order->amountDue()) }}</strong></td></tr>@endif
             </table></td></tr>
         @endif
         <tr><td style="padding:20px 24px 24px">

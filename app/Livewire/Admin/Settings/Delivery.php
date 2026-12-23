@@ -42,6 +42,10 @@ class Delivery extends Component
 
     public string $giftPrice = '';
 
+    public string $pickupAddress = '';
+
+    public string $pickupNote = '';
+
     /** Shop-wide free delivery (every area), on top of each area's own limit. */
     public bool $freeOverEnabled = false;
 
@@ -67,6 +71,8 @@ class Delivery extends Component
         $this->showNote = (bool) $settings->get('checkout.show_note', true);
         $this->giftWrap = (bool) $settings->get('checkout.gift_wrap', false);
         $this->giftPrice = Money::toInput((int) $settings->get('checkout.gift_price', 0)) ?: '';
+        $this->pickupAddress = (string) $settings->get('checkout.pickup_address', '');
+        $this->pickupNote = (string) $settings->get('checkout.pickup_note', '');
         $freeOver = (int) $settings->get('checkout.free_delivery_over', 0);
         $this->freeOverEnabled = $freeOver > 0;
         $this->freeOver = $freeOver > 0 ? Money::toInput($freeOver) : '';
@@ -103,6 +109,8 @@ class Delivery extends Component
             'showNote' => ['boolean'],
             'giftWrap' => ['boolean'],
             'giftPrice' => $money,
+            'pickupAddress' => ['nullable', 'string', 'max:300'],
+            'pickupNote' => ['nullable', 'string', 'max:300'],
             'freeOverEnabled' => ['boolean'],
             'freeOver' => [$this->freeOverEnabled ? 'required' : 'nullable', 'regex:/^\d{1,7}(\.\d{1,2})?$/'],
         ], [
@@ -158,6 +166,8 @@ class Delivery extends Component
             'show_note' => $this->showNote,
             'gift_wrap' => $this->giftWrap,
             'gift_price' => $this->giftPrice !== '' ? Money::toPoisha($this->giftPrice) : 0,
+            'pickup_address' => trim($this->pickupAddress) ?: null,
+            'pickup_note' => trim($this->pickupNote) ?: null,
             'free_delivery_over' => $this->freeOverEnabled ? Money::toPoisha($this->freeOver) : 0,
         ]);
 

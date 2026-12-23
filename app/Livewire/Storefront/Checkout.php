@@ -12,6 +12,7 @@ use App\Domain\Checkout\IncompleteCheckoutRecorder;
 use App\Domain\Checkout\OrderLimits;
 use App\Domain\Checkout\OrderQuestions;
 use App\Domain\Customers\CustomerAccounts;
+use App\Domain\Handover\Handover;
 use App\Domain\Orders\Enums\OrderStatus;
 use App\Domain\Orders\Models\Order;
 use App\Domain\Payments\Gateways\PaymentException;
@@ -51,6 +52,9 @@ class Checkout extends Component
     public string $phone = '';
 
     public string $email = '';
+
+    /** Delivery, or collect from the shop (Handover). PlaceOrder checks it again. */
+    public string $handover = Handover::DELIVERY;
 
     public string $address = '';
 
@@ -176,8 +180,9 @@ class Checkout extends Component
 
     protected function rules(): array
     {
-        $requireDistrict = (bool) settings('checkout.require_district', true);
-        $requireThana = (bool) settings('checkout.require_thana', false);
+        $delivers = $this->handover === Handover::DELIVERY;
+        $requireDistrict = $delivers && (bool) settings('checkout.require_district', true);
+        $requireThana = $delivers && (bool) settings('checkout.require_thana', false);
 
         return [
             'name' => ['required', 'string', 'min:2', 'max:120'],
@@ -187,7 +192,8 @@ class Checkout extends Component
                 }
             }],
             'email' => ['nullable', 'email:rfc', 'max:190'],
-            'address' => ['required', 'string', 'min:5', 'max:500'],
+            'handover' => ['required', Rule::in(array_keys(Handover::options()))],
+            'address' => $delivers ? ['required', 'string', 'min:5', 'max:500'] : ['nullable', 'string', 'max:500'],
             'districtId' => [$requireDistrict ? 'required' : 'nullable', 'integer', Rule::exists('districts', 'id')->where('is_active', true)],
             'thanaId' => [$requireThana ? 'required' : 'nullable', 'integer', Rule::exists('thanas', 'id')->where('district_id', $this->districtId)->where('is_active', true)],
             'note' => ['nullable', 'string', 'max:500'],
@@ -372,6 +378,7 @@ class Checkout extends Component
                 answers: $this->orderAnswers,
                 gift: $this->gift,
                 giftMessage: $this->giftMessage,
+                handover: $this->handover,
             ));
         } catch (CheckoutException $e) {
             OrderLimits::releaseForIp($ip); // no order was made, so it does not count
@@ -436,13 +443,17 @@ class Checkout extends Component
         $cart = app(CartService::class);
         $lines = $cart->lines();
         $calculator = app(DeliveryCalculator::class);
-        $zone = $this->districtId ? $calculator->zoneFor($this->districtId, $this->thanaId) : null;
-        $quote = app(PricingEngine::class)->quote($lines, $this->couponCode, Phone::normalize($this->phone), $zone, gift: $this->gift);
+        if (! Handover::allowed($this->handover)) {
+            $this->handover = Handover::DELIVERY; // the owner may switch it off meanwhile
+        }
+        $delivers = $this->handover === Handover::DELIVERY;
+        $zone = $delivers && $this->districtId ? $calculator->zoneFor($this->districtId, $this->thanaId) : null;
+        $quote = app(PricingEngine::class)->quote($lines, $this->couponCode, Phone::normalize($this->phone), $zone, gift: $this->gift, delivers: $delivers);
         if ($this->couponCode && $quote->couponError) {
             // e.g. the cart changed and the coupon no longer applies
             $this->couponMessage = $quote->couponError;
             $this->couponCode = null;
-            $quote = app(PricingEngine::class)->quote($lines, null, null, $zone, gift: $this->gift);
+            $quote = app(PricingEngine::class)->quote($lines, null, null, $zone, gift: $this->gift, delivers: $delivers);
         }
 
         return view('livewire.storefront.checkout', [
@@ -452,6 +463,7 @@ class Checkout extends Component
             'gateways' => app(PaymentManager::class)->enabled(),
             'codEnabled' => app(PaymentManager::class)->codEnabled(),
             'zone' => $zone,
+            'delivers' => $delivers,
             'districts' => District::query()->where('is_active', true)->orderBy('name')->get(['id', 'name', 'name_bn']),
             'thanas' => $this->districtId
                 ? Thana::query()->where('district_id', $this->districtId)->where('is_active', true)->orderByDesc('is_metro')->orderBy('name')->get(['id', 'name', 'name_bn'])

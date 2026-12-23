@@ -1,7 +1,7 @@
 @php
     use App\Domain\Orders\Enums\OrderStatus;
     use App\Domain\Support\Money;
-    $steps = [OrderStatus::Pending, OrderStatus::Confirmed, OrderStatus::Shipped, OrderStatus::Delivered];
+    $steps = [OrderStatus::Pending, OrderStatus::Confirmed, $order?->isDelivery() === false ? OrderStatus::ReadyToShip : OrderStatus::Shipped, OrderStatus::Delivered];
 @endphp
 <div class="mt-6">
     @if ($stage === 'form')
@@ -40,6 +40,7 @@
             $status = $order->status;
             $current = match (true) {
                 $status->needsConfirmation() => 0,
+                ! $order->isDelivery() && $status === OrderStatus::ReadyToShip => 2,
                 in_array($status, [OrderStatus::Confirmed, OrderStatus::Processing, OrderStatus::ReadyToShip], true) => 1,
                 $status === OrderStatus::Shipped => 2,
                 in_array($status, [OrderStatus::Delivered, OrderStatus::PartialDelivered], true) => 3,
@@ -53,14 +54,15 @@
                     <p class="font-mono text-lg font-bold text-stone-900">{{ $order->order_number }}</p>
                     <p class="text-sm text-stone-500">{{ __('Placed :date', ['date' => $order->placed_at->translatedFormat('j M Y, g:i a')]) }}</p>
                 </div>
-                <p class="mt-2 text-lg font-semibold text-brand-700" role="status">{{ $status->customerLabel() }}</p>
+                <p class="mt-2 text-lg font-semibold text-brand-700" role="status">{{ $order->customerStepLabel() }}</p>
+                @if (! $order->isDelivery())<p class="mt-1 text-sm text-stone-600">{{ __('Collect from the shop') }}@if ($where = \App\Domain\Handover\Handover::pickupAddress()): {{ $where }}@endif</p>@endif
 
                 @if ($current !== null)
                     <ol class="mt-5 grid grid-cols-4 gap-1 text-center text-xs sm:text-sm" aria-label="{{ __('Order progress') }}">
                         @foreach ($steps as $k => $step)
                             <li class="flex flex-col items-center gap-1.5">
                                 <span @class(['grid size-8 place-items-center rounded-full text-sm font-bold', 'bg-brand-600 text-white' => $k <= $current, 'bg-stone-100 text-stone-400' => $k > $current]) @if ($k === $current) aria-current="step" @endif>{{ $k + 1 }}</span>
-                                <span @class(['text-stone-900 font-medium' => $k <= $current, 'text-stone-400' => $k > $current])>{{ $step->customerLabel() }}</span>
+                                <span @class(['text-stone-900 font-medium' => $k <= $current, 'text-stone-400' => $k > $current])>{{ $order->customerStepLabel($step) }}</span>
                             </li>
                         @endforeach
                     </ol>
@@ -89,12 +91,12 @@
                     @endforeach
                 </ul>
                 <dl class="mt-3 space-y-1 border-t border-stone-100 pt-3 text-sm">
-                    <div class="flex justify-between"><dt class="text-stone-500">{{ __('Delivery charge') }}</dt><dd>{{ Money::format($order->delivery_charge) }}</dd></div>
+                    @if ($order->isDelivery())<div class="flex justify-between"><dt class="text-stone-500">{{ __('Delivery charge') }}</dt><dd>{{ Money::format($order->delivery_charge) }}</dd></div>@endif
                     @if ($order->is_gift)<div class="flex justify-between"><dt class="text-stone-500">{{ __('Gift wrap') }}</dt><dd>{{ $order->gift_charge ? Money::format($order->gift_charge) : __('Free') }}</dd></div>@endif
                     @if ($order->discount_amount > 0)<div class="flex justify-between"><dt class="text-stone-500">{{ __('Discount') }}</dt><dd>−{{ Money::format($order->discount_amount) }}</dd></div>@endif
                     <div class="flex justify-between font-semibold"><dt>{{ __('Total') }}</dt><dd>{{ Money::format($order->total) }}</dd></div>
                     @if ($order->paid_amount > 0)<div class="flex justify-between text-brand-700"><dt>{{ __('Paid') }}</dt><dd>{{ Money::format($order->paid_amount) }}</dd></div>@endif
-                    <div class="flex justify-between font-semibold"><dt>{{ __('To pay on delivery') }}</dt><dd>{{ Money::format($order->amountDue()) }}</dd></div>
+                    <div class="flex justify-between font-semibold"><dt>{{ $order->isDelivery() ? __('To pay on delivery') : __('To pay when you collect') }}</dt><dd>{{ Money::format($order->amountDue()) }}</dd></div>
                 </dl>
                 <button type="button" wire:click="orderAgain" wire:loading.attr="disabled" wire:target="orderAgain" class="hs-btn-secondary mt-4">{{ __('Order again') }}</button>
                 @error('again')<p class="hs-error" role="alert">{{ $message }}</p>@enderror
@@ -107,7 +109,7 @@
                     <h2 class="font-semibold text-stone-900">{{ __('History') }}</h2>
                     <ol class="mt-3 space-y-2 text-sm">
                         @foreach ($order->history as $h)
-                            <li class="flex justify-between gap-3"><span class="text-stone-700">{{ $h->to_status->customerLabel() }}</span><time class="shrink-0 text-stone-500">{{ $h->created_at->translatedFormat('j M, g:i a') }}</time></li>
+                            <li class="flex justify-between gap-3"><span class="text-stone-700">{{ $order->customerStepLabel($h->to_status) }}</span><time class="shrink-0 text-stone-500">{{ $h->created_at->translatedFormat('j M, g:i a') }}</time></li>
                         @endforeach
                     </ol>
                 </div>
