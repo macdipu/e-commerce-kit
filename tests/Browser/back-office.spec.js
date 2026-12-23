@@ -265,6 +265,12 @@ test('a customer cancels a new order by themselves', async ({ browser }) => {
     await expect(shopper.getByText('আপনার অর্ডার বাতিল হয়েছে।')).toBeVisible();
     await expect(shopper.locator('p[role=status]').filter({ hasText: /^বাতিল/ })).toBeVisible(); // the order above follows
     expect(await stockOf('SED-OAT-500')).toBe(before);
+
+    // Changed their mind: the same items are in the cart again, and nothing is ordered yet.
+    await shopper.getByRole('button', { name: 'আবার অর্ডার করুন' }).click();
+    await shopper.waitForURL('**/cart');
+    await expect(shopper.getByText('Rolled Oats').first()).toBeVisible();
+    expect(await stockOf('SED-OAT-500')).toBe(before);
 });
 
 test('a customer asks to return an item, staff accept it and take it back', async () => {

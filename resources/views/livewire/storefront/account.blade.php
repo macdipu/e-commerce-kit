@@ -58,6 +58,7 @@
         @endif
 
         <h2 class="mt-8 text-[20px] font-bold text-[#232930]">{{ __('My orders') }}</h2>
+        @error('again')<p class="mt-3 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">{{ $message }}</p>@enderror
         @if ($orders->isEmpty())
             <p class="mt-4 rounded-2xl bg-white p-6 text-center text-[#646464]">{{ __('No orders yet.') }} <a href="{{ route('shop') }}" class="font-semibold text-accent">{{ __('Start shopping') }}</a></p>
         @else
@@ -71,6 +72,7 @@
                         <span class="rounded-full bg-stone-100 px-3 py-1 text-xs font-semibold text-[#444]">{{ $order->status->label() }}</span>
                         <span class="font-bold text-accent">{{ Money::format($order->total) }}</span>
                         <a href="{{ route('orders.track', ['order' => $order->order_number, 'key' => $order->tracking_key]) }}" class="text-sm font-semibold text-accent underline underline-offset-2">{{ __('Track') }}</a>
+                        <button type="button" wire:click="orderAgain({{ $order->id }})" wire:loading.attr="disabled" wire:target="orderAgain" class="text-sm font-semibold text-accent underline underline-offset-2" aria-label="{{ __('Order again') }}: {{ $order->order_number }}">{{ __('Order again') }}</button>
                     </li>
                 @endforeach
             </ul>

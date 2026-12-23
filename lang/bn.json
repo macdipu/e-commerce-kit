@@ -680,5 +680,19 @@
     "Anything to add? (optional)": "আর কিছু বলতে চান? (ঐচ্ছিক)",
     "Photos of the item (optional, up to :count)": "পণ্যের ছবি (ঐচ্ছিক, সর্বোচ্চ :countটি)",
     "Yes, cancel my order": "হ্যাঁ, আমার অর্ডার বাতিল করুন",
-    "Send request": "অনুরোধ পাঠান"
+    "Send request": "অনুরোধ পাঠান",
+    "Order again": "আবার অর্ডার করুন",
+    "These items cannot be ordered right now.": "এই পণ্যগুলো এখন অর্ডার করা যাচ্ছে না।",
+    "Not everything could be added: :items": "সবকিছু যোগ করা যায়নি: :items",
+    "We received your order": "আমরা আপনার অর্ডার পেয়েছি",
+    "Your order is on the way": "আপনার অর্ডার পথে আছে",
+    "Your order was delivered": "আপনার অর্ডার ডেলিভারি হয়েছে",
+    "Your order was cancelled": "আপনার অর্ডার বাতিল হয়েছে",
+    "The shop answered your request": "দোকান আপনার অনুরোধের উত্তর দিয়েছে",
+    "Thank you for your order. You can follow it with the button below.": "অর্ডারের জন্য ধন্যবাদ। নিচের বোতাম থেকে অর্ডারের খবর দেখতে পারবেন।",
+    "We gave your parcel to the courier.": "আপনার পার্সেল কুরিয়ারে দেওয়া হয়েছে।",
+    "Thank you for shopping with us!": "আমাদের কাছ থেকে কেনাকাটার জন্য ধন্যবাদ!",
+    "If you did not expect this, please call us.": "আপনি এটি না চেয়ে থাকলে আমাদের কল করুন।",
+    "See your order": "আপনার অর্ডার দেখুন",
+    "Questions? Call us:": "প্রশ্ন থাকলে কল করুন:"
 }

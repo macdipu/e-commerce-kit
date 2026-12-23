@@ -4,6 +4,8 @@ namespace App\Livewire\Admin\Settings;
 
 use App\Domain\Access\AuditLogger;
 use App\Domain\Access\Permission as P;
+use App\Domain\Messaging\Models\EmailMessage;
+use App\Domain\Messaging\OrderEmails;
 use App\Domain\Settings\SettingsRepository;
 use App\Domain\Settings\SiteSettings;
 use Illuminate\Contracts\View\View;
@@ -15,7 +17,7 @@ use Livewire\Attributes\Title;
 use Livewire\Component;
 use Throwable;
 
-/** Outgoing email (password resets, staff invitations) through any SMTP service. Password stored encrypted. */
+/** Outgoing email (password resets, staff invitations, order updates to customers) through any SMTP service. Password stored encrypted. */
 #[Layout('layouts::admin')]
 #[Title('Email sending')]
 class Email extends Component
@@ -40,6 +42,9 @@ class Email extends Component
     /** Replies to sent emails go here (empty = the From address). */
     public string $replyTo = '';
 
+    /** @var array<string, bool> customer e-mail => on */
+    public array $notify = [];
+
     public ?string $testResult = null;
 
     public bool $testOk = false;
@@ -55,6 +60,9 @@ class Email extends Component
         $this->fromAddress = (string) $s->get('mail.from_address', '');
         $this->fromName = (string) $s->get('mail.from_name', settings('business.name', ''));
         $this->replyTo = (string) $s->get('mail.reply_to', '');
+        foreach (array_keys(OrderEmails::EVENTS) as $event) {
+            $this->notify[$event] = OrderEmails::isEnabled($event);
+        }
     }
 
     public function save(SettingsRepository $s, AuditLogger $audit): void
@@ -71,6 +79,8 @@ class Email extends Component
             'fromAddress' => [$smtp ? 'required' : 'nullable', 'email', 'max:190'],
             'fromName' => ['nullable', 'string', 'max:100'],
             'replyTo' => ['nullable', 'email', 'max:190'],
+            'notify' => ['array'],
+            'notify.*' => ['boolean'],
         ], ['host.regex' => 'Write only the server name, e.g. smtp.gmail.com']);
 
         // The saved password is only ever sent to the server it was saved for.
@@ -90,14 +100,14 @@ class Email extends Component
             'from_address' => trim($this->fromAddress) ?: null,
             'from_name' => trim($this->fromName) ?: null,
             'reply_to' => trim($this->replyTo) ?: null,
-        ]);
+        ] + collect(OrderEmails::EVENTS)->mapWithKeys(fn ($texts, $event) => ['notify_'.$event => (bool) ($this->notify[$event] ?? false)])->all());
         if ($this->password !== '') {
             $s->set('mail.password', $this->password, secret: true);
             $this->password = '';
         }
         SiteSettings::apply(app());
 
-        $audit->log('settings.email_updated', null, [], ['mailer' => $this->mailer, 'host' => $this->host]);
+        $audit->log('settings.email_updated', null, [], ['mailer' => $this->mailer, 'host' => $this->host, 'customer_emails' => array_keys(array_filter($this->notify))]);
         $this->dispatch('hs-toast', message: empty($passwordRemoved)
             ? 'Email settings saved.'
             : 'Email settings saved. The mail server changed, so the saved password was removed: enter the password for the new server.', error: ! empty($passwordRemoved));
@@ -122,6 +132,9 @@ class Email extends Component
 
     public function render(SettingsRepository $s): View
     {
-        return view('livewire.admin.settings.email', ['passwordSaved' => filled($s->get('mail.password'))]);
+        return view('livewire.admin.settings.email', [
+            'passwordSaved' => filled($s->get('mail.password')),
+            'lastFailed' => EmailMessage::query()->where('status', 'failed')->where('created_at', '>=', now()->subDays(7))->latest('id')->first(),
+        ]);
     }
 }

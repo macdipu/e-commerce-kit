@@ -93,6 +93,8 @@
                     @if ($order->paid_amount > 0)<div class="flex justify-between text-brand-700"><dt>{{ __('Paid') }}</dt><dd>{{ Money::format($order->paid_amount) }}</dd></div>@endif
                     <div class="flex justify-between font-semibold"><dt>{{ __('To pay on delivery') }}</dt><dd>{{ Money::format($order->amountDue()) }}</dd></div>
                 </dl>
+                <button type="button" wire:click="orderAgain" wire:loading.attr="disabled" wire:target="orderAgain" class="hs-btn-secondary mt-4">{{ __('Order again') }}</button>
+                @error('again')<p class="hs-error" role="alert">{{ $message }}</p>@enderror
             </div>
 
             <livewire:storefront.order-requests :order-id="$order->id" :key="'requests-'.$order->id" />

@@ -11,6 +11,7 @@ use App\Domain\Media\UploadRules;
 use App\Domain\Orders\Models\Order;
 use App\Domain\Questions\Models\ProductQuestion;
 use App\Domain\Support\Phone;
+use App\Livewire\Storefront\Concerns\OrdersAgain;
 use Illuminate\Contracts\View\View;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
@@ -26,11 +27,11 @@ use Livewire\WithPagination;
  */
 class Account extends Component
 {
-    /** code | password */
+    use OrdersAgain;
     use WithFileUploads;
-
     use WithPagination;
 
+    /** code | password */
     public string $method = 'code';
 
     /** New profile picture (saved as soon as it is chosen). */
@@ -240,6 +241,15 @@ class Account extends Component
         $accounts->signIn($owner->fresh() ?? $owner);
 
         return true;
+    }
+
+    /** The items of one of the shopper's own orders, in the cart. */
+    public function orderAgain(int $orderId, CustomerAccounts $accounts): void
+    {
+        $customer = $accounts->current();
+        if ($customer) {
+            $this->putInCart(Order::query()->where('customer_id', $customer->id)->findOrFail($orderId));
+        }
     }
 
     /** @return LengthAwarePaginator<int, Order> */

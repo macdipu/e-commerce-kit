@@ -92,8 +92,8 @@ to 3 options and 100 combinations, each with its own price, stock and SKU (Produ
 | ~~G4~~ | Fixed: `Catalog/ProductFilters`. Was: only sub-category, price and new / best / offer. No size, colour, brand or availability | `CategoryController::filter` |
 | G5 | No VAT calculation, only a BIN number on invoices | `PricingEngine` |
 | G6 | **Fixed 2026-12-23 (Profit page).** Was: no profit report: cost price is saved but no report uses it. Variations have a cost column but no field | `DashboardStats`, `product_variants.cost_price` |
-| G7 | Partly fixed 2026-12-23: customers cancel, return and exchange on the tracking page. Still missing: reorder | `Storefront/Account` |
-| G8 | No customer e-mails; order updates are SMS only | Settings → Email shows them as "Coming soon" |
+| G7 | **Fixed 2026-12-23.** Was: customers could not cancel, return, exchange or reorder | `Storefront/Account` |
+| G8 | **Fixed 2026-12-23** (off by default). Was: no customer e-mails. Still missing: review request after delivery | Settings → Email |
 
 ### Clothing
 - Fixed in step 3 (2026-12-22): photo per colour, colour circles, size charts (Table specifications since 2026-12-23), low-stock warning per variation and the

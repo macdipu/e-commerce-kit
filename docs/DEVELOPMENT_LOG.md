@@ -2,6 +2,21 @@
 
 Newest entries at the top.
 
+## 2026-12-23 — Step 8, part 2: order e-mails and "Order again"
+- Migration `2027_01_05_000100_create_email_messages_table`: log of automatic customer e-mails. A unique key means none is
+  sent twice; the address is kept only as a hash.
+- `Messaging\OrderEmails` (events, limits), `Jobs\SendOrderEmail`, `Mail\OrderMail`, `Listeners\QueueOrderEmails`, views
+  `emails/order*`. Events: placed, sent, delivered, cancelled, answer to a request (`CustomerRequestAnswered`). Each has a
+  switch in Settings → Email (`mail.notify_<event>`), **all off by default**. Sent in the shop's language.
+- Addresses typed at checkout are not verified, so the e-mail holds nothing the buyer typed (name, address, answers). At most 3
+  "order received" e-mails to one address a day, and `mail.daily_limit` (400) for the shop. No sending while mail only goes
+  to the log file: the e-mail holds the private order link.
+- The job reads settings again each time (`SettingsRepository::refresh`): a long-running worker keeps old ones in memory.
+- `Cart\OrderAgain`: "Order again" on the tracking page and in the account. Today's price and stock; what is gone is named
+  in the cart. Earlier answers to product questions are kept, except dates.
+- Not built: review request after delivery, own texts for e-mails, SMS for the answer to a request.
+- 1,579 Pest tests pass; Playwright 43 passed, 9 skipped by design, with the counter off and on. No real mail server tried.
+
 ## 2026-12-23 — Step 8, part 1: cancel, return and exchange requests
 - Migration `2027_01_04_000100_create_customer_requests_and_order_returns`: `customer_requests` (+ items) and
   `order_returns` (+ items, units back and how many of them damaged).

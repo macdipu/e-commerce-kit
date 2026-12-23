@@ -54,15 +54,18 @@
                         <label class="opt"><input type="radio" value="off" wire:model.live="mailer" class="cb"> <span><span class="v" style="display:block">Off</span><span class="help">Emails are only written to the log.</span></span></label>
                         <label class="opt"><input type="radio" value="smtp" wire:model.live="mailer" class="cb"> <span><span class="v" style="display:block">Send with SMTP</span><span class="help">Real emails through your mail server.</span></span></label>
                     </div>
-                    <p class="help">Used today for staff password resets and invitations. Customers are reached by SMS.</p>
+                    <p class="help">Used for staff password resets and invitations, and for the customer emails you switch on.</p>
                 </x-admin.settings-card>
             </div>
 
             <div style="flex:0 1 340px;min-width:0;display:flex;flex-direction:column;gap:20px">
                 <x-admin.settings-card title="Customer emails" pad="16px">
-                    @foreach (['Order confirmation', 'Shipping update', 'Review request after delivery'] as $label)
-                        <div class="row" title="Coming soon: customers get these updates by SMS today."><div style="min-width:0"><p class="v">{{ $label }}</p><p class="help">Coming soon</p></div><label class="swl"><input type="checkbox" disabled aria-label="{{ $label }}"><span class="sw"></span></label></div>
+                    @foreach (\App\Domain\Messaging\OrderEmails::EVENTS as $event => [$label, $when])
+                        <div class="row"><div style="min-width:0"><p class="v">{{ $label }}</p><p class="help">{{ $when }}</p></div><label class="swl"><input type="checkbox" wire:model="notify.{{ $event }}" aria-label="{{ $label }}"><span class="sw"></span></label></div>
                     @endforeach
+                    <div class="row"><div style="min-width:0"><p class="v">Review request after delivery</p><p class="help">Coming soon</p></div><label class="swl"><input type="checkbox" disabled aria-label="Review request after delivery"><span class="sw"></span></label></div>
+                    <p class="help">Only customers who give an email address get these. They need "Send with SMTP" to be on.</p>
+                    @if ($lastFailed)<div class="banner-note bad" role="status"><span>An email could not be sent on {{ $lastFailed->created_at->format('d M, g:i a') }}: {{ $lastFailed->error }}</span></div>@endif
                 </x-admin.settings-card>
             </div>
         </div>

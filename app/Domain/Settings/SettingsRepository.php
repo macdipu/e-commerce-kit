@@ -109,6 +109,12 @@ class SettingsRepository
         return $values;
     }
 
+    /** In a background worker, which runs for hours: read again what other requests saved meanwhile. */
+    public function refresh(): void
+    {
+        $this->rows = null;
+    }
+
     public function flush(): void
     {
         $this->rows = null;

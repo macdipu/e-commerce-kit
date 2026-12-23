@@ -6,6 +6,7 @@ use App\Domain\Fraud\OtpException;
 use App\Domain\Fraud\OtpService;
 use App\Domain\Orders\Models\Order;
 use App\Domain\Support\Phone;
+use App\Livewire\Storefront\Concerns\OrdersAgain;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\RateLimiter;
 use Livewire\Attributes\Locked;
@@ -21,6 +22,8 @@ use Livewire\Component;
  */
 class TrackOrder extends Component
 {
+    use OrdersAgain;
+
     public string $orderNumber = '';
 
     public string $phone = '';
@@ -118,6 +121,14 @@ class TrackOrder extends Component
     /** The customer cancelled below: show the order as it is now. */
     #[On('order-changed')]
     public function showChange(): void {}
+
+    /** The same items in the cart again; only after the visitor proved the order is theirs. */
+    public function orderAgain(): void
+    {
+        if ($this->stage === 'result' && $this->orderId) {
+            $this->putInCart(Order::query()->findOrFail($this->orderId));
+        }
+    }
 
     public function startOver(): void
     {

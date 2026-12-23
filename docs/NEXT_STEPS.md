@@ -13,8 +13,8 @@
 > **Step 6 is built** (suppliers, purchases, average cost, what you owe, stock count). Not built: a printed count sheet.
 > **Step 7 part 1 is built** (expenses, profit by month, product and order). Left in step 7: VAT per product (ask an
 > accountant for the rules first). Ideas: monthly expenses that repeat, CSV export.
-> **Step 8 part 1 is built** (customers cancel, return, exchange; items that came back). Next in step 8: order e-mails (also
-> when the shop answers a request) and reorder; gift wrap, gift message, invoice without prices; serial numbers and
+> **Step 8 part 1 is built** (customers cancel, return, exchange; items that came back). **Part 2 is built** (order e-mails,
+> order again). Before release: one real e-mail through SMTP. Next in step 8: gift wrap, gift message, invoice without prices; serial numbers and
 > warranty. Then 10–12.
 
 State: shop plan steps 1–5 and 4b are committed on `main`, **not released**. Check `git status` for what is not pushed yet. 1,385 Pest tests pass.

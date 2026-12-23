@@ -12,6 +12,7 @@ use App\Domain\Checkout\OrderQuestions;
 use App\Domain\Content\ShopWords;
 use App\Domain\Fraud\Listeners\AutoBlockReturners;
 use App\Domain\Landing\LandingOffers;
+use App\Domain\Messaging\Listeners\QueueOrderEmails;
 use App\Domain\Messaging\Listeners\QueueOrderSms;
 use App\Domain\Messaging\Listeners\QueueTelegramAlerts;
 use App\Domain\Orders\Events\OrderPlaced;
@@ -21,6 +22,7 @@ use App\Domain\Payments\Events\PaymentReceived;
 use App\Domain\Payments\Events\RefundIssued;
 use App\Domain\Resources\Area;
 use App\Domain\Resources\UsageMeter;
+use App\Domain\Returns\Events\CustomerRequestAnswered;
 use App\Domain\Returns\Listeners\CloseCustomerRequests;
 use App\Domain\Settings\PublicDemo;
 use App\Domain\Settings\SettingsRepository;
@@ -113,6 +115,11 @@ class AppServiceProvider extends ServiceProvider
         Event::listen(OrderPlaced::class, [QueueOrderSms::class, 'handle']);
         Event::listen(OrderStatusChanged::class, [QueueOrderSms::class, 'handle']);
         Event::listen(PaymentReceived::class, [QueueOrderSms::class, 'handle']);
+
+        // Customer e-mails about their order (queued; off until the owner switches them on).
+        foreach ([OrderPlaced::class, OrderStatusChanged::class, CustomerRequestAnswered::class] as $event) {
+            Event::listen($event, [QueueOrderEmails::class, 'handle']);
+        }
 
         // Admin → Resource usage: database time of every request, and what background jobs cost.
         DB::listen(fn (QueryExecuted $query) => app(UsageMeter::class)->query($query->time));

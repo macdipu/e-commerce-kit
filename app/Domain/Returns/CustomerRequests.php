@@ -10,6 +10,7 @@ use App\Domain\Orders\Models\OrderStatusHistory;
 use App\Domain\Orders\OrderStatusService;
 use App\Domain\Orders\ReturnedUnits;
 use App\Domain\OrderSync\OrderSync;
+use App\Domain\Returns\Events\CustomerRequestAnswered;
 use App\Domain\Returns\Models\CustomerRequest;
 use App\Domain\Returns\Models\CustomerRequestItem;
 use App\Domain\Shipping\Models\Shipment;
@@ -230,6 +231,7 @@ class CustomerRequests
         $old = $request->status;
         $request->forceFill(['status' => $status, 'reply' => $this->text($reply, 500), 'decided_by' => $by->id, 'decided_at' => now()])->save();
         $this->audit->log('customer_request.answered', $request, ['status' => $old], ['status' => $status, 'type' => $request->type, 'order_id' => $request->order_id]);
+        CustomerRequestAnswered::dispatch($request);
 
         return $request;
     }

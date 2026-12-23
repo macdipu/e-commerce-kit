@@ -1,6 +1,7 @@
 @php use App\Domain\Support\Money; @endphp
 <div class="mx-auto max-w-5xl px-4 py-6 sm:px-6 sm:py-10">
     <h1 class="mb-6 text-2xl font-bold text-stone-900">{{ __('Your cart') }}</h1>
+    @if (session('cart_note'))<p class="mb-5 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-900" role="status">{{ session('cart_note') }}</p>@endif
 
     @if ($lines->isEmpty())
         <div class="rounded-2xl border border-dashed border-stone-300 py-16 text-center">
