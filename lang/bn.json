@@ -633,5 +633,9 @@
     "See all results": "সব ফলাফল দেখুন",
     "Remove from wishlist": "উইশলিস্ট থেকে সরান",
     "Questions (:count)": "প্রশ্ন (:count)",
-    "Products": "পণ্য"
+    "Products": "পণ্য",
+    "Cash at the counter": "কাউন্টারে ক্যাশ",
+    "bKash at the counter": "কাউন্টারে বিকাশ",
+    "Nagad at the counter": "কাউন্টারে নগদ (Nagad)",
+    "Card at the counter": "কাউন্টারে কার্ড"
 }

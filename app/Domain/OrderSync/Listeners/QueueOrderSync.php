@@ -18,6 +18,9 @@ class QueueOrderSync
 
     public function handle(OrderPlaced|OrderStatusChanged|PaymentReceived $event): void
     {
+        if ($event->order->isCounterSale()) {
+            return; // handed over at the counter: nothing for the order management system to send
+        }
         if ($event instanceof OrderStatusChanged && $event->from !== OrderStatus::PaymentPending) {
             return; // later status changes come from the order management system itself
         }

@@ -91,6 +91,9 @@ Settings → Shop setup; installing the shop asks nothing new.
 - The counter and the website share one stock, so the last piece cannot be sold twice.
 - Needs internet; selling offline is a separate decision.
 - *Done when:* the same tests pass with the module on and off, and a counter sale lowers the website's stock at once.
+- 🔨 **Part 1 built 2026-12-23, not released:** the switch, the "Sell at the counter" permission, the Counter page
+  (scan or search, walk-in buyer with or without a phone, cash/bKash/Nagad/card, change, staff discount), payment
+  records, a 58/80 mm receipt. **Still to build:** cash drawer per cashier, returns at the counter, barcode labels.
 
 ### Release D: know your profit
 **6. Buying and stock control** — suppliers, purchases (ordered → received, also partly), what you owe, average cost after

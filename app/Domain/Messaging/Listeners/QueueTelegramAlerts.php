@@ -13,6 +13,9 @@ class QueueTelegramAlerts
 {
     public function handle(OrderPlaced|OrderStatusChanged|PaymentReceived $event): void
     {
+        if ($event->order->isCounterSale()) {
+            return; // sold at the counter: the buyer was there, nothing to tell (Order::isCounterSale)
+        }
         $alert = match (true) {
             $event instanceof OrderPlaced => 'order_placed',
             $event instanceof PaymentReceived => 'payment_received',

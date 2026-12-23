@@ -13,6 +13,9 @@ class QueueOrderSms
 {
     public function handle(OrderPlaced|OrderStatusChanged|PaymentReceived $event): void
     {
+        if ($event->order->isCounterSale()) {
+            return; // sold at the counter: the buyer was there, nothing to tell (Order::isCounterSale)
+        }
         [$orderId, $smsEvent] = match (true) {
             $event instanceof OrderPlaced => [$event->order->id, 'order_placed'],
             $event instanceof PaymentReceived => [$event->order->id, 'payment_received'],

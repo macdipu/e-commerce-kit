@@ -23,7 +23,7 @@ use Illuminate\Support\Carbon;
  * @property string $order_number
  * @property string $tracking_key
  * @property string $checkout_token
- * @property int $customer_id
+ * @property int|null $customer_id null only for a counter sale to a buyer who gave no phone number
  * @property OrderStatus $status
  * @property string $payment_status
  * @property string $payment_method
@@ -34,8 +34,8 @@ use Illuminate\Support\Carbon;
  * @property int $paid_amount
  * @property string|null $coupon_code
  * @property string $shipping_name
- * @property string $shipping_phone
- * @property string $shipping_address
+ * @property string $shipping_phone '' for a counter sale without a phone number
+ * @property string $shipping_address '' for a counter sale
  * @property int|null $district_id
  * @property int|null $thana_id
  * @property string|null $district_name
@@ -71,6 +71,9 @@ use Illuminate\Support\Carbon;
  */
 class Order extends Model
 {
+    /** `source` of a sale at the shop's counter (App\Domain\Counter): paid and handed over at once, never sent. */
+    public const COUNTER = 'counter';
+
     protected $guarded = ['*'];
 
     protected function casts(): array
@@ -125,6 +128,12 @@ class Order extends Model
             ->orWhere('order_number', 'like', '%'.strtoupper($like))
             ->when($phone, fn (Builder $q) => $q->orWhere('shipping_phone', $phone))
             ->orWhere('shipping_name', 'like', '%'.$like.'%'));
+    }
+
+    /** Sold at the counter: no SMS, courier, order sync or ad events; it has no address and maybe no phone. */
+    public function isCounterSale(): bool
+    {
+        return $this->source === self::COUNTER;
     }
 
     /** @return BelongsTo<Customer, $this> */

@@ -57,14 +57,14 @@ enum Role: string
             self::Manager => [
                 P::ViewDashboard, P::ViewReports,
                 P::ManageProducts, P::CreateProducts, P::EditProducts, P::DesignProductPages, P::ManageCategories, P::ManageInventory,
-                P::ManageOrders, P::UpdateOrderStatus, P::CreateOrders, P::EditOrders, P::GiveDiscounts, P::ManageIncompleteCheckouts,
+                P::ManageOrders, P::UpdateOrderStatus, P::CreateOrders, P::EditOrders, P::GiveDiscounts, P::ManageIncompleteCheckouts, P::SellAtCounter,
                 P::ManageCustomers, P::ViewCustomerPhone, P::CheckCourierRecords,
                 P::ManageCoupons, P::ManageLandingPages, P::ManageReviews, P::ManageQuestions, P::ManageContent,
                 P::ExportOrders, P::ExportProducts, P::ExportCustomers, P::ExportMarketing,
             ],
             self::Sales => [
                 P::ViewDashboard, P::ManageOrders, P::UpdateOrderStatus, P::CreateOrders, P::EditOrders, P::GiveDiscounts,
-                P::ManageIncompleteCheckouts, P::ManageCustomers, P::ViewCustomerPhone, P::CheckCourierRecords,
+                P::ManageIncompleteCheckouts, P::SellAtCounter, P::ManageCustomers, P::ViewCustomerPhone, P::CheckCourierRecords,
             ],
             self::Support => [
                 P::ViewDashboard, P::ManageOrders, P::UpdateOrderStatus,

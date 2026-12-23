@@ -10,6 +10,7 @@ use Livewire\Livewire;
 use Spatie\Permission\Models\Role as RoleModel;
 
 it('places every permission exactly once in the grid or under Other', function () {
+    settings()->set('modules.counter', true);
     $placed = [];
     foreach (PermissionGrid::sections() as $rows) {
         foreach ($rows as $cells) {
@@ -27,6 +28,13 @@ it('places every permission exactly once in the grid or under Other', function (
     $all = Permissions::values();
     sort($all);
     expect($placed)->toBe($all);
+});
+
+it('hides the permissions of a part of the shop that is switched off', function () {
+    $shown = fn () => collect(PermissionGrid::sections())->flatten()->merge(PermissionGrid::other())->map(fn ($p) => $p->value)->all();
+    expect($shown())->not->toContain(P::SellAtCounter->value);
+    settings()->set('modules.counter', true);
+    expect($shown())->toContain(P::SellAtCounter->value);
 });
 
 it('shows description, member count and permission count on the roles list', function () {

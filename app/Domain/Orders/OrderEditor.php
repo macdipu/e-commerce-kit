@@ -44,6 +44,9 @@ class OrderEditor
 
     public static function isEditable(Order $order): bool
     {
+        if ($order->isCounterSale()) {
+            return false; // paid and handed over: a mistake is put right by a return at the counter
+        }
         if (app(OrderSync::class)->manages($order)) {
             return false; // edited in EcomDrive (or another order management system)
         }

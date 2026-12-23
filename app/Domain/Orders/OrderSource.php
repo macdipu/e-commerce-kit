@@ -22,17 +22,22 @@ class OrderSource
 
     public const LABELS = [
         'facebook' => 'Facebook', 'instagram' => 'Instagram', 'google' => 'Google', 'youtube' => 'YouTube',
-        'tiktok' => 'TikTok', 'whatsapp' => 'WhatsApp', 'staff' => 'Staff', 'landing' => 'Landing page', 'web' => 'Website', 'agent' => 'AI agent',
+        'tiktok' => 'TikTok', 'whatsapp' => 'WhatsApp', 'staff' => 'Staff', 'counter' => 'Counter', 'landing' => 'Landing page', 'web' => 'Website', 'agent' => 'AI agent',
     ];
 
     /**
-     * key: facebook, instagram, google, youtube, tiktok, whatsapp, staff, agent, landing or web.
-     * kind: Paid, Organic, Staff, Phone order or AI agent.
+     * key: facebook, instagram, google, youtube, tiktok, whatsapp, staff, counter, agent, landing or web.
+     * kind: Paid, Organic, Staff, Phone order, Counter sale or AI agent.
      *
      * @return array{key: string, label: string, kind: string, title: string}
      */
     public static function of(Order $order, ?string $creatorName = null): array
     {
+        if ($order->isCounterSale()) {
+            $label = $creatorName ? 'Sold by '.$creatorName : 'Sold at the counter';
+
+            return ['key' => 'counter', 'label' => $label, 'kind' => 'Counter sale', 'title' => 'Counter sale · '.$label];
+        }
         if (in_array($order->source, ['admin', 'phone'], true)) {
             $label = $creatorName ? 'Added by '.$creatorName : 'Added by staff';
 

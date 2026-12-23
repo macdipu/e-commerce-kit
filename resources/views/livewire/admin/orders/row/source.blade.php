@@ -10,7 +10,7 @@
         'youtube' => ['#FF0000', 'border-radius:30%;'],
         'tiktok' => ['#111', ''],
         'whatsapp' => ['#25D366', ''],
-        'staff' => ['var(--surface-2)', 'box-shadow:inset 0 0 0 1px var(--line);'],
+        'staff', 'counter' => ['var(--surface-2)', 'box-shadow:inset 0 0 0 1px var(--line);'],
         'agent' => ['#6D28D9', ''],
         default => ['var(--active)', ''],
     };
@@ -25,6 +25,7 @@
             @case('tiktok')<svg width="{{ $g }}" height="{{ $g }}" viewBox="0 0 24 24" fill="#fff"><path d="M16.6 5.8A4.3 4.3 0 0 1 15.5 3h-3.1v12.4a2.6 2.6 0 1 1-2.6-2.6c.3 0 .5 0 .8.1V9.7a5.7 5.7 0 1 0 4.9 5.7V9a7.4 7.4 0 0 0 4.3 1.4V7.3a4.3 4.3 0 0 1-3.2-1.5"/></svg>@break
             @case('whatsapp')<x-admin.whatsapp-icon style="width:{{ $g }}px;height:{{ $g }}px;color:#fff" />@break
             @case('staff')<svg width="{{ $g }}" height="{{ $g }}" viewBox="0 0 24 24" fill="none" stroke="var(--ink-2)" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>@break
+            @case('counter')<svg width="{{ $g }}" height="{{ $g }}" viewBox="0 0 24 24" fill="none" stroke="var(--ink-2)" stroke-width="2"><path d="M3 9l1.5-5h15L21 9"/><path d="M4 9v11h16V9"/><path d="M3 9h18"/><path d="M9 20v-6h6v6"/></svg>@break
             @case('agent')<svg width="{{ $g }}" height="{{ $g }}" viewBox="0 0 24 24" fill="#fff"><path d="M12 2.5l1.9 5.6 5.6 1.9-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.9zM18.5 15l.9 2.6 2.6.9-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9z"/></svg>@break
             @default<svg width="{{ $g }}" height="{{ $g }}" viewBox="0 0 24 24" fill="none" stroke="var(--link)" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
         @endswitch

@@ -94,7 +94,7 @@ class OrderSync
     /** Queue a new order for sending. Online-payment orders wait until they are paid. */
     public function queueOrder(Order $order): void
     {
-        if (! $this->active() || $order->status->isVoid() || $order->status === OrderStatus::PaymentPending) {
+        if (! $this->active() || $order->status->isVoid() || $order->status === OrderStatus::PaymentPending || $order->isCounterSale()) {
             return;
         }
 

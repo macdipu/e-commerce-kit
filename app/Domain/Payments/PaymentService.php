@@ -430,8 +430,8 @@ class PaymentService
         $refund = (new Refund)->forceFill(['payment_id' => $payment->id, 'refund_ref' => $refundRef, 'amount' => $amount, 'status' => 'processing', 'reason' => $reason, 'user_id' => $by->id]);
         $refund->save();
 
-        // Cash from a courier is given back by hand: there is no gateway to ask.
-        if ($manual || $payment->gateway === Payment::COURIER || ! $this->gateways->driver($payment->gateway)->supportsRefund()) {
+        // Cash from a courier or the counter is given back by hand: there is no gateway to ask.
+        if ($manual || in_array($payment->gateway, [Payment::COURIER, Payment::COUNTER], true) || ! $this->gateways->driver($payment->gateway)->supportsRefund()) {
             $refund->forceFill(['status' => 'manual'])->save();
         } else {
             try {

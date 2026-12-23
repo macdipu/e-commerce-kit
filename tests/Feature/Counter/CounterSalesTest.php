@@ -1,0 +1,150 @@
+<?php
+
+use App\Domain\Access\Permission as P;
+use App\Domain\Access\Role;
+use App\Domain\Catalog\Actions\SaveProduct;
+use App\Domain\Catalog\Models\Product;
+use App\Domain\Checkout\Actions\PlaceOrder;
+use App\Domain\Checkout\Data\OrderRequest;
+use App\Domain\Counter\CounterException;
+use App\Domain\Counter\CounterSale;
+use App\Domain\Counter\SellAtCounter;
+use App\Domain\Customers\Models\Customer;
+use App\Domain\Messaging\Jobs\SendOrderSms;
+use App\Domain\Orders\Enums\OrderStatus;
+use App\Domain\Orders\Models\Order;
+use App\Domain\Orders\OrderEditor;
+use App\Domain\Orders\OrderStatusService;
+use App\Domain\Payments\Models\Payment;
+use App\Domain\Shipping\Models\District;
+use App\Livewire\Admin\Counter\Sell;
+use App\Livewire\Admin\Orders\ProductPicker;
+use Database\Seeders\LocationSeeder;
+use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Str;
+use Livewire\Livewire;
+
+/* | Counter sales (shop plan step 9): a switch, off by default; sales share the website's stock. */
+
+beforeEach(function () {
+    settings()->set('modules.counter', true);
+    $this->cashier = staff(Role::Sales);
+    $this->honey = Product::query()->create(['type' => 'simple', 'name' => 'Honey', 'slug' => 'honey', 'sku' => 'HNY-1', 'price' => 50000, 'status' => 'active', 'published_at' => now()->subDay()]);
+    $this->honey->forceFill(['stock' => 5])->save();
+    $this->shirt = app(SaveProduct::class)->handle(null, [
+        'attributes' => ['type' => 'variable', 'name' => 'Shirt', 'slug' => 'shirt', 'sku' => 'SHIRT', 'status' => 'active', 'published_at' => now()->subDay()],
+        'options' => [['name' => 'Size', 'values' => ['M', 'L']]],
+        'variants' => [
+            ['title' => 'M', 'values' => ['M'], 'sku' => 'SHIRT-M', 'price' => 80000, 'stock' => 3],
+            ['title' => 'L', 'values' => ['L'], 'sku' => 'SHIRT-L', 'price' => 80000, 'stock' => 3],
+        ],
+    ]);
+    $this->large = $this->shirt->variants()->where('title', 'L')->sole();
+    $this->sale = fn (array $items, array $extra = []): Order => app(SellAtCounter::class)->handle(new CounterSale(...$extra + [
+        'token' => (string) Str::uuid(), 'items' => $items, 'method' => 'cash',
+    ]), $this->cashier);
+});
+
+it('is off until the owner switches it on, and then only for staff with the permission', function () {
+    settings()->set('modules.counter', false);
+    $this->actingAs($this->cashier)->get(adminUrl('counter'))->assertNotFound();
+    $this->actingAs($this->cashier)->get(adminUrl('orders'))->assertOk()->assertDontSee(adminUrl('counter'));
+    $this->actingAs(staff(Role::SuperAdmin))->get(adminUrl('roles/'.Spatie\Permission\Models\Role::findByName(Role::Sales->value)->id.''))->assertOk()->assertDontSee('Counter sales');
+
+    settings()->set('modules.counter', true);
+    $this->actingAs($this->cashier)->get(adminUrl('counter'))->assertOk()->assertSee('Complete sale');
+    $this->actingAs($this->cashier)->get(adminUrl('orders'))->assertSee(adminUrl('counter'));
+    $this->actingAs(staff(Role::Support))->get(adminUrl('counter'))->assertForbidden();
+    $this->actingAs(staff(Role::SuperAdmin))->get(adminUrl('roles/'.Spatie\Permission\Models\Role::findByName(Role::Sales->value)->id.''))->assertSee('Counter sales');
+});
+
+it('sells, takes the stock from the website stock and records the cash', function () {
+    Queue::fake();
+    $page = Livewire::actingAs($this->cashier)->test(Sell::class)
+        ->call('addItem', $this->honey->id)->call('addItem', $this->honey->id)->call('addItem', $this->shirt->id, $this->large->id)
+        ->call('changeQuantity', 1, 1)
+        ->assertSee('৳1,000')->assertSee('৳2,600')
+        ->set('cashGiven', '3000')->assertSee('Change to give back: ৳400')
+        ->call('sell')->assertHasNoErrors()->assertSet('items', [])->assertSet('error', null);
+
+    $order = Order::query()->sole();
+    expect($order->isCounterSale())->toBeTrue()
+        ->and($order->status)->toBe(OrderStatus::Delivered)
+        ->and([$order->total, $order->paid_amount, $order->payment_status, $order->delivery_charge])->toBe([260000, 260000, 'paid', 0])
+        ->and($order->customer_id)->toBeNull()
+        ->and($order->shipping_name)->toBe('Walk-in customer')
+        ->and($this->honey->fresh()->stock)->toBe(3)
+        ->and($this->large->fresh()->stock)->toBe(1)
+        ->and($this->honey->fresh()->sold_count)->toBe(2);
+    $payment = Payment::query()->sole();
+    expect([$payment->gateway, $payment->purpose, $payment->amount, $payment->status, $payment->payer_account])->toBe([Payment::COUNTER, 'counter_cash', 260000, 'paid', 'Cash'])
+        ->and($payment->note)->toContain('change ৳400');
+    $page->assertSet('lastOrder', $order->order_number)->assertSee('Your sales today: 1');
+
+    // Nothing is sent: no SMS now, nor when the sale is taken back later.
+    app(OrderStatusService::class)->transition($order, OrderStatus::Returned, $this->cashier, correction: true);
+    Queue::assertNotPushed(SendOrderSms::class);
+    expect($this->honey->fresh()->stock)->toBe(5);
+
+    // The receipt, for the cashier and for order staff.
+    $this->actingAs($this->cashier)->get(adminUrl('counter/receipt/'.$order->order_number))->assertOk()
+        ->assertSee('Receipt '.$order->order_number)->assertSee('Shirt')->assertSee('Paid by Cash')->assertSee('Powered by HelloSquare');
+    $this->actingAs(staff())->get(adminUrl('counter/receipt/'.$order->order_number))->assertForbidden();
+});
+
+it('makes one sale from one token and never sells more than the stock', function () {
+    $token = (string) Str::uuid();
+    $first = ($this->sale)([['product_id' => $this->honey->id, 'variant_id' => null, 'quantity' => 2]], ['token' => $token]);
+    $again = ($this->sale)([['product_id' => $this->honey->id, 'variant_id' => null, 'quantity' => 2]], ['token' => $token]);
+    expect($again->id)->toBe($first->id)->and($this->honey->fresh()->stock)->toBe(3);
+
+    // The website sells two more: the counter cannot sell the last two again.
+    $this->seed(LocationSeeder::class);
+    app(PlaceOrder::class)->handle(new OrderRequest(checkoutToken: (string) Str::uuid(), items: [['product_id' => $this->honey->id, 'variant_id' => null, 'quantity' => 2]],
+        name: 'Web', phone: '01712345678', address: 'Road 1', districtId: District::query()->value('id'), thanaId: null));
+    expect(fn () => ($this->sale)([['product_id' => $this->honey->id, 'variant_id' => null, 'quantity' => 2]]))
+        ->toThrow(CounterException::class, 'Only 1 of “Honey” left.');
+    expect(Order::query()->count())->toBe(2)->and($this->honey->fresh()->stock)->toBe(1);
+
+    expect(fn () => ($this->sale)([['product_id' => $this->honey->id, 'variant_id' => $this->large->id, 'quantity' => 1]]))->toThrow(CounterException::class)
+        ->and(fn () => ($this->sale)([['product_id' => $this->honey->id, 'variant_id' => null, 'quantity' => 1]], ['method' => 'cheque']))->toThrow(CounterException::class, 'Choose how the buyer paid.')
+        ->and(fn () => ($this->sale)([['product_id' => $this->honey->id, 'variant_id' => null, 'quantity' => 1]], ['cashGiven' => 100]))->toThrow(CounterException::class, 'less than the total')
+        ->and(fn () => ($this->sale)([]))->toThrow(CounterException::class, 'Add at least one product.');
+});
+
+it('keeps the buyer when a phone number is given, and checks discounts', function () {
+    $order = ($this->sale)([['product_id' => $this->honey->id, 'variant_id' => null, 'quantity' => 1]], ['phone' => '01811111111', 'name' => 'Rina', 'method' => 'bkash', 'reference' => 'TRX99', 'staffDiscount' => 999999]);
+    $customer = Customer::query()->where('phone', '01811111111')->sole();
+    expect($order->customer_id)->toBe($customer->id)
+        ->and([$customer->name, $customer->orders_count, $customer->delivered_count, $customer->total_spent])->toBe(['Rina', 1, 1, 0])
+        ->and([$order->total, $order->staff_discount, $order->payment_status])->toBe([0, 50000, 'unpaid'])
+        ->and(Payment::query()->count())->toBe(0); // nothing to pay: no payment record
+
+    // Without "Give staff discounts" the screen refuses a discount.
+    $noDiscount = staff();
+    $noDiscount->givePermissionTo(P::SellAtCounter->value);
+    Livewire::actingAs($noDiscount)->test(Sell::class)->call('addItem', $this->honey->id)->set('staffDiscount', '50')
+        ->call('sell')->assertHasErrors('staffDiscount');
+    Livewire::actingAs($noDiscount)->test(Sell::class)->call('addItem', $this->honey->id)->set('phone', '123')
+        ->call('sell')->assertHasErrors('phone');
+    expect(Order::query()->count())->toBe(1);
+});
+
+it('shows counter sales in the orders list without a phone and never lets them be edited', function () {
+    $order = ($this->sale)([['product_id' => $this->honey->id, 'variant_id' => null, 'quantity' => 1]]);
+    $admin = staff(Role::Admin);
+    $this->actingAs($admin)->get(adminUrl('orders?status=delivered'))->assertOk()->assertSee($order->order_number)->assertSee('Walk-in customer');
+    $this->actingAs($admin)->get(adminUrl('orders/'.$order->order_number))->assertOk()->assertSee('Counter sale')->assertSee('Cash at the counter');
+    expect(OrderEditor::isEditable($order))->toBeFalse();
+    app(OrderStatusService::class)->transition($order, OrderStatus::Pending, $admin, correction: true);
+    expect(OrderEditor::isEditable($order->fresh()))->toBeFalse();
+});
+
+it('adds the exact variation when its SKU is scanned', function () {
+    Livewire::actingAs($this->cashier)->test(ProductPicker::class)->set('search', 'shirt-l')
+        ->assertSee('Shirt — L')->assertDontSee('Shirt — M')
+        ->set('search', 'shirt')->assertSee('Shirt — M')->assertSee('Shirt — L');
+
+    settings()->set('modules.counter', false);
+    Livewire::actingAs($this->cashier->fresh())->test(Sell::class)->assertNotFound();
+});

@@ -407,7 +407,7 @@ class Show extends Component
     }
 
     /** How each orders.source value is named on the order page. */
-    public const SOURCES = ['web' => 'Website checkout', 'landing' => 'Landing page', 'phone' => 'Phone / Facebook order', 'admin' => 'Added by staff', 'agent' => 'AI agent (for the customer)'];
+    public const SOURCES = ['web' => 'Website checkout', 'landing' => 'Landing page', 'phone' => 'Phone / Facebook order', 'admin' => 'Added by staff', 'agent' => 'AI agent (for the customer)', 'counter' => 'Counter sale'];
 
     /**
      * One activity log for the order: what still has to happen on top, then everything that

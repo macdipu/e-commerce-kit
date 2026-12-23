@@ -23,6 +23,9 @@ class TrackConversions
 
     public function handle(OrderPlaced|OrderStatusChanged|PaymentReceived|RefundIssued $event): void
     {
+        if ($event->order->isCounterSale()) {
+            return; // no shopper browser and no ad click: a counter sale is not an online purchase
+        }
         match (true) {
             $event instanceof RefundIssued => $this->tracker->refund($event->order, $event->amount, $event->refundRef),
             $event instanceof OrderStatusChanged => $event->to === OrderStatus::Confirmed && PurchaseRules::trigger() === 'confirmed' && PurchaseRules::qualifies($event->order->fresh())

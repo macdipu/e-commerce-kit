@@ -36,6 +36,7 @@ beforeEach(function () {
     Mail::fake();
     Storage::fake('public');
     $this->seed(LocationSeeder::class);
+    settings()->set('modules.counter', true); // so its screens open; staff without the permission still get 403
 });
 
 /** @return array<class-string, mixed> one record for every model an admin page can open */
@@ -113,6 +114,7 @@ const SCREEN_ONLY = [
     'Landing\Edit' => ['addSection', 'insertSection', 'moveSection', 'sortSection', 'duplicateSection', 'removeSection', 'addListItem', 'removeListItem', 'setUploadTarget', 'addProduct', 'removeProduct', 'selectSection'],
     'Marketing\Coupons' => ['cancel'],
     'Marketing\Offers' => ['addItem', 'removeItem', 'addTier', 'removeTier', 'cancel'],
+    'Counter\Sell' => ['changeQuantity', 'removeItem', 'clear'],
     'OrderQuestions\Index' => ['cancel', 'addProduct', 'removeProduct'],
     'Orders\Create' => ['removeItem'],
     'Orders\Edit' => ['removeItem', 'autoDelivery'],

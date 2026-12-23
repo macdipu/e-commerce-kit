@@ -406,7 +406,7 @@
                     </div>
                     <div style="padding:20px;display:flex;flex-direction:column;gap:16px">
                         <div style="display:flex;gap:12px;align-items:center"><span class="ava">{{ $initials }}</span><div style="flex:1;min-width:0"><p class="k">Name</p><p class="v">{{ $order->shipping_name }}</p></div>
-                            @if ($canSeePhone)<x-admin.contact-buttons :phone="$order->shipping_phone" :name="$order->shipping_name" :order="$order->order_number" :order-id="$order->id" size="lg" />@endif</div>
+                            @if ($canSeePhone && $order->shipping_phone !== '')<x-admin.contact-buttons :phone="$order->shipping_phone" :name="$order->shipping_name" :order="$order->order_number" :order-id="$order->id" size="lg" />@endif</div>
                         <div style="display:flex;gap:12px"><span class="tile t-soft" style="width:36px;height:36px"><svg class="i i-sm" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">{!! $svgPhone !!}</svg></span><div><p class="k">Phone</p><p class="v">{{ $phone }}</p></div></div>
                         @if ($order->customer_email)
                             <div style="display:flex;gap:12px"><span class="tile t-soft" style="width:36px;height:36px"><svg class="i i-sm" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"></rect><path d="m22 7-10 6L2 7"></path></svg></span><div style="min-width:0"><p class="k">Email</p><p class="v" style="overflow-wrap:anywhere">{{ $order->customer_email }}</p></div></div>

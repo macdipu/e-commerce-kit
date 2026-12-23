@@ -4,6 +4,7 @@ namespace App\Domain\Access;
 
 use App\Addons\Hooks;
 use App\Domain\Access\Permission as P;
+use App\Domain\ShopTypes\Modules;
 
 /**
  * How the Roles & permissions screen lays out the granular permissions: rows are
@@ -30,6 +31,7 @@ final class PermissionGrid
                 'Orders' => ['view' => P::ManageOrders, 'create' => P::CreateOrders, 'edit' => P::EditOrders, 'export' => P::ExportOrders],
                 'Staff discounts & order prices' => ['edit' => P::GiveDiscounts],
                 'Incomplete checkouts' => ['view' => P::ManageIncompleteCheckouts],
+                ...(Modules::on('counter') ? ['Counter sales' => ['create' => P::SellAtCounter]] : []),
             ],
             'Catalog' => [
                 'Products' => ['view' => P::ManageProducts, 'create' => P::CreateProducts, 'edit' => P::EditProducts, 'delete' => P::DeleteProducts, 'export' => P::ExportProducts],
@@ -83,7 +85,7 @@ final class PermissionGrid
         }
 
         return [
-            ...array_values(array_filter(P::cases(), fn (P $p) => ! in_array($p, $inGrid, true))),
+            ...array_values(array_filter(P::cases(), fn (P $p) => ! in_array($p, $inGrid, true) && $p->module() === null)),
             ...array_values(app(Hooks::class)->permissions()),
         ];
     }

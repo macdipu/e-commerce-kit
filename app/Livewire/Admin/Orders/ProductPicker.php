@@ -5,12 +5,13 @@ namespace App\Livewire\Admin\Orders;
 use App\Domain\Access\Permission as P;
 use App\Domain\Catalog\Models\Product;
 use App\Domain\Catalog\Models\ProductImage;
+use App\Domain\ShopTypes\Modules;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Collection;
 use Livewire\Component;
 
 /**
- * The "Search product or SKU" box on Create order and Edit order. It is its own small component,
+ * The "Search product or SKU" box on Create order, Edit order and the Counter. It is its own small component,
  * so each keystroke only runs this search, not the whole order form (prices, delivery, coupon).
  * Picking a row tells the parent page, which adds the line and checks it again on save.
  */
@@ -46,7 +47,8 @@ class ProductPicker extends Component
 
     private function authorizeUse(): void
     {
-        abort_unless(auth()->user()?->canAny([P::CreateOrders->value, P::EditOrders->value]), 403);
+        $user = auth()->user();
+        abort_unless($user?->canAny([P::CreateOrders->value, P::EditOrders->value]) || ($user?->can(P::SellAtCounter->value) && Modules::on('counter')), 403);
     }
 
     /** @return Collection<int, array{product: int, variant: int|null, name: string, sku: string|null, price: int, stock: int|null, thumb: string|null}> */
@@ -78,7 +80,7 @@ class ProductPicker extends Component
             ->whereIn('id', $products->flatMap(fn (Product $p) => $p->variants->pluck('image_id'))->filter()->unique()->values())
             ->get(['id', 'product_id', 'path', 'sizes'])->keyBy('id');
 
-        return $products->flatMap(function (Product $p) use ($variantImages) {
+        $rows = $products->flatMap(function (Product $p) use ($variantImages) {
             $thumb = $p->primaryImage?->url('thumb');
             if ($p->isVariable()) {
                 return $p->variants->map(fn ($v) => [
@@ -93,6 +95,11 @@ class ProductPicker extends Component
                 'price' => $p->price, 'stock' => $p->track_stock ? $p->stock : null, 'thumb' => $thumb,
             ]];
         })->values();
+
+        // A scanned or typed SKU that matches exactly: only that row, so Enter adds the right variation.
+        $exact = $term !== '' ? $rows->filter(fn (array $r) => $r['sku'] !== null && strcasecmp($r['sku'], $term) === 0)->values() : collect();
+
+        return $exact->count() === 1 ? $exact : $rows;
     }
 
     public function render(): View

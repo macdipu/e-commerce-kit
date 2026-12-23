@@ -2,6 +2,23 @@
 
 Newest entries at the top.
 
+## 2026-12-23 — Counter sales, part 1 (shop plan step 9)
+- Module `counter` in `Modules::LIST` with its own default (off); `Modules::on()` reads it. Permission
+  `counter.sell` (`P::SellAtCounter`, `module()` = counter): hidden on Roles & permissions while the module is off;
+  migration `2026_12_31_000100_counter_sales` gives it to roles that hold `orders.create`.
+- `App\Domain\Counter\SellAtCounter`: an order with source `counter`, status Delivered, paid, `delivery_charge` 0,
+  one `Payment` (gateway `counter`, purpose `counter_<method>`). Same product lock order as `PlaceOrder`; stock never
+  below zero; idempotent by token; offers apply, coupons do not. No phone → `customer_id` null (the migration makes it
+  nullable), `shipping_phone`/`shipping_address` ''. `OrderPlaced` is not dispatched.
+- `Order::isCounterSale()` stops SMS, Telegram alerts, order sync and ad conversion listeners (also on later status
+  changes), `OrderSync::queueOrder`, and `OrderEditor::isEditable`. Orders list: null-safe customer counters, no
+  call/WhatsApp buttons without a phone, a "Counter" source chip. Counter refunds are recorded as given by hand.
+- Admin: `Counter\Sell` page (reuses `Orders\ProductPicker`; an exact SKU now shows only that row, so a scanner's
+  Enter adds the right variation), `CounterReceiptController` (58/80 mm, `?print=1`).
+- A map of everything that reads an order's phone, address or customer was made first. Couriers, payment gateways,
+  reviews and order tracking still assume a phone; a counter sale reaches none of them.
+- Not built yet: cash drawer, returns at the counter, barcode labels. Tests: `tests/Feature/Counter/CounterSalesTest.php`.
+
 ## 2026-12-23 — Table specifications replace size charts
 - Migration `2026_12_30_000100_table_specifications`: `product_details.standard_table` (json: columns, rows, note) and
   `near_sizes`; `product_detail_values.table_value` (a product's own table). `SizeChartTables::copy()` turns every

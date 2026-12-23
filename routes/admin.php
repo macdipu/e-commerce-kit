@@ -12,6 +12,7 @@
 use App\Domain\Access\Permission as P;
 use App\Domain\Reports\Attention;
 use App\Http\Controllers\Admin\AttentionController;
+use App\Http\Controllers\Admin\CounterReceiptController;
 use App\Http\Controllers\Admin\InvoiceController;
 use App\Http\Controllers\Admin\LandingPreviewController;
 use App\Http\Controllers\Admin\LandingVideoController;
@@ -62,6 +63,12 @@ Route::livewire('/stock-history', Admin\Products\StockHistory::class)
     ->name('stock-history');
 
 // Cash the couriers collected and paid out
+Route::livewire('/counter', Admin\Counter\Sell::class)
+    ->middleware(['can:'.P::SellAtCounter->value, 'module:counter'])
+    ->name('counter');
+Route::get('/counter/receipt/{order}', CounterReceiptController::class)
+    ->middleware('module:counter')
+    ->name('counter.receipt');
 Route::livewire('/courier-cash', Admin\CourierCash\Index::class)
     ->middleware('can:'.P::ManageCourierPayouts->value)
     ->name('courier-cash.index');

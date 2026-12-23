@@ -2,18 +2,22 @@
 
 namespace App\Domain\ShopTypes;
 
+use App\Domain\Orders\Models\Order;
+
 /**
- * Parts only some shops need, each with one switch (Settings → Shop setup). Off: its menu item, pages and
- * boxes are hidden, in the admin and in the shop. Nothing is deleted, so switching on again brings all back.
- * Only list a module here when it is built. Routes use the "module:<key>" middleware.
+ * Parts only some shops need, each with one switch (Settings → Shop setup). Off: its menu item, pages,
+ * permissions and boxes are hidden, in the admin and in the shop. Nothing is deleted, so switching on again
+ * brings all back. Only list a module here when it is built. Routes use the "module:<key>" middleware.
  * (Size charts were the first; since 2026-12-23 they are Table specifications, which every shop has.)
  */
 class Modules
 {
-    /** @var array<string, array{name: string, about: string}> */
-    public const LIST = [];
+    /** @var array<string, array{name: string, about: string, default: bool}> default: on or off in a shop that never chose */
+    public const LIST = [
+        'counter' => ['name' => 'Counter sales', 'about' => 'Sell to people who walk into your shop: scan or search, take cash, bKash or card, print a receipt. Uses the same stock as the website.', 'default' => false],
+    ];
 
-    /** @return array<string, array{name: string, about: string}> */
+    /** @return array<string, array{name: string, about: string, default: bool}> */
     public static function list(): array
     {
         return self::LIST;
@@ -21,12 +25,17 @@ class Modules
 
     public static function on(string $key): bool
     {
-        return array_key_exists($key, self::list()) && (bool) settings('modules.'.$key, true);
+        $module = self::list()[$key] ?? null;
+
+        return $module !== null && (bool) settings('modules.'.$key, $module['default']);
     }
 
     /** Does the shop already have something in it? */
     public static function inUse(string $key): bool
     {
-        return false;
+        return match ($key) {
+            'counter' => Order::query()->where('source', Order::COUNTER)->exists(),
+            default => false,
+        };
     }
 }
