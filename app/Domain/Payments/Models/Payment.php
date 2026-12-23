@@ -96,6 +96,7 @@ class Payment extends Model
             'preorder' => __('Pre-order advance'),
             'cod' => __('Cash on delivery'),
             'cash' => __('Cash'),
+            'account' => __('Paid on account'),
             'counter_cash' => __('Cash at the counter'),
             'counter_bkash' => __('bKash at the counter'),
             'counter_nagad' => __('Nagad at the counter'),

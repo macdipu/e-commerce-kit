@@ -30,8 +30,8 @@ final class PurchaseRules
         }
 
         // Prepaid or advance-payment orders: only after a verified payment.
-        $needsPayment = $order->payment_method !== 'cod'
-            || (RiskDecision::tryFrom((string) $order->risk_decision)?->needsPayment() ?? false);
+        $needsPayment = ! $order->onAccount() && ($order->payment_method !== 'cod'
+            || (RiskDecision::tryFrom((string) $order->risk_decision)?->needsPayment() ?? false));
         if ($needsPayment && $order->paid_amount <= 0) {
             return false;
         }

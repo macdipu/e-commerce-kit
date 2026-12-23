@@ -31,6 +31,8 @@
         ]],
         ['label' => 'Customers', 'items' => [
             ['label' => 'Customers', 'icon' => 'users', 'route' => 'admin.customers.index', 'match' => ['admin.customers.index', 'admin.customers.show'], 'can' => P::ManageCustomers],
+            ['label' => 'Wholesale prices', 'icon' => 'tag', 'route' => 'admin.wholesale', 'match' => 'admin.wholesale*', 'can' => P::ManageWholesale, 'module' => 'wholesale'],
+            ['label' => 'Money owed', 'icon' => 'wallet', 'route' => 'admin.credit', 'match' => 'admin.credit*', 'can' => P::ManageCredit, 'module' => 'due'],
             ['label' => 'Carts & wishlists', 'icon' => 'heart', 'route' => 'admin.customers.carts', 'can' => P::ManageCustomers],
             ['label' => 'Reviews', 'icon' => 'star', 'route' => 'admin.reviews.index', 'can' => P::ManageReviews, 'badge' => 'reviews'],
             ['label' => 'Product questions', 'icon' => 'question', 'route' => 'admin.questions.index', 'can' => P::ManageQuestions, 'badge' => 'questions'],

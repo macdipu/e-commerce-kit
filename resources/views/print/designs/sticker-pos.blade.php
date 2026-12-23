@@ -15,7 +15,7 @@
         <div><span>Delivery</span><span>{{ $k->money($o->delivery) }}</span></div>@if ($o->gift)<div><span>Gift wrap</span><span>{{ $k->money($o->gift) }}</span></div>@endif
         @if ($o->paid)<div><span>Paid</span><span>−{{ $k->money($o->paid) }}</span></div>@endif
     </div>
-    <div class="row between inv" style="padding:1.8mm 2mm;font-size:13px"><b>{{ $o->isCod() ? 'TOTAL DUE' : 'PAID' }}</b><b>{{ $k->money($o->due) }}</b></div>
+    <div class="row between inv" style="padding:1.8mm 2mm;font-size:13px"><b>{{ $o->isCod() ? 'TOTAL DUE' : $o->paidWord('PAID') }}</b><b>{{ $k->money($o->due) }}</b></div>
     <span class="c">{{ $o->method }}{{ $o->courier ? ' · '.$o->courier : '' }}</span>
     @if ($o->note)<p><b>Note:</b> {{ $o->note }}</p>@endif
     <div>{{ $k->bc($o->number) }}<div class="c mono tiny">{{ $o->number }}</div></div>

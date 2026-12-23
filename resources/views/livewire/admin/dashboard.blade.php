@@ -16,7 +16,7 @@
     };
     $payLabel = fn ($o) => strtolower((string) $o->payment_method) === 'cod'
         ? ($o->payment_status === 'paid' ? 'Cash on delivery (paid)' : 'Cash on delivery')
-        : Str::headline((string) $o->payment_method).($o->payment_status === 'paid' ? ' (paid)' : '');
+        : $o->methodName().($o->payment_status === 'paid' ? ' (paid)' : '');
     $initials = fn (?string $name) => collect(preg_split('/\s+/', trim((string) $name)) ?: [])->filter()->take(2)->map(fn ($w) => mb_strtoupper(mb_substr($w, 0, 1)))->implode('') ?: '?';
     // 01711-223344, as the design writes phone numbers.
     $phone = fn (?string $p) => $can['phone'] ? (preg_match('/^\d{11}$/', (string) $p) ? substr($p, 0, 5).'-'.substr($p, 5) : (string) $p) : Phone::mask($p);

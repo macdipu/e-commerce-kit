@@ -9,6 +9,8 @@ use App\Domain\Catalog\Models\ProductVariant;
 use App\Domain\Checkout\OrderQuestions;
 use App\Domain\Customers\CustomerAccounts;
 use App\Domain\Landing\LandingOffers;
+use App\Domain\Wholesale\Models\CustomerGroup;
+use App\Domain\Wholesale\Wholesale;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cookie;
 use Illuminate\Support\Facades\DB;
@@ -75,7 +77,7 @@ class CartService
         }
         $answers = $checked['input'];
         $answersKey = $answers === [] ? '' : sha1((string) json_encode($answers));
-        $quantity = max(1, min($quantity, self::MAX_QUANTITY));
+        $quantity = max(1, min($quantity, Wholesale::most()));
         $cart = $this->currentOrCreate();
         if (! $cart->customer_id && ($customer = app(CustomerAccounts::class)->current())) {
             $cart->forceFill(['customer_id' => $customer->id])->save();
@@ -89,7 +91,7 @@ class CartService
                 ->lockForUpdate()->first();
 
             if ($item) {
-                $item->quantity = min($item->quantity + $quantity, self::MAX_QUANTITY);
+                $item->quantity = min($item->quantity + $quantity, Wholesale::most());
                 if ($landingPageId) {
                     $item->landing_page_id = $landingPageId;
                 }
@@ -130,7 +132,7 @@ class CartService
 
             return;
         }
-        $item->update(['quantity' => min($quantity, self::MAX_QUANTITY)]);
+        $item->update(['quantity' => min($quantity, Wholesale::most())]);
     }
 
     public function remove(int $itemId): void
@@ -168,7 +170,9 @@ class CartService
             'variant.image',
         ])->get();
 
-        return $items->map(fn (CartItem $item) => self::price($item->product, $item->variant, $item->quantity, $item->id, $item->landing_page_id, $item->answers ?? []))->values();
+        $group = Wholesale::signedIn();
+
+        return $items->map(fn (CartItem $item) => self::price($item->product, $item->variant, $item->quantity, $item->id, $item->landing_page_id, $item->answers ?? [], $group))->values();
     }
 
     public function subtotal(): int
@@ -181,8 +185,9 @@ class CartService
      * and that landing page is live and offers this item, its offer price is used.
      *
      * @param  array<int|string, mixed>  $answers  question id => answer
+     * @param  CustomerGroup|null  $group  whose wholesale prices apply (Wholesale)
      */
-    public static function price(Product $product, ?ProductVariant $variant, int $quantity, ?int $itemId = null, ?int $landingPageId = null, array $answers = []): CartLine
+    public static function price(Product $product, ?ProductVariant $variant, int $quantity, ?int $itemId = null, ?int $landingPageId = null, array $answers = [], ?CustomerGroup $group = null): CartLine
     {
         $offer = $landingPageId ? LandingOffers::offerPrice($landingPageId, $product->id, $variant?->id) : null;
 
@@ -200,14 +205,15 @@ class CartService
         $questions = $answers === [] ? collect() : app(OrderQuestions::class)->forProduct($product);
         $extra = OrderQuestions::extra($questions, $answers);
         $usual = $variant->price ?? $product->price;
-        $compareAt = $offer !== null ? $usual : ($variant ? $variant->compare_at_price : $product->compare_at_price);
+        $special = Wholesale::price($group, $product, $variant, $quantity, $offer ?? $usual);
+        $compareAt = $offer !== null || $special !== null ? $usual : ($variant ? $variant->compare_at_price : $product->compare_at_price);
 
         return new CartLine(
             itemId: $itemId,
             product: $product,
             variant: $variant,
             quantity: $quantity,
-            unitPrice: ($offer ?? $usual) + $extra,
+            unitPrice: ($special ?? $offer ?? $usual) + $extra,
             compareAtPrice: $compareAt !== null ? $compareAt + $extra : null,
             available: $available,
             purchasable: $purchasable,
@@ -215,6 +221,7 @@ class CartService
             answerInput: $answers,
             answers: $answers === [] ? null : OrderQuestions::copy($questions, $answers),
             extra: $extra,
+            wholesale: $special !== null,
         );
     }
 

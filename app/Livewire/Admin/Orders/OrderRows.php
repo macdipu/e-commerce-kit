@@ -114,6 +114,10 @@ class OrderRows
     {
         $method = strtolower((string) $o->payment_method);
 
+        if ($o->onAccount() && $o->payment_status !== 'paid') {
+            return ['c-pending', 'On account'];
+        }
+
         return match ($o->payment_status) {
             'paid' => ['c-paid', 'Paid'],
             'partial' => ['c-confirmed', 'Advance paid'],
@@ -124,11 +128,11 @@ class OrderRows
 
     private static function payText(Order $o): string
     {
-        $method = strtolower((string) $o->payment_method) === 'cod' ? ($o->isDelivery() ? 'Cash on delivery' : 'Cash') : Str::headline((string) $o->payment_method);
+        $method = strtolower((string) $o->payment_method) === 'cod' ? ($o->isDelivery() ? 'Cash on delivery' : 'Cash') : $o->methodName();
 
         return match ($o->payment_status) {
             'paid' => 'Paid in full ('.$method.')',
-            'partial' => $method.' advance '.Money::format($o->paid_amount),
+            'partial' => $method.($o->onAccount() ? ', paid ' : ' advance ').Money::format($o->paid_amount),
             'refunded' => $method.' (refunded)',
             default => $method,
         };

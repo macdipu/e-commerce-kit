@@ -15,6 +15,7 @@ use App\Domain\Checkout\Data\OrderRequest;
 use App\Domain\Checkout\GiftWrap;
 use App\Domain\Checkout\Models\CheckoutSession;
 use App\Domain\Checkout\OrderQuestions;
+use App\Domain\Credit\CustomerCredit;
 use App\Domain\Customers\Models\Customer;
 use App\Domain\Fraud\CourierHistoryService;
 use App\Domain\Fraud\CourierSummary;
@@ -22,6 +23,7 @@ use App\Domain\Handover\Handover;
 use App\Domain\Handover\Models\DiningTable;
 use App\Domain\Handover\TimeSlots;
 use App\Domain\Orders\Enums\OrderStatus;
+use App\Domain\Orders\Models\Order;
 use App\Domain\Orders\OrderStatusService;
 use App\Domain\Promotions\PricingEngine;
 use App\Domain\Shipping\DeliveryCalculator;
@@ -29,6 +31,7 @@ use App\Domain\Shipping\Models\District;
 use App\Domain\Shipping\Models\Thana;
 use App\Domain\Support\Money;
 use App\Domain\Support\Phone;
+use App\Domain\Wholesale\Wholesale;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
@@ -90,6 +93,9 @@ class Create extends Component
     public array $orderAnswers = [];
 
     public string $source = 'phone';
+
+    /** cod, or account for an approved customer (checked again when the order is saved) */
+    public string $paymentMethod = 'cod';
 
     public string $deliveryChargeOverride = '';
 
@@ -226,6 +232,7 @@ class Create extends Component
     public function addItem(int $productId, ?int $variantId = null): void
     {
         $this->authorize(P::CreateOrders->value);
+        $this->resetValidation('items'); // "Add at least one product" is no longer true
         // A product with questions gets its own line each time (two names to print = two lines).
         $product = Product::query()->find($productId);
         $asks = $product && app(OrderQuestions::class)->forProduct($product)->isNotEmpty();
@@ -260,7 +267,7 @@ class Create extends Component
             'items' => ['required', 'array', 'min:1', 'max:30'],
             'items.*.product_id' => ['required', 'integer', Rule::exists('products', 'id')],
             'items.*.variant_id' => ['nullable', 'integer', Rule::exists('product_variants', 'id')],
-            'items.*.quantity' => ['required', 'integer', 'min:1', 'max:'.CartService::MAX_QUANTITY],
+            'items.*.quantity' => ['required', 'integer', 'min:1', 'max:'.Wholesale::most(staff: true)],
             'name' => ['required', 'string', 'max:120'],
             'phone' => [$usePrefilled ? 'nullable' : 'required', fn ($a, $v, $fail) => Phone::isValid($v) ? null : $fail('Enter a valid Bangladeshi mobile number.')],
             'handover' => ['required', Rule::in([...array_keys(Handover::options())])],
@@ -271,6 +278,7 @@ class Create extends Component
             'thanaId' => ['nullable', 'integer', Rule::exists('thanas', 'id')->where('district_id', $this->districtId)],
             'note' => ['nullable', 'string', 'max:500'],
             'source' => ['required', Rule::in(['phone', 'admin'])],
+            'paymentMethod' => ['required', Rule::in(['cod', Order::ACCOUNT])],
             'deliveryChargeOverride' => ['nullable', 'regex:/^\d{1,6}(\.\d{1,2})?$/'],
             'email' => ['nullable', 'email', 'max:120'],
             'couponCode' => ['nullable', 'string', 'max:40'],
@@ -297,6 +305,7 @@ class Create extends Component
                 thanaId: $this->thanaId,
                 note: trim($this->note) ?: null,
                 source: $this->source,
+                paymentMethod: $this->paymentMethod,
                 createdBy: auth()->id(),
                 deliveryChargeOverride: $this->deliveryChargeOverride !== '' ? Money::toPoisha($this->deliveryChargeOverride) : null,
                 email: trim($this->email) ?: null,
@@ -336,12 +345,24 @@ class Create extends Component
 
     public function render(): View
     {
+        // Returning-customer hint: from the typed number, or the checkout's number kept server-side.
+        $hidden = $this->prefilledPhone();
+        $lookup = Phone::normalize(trim($this->phone) !== '' ? $this->phone : $hidden);
+        $existing = $lookup
+            ? Customer::query()->where('phone', $lookup)->first()
+            : null;
+        $group = Wholesale::of($existing);
+        $accountLeft = CustomerCredit::may($existing) ? max(0, (int) $existing?->credit_limit - CustomerCredit::owed($existing)) : null;
+        if ($accountLeft === null) {
+            $this->paymentMethod = 'cod';
+        }
+
         // Price the chosen items from the catalog for display.
-        $lines = collect($this->items)->map(function ($item, $index) {
+        $lines = collect($this->items)->map(function ($item, $index) use ($group) {
             $product = Product::query()->with(['bundleItems.component', 'bundleItems.componentVariant'])->find($item['product_id']);
             $variant = $item['variant_id'] ? ProductVariant::query()->with('image')->find($item['variant_id']) : null;
 
-            return $product ? ['index' => $index, 'line' => CartService::price($product, $variant, max(1, (int) $item['quantity']), answers: $item['answers'] ?? [])] : null;
+            return $product ? ['index' => $index, 'line' => CartService::price($product, $variant, max(1, (int) $item['quantity']), answers: $item['answers'] ?? [], group: $group)] : null;
         })->filter();
 
         $subtotal = (int) $lines->sum(fn ($l) => $l['line']->total());
@@ -358,16 +379,11 @@ class Create extends Component
             ? Money::toPoisha($this->deliveryChargeOverride)
             : (int) ($quote->deliveryCharge ?? $calculator->chargeFor($zone, $lines->map(fn ($l) => $l['line']->product), $subtotal) ?? 0));
 
-        // Returning-customer hint: from the typed number, or the checkout's number kept server-side.
-        $hidden = $this->prefilledPhone();
-        $lookup = Phone::normalize(trim($this->phone) !== '' ? $this->phone : $hidden);
-        $existing = $lookup
-            ? Customer::query()->where('phone', $lookup)->first()
-            : null;
-
         $canCheck = auth()->user()->can(P::CheckCourierRecords->value);
 
         return view('livewire.admin.orders.create', [
+            'group' => $group,
+            'accountLeft' => $accountLeft,
             'handovers' => Handover::options(),
             'tables' => $this->handover === Handover::TABLE ? DiningTable::query()->where('is_active', true)->orderBy('id')->pluck('name', 'id') : [],
             'times' => TimeSlots::choices($this->handover),

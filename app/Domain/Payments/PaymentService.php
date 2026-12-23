@@ -437,6 +437,28 @@ class PaymentService
         }
     }
 
+    /**
+     * Money given back for an order on account, which may have been paid in several parts. Newest part first.
+     *
+     * @throws PaymentException
+     */
+    public function refundAccount(Order $order, int $amount, string $reason, User $by): ?Refund
+    {
+        $last = null;
+        foreach ($order->payments()->where('status', 'paid')->latest('id')->get() as $payment) {
+            $part = min($amount, $payment->amount - (int) $payment->refunds()->whereIn('status', ['refunded', 'manual', 'processing'])->sum('amount'));
+            if ($part > 0) {
+                $last = $this->refund($payment, $part, $reason, $by, manual: true);
+                $amount -= $part;
+            }
+        }
+        if ($amount > 0) {
+            throw new PaymentException('More would be given back than the customer paid.');
+        }
+
+        return $last;
+    }
+
     /** @throws PaymentException */
     private function refundLocked(Payment $payment, int $amount, string $reason, User $by, bool $manual): Refund
     {
@@ -482,6 +504,9 @@ class PaymentService
             $order = Order::query()->whereKey($payment->order_id)->lockForUpdate()->firstOrFail();
             $paid = max(0, $order->paid_amount - $amount);
             $order->forceFill(['paid_amount' => $paid, 'payment_status' => self::statusAfterRefund($order, $paid)])->save();
+            if ($order->onAccount()) {
+                $order->setPaid($paid);
+            }
             if ($already + $amount >= $payment->amount) {
                 $payment->forceFill(['status' => 'refunded'])->save();
             }

@@ -61,7 +61,7 @@ class ProductPicker extends Component
     {
         $user = auth()->user();
         if ($this->forPurchase) {
-            abort_unless($user?->canAny([P::ManagePurchases->value, P::ManageInventory->value]), 403);
+            abort_unless($user?->canAny([P::ManagePurchases->value, P::ManageInventory->value, P::ManageWholesale->value]), 403);
 
             return;
         }

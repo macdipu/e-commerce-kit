@@ -26,6 +26,7 @@ use App\Domain\Shipping\Models\District;
 use App\Domain\Shipping\Models\Thana;
 use App\Domain\Support\Money;
 use App\Domain\Support\Phone;
+use App\Domain\Wholesale\Wholesale;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
@@ -131,6 +132,9 @@ class OrderEditor
             $district = $delivers ? District::query()->findOrFail($customer['district_id']) : null;
             $thana = $district && $customer['thana_id'] ? Thana::query()->where('district_id', $district->id)->find($customer['thana_id']) : null;
             if ($phone !== $locked->shipping_phone) {
+                if ($locked->onAccount()) {
+                    throw new InvalidArgumentException('This order is on the customer\'s account, so its phone number cannot change.');
+                }
                 $this->moveToCustomer($locked, $phone);
             }
 
@@ -225,10 +229,11 @@ class OrderEditor
             return $price;
         };
 
+        $group = Wholesale::of($order->customer);
         foreach ($items as $row) {
             $qty = (int) $row['quantity'];
-            if ($qty < 1 || $qty > CartService::MAX_QUANTITY) {
-                throw new InvalidArgumentException('Quantity must be between 1 and '.CartService::MAX_QUANTITY.'.');
+            if ($qty < 1 || $qty > Wholesale::most(staff: true)) {
+                throw new InvalidArgumentException('Quantity must be between 1 and '.Wholesale::most(staff: true).'.');
             }
 
             /** @var OrderItem|null $item */
@@ -256,7 +261,7 @@ class OrderEditor
             if ($wrong !== []) {
                 throw new InvalidArgumentException($product->name.': '.reset($wrong));
             }
-            $line = CartService::price($product, $variant, $qty, answers: $answers);
+            $line = CartService::price($product, $variant, $qty, answers: $answers, group: $group);
             if (! $line->purchasable) {
                 throw new InvalidArgumentException('“'.$product->name.'” is not available (hidden, deleted or inactive).');
             }

@@ -79,7 +79,10 @@ async function pick(sku) {
     await box.fill(sku);
     await expect(page.locator('.pp-row')).toHaveCount(1);
     await expect(page.locator('.pp-row')).toContainText(sku);
+    // The picker tells the page in a second request: wait for it, or a quick "Save" gets there first.
+    const added = page.waitForResponse((r) => (r.request().postData() || '').includes('order-product-picked'));
     await box.press('Enter');
+    await added;
 }
 
 test('a counter sale and a return move the stock and the cash drawer', async () => {
@@ -575,6 +578,70 @@ test('goods moved to another branch are sold there, and the website stock stays 
         expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
         await page.getByRole('link', { name }).click();
         await expect(page.getByRole('row').filter({ hasText: 'SED-OAT-500' })).toContainText('1');
+    } finally {
+        await page.setViewportSize({ width: 1280, height: 720 });
+        await switchModules(parts.filter((p) => !were.includes(p)), false);
+    }
+});
+
+test('a reseller gets the wholesale price, buys on account and pays later', async () => {
+    const parts = ['Wholesale prices', 'Buying on account'];
+    const were = await switchModules(parts, true);
+    const buyer = '018' + String(Date.now()).slice(-7) + '3';
+    const order = async (account) => {
+        await page.goto(`${ADMIN}/orders/create`);
+        await pick('SED-OAT-500');
+        await page.getByLabel('Phone number').fill(buyer);
+        await page.getByLabel('Full name').fill('Reseller Buyer');
+        await page.getByLabel('Address').fill('House 8, Road 3');
+        await page.getByLabel('District').selectOption({ label: 'Dhaka' });
+        if (account) {
+            await expect(page.locator('#paymentMethod option[value=account]')).toHaveCount(1);
+            await page.locator('#paymentMethod').selectOption('account');
+        }
+        await page.getByRole('button', { name: 'Create order' }).click();
+        await page.waitForURL(/\/orders\/HS-\w+$/);
+    };
+    try {
+        await order(false); // makes the customer
+
+        await page.goto(`${ADMIN}/wholesale`);
+        await page.fill('#wg-name', `Resellers ${buyer.slice(-6)}`);
+        await page.fill('#wg-percent', '10');
+        await page.getByRole('button', { name: 'Add group' }).click();
+        await page.waitForURL(/\/wholesale\/\d+$/);
+        await pick('SED-OAT-500');
+        await page.fill('#wg-price', '100');
+        await page.getByRole('button', { name: 'Save price' }).click();
+        await expect(page.getByRole('row').filter({ hasText: 'Rolled Oats' })).toContainText('100');
+        await page.fill('#wg-phone', buyer);
+        await page.getByRole('button', { name: 'Add customer' }).click();
+        await expect(page.getByRole('row').filter({ hasText: 'Reseller Buyer' })).toBeVisible();
+
+        await page.goto(`${ADMIN}/money-owed`);
+        await page.fill('#cr-phone', buyer);
+        await page.getByRole('button', { name: 'Find customer' }).click();
+        await page.waitForURL(/\/money-owed\/\d+$/);
+        const account = page.url();
+        await page.fill('#cr-limit', '5000');
+        await page.getByRole('button', { name: 'Save limit' }).click();
+        await expect(page.getByText('Limit saved.').first()).toBeVisible();
+
+        await order(true);
+        await expect(page.getByText(/On account, owes/).first()).toBeVisible();
+        await page.goto(account);
+        const owes = async () => poisha(await page.locator('[data-owed]').innerText());
+        const before = await owes();
+        expect(before).toBeGreaterThanOrEqual(10000);
+        await page.fill('#cr-amount', '60');
+        await page.getByRole('button', { name: 'Save payment' }).click();
+        await expect.poll(owes).toBe(before - 6000);
+
+        await page.setViewportSize({ width: 390, height: 844 });
+        for (const path of ['/wholesale', '/money-owed', account.split(ADMIN)[1]]) {
+            await page.goto(`${ADMIN}${path}`);
+            expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
+        }
     } finally {
         await page.setViewportSize({ width: 1280, height: 720 });
         await switchModules(parts.filter((p) => !were.includes(p)), false);

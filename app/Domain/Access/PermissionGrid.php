@@ -46,6 +46,8 @@ final class PermissionGrid
             ],
             'Customers' => [
                 'Customers' => ['view' => P::ManageCustomers, 'export' => P::ExportCustomers],
+                ...(Modules::on('wholesale') ? ['Wholesale prices' => ['edit' => P::ManageWholesale]] : []),
+                ...(Modules::on('due') ? ['Buying on account' => ['edit' => P::ManageCredit]] : []),
                 'Reviews' => ['edit' => P::ManageReviews],
                 'Product questions' => ['edit' => P::ManageQuestions],
             ],

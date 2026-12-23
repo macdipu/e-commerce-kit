@@ -7,7 +7,7 @@
     $title = $label
         ? ($single ? 'Label '.$single->order_number : $orders->count().' labels')
         : ($single ? 'Invoice '.$single->order_number : $orders->count().' invoices');
-    $method = fn ($o) => strtolower((string) $o->payment_method) === 'cod' ? 'Cash on delivery' : Str::headline((string) $o->payment_method);
+    $method = fn ($o) => strtolower((string) $o->payment_method) === 'cod' ? 'Cash on delivery' : $o->methodName();
     $area = fn ($o) => collect([$o->thana_name, $o->district_name])->filter()->implode(', ');
     $phoneOf = fn ($o) => $showPhone ? $o->shipping_phone : Phone::mask($o->shipping_phone);
     // Always "Powered by HelloSquare" (NOTICE, AGPL-3.0 section 7(b)).
@@ -49,7 +49,7 @@
                             <p style="font-size:12px;margin-top:4px">{{ (int) $order->items->sum('quantity') }} item(s)</p>
                         </div>
                         <div style="text-align:right">
-                            <p style="font-size:12px;color:#636B7D">{{ $order->amountDue() > 0 ? 'Collect (COD)' : 'Paid' }}</p>
+                            <p style="font-size:12px;color:#636B7D">{{ $order->amountDue() > 0 ? 'Collect (COD)' : ($order->owed() > 0 ? 'On account: '.Money::format($order->owed()) : 'Paid') }}</p>
                             <p style="font-size:24px;font-weight:700">{{ Money::format($order->amountDue()) }}</p>
                         </div>
                     </section>

@@ -94,6 +94,7 @@
                             @foreach ($methods as $key => $label)
                                 <button type="button" wire:click="$set('method', '{{ $key }}')" aria-pressed="{{ $method === $key ? 'true' : 'false' }}">{{ $label }}</button>
                             @endforeach
+                            @if ($accountLeft !== null)<button type="button" wire:click="$set('method', 'account')" aria-pressed="{{ $method === 'account' ? 'true' : 'false' }}">On account</button>@endif
                         </div>
                         @error('method')<p class="err">{{ $message }}</p>@enderror
                     </fieldset>
@@ -106,6 +107,8 @@
                         @if ($change !== null && $lines->isNotEmpty())
                             <p class="cs-change {{ $change < 0 ? 'bad' : '' }}" role="status">{{ $change < 0 ? Money::format(-$change).' short' : 'Change to give back: '.Money::format($change) }}</p>
                         @endif
+                    @elseif ($method === 'account')
+                        <p class="help">The buyer pays later. {{ Money::format((int) $accountLeft) }} left on the account.</p>
                     @else
                         <label class="field"><span>Transaction ID or card slip number <span class="help">(optional)</span></span>
                             <input id="cs-ref" class="input" type="text" wire:model="reference" maxlength="100">
@@ -124,7 +127,7 @@
                         <summary class="v" style="cursor:pointer">Buyer (optional)</summary>
                         <div style="display:flex;flex-direction:column;gap:12px;margin-top:12px">
                             <label class="field"><span>Mobile number</span><input id="cs-phone" class="input" type="text" inputmode="tel" wire:model.live.debounce.500ms="phone" maxlength="20" placeholder="01XXXXXXXXX" @error('phone') aria-invalid="true" @enderror>
-                                <span class="help">Saves the sale in the buyer's history. No SMS is sent.</span>
+                                <span class="help">Saves the sale in the buyer's history. No SMS is sent.@if ($group) {{ $group->name }}: their wholesale prices are used.@endif</span>
                                 @error('phone')<span class="err">{{ $message }}</span>@enderror</label>
                             <label class="field"><span>Name</span><input id="cs-name" class="input" type="text" wire:model="name" maxlength="120">@error('name')<span class="err">{{ $message }}</span>@enderror</label>
                         </div>

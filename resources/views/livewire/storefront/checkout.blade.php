@@ -184,6 +184,13 @@
                                 @if (! $codBlockedAction && $paymentMethod === 'cod')<span class="absolute right-2.5 grid size-5 place-items-center rounded-full bg-accent text-white"><x-icon name="check" class="size-3.5 stroke-2" /></span>@endif
                             </label>
                         @endif
+                        @if ($accountLeft !== null)
+                            <label @class(['relative flex min-h-11 cursor-pointer items-center gap-2.5 rounded-md border px-3 py-1.5 pr-9 text-[14px] text-[#232930]', 'border-accent bg-[#eef2ff]' => $paymentMethod === 'account', 'border-stone-300' => $paymentMethod !== 'account'])>
+                                <input type="radio" wire:model.live="paymentMethod" value="account" class="sr-only">
+                                <span>{{ __('Pay later, on your account') }}<span class="block text-[12px] text-[#646464]">{{ __(':amount left', ['amount' => Money::format($accountLeft)]) }}</span></span>
+                                @if ($paymentMethod === 'account')<span class="absolute right-2.5 grid size-5 place-items-center rounded-full bg-accent text-white"><x-icon name="check" class="size-3.5 stroke-2" /></span>@endif
+                            </label>
+                        @endif
                         @foreach ($gateways as $key => $gateway)
                             <label wire:key="pm-{{ $key }}" @class(['relative flex h-11 cursor-pointer items-center gap-2.5 rounded-md border px-3 text-[14px] text-[#232930]', 'border-accent bg-[#eef2ff]' => $paymentMethod === $key, 'border-stone-300' => $paymentMethod !== $key])>
                                 <input type="radio" wire:model.live="paymentMethod" value="{{ $key }}" class="sr-only">

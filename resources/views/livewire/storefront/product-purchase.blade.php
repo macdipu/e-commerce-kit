@@ -26,6 +26,9 @@
             <span class="ml-1 rounded-[4px] bg-[#32b97e] px-1.5 py-0.5 text-[12px] font-semibold text-white sm:ml-0">{{ __('Save :percent%', ['percent' => $discount]) }}</span>
         @endif
     </div>
+    @foreach ($breaks as $from => $each)
+        <p class="mt-2 text-[14px] text-[#444]">{{ __('Buy :count or more: :price each', ['count' => $from, 'price' => Money::format($each)]) }}</p>
+    @endforeach
 
     @if ($preorder || $waitlist)
         <div class="mt-4 rounded-md border border-amber-200 bg-amber-50 px-3 py-2.5 text-[14px] text-amber-900">

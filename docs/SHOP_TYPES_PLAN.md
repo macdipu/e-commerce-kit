@@ -118,8 +118,7 @@ own delivery staff, a short order flow, a kitchen screen.
 
 **11. Branches and warehouses** (built 2026-12-23) — stock per place, transfers, staff limited to their branch, reports per branch.
 
-**12. Smaller modules, each when a real shop asks** — wholesale prices and customer groups · due payments · points and store
-credit · expiry dates and batches · digital products · bookings · age-restricted goods.
+**12. Smaller modules, each when a real shop asks** — ✅ wholesale prices and customer groups · ✅ due payments (buying on account) · expiry dates and batches · digital products · bookings · age-restricted goods.
 
 ## 5. What each shop uses
 | Shop | Details and filters | Suggested modules | Ready after |
@@ -138,6 +137,7 @@ credit · expiry dates and batches · digital products · bookings · age-restri
 ## 6. Left out on purpose
 | Not built | Why | Instead |
 |---|---|---|
+| Points and store credit | Owner's decision 2026-12-23: not needed | Coupons |
 | Many sellers in one shop (like Daraz) | Seller payouts, disputes and seller accounts: a different product | – |
 | Full accounting, tax returns | Rules change and mistakes are costly | Export for an accountant |
 | Salary and attendance | Not part of selling | Other software |

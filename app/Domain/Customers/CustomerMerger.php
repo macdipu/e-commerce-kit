@@ -16,7 +16,7 @@ use Illuminate\Support\Facades\DB;
 class CustomerMerger
 {
     /** Tables whose rows simply change owner. */
-    private const MOVE = ['orders', 'customer_addresses', 'carts', 'reviews', 'product_questions', 'product_alerts'];
+    private const MOVE = ['orders', 'customer_addresses', 'carts', 'reviews', 'product_questions', 'product_alerts', 'customer_payments'];
 
     private const COUNTERS = ['orders_count', 'delivered_count', 'cancelled_count', 'returned_count', 'total_spent'];
 
@@ -42,6 +42,8 @@ class CustomerMerger
             $into->last_order_at = $from->last_order_at;
         }
         $into->name = $into->name ?: $from->name;
+        $into->customer_group_id ??= $from->customer_group_id;
+        $into->credit_limit ??= $from->credit_limit;
         if ($from->is_blocked && ! $into->is_blocked) {
             $into->is_blocked = true;
             $into->blocked_reason = $from->blocked_reason;

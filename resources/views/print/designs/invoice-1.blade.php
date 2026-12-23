@@ -17,7 +17,7 @@
             <div class="col grow" style="gap:2mm">@if ($o->note)<div class="box"><span class="k">Order note</span><p>{{ $o->note }}</p></div>@endif @if ($shop['shippingNote'])<div class="box"><span class="k">Shipping note</span><p>{{ $shop['shippingNote'] }}</p></div>@endif</div>
             <div style="width:72mm">@include('print.parts.totals', ['totDue' => 'Total'])</div>
         </div>
-        <div class="row between center pa-bg" style="padding:3.5mm 5mm;border-radius:2mm;font-size:14px"><b>{{ $o->isCod() ? 'Payable amount' : 'Paid in full' }}</b><b style="font-size:18px">{{ $k->money($o->due) }}</b></div>
+        <div class="row between center pa-bg" style="padding:3.5mm 5mm;border-radius:2mm;font-size:14px"><b>{{ $o->isCod() ? 'Payable amount' : $o->paidWord('Paid in full') }}</b><b style="font-size:18px">{{ $k->money($o->due) }}</b></div>
     @endif
     <div style="flex:1"></div>
     <div class="row between" style="gap:20mm;padding-top:8mm"><span class="grow hr mute" style="padding-top:1.5mm">Customer signature</span><span class="grow hr mute r" style="padding-top:1.5mm">Authorised signature</span></div>

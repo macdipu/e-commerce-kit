@@ -6,6 +6,7 @@ use App\Domain\Checkout\Models\OrderQuestion;
 use App\Domain\Checkout\OrderQuestions;
 use App\Domain\Orders\Models\Order;
 use App\Domain\Orders\Models\OrderItem;
+use App\Domain\Wholesale\Wholesale;
 use InvalidArgumentException;
 
 /**
@@ -45,7 +46,7 @@ class OrderAgain
             return 0;
         }
         $inCart = (int) $this->cart->current()?->items()->where('product_id', $product->id)->where('product_variant_id', $item->variant?->id)->sum('quantity');
-        $units = min($item->quantity, CartService::MAX_QUANTITY - $inCart, $now->available === null ? PHP_INT_MAX : $now->available - $inCart);
+        $units = min($item->quantity, Wholesale::most() - $inCart, $now->available === null ? PHP_INT_MAX : $now->available - $inCart);
         if ($units <= 0) {
             return 0;
         }

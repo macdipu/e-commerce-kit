@@ -10,7 +10,7 @@
             <div><span>Subtotal</span><span>{{ $k->money($o->subtotal) }}</span></div>
             @if ($o->discount)<div><span>Discount</span><span>−{{ $k->money($o->discount) }}</span></div>@endif
             <div><span>Delivery</span><span>{{ $k->money($o->delivery) }}</span></div>@if ($o->gift)<div><span>Gift wrap</span><span>{{ $k->money($o->gift) }}</span></div>@endif
-            <div class="due" style="font-size:1.25em"><span>{{ $o->isCod() ? 'COD' : 'Paid' }}</span><span>{{ $k->money($o->due) }}</span></div>
+            <div class="due" style="font-size:1.25em"><span>{{ $o->isCod() ? 'COD' : $o->paidWord('Paid') }}</span><span>{{ $k->money($o->due) }}</span></div>
         </div>
     @endif
     <div style="flex:1"></div>

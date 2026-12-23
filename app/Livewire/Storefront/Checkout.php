@@ -11,6 +11,7 @@ use App\Domain\Checkout\GiftWrap;
 use App\Domain\Checkout\IncompleteCheckoutRecorder;
 use App\Domain\Checkout\OrderLimits;
 use App\Domain\Checkout\OrderQuestions;
+use App\Domain\Credit\CustomerCredit;
 use App\Domain\Customers\CustomerAccounts;
 use App\Domain\Handover\AtTable;
 use App\Domain\Handover\Handover;
@@ -28,6 +29,7 @@ use App\Domain\Shipping\Models\Thana;
 use App\Domain\Support\Money;
 use App\Domain\Support\Phone;
 use App\Domain\Tracking\Tracking;
+use App\Domain\Wholesale\Wholesale;
 use App\Livewire\Storefront\Concerns\GuardsCheckout;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\RateLimiter;
@@ -273,7 +275,7 @@ class Checkout extends Component
         }
         if ($delta > 0) {
             // Never more than what is in stock (the cart page has the same rule), or 50 of one item.
-            $most = min(CartService::MAX_QUANTITY, $line->available ?? CartService::MAX_QUANTITY);
+            $most = min(Wholesale::most(), $line->available ?? Wholesale::most());
             if ($line->quantity >= $most) {
                 return;
             }
@@ -361,7 +363,7 @@ class Checkout extends Component
             return;
         }
         // Online payment chosen, or the fraud check asks for an advance → order waits for payment.
-        $awaitingPayment = $this->paymentMethod !== 'cod' || $risk->decision->needsPayment();
+        $awaitingPayment = $this->paymentMethod !== Order::ACCOUNT && ($this->paymentMethod !== 'cod' || $risk->decision->needsPayment());
 
         // Count this order against the connection's hourly and daily limits.
         if (! OrderLimits::reserveForIp($ip)) {
@@ -447,6 +449,9 @@ class Checkout extends Component
     private function methodKeys(): array
     {
         $keys = array_keys(app(PaymentManager::class)->enabled());
+        if (CustomerCredit::may(app(CustomerAccounts::class)->current())) {
+            $keys[] = Order::ACCOUNT;
+        }
 
         return app(PaymentManager::class)->codEnabled() && $this->codBlockedAction === null ? ['cod', ...$keys] : $keys;
     }
@@ -480,6 +485,7 @@ class Checkout extends Component
             'lines' => $lines,
             'quote' => $quote,
             'gateways' => app(PaymentManager::class)->enabled(),
+            'accountLeft' => CustomerCredit::may($buyer = app(CustomerAccounts::class)->current()) ? max(0, (int) $buyer->credit_limit - CustomerCredit::owed($buyer)) : null,
             'codEnabled' => app(PaymentManager::class)->codEnabled(),
             'zone' => $zone,
             'delivers' => $delivers,

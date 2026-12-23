@@ -30,7 +30,7 @@
                 @if ($order->discount_amount)<div class="flex justify-between"><dt class="text-stone-600">{{ __('Discount') }}</dt><dd>-{{ Money::format($order->discount_amount) }}</dd></div>@endif
                 @if ($order->isDelivery())<div class="flex justify-between"><dt class="text-stone-600">{{ __('Delivery') }}</dt><dd>{{ $order->delivery_charge ? Money::format($order->delivery_charge) : __('Free') }}</dd></div>@endif
                 @if ($order->is_gift)<div class="flex justify-between"><dt class="text-stone-600">{{ __('Gift wrap') }}</dt><dd>{{ $order->gift_charge ? Money::format($order->gift_charge) : __('Free') }}</dd></div>@endif
-                <div class="flex justify-between text-base font-bold"><dt>{{ $order->isDelivery() ? __('Total to pay on delivery') : \App\Domain\Handover\Handover::payLabel($order->handover) }}</dt><dd class="text-brand-700">{{ Money::format($order->amountDue()) }}</dd></div>
+                <div class="flex justify-between text-base font-bold"><dt>{{ $order->onAccount() ? __('To pay later, on your account') : ($order->isDelivery() ? __('Total to pay on delivery') : \App\Domain\Handover\Handover::payLabel($order->handover)) }}</dt><dd class="text-brand-700">{{ Money::format($order->amountDue() + $order->owed()) }}</dd></div>
             </dl>
         </div>
 

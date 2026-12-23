@@ -24,7 +24,7 @@
                 @if ($order->gift_charge > 0)<tr><td style="padding:2px 8px 2px 0">{{ __('Gift wrap') }}</td><td align="right">{{ Money::format($order->gift_charge) }}</td></tr>@endif
                 @if ($order->discount_amount > 0)<tr><td style="padding:2px 8px 2px 0">{{ __('Discount') }}</td><td align="right">−{{ Money::format($order->discount_amount) }}</td></tr>@endif
                 <tr><td style="padding:2px 8px 2px 0"><strong>{{ __('Total') }}</strong></td><td align="right"><strong>{{ Money::format($order->total) }}</strong></td></tr>
-                @if (in_array($event, ['order_placed', 'order_ready', 'order_shipped'], true))<tr><td style="padding:2px 8px 2px 0"><strong>{{ \App\Domain\Handover\Handover::payLabel($order->handover) }}</strong></td><td align="right"><strong>{{ Money::format($order->amountDue()) }}</strong></td></tr>@endif
+                @if (in_array($event, ['order_placed', 'order_ready', 'order_shipped'], true))<tr><td style="padding:2px 8px 2px 0"><strong>{{ $order->onAccount() ? __('To pay later, on your account') : \App\Domain\Handover\Handover::payLabel($order->handover) }}</strong></td><td align="right"><strong>{{ Money::format($order->amountDue() + $order->owed()) }}</strong></td></tr>@endif
             </table></td></tr>
         @endif
         <tr><td style="padding:20px 24px 24px">

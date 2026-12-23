@@ -7,7 +7,7 @@
     </div>
     <span class="clamp3">{{ $o->fullAddress() }}</span>
     <div class="clamp2"><b>Items:</b> {{ $o->itemsLine() }}</div>
-    <div class="row between center inv" style="padding:.8mm 1.5mm"><b>{{ $o->isCod() ? 'COD' : 'PAID' }}</b><b style="font-size:11px">{{ $k->money($o->due) }}</b></div>
+    <div class="row between center inv" style="padding:.8mm 1.5mm"><b>{{ $o->isCod() ? 'COD' : $o->paidWord('PAID') }}</b><b style="font-size:11px">{{ $k->money($o->due) }}</b></div>
     <div style="flex:1"></div>
     <div><div class="tiny b">Consignment {{ $o->consignment ?? 'not booked yet' }}</div>{{ $k->bc($o->parcelId()) }}</div>
 </div>

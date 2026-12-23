@@ -79,6 +79,15 @@ Route::middleware(['can:'.P::ManageInventory->value, 'module:branches'])->group(
     Route::livewire('/branches/{branch}', Admin\Branches\Show::class)->name('branches.show');
 });
 
+Route::middleware(['can:'.P::ManageWholesale->value, 'module:wholesale'])->group(function () {
+    Route::livewire('/wholesale', Admin\Wholesale\Index::class)->name('wholesale');
+    Route::livewire('/wholesale/{group}', Admin\Wholesale\Show::class)->name('wholesale.show');
+});
+Route::middleware(['can:'.P::ManageCredit->value, 'module:due'])->group(function () {
+    Route::livewire('/money-owed', Admin\Credit\Index::class)->name('credit');
+    Route::livewire('/money-owed/{customer}', Admin\Credit\Show::class)->name('credit.show');
+});
+
 // Buying stock from suppliers.
 Route::middleware('can:'.P::ManagePurchases->value)->group(function () {
     Route::livewire('/suppliers', Admin\Suppliers\Index::class)->name('suppliers');

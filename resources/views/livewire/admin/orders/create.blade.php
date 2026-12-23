@@ -120,7 +120,7 @@
                         <div class="sep"></div>
                         <div style="display:flex;justify-content:space-between;font-size:17px"><b>Total</b><b>{{ Money::format(max(0, $subtotal - $discount - $staffDiscountAmount) + $delivery + $giftCharge) }}</b></div>
                     </div>
-                    <label class="field"><span>Payment</span><select class="input" title="Orders taken by staff are cash on delivery"><option>Cash on delivery</option></select></label>
+                    <label class="field"><span>Payment</span><select id="paymentMethod" class="input" wire:model="paymentMethod"><option value="cod">Cash on delivery</option>@if ($accountLeft !== null)<option value="account">On account ({{ Money::format($accountLeft) }} left)</option>@endif</select>@if ($group)<span class="help">{{ $group->name }}: their wholesale prices are used.</span>@endif</label>
                     @if ($canConfirm)
                         <label style="display:flex;gap:10px;align-items:center"><input type="checkbox" class="cb" wire:model="markConfirmed"><span>Mark as confirmed</span></label>
                     @endif

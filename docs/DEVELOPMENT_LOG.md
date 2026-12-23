@@ -2,6 +2,23 @@
 
 Newest entries at the top.
 
+## 2026-12-23 — Step 12, part 1: wholesale prices and buying on account
+- Modules `wholesale` and `due`, both off by default. Migration `2027_01_13_000100`: `customer_groups`, `group_prices`,
+  `customers.customer_group_id` and `credit_limit` (empty = may not buy on account), `orders.owed_off`, `customer_payments`.
+  Permissions `wholesale.manage` and `credit.manage`: Super Admin and Admin have them.
+- `Wholesale\Wholesale` decides whose prices apply. In the shop only the signed-in customer counts, never a typed number.
+  Staff orders, counter sales and order edits go by the customer's number. `CartService::price(group: …)` marks the line
+  `wholesale`, and `PricingEngine` leaves those lines out of offers and coupons. Never above the usual price.
+  Product feeds, SEO data and admin lists keep the usual price. Most units in a line: 5,000 instead of 50.
+- An order on account has `payment_method = 'account'`. `amountDue()` is 0, so couriers, delivery staff and online payment ask
+  for nothing; what is left is `Order::owed()` = total − `owed_off` − `paid_amount`. EcomDrive gets the total as advance.
+- `Credit\CustomerCredit` checks the limit with the customer row locked, takes payments (oldest orders first, one Payment row
+  for each order) and undoes them. Returned goods come off the bill first; only what was then paid too much goes back.
+- Profit counts a delivered order on account as sold, also while it is not paid yet.
+- `pick()` in `back-office.spec.js` waits until the product is on the page: once "Create order" got to the server first.
+  "Add at least one product" now goes away when a product is added.
+- Tests: `tests/Feature/Wholesale`, and a journey in `back-office.spec.js`.
+
 ## 2026-12-23 — Step 11: branches and warehouses
 - Module `branches`, off by default. Migration `2027_01_12_000100`: `branches`, `branch_stock`, `stock_transfers` (+ items), and `branch_id`
   on orders, drawers, stock counts, stock history and users. The stock on a product or variation stays the main branch's, so the website,

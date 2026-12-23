@@ -10,6 +10,7 @@ use App\Domain\Catalog\Models\ProductVariant;
 use App\Domain\Checkout\Actions\PlaceOrder;
 use App\Domain\Checkout\OrderQuestions;
 use App\Domain\Counter\Models\CounterDrawer;
+use App\Domain\Credit\CustomerCredit;
 use App\Domain\Customers\Models\Customer;
 use App\Domain\Orders\Enums\OrderStatus;
 use App\Domain\Orders\Models\Order;
@@ -22,10 +23,12 @@ use App\Domain\Payments\Models\Payment;
 use App\Domain\Promotions\PricingEngine;
 use App\Domain\Support\Money;
 use App\Domain\Support\Phone;
+use App\Domain\Wholesale\Wholesale;
 use App\Models\User;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use InvalidArgumentException;
 
 /**
  * A sale at the shop's counter: paid and handed over at once. It becomes an order (source "counter",
@@ -62,12 +65,16 @@ class SellAtCounter
         if ($sale->items === [] || count($sale->items) > self::MAX_LINES) {
             throw new CounterException($sale->items === [] ? 'Add at least one product.' : 'At most '.self::MAX_LINES.' lines in one sale.');
         }
-        if (! isset(self::METHODS[$sale->method])) {
+        $account = $sale->method === Order::ACCOUNT;
+        if (! isset(self::METHODS[$sale->method]) && ! $account) {
             throw new CounterException('Choose how the buyer paid.');
         }
         $phone = null;
         if (trim((string) $sale->phone) !== '') {
             $phone = Phone::normalize($sale->phone) ?? throw new CounterException('Enter a valid mobile number, or leave it empty.');
+        }
+        if ($account && $phone === null) {
+            throw new CounterException('Enter the mobile number of the customer who buys on account.');
         }
 
         try {
@@ -91,11 +98,12 @@ class SellAtCounter
         Product::query()->withTrashed()->whereKey(array_unique([...$ids, ...$components]))->orderBy('id')->lockForUpdate()->pluck('id');
 
         $lines = [];
+        $group = Wholesale::forPhone($phone);
         foreach ($sale->items as $item) {
             $product = Product::query()->with(['bundleItems.component', 'bundleItems.componentVariant'])->find($item['product_id']);
             $variant = $item['variant_id'] ? ProductVariant::query()->where('product_id', $product?->id)->find($item['variant_id']) : null;
             $quantity = (int) $item['quantity'];
-            if (! $product || ($item['variant_id'] && ! $variant) || $quantity < 1 || $quantity > CartService::MAX_QUANTITY) {
+            if (! $product || ($item['variant_id'] && ! $variant) || $quantity < 1 || $quantity > Wholesale::most(staff: true)) {
                 throw new CounterException('One of the products can no longer be sold. Remove it and add it again.');
             }
             $answers = $item['answers'] ?? [];
@@ -103,7 +111,7 @@ class SellAtCounter
             if ($wrong !== []) {
                 throw new CounterException($product->name.': '.reset($wrong));
             }
-            $line = CartService::price($product, $variant, $quantity, answers: $answers);
+            $line = CartService::price($product, $variant, $quantity, answers: $answers, group: $group);
             if (! $line->purchasable) {
                 throw new CounterException('“'.$product->name.'” can no longer be sold. Remove it from the sale.');
             }
@@ -121,6 +129,14 @@ class SellAtCounter
         }
 
         $customer = $phone !== null ? Customer::lockByPhone($phone) : null;
+        $account = $sale->method === Order::ACCOUNT;
+        if ($account) {
+            try {
+                CustomerCredit::check($customer, $total);
+            } catch (InvalidArgumentException $e) {
+                throw new CounterException($e->getMessage());
+            }
+        }
         $name = trim((string) $sale->name) !== '' ? mb_substr(trim((string) $sale->name), 0, 120) : ($customer?->name ?: 'Walk-in customer');
 
         $order = new Order;
@@ -130,8 +146,8 @@ class SellAtCounter
             'checkout_token' => $sale->token,
             'customer_id' => $customer?->id,
             'status' => OrderStatus::Delivered,
-            'payment_status' => $total > 0 ? 'paid' : 'unpaid',
-            'payment_method' => 'counter_'.$sale->method,
+            'payment_status' => $total > 0 && ! $account ? 'paid' : 'unpaid',
+            'payment_method' => $account ? Order::ACCOUNT : 'counter_'.$sale->method,
             'subtotal' => $subtotal,
             'discount_amount' => $discount,
             'staff_discount' => $staffDiscount,
@@ -139,7 +155,7 @@ class SellAtCounter
             'applied_discounts' => $quote->discounts ?: null,
             'delivery_charge' => 0,
             'total' => $total,
-            'paid_amount' => $total,
+            'paid_amount' => $account ? 0 : $total,
             'shipping_name' => $name,
             'shipping_phone' => $phone ?? '',
             'shipping_address' => '',
@@ -158,9 +174,9 @@ class SellAtCounter
         $this->stock->deduct($order);
         $this->sales->add($order);
 
-        $method = self::METHODS[$sale->method];
+        $method = self::METHODS[$sale->method] ?? '';
         $change = $sale->method === 'cash' && $sale->cashGiven !== null ? $sale->cashGiven - $total : null;
-        if ($total > 0) {
+        if ($total > 0 && ! $account) {
             (new Payment)->forceFill([
                 'order_id' => $order->id,
                 'gateway' => Payment::COUNTER,
@@ -181,7 +197,7 @@ class SellAtCounter
             'from_status' => null,
             'to_status' => OrderStatus::Delivered,
             'user_id' => $cashier->id,
-            'note' => 'Sold at the counter by '.$cashier->name.' — paid '.Money::format($total).' by '.$method
+            'note' => 'Sold at the counter by '.$cashier->name.($account ? ' — '.Money::format($total).' on the customer\'s account' : ' — paid '.Money::format($total).' by '.$method)
                 .($change !== null ? ' (cash given '.Money::format((int) $sale->cashGiven).', change '.Money::format($change).')' : '')
                 .($staffDiscount > 0 ? ' — staff discount '.Money::format($staffDiscount) : ''),
         ])->save();

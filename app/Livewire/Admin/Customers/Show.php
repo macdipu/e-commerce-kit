@@ -5,6 +5,7 @@ namespace App\Livewire\Admin\Customers;
 use App\Domain\Access\AuditLogger;
 use App\Domain\Access\Permission as P;
 use App\Domain\Cart\Models\Cart;
+use App\Domain\Credit\CustomerCredit;
 use App\Domain\Customers\CustomerActivity;
 use App\Domain\Customers\CustomerSecurity;
 use App\Domain\Customers\Models\Customer;
@@ -132,6 +133,7 @@ class Show extends Component
         return view('livewire.admin.customers.show', [
             'customer' => $customer,
             'orders' => $orders,
+            'owed' => CustomerCredit::owed($customer),
             'canSeePhone' => auth()->user()->can(P::ViewCustomerPhone->value),
             'address' => $customer->addresses()->orderByDesc('is_default')->latest('id')->value('address')
                 ?? $customer->orders()->value('shipping_address'),

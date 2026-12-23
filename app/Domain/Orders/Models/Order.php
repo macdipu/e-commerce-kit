@@ -18,6 +18,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Str;
 
 /**
  * An order. Created only by PlaceOrder; status changes only via OrderStatusService.
@@ -39,6 +40,7 @@ use Illuminate\Support\Carbon;
  * @property string|null $gift_message printed on the gift slip
  * @property int $total
  * @property int $paid_amount
+ * @property int $owed_off taken off the bill of an order on account, for goods that came back
  * @property string|null $coupon_code
  * @property string $shipping_name
  * @property string $shipping_phone '' for a counter sale without a phone number
@@ -104,6 +106,7 @@ class Order extends Model
             'gift_charge' => 'integer',
             'total' => 'integer',
             'paid_amount' => 'integer',
+            'owed_off' => 'integer',
             'billing_address' => 'array',
             'answers' => 'array',
             'labels' => 'json:unicode', // readable text, so filtering by a Bangla label works
@@ -157,7 +160,7 @@ class Order extends Model
     }
 
     /** Orders built in memory know it too, not only those read from the database. */
-    protected $attributes = ['handover' => Handover::DELIVERY];
+    protected $attributes = ['handover' => Handover::DELIVERY, 'owed_off' => 0];
 
     /** False when the customer collects it or sits at a table: no address, delivery charge or courier. Counter sales count as delivery here. */
     public function isDelivery(): bool
@@ -320,9 +323,44 @@ class Order extends Model
         return $this->belongsTo(DeliveryZone::class, 'delivery_zone_id');
     }
 
+    /** What is taken at the door, at pickup or online now. Nothing for an order on account. */
     public function amountDue(): int
     {
-        return max(0, $this->total - $this->paid_amount);
+        return $this->onAccount() ? 0 : max(0, $this->total - $this->paid_amount);
+    }
+
+    /** Payment method of an approved customer who pays later (App\Domain\Credit\CustomerCredit). */
+    public const ACCOUNT = 'account';
+
+    public function onAccount(): bool
+    {
+        return $this->payment_method === self::ACCOUNT;
+    }
+
+    /** What the customer has to pay for this order, now or later, after goods that came back. */
+    public function bill(): int
+    {
+        return max(0, $this->total - $this->owed_off);
+    }
+
+    /** Still to pay later on an order on account. */
+    public function owed(): int
+    {
+        return $this->onAccount() && ! $this->status->isVoid() ? max(0, $this->bill() - $this->paid_amount) : 0;
+    }
+
+    /** Only for orders on account: other payments go through PaymentService. */
+    public function setPaid(int $paid): void
+    {
+        $this->forceFill(['paid_amount' => $paid, 'payment_status' => match (true) {
+            $paid >= $this->bill() => 'paid', $paid > 0 => 'partial', default => 'unpaid',
+        }])->save();
+    }
+
+    /** The payment method in plain words, except cash on delivery, which depends on the page. */
+    public function methodName(): string
+    {
+        return $this->onAccount() ? 'On account' : Str::headline((string) $this->payment_method);
     }
 
     /** Order statuses that will never be sent: money paid for them belongs to the customer. */
@@ -340,7 +378,7 @@ class Order extends Model
     {
         return in_array($this->status->value, self::NEVER_SENT, true)
             ? (int) $this->paid_amount
-            : max(0, (int) $this->paid_amount - (int) $this->total);
+            : max(0, (int) $this->paid_amount - $this->bill());
     }
 
     /**
@@ -352,7 +390,7 @@ class Order extends Model
     {
         $query->where('paid_amount', '>', 0)->where(fn (Builder $q) => $q
             ->whereIn('status', self::NEVER_SENT)
-            ->orWhereColumn('paid_amount', '>', 'total'));
+            ->orWhereRaw('paid_amount + owed_off > total'));
     }
 
     public function acceptsOnlinePayment(): bool

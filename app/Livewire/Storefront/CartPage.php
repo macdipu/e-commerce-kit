@@ -5,6 +5,7 @@ namespace App\Livewire\Storefront;
 use App\Domain\Cart\CartLine;
 use App\Domain\Cart\CartService;
 use App\Domain\Tracking\Tracking;
+use App\Domain\Wholesale\Wholesale;
 use Illuminate\Contracts\View\View;
 use Livewire\Component;
 
@@ -14,7 +15,7 @@ class CartPage extends Component
     {
         $line = $cart->lines()->firstWhere('itemId', $itemId);
         if ($line) {
-            $cart->update($itemId, min($line->quantity + 1, $line->available ?? CartService::MAX_QUANTITY));
+            $cart->update($itemId, min($line->quantity + 1, $line->available ?? Wholesale::most()));
             $this->dispatchCount($cart);
         }
     }

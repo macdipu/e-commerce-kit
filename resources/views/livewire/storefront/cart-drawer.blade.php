@@ -53,7 +53,7 @@
                             <span class="size-14 shrink-0 overflow-hidden rounded">@if ($s->primaryImage)<img src="{{ $s->primaryImage->url('thumb') }}" alt="" width="56" height="56" loading="lazy" class="size-full object-cover">@endif</span>
                             <div class="min-w-0">
                                 <p class="line-clamp-1 text-[13px] font-semibold text-[#232930]">{{ $s->name }}</p>
-                                <p class="text-[12px] text-[#888]">{{ Money::format($s->price) }}</p>
+                                <p class="text-[12px] text-[#888]">{{ Money::format(\App\Domain\Wholesale\Wholesale::shown($s)) }}</p>
                                 <button type="button" x-on:click="hsQuickAdd({{ $s->id }})" class="mt-1 inline-flex h-5 items-center gap-1 rounded-full bg-accent px-2.5 text-[11px] font-semibold text-white">+ {{ __('Add') }}</button>
                             </div>
                         </div>

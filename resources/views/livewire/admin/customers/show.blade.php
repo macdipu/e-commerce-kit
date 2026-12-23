@@ -30,6 +30,12 @@
                     <div><p class="k">Last order</p><p class="v">{{ $customer->last_order_at?->format('d M Y') ?? 'No orders yet' }}</p></div>
                     <div><p class="k">Customer since</p><p class="v">{{ $customer->created_at->format('d M Y') }}</p></div>
                     <div><p class="k">Signs in with</p><p class="v">{{ collect([$customer->password ? 'Password' : null, $customer->google_id ? 'Google' : null, $customer->phone_verified_at ? 'SMS code' : null])->filter()->join(', ') ?: 'No account (orders as a guest)' }}</p></div>
+                    @if (\App\Domain\ShopTypes\Modules::on('wholesale'))
+                        <div><p class="k">Prices</p><p class="v">{{ $customer->group?->name ?? 'Usual prices' }} @can(\App\Domain\Access\Permission::ManageWholesale->value)<a class="link" href="{{ $customer->customer_group_id ? route('admin.wholesale.show', $customer->customer_group_id) : route('admin.wholesale') }}" wire:navigate>Change</a>@endcan</p></div>
+                    @endif
+                    @if (\App\Domain\ShopTypes\Modules::on('due'))
+                        <div><p class="k">Buys on account</p><p class="v">{{ $customer->credit_limit === null && $owed === 0 ? 'No' : 'Owes '.Money::format($owed) }} @can(\App\Domain\Access\Permission::ManageCredit->value)<a class="link" href="{{ route('admin.credit.show', $customer) }}" wire:navigate>Open</a>@endcan</p></div>
+                    @endif
                     @if ($customer->is_blocked)
                         <div class="banner-note bad"><x-icon name="warning" class="i" /><div><p class="v">Blocked from ordering online</p><p class="k">Reason: {{ $customer->blocked_reason }}</p></div></div>
                     @endif

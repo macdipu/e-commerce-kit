@@ -14,6 +14,8 @@ use App\Domain\Checkout\GiftWrap;
 use App\Domain\Checkout\Models\CheckoutSession;
 use App\Domain\Checkout\Models\OrderQuestion;
 use App\Domain\Checkout\OrderQuestions;
+use App\Domain\Credit\CustomerCredit;
+use App\Domain\Customers\CustomerAccounts;
 use App\Domain\Customers\Models\Customer;
 use App\Domain\Fraud\Models\RiskAssessment;
 use App\Domain\Fraud\RiskDecision;
@@ -39,10 +41,12 @@ use App\Domain\Shipping\Models\Thana;
 use App\Domain\Support\Money;
 use App\Domain\Support\Phone;
 use App\Domain\Tracking\Tracking;
+use App\Domain\Wholesale\Wholesale;
 use Illuminate\Database\ConcurrencyErrorDetector;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use InvalidArgumentException;
 use PDOException;
 
 /**
@@ -114,15 +118,17 @@ class PlaceOrder
 
         // 1. Price every line from the catalog (fresh rows, inside the transaction).
         $lines = [];
+        $staff = $request->createdBy !== null;
+        $group = $staff ? Wholesale::forPhone($phone) : Wholesale::signedIn();
         foreach ($request->items as $item) {
             $product = Product::query()->with(['bundleItems.component', 'bundleItems.componentVariant'])->find($item['product_id']);
             $variant = $item['variant_id'] ? ProductVariant::query()->find($item['variant_id']) : null;
             $quantity = (int) $item['quantity'];
 
-            if (! $product || $quantity < 1 || $quantity > CartService::MAX_QUANTITY) {
+            if (! $product || $quantity < 1 || $quantity > Wholesale::most($staff)) {
                 throw new CheckoutException(__('One of the products in your cart is no longer available.'));
             }
-            $line = CartService::price($product, $variant, $quantity, null, $item['landing_page_id'] ?? $request->landingPageId, $item['answers'] ?? []);
+            $line = CartService::price($product, $variant, $quantity, null, $item['landing_page_id'] ?? $request->landingPageId, $item['answers'] ?? [], $group);
             if ($product->isSoldOutToday()) {
                 throw new CheckoutException(__('Sorry, “:name” is sold out today.', ['name' => $product->name]));
             }
@@ -203,6 +209,22 @@ class PlaceOrder
                 throw new CheckoutException(__('We could not place this order online. Please call us to order.'));
             }
             $needsOnlinePayment = true;
+        }
+
+        // On account: only an approved customer, within their limit, and in the shop only when it is really them.
+        if ($request->paymentMethod === Order::ACCOUNT) {
+            if (! $staff && app(CustomerAccounts::class)->current()?->id !== $customer->id) {
+                throw new CheckoutException(__('To buy on your account, use the mobile number you signed in with.'));
+            }
+            if ($advance !== null) {
+                throw new CheckoutException(__('Pre-orders cannot be bought on account.'));
+            }
+            try {
+                CustomerCredit::check($customer, $subtotal - $discount + $deliveryCharge + $quote->giftCharge);
+            } catch (InvalidArgumentException $e) {
+                throw new CheckoutException($e->getMessage());
+            }
+            $needsOnlinePayment = false;
         }
 
         // Risky orders are kept, but on hold for a confirmation call / review.

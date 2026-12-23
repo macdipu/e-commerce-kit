@@ -13,6 +13,7 @@ use App\Domain\Checkout\OrderQuestions;
 use App\Domain\Customers\CustomerAccounts;
 use App\Domain\Support\Money;
 use App\Domain\Tracking\Tracking;
+use App\Domain\Wholesale\Wholesale;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\RateLimiter;
@@ -219,7 +220,7 @@ class ProductPurchase extends Component
         $this->message = null;
         $this->added = true;
         $this->dispatch('cart-updated', count: $cart->count(), subtotal: Money::format($cart->subtotal()));
-        $price = ($variant->price ?? $product->price) + OrderQuestions::extra($this->questions(), $this->answers);
+        $price = Wholesale::shown($product, $variant, $this->quantity) + OrderQuestions::extra($this->questions(), $this->answers);
         $this->dispatch('hs-track', ...Tracking::shopEvent('AddToCart', [
             'value' => round($price * $this->quantity / 100, 2),
             'items' => [Tracking::item(Tracking::itemIdFor($product, $variant), $product->name, $price, $this->quantity, $variant?->title)],
@@ -294,8 +295,10 @@ class ProductPurchase extends Component
         $product = $this->product();
         $variant = $this->variant();
         $extra = OrderQuestions::extra($this->questions(), $this->answers);
-        $price = ($variant->price ?? $product->price) + $extra;
-        $compareAt = $variant ? $variant->compare_at_price : $product->compare_at_price;
+        $usual = $variant->price ?? $product->price;
+        $price = Wholesale::shown($product, $variant, max(1, $this->quantity));
+        $compareAt = $price < $usual ? $usual : ($variant ? $variant->compare_at_price : $product->compare_at_price);
+        $price += $extra;
         $compareAt = $compareAt !== null ? $compareAt + $extra : null;
 
         return view('livewire.storefront.product-purchase', [
@@ -304,6 +307,7 @@ class ProductPurchase extends Component
             'price' => $price,
             'compareAt' => $compareAt,
             'available' => $this->available(),
+            'breaks' => array_filter(Wholesale::signedIn()?->pricesOf($product->id, $variant?->id) ?? [], fn (int $from) => $from > 1, ARRAY_FILTER_USE_KEY),
             'questions' => $this->questions(),
             // With questions, the same product can be added again with another answer.
             'inCart' => $this->questions()->isEmpty() && $this->cartItemId() !== null,

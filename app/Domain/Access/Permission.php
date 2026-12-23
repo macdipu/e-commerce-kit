@@ -42,6 +42,8 @@ enum Permission: string
     case ManageCustomers = 'customers.manage';
     case ViewCustomerPhone = 'customers.view-phone';
     case CheckCourierRecords = 'customers.courier-check';
+    case ManageWholesale = 'wholesale.manage';
+    case ManageCredit = 'credit.manage';
 
     case ManageCoupons = 'coupons.manage';
     case ManageLandingPages = 'landing-pages.manage';
@@ -99,6 +101,8 @@ enum Permission: string
             self::ManageCustomers => 'Manage customers',
             self::ViewCustomerPhone => 'View full customer phone numbers',
             self::CheckCourierRecords => 'Check the courier delivery record of a phone number',
+            self::ManageWholesale => 'Set wholesale prices and who gets them',
+            self::ManageCredit => 'Let customers buy on account, and record what they pay',
             self::ManageCoupons => 'Manage coupons & offers',
             self::ManageLandingPages => 'Manage landing pages',
             self::ManageReviews => 'Manage reviews',
@@ -132,7 +136,7 @@ enum Permission: string
             self::DeleteProducts, self::DesignProductPages, self::ManageCategories, self::ManageInventory, self::ManagePurchases, self::ExportProducts => 'Catalog',
             self::ManageOrders, self::UpdateOrderStatus, self::CreateOrders, self::EditOrders, self::GiveDiscounts,
             self::ManageIncompleteCheckouts, self::SellAtCounter, self::UseKitchen, self::DeliverOrders, self::ManageRiders, self::ManageCourierPayouts, self::ExportOrders => 'Orders',
-            self::ManageCustomers, self::ViewCustomerPhone, self::CheckCourierRecords, self::ExportCustomers => 'Customers',
+            self::ManageCustomers, self::ViewCustomerPhone, self::CheckCourierRecords, self::ManageWholesale, self::ManageCredit, self::ExportCustomers => 'Customers',
             self::ManageCoupons, self::ManageLandingPages, self::ExportMarketing => 'Marketing',
             self::ManageReviews, self::ManageQuestions, self::ManageContent => 'Content',
             self::ManageEmployees, self::ManagePermissions, self::ViewAuditLog, self::ExportAuditLog => 'Team & security',
@@ -149,6 +153,8 @@ enum Permission: string
             self::SellAtCounter => 'counter',
             self::UseKitchen => 'restaurant',
             self::DeliverOrders, self::ManageRiders => 'riders',
+            self::ManageWholesale => 'wholesale',
+            self::ManageCredit => 'due',
             default => null,
         };
     }

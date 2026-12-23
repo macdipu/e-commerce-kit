@@ -20,6 +20,7 @@ use Illuminate\Support\Collection;
  * sees is exactly what the order stores.
  *
  * Order of operations:
+ *   0. A customer group's own prices are in the lines already (Wholesale); 1 and 2 leave those lines alone
  *   1. Bundle offers (combo price, then quantity tiers) on the lines
  *   2. Coupon on what is left (never below zero)
  *   3. Delivery charge (free if the landing page or coupon says so,
@@ -46,7 +47,9 @@ class PricingEngine
         $lines = $lines->filter(fn (CartLine $l) => $l->purchasable)->values();
         $subtotal = (int) $lines->sum(fn (CartLine $l) => $l->total());
 
-        $discounts = $this->offerDiscounts($lines, $landingPage);
+        // Wholesale prices are already lower: no offer or coupon comes off them.
+        $retail = $lines->reject(fn (CartLine $l) => $l->wholesale)->values();
+        $discounts = $this->offerDiscounts($retail, $landingPage);
         $offerTotal = array_sum(array_column($discounts, 'amount'));
 
         // Landing pages may auto-apply a coupon.
@@ -58,14 +61,14 @@ class PricingEngine
         if ($code !== '') {
             $query = Coupon::query()->where('code', $code);
             $found = $lockCoupon ? $query->lockForUpdate()->first() : $query->first();
-            $couponError = $this->couponProblem($found, $lines, $subtotal - $offerTotal, $phone, $landingPage);
+            $couponError = $this->couponProblem($found, $retail, $subtotal - $offerTotal, $phone, $landingPage);
             if ($couponError === null && $found) {
                 $coupon = $found;
                 if ($coupon->type === 'free_delivery') {
                     $freeDelivery = true;
                     $discounts[] = ['type' => 'coupon', 'label' => 'Coupon '.$coupon->code.' (free delivery)', 'amount' => 0, 'coupon_id' => $coupon->id];
                 } else {
-                    $amount = min($this->couponAmount($coupon, $lines), max(0, $subtotal - $offerTotal));
+                    $amount = min($this->couponAmount($coupon, $retail), max(0, $subtotal - $offerTotal));
                     $discounts[] = ['type' => 'coupon', 'label' => 'Coupon '.$coupon->code, 'amount' => $amount, 'coupon_id' => $coupon->id];
                 }
             }
@@ -185,6 +188,9 @@ class PricingEngine
         }
         if ($amountAfterOffers < $coupon->min_subtotal) {
             return __('Add :amount more to use this coupon.', ['amount' => Money::format($coupon->min_subtotal - $amountAfterOffers)]);
+        }
+        if ($lines->isEmpty() && $coupon->type !== 'free_delivery') {
+            return __('Coupons do not work together with your wholesale prices.');
         }
         if ($coupon->isScoped() && $this->eligibleValue($coupon, $lines) === 0) {
             return __('This coupon does not apply to the products in your cart.');

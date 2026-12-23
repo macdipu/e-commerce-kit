@@ -745,5 +745,17 @@
     "You are ordering at table :name.": "আপনি টেবিল :name থেকে অর্ডার করছেন।",
     "Not at the table?": "টেবিলে নেই?",
     "Table :name": "টেবিল :name",
-    "Scan to order": "অর্ডার করতে স্ক্যান করুন"
+    "Scan to order": "অর্ডার করতে স্ক্যান করুন",
+    "This customer cannot buy on account.": "এই ক্রেতা বাকিতে কিনতে পারবেন না।",
+    "This order is more than what is left on the account (:amount).": "অর্ডারটি আপনার বাকির সীমার চেয়ে বেশি। আর :amount পর্যন্ত কেনা যাবে।",
+    "To buy on your account, use the mobile number you signed in with.": "বাকিতে কিনতে যে মোবাইল নম্বর দিয়ে সাইন ইন করেছেন সেটি ব্যবহার করুন।",
+    "Pre-orders cannot be bought on account.": "প্রি-অর্ডার বাকিতে কেনা যায় না।",
+    "Coupons do not work together with your wholesale prices.": "পাইকারি দামের সাথে কুপন ব্যবহার করা যায় না।",
+    "To pay later, on your account": "পরে দিতে হবে (বাকি)",
+    "Pay later, on your account": "বাকিতে কিনুন, পরে টাকা দিন",
+    ":amount left": "আর :amount পর্যন্ত",
+    "Paid on account": "বাকির টাকা পরিশোধ",
+    "To pay on your account": "আপনার মোট বাকি",
+    "You can still buy for": "আর যত টাকার কেনা যাবে",
+    "Buy :count or more: :price each": ":count টি বা বেশি নিলে প্রতিটি :price"
 }

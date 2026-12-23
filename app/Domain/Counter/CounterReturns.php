@@ -7,6 +7,7 @@ use App\Domain\Branches\Branches;
 use App\Domain\Counter\Models\CounterDrawer;
 use App\Domain\Counter\Models\CounterReturn;
 use App\Domain\Counter\Models\CounterReturnItem;
+use App\Domain\Credit\CustomerCredit;
 use App\Domain\Customers\Models\Customer;
 use App\Domain\Orders\Enums\OrderStatus;
 use App\Domain\Orders\Models\Order;
@@ -57,10 +58,21 @@ class CounterReturns
      */
     public static function refundFor(Order $order, array $units): int
     {
+        // On account: the goods come off the bill first; only what was paid too much then goes back.
+        if ($order->onAccount()) {
+            return max(0, $order->paid_amount - max(0, $order->bill() - self::worth($order, $units)));
+        }
+
+        return min(self::worth($order, $units), $order->paid_amount);
+    }
+
+    /** @param  array<int, int>  $units */
+    private static function worth(Order $order, array $units): int
+    {
         $left = self::returnable($order);
         $all = collect($left)->every(fn (int $n, int $id) => ($units[$id] ?? 0) >= $n);
         if ($all) {
-            return $order->paid_amount;
+            return $order->onAccount() ? $order->bill() : $order->paid_amount;
         }
         $amount = 0;
         foreach ($order->items as $item) {
@@ -70,7 +82,7 @@ class CounterReturns
             }
         }
 
-        return min($amount, $order->paid_amount);
+        return $amount;
     }
 
     /**
@@ -113,7 +125,10 @@ class CounterReturns
                 $amount = self::refundFor($locked, $units);
 
                 $refund = null;
-                if ($amount > 0) {
+                if ($locked->onAccount()) {
+                    CustomerCredit::takeOff($locked, self::worth($locked, $units));
+                    $refund = $this->payments->refundAccount($locked, $amount, 'Returned at the counter: '.$reason, $by);
+                } elseif ($amount > 0) {
                     $payment = Payment::query()->where('order_id', $locked->id)->where('gateway', Payment::COUNTER)->where('status', 'paid')->first()
                         ?? throw new CounterException('The payment of this sale was already given back.');
                     $refund = $this->payments->refund($payment, $amount, 'Returned at the counter: '.$reason, $by, manual: true);
@@ -134,7 +149,7 @@ class CounterReturns
                 $names = $locked->items->filter(fn (OrderItem $i) => isset($units[$i->id]))
                     ->map(fn (OrderItem $i) => $units[$i->id].' × '.$i->name.($i->variant_title ? ' ('.$i->variant_title.')' : ''))->implode(', ');
                 $everything = collect(self::returnable($locked))->sum() === 0;
-                $note = 'Returned at the counter: '.$names.' — '.Money::format($amount).' given back by '.SellAtCounter::METHODS[$method].'. '.$reason;
+                $note = 'Returned at the counter: '.$names.' — '.($locked->onAccount() ? 'taken off the customer\'s account'.($amount > 0 ? ', '.Money::format($amount).' given back' : '') : Money::format($amount).' given back by '.SellAtCounter::METHODS[$method]).'. '.$reason;
                 if ($everything) {
                     $locked->forceFill(['status' => OrderStatus::Returned, 'stock_restored' => true, 'return_condition' => 'restock'])->save();
                     if ($locked->customer_id && ($customer = Customer::query()->whereKey($locked->customer_id)->lockForUpdate()->first())) {

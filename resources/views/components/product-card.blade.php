@@ -2,10 +2,10 @@
 @props(['product', 'eager' => false])
 @php
     use App\Domain\Support\Money;
-    [$min, $max] = $product->priceRange();
+    [$min, $max, $old] = \App\Domain\Wholesale\Wholesale::onCard($product);
     $inStock = $product->inStock();
-    $save = $product->compare_at_price > $product->price ? $product->compare_at_price - $product->price : 0;
-    $savePercent = $product->discountPercent();
+    $save = $old !== null ? $old - ($old === $product->compare_at_price ? $product->price : $min) : 0;
+    $savePercent = $old !== null ? Money::discountPercent($old - $save, $old) : 0;
     $isNew = $product->published_at && $product->published_at->gt(now()->subDays(14));
     $isBest = $product->sold_count >= \App\Http\Controllers\Storefront\CategoryController::BEST_SELLING_FROM;
     // Card options from Settings → Storefront.
@@ -42,7 +42,7 @@
         <div class="mt-auto flex flex-wrap items-baseline gap-x-2 pt-3">
             <span class="text-[16px] font-semibold text-accent">{{ Money::format($min) }}@if ($max > $min)<span class="text-xs font-medium"> +</span>@endif</span>
             @if ($save > 0)
-                <span class="text-[16px] text-[#aaa] line-through">{{ Money::format($product->compare_at_price) }}</span>
+                <span class="text-[16px] text-[#aaa] line-through">{{ Money::format((int) $old) }}</span>
             @endif
         </div>
         @if ($stockLeft)

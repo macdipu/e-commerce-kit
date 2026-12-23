@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Storefront;
 use App\Domain\Catalog\Models\Product;
 use App\Domain\Catalog\ProductFilters;
 use App\Domain\Support\Money;
+use App\Domain\Wholesale\Wholesale;
 use App\Http\Controllers\Controller;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
@@ -40,14 +41,14 @@ class SearchController extends Controller
             return response()->json(['items' => []]);
         }
         $items = self::query($q)->forCards()->limit(8)->get()->map(function (Product $p) {
-            [$min, $max] = $p->priceRange();
+            [$min, $max, $old] = Wholesale::onCard($p);
 
             return [
                 'name' => $p->name,
                 'url' => $p->url(),
                 'image' => $p->primaryImage?->url('thumb'),
                 'price' => Money::format($min).($max > $min ? ' – '.Money::format($max) : ''),
-                'compare' => ! $p->isVariable() && $p->compare_at_price > $p->price ? Money::format((int) $p->compare_at_price) : null,
+                'compare' => ! $p->isVariable() && $old !== null ? Money::format($old) : null,
             ];
         });
 

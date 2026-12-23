@@ -28,6 +28,7 @@ use App\Domain\Shipping\Models\Thana;
 use App\Domain\Support\Money;
 use App\Domain\Support\Phone;
 use App\Domain\Tracking\Tracking;
+use App\Domain\Wholesale\Wholesale;
 use App\Livewire\Storefront\Concerns\GuardsCheckout;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Collection;
@@ -184,7 +185,7 @@ class LandingOrder extends Component
         foreach ($this->offers() as $offer) {
             $qty = (int) ($this->quantities[$offer->id] ?? 0);
             if ($qty > 0) {
-                $lines->push(CartService::price($offer->product, $offer->variant, min($qty, CartService::MAX_QUANTITY), null, $this->pageId, (array) ($this->itemAnswers[$offer->id] ?? [])));
+                $lines->push(CartService::price($offer->product, $offer->variant, min($qty, CartService::MAX_QUANTITY), null, $this->pageId, (array) ($this->itemAnswers[$offer->id] ?? []), Wholesale::signedIn()));
             }
         }
 

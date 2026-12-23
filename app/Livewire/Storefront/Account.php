@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Storefront;
 
+use App\Domain\Credit\CustomerCredit;
 use App\Domain\Customers\AvatarService;
 use App\Domain\Customers\CustomerAccounts;
 use App\Domain\Customers\Models\Customer;
@@ -268,6 +269,7 @@ class Account extends Component
             'orders' => $customer ? $this->orders($customer) : collect(),
             'questions' => $customer ? ProductQuestion::query()->where('customer_id', $customer->id)->where('is_hidden', false)
                 ->with('product:id,name,slug')->latest('id')->limit(30)->get() : collect(),
+            'owed' => CustomerCredit::may($customer) && $customer ? CustomerCredit::owed($customer) : null,
             'codeOn' => $accounts->codeEnabled(),
             'passwordOn' => $accounts->passwordEnabled(),
             'googleOn' => $accounts->googleEnabled(),

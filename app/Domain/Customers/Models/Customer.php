@@ -3,7 +3,9 @@
 namespace App\Domain\Customers\Models;
 
 use App\Domain\Orders\Models\Order;
+use App\Domain\Wholesale\Models\CustomerGroup;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Support\Carbon;
@@ -29,6 +31,8 @@ use Illuminate\Support\Facades\Storage;
  * @property int $total_spent
  * @property Carbon|null $last_order_at
  * @property Carbon|null $phone_verified_at
+ * @property int|null $customer_group_id whose prices they get (Wholesale)
+ * @property int|null $credit_limit poisha they may owe; empty = may not buy on account (CustomerCredit)
  */
 class Customer extends Authenticatable
 {
@@ -37,7 +41,7 @@ class Customer extends Authenticatable
     protected $hidden = ['password', 'remember_token', 'google_id'];
 
     /** A new shopper has no "keep me signed in" token or picture yet (pages read both). */
-    protected $attributes = ['remember_token' => null, 'avatar_path' => null];
+    protected $attributes = ['remember_token' => null, 'avatar_path' => null, 'customer_group_id' => null, 'credit_limit' => null];
 
     protected function casts(): array
     {
@@ -50,6 +54,7 @@ class Customer extends Authenticatable
             'cancelled_count' => 'integer',
             'returned_count' => 'integer',
             'total_spent' => 'integer',
+            'credit_limit' => 'integer',
             'password' => 'hashed',
         ];
     }
@@ -67,6 +72,12 @@ class Customer extends Authenticatable
         self::query()->insertOrIgnore(['phone' => $phone, 'created_at' => now(), 'updated_at' => now()]);
 
         return $find() ?? throw (new ModelNotFoundException)->setModel(self::class);
+    }
+
+    /** @return BelongsTo<CustomerGroup, $this> */
+    public function group(): BelongsTo
+    {
+        return $this->belongsTo(CustomerGroup::class, 'customer_group_id');
     }
 
     /** @return HasMany<Order, $this> */

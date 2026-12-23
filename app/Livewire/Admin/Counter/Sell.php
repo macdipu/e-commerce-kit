@@ -14,11 +14,14 @@ use App\Domain\Counter\CounterReturns;
 use App\Domain\Counter\CounterSale;
 use App\Domain\Counter\Models\CounterDrawer;
 use App\Domain\Counter\SellAtCounter;
+use App\Domain\Credit\CustomerCredit;
+use App\Domain\Customers\Models\Customer;
 use App\Domain\Orders\Models\Order;
 use App\Domain\Promotions\PricingEngine;
 use App\Domain\ShopTypes\Modules;
 use App\Domain\Support\Money;
 use App\Domain\Support\Phone;
+use App\Domain\Wholesale\Wholesale;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Str;
 use Livewire\Attributes\Layout;
@@ -111,7 +114,7 @@ class Sell extends Component
         foreach ($this->items as $i => $item) {
             // With add-ons chosen, the next one is a line of its own.
             if ($item['product_id'] === $productId && $item['variant_id'] === $variantId && ! OrderQuestions::answered((array) ($item['answers'] ?? []))) {
-                $this->items[$i]['quantity'] = min(CartService::MAX_QUANTITY, (int) $item['quantity'] + 1);
+                $this->items[$i]['quantity'] = min(Wholesale::most(staff: true), (int) $item['quantity'] + 1);
 
                 return;
             }
@@ -231,7 +234,7 @@ class Sell extends Component
         }
         $this->validate([
             'returnUnits' => ['array'],
-            'returnUnits.*' => ['integer', 'min:0', 'max:'.CartService::MAX_QUANTITY],
+            'returnUnits.*' => ['integer', 'min:0', 'max:'.Wholesale::MAX_QUANTITY],
             'returnMethod' => ['required', 'in:'.implode(',', array_keys(SellAtCounter::METHODS))],
             'returnReason' => ['required', 'string', 'max:255'],
         ], ['returnReason.required' => 'Write why the goods came back.']);
@@ -250,7 +253,7 @@ class Sell extends Component
     public function changeQuantity(int $index, int $by): void
     {
         if (isset($this->items[$index])) {
-            $this->items[$index]['quantity'] = max(1, min(CartService::MAX_QUANTITY, (int) $this->items[$index]['quantity'] + ($by > 0 ? 1 : -1)));
+            $this->items[$index]['quantity'] = max(1, min(Wholesale::most(staff: true), (int) $this->items[$index]['quantity'] + ($by > 0 ? 1 : -1)));
         }
     }
 
@@ -277,11 +280,11 @@ class Sell extends Component
             'items' => ['required', 'array', 'min:1', 'max:'.SellAtCounter::MAX_LINES],
             'items.*.product_id' => ['required', 'integer'],
             'items.*.variant_id' => ['nullable', 'integer'],
-            'items.*.quantity' => ['required', 'integer', 'min:1', 'max:'.CartService::MAX_QUANTITY],
+            'items.*.quantity' => ['required', 'integer', 'min:1', 'max:'.Wholesale::most(staff: true)],
             'items.*.answers' => ['nullable', 'array'],
             'phone' => ['nullable', 'string', 'max:20', fn ($a, $v, $fail) => $v === null || trim($v) === '' || Phone::isValid($v) ? null : $fail('Enter a valid mobile number, or leave it empty.')],
             'name' => ['nullable', 'string', 'max:120'],
-            'method' => ['required', 'in:'.implode(',', array_keys(SellAtCounter::METHODS))],
+            'method' => ['required', 'in:'.implode(',', [...array_keys(SellAtCounter::METHODS), Order::ACCOUNT])],
             'cashGiven' => ['nullable', $money],
             'reference' => ['nullable', 'string', 'max:100'],
             'staffDiscount' => ['nullable', $money],
@@ -329,11 +332,17 @@ class Sell extends Component
         $drawer = CashDrawer::openFor(auth()->user());
         $branch = $drawer?->branch;
         Branches::showStock($branch, $products->concat($products->flatMap(fn (Product $p) => $p->bundleItems->pluck('component')->filter())), $variants->concat($products->flatMap(fn (Product $p) => $p->bundleItems->pluck('componentVariant')->filter())));
-        $lines = collect($this->items)->map(function ($item, $index) use ($products, $variants) {
+        $buyer = Phone::isValid($this->phone) ? Customer::query()->where('phone', Phone::normalize($this->phone))->first() : null;
+        $group = Wholesale::of($buyer);
+        $accountLeft = CustomerCredit::may($buyer) ? max(0, (int) $buyer?->credit_limit - CustomerCredit::owed($buyer)) : null;
+        if ($accountLeft === null && $this->method === Order::ACCOUNT) {
+            $this->method = 'cash';
+        }
+        $lines = collect($this->items)->map(function ($item, $index) use ($products, $variants, $group) {
             $product = $products->get($item['product_id']);
             $variant = $item['variant_id'] ? $variants->get($item['variant_id']) : null;
 
-            return $product ? ['index' => $index, 'line' => CartService::price($product, $variant, max(1, min(CartService::MAX_QUANTITY, (int) $item['quantity'])), answers: (array) ($item['answers'] ?? []))] : null;
+            return $product ? ['index' => $index, 'line' => CartService::price($product, $variant, max(1, min(Wholesale::most(staff: true), (int) $item['quantity'])), answers: (array) ($item['answers'] ?? []), group: $group)] : null;
         })->filter()->values();
 
         // Display only: SellAtCounter works all of this out again when the sale is made.
@@ -364,6 +373,8 @@ class Sell extends Component
             'total' => $total,
             'change' => $given !== null ? $given - $total : null,
             'methods' => SellAtCounter::METHODS,
+            'group' => $group,
+            'accountLeft' => $accountLeft,
             'canDiscount' => auth()->user()->can(P::GiveDiscounts->value),
         ]);
     }

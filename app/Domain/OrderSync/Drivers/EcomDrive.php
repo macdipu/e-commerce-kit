@@ -128,7 +128,7 @@ class EcomDrive implements OrderManagementSystem
             ], fn ($v) => $v !== null && $v !== ''))->values()
                 // It has no field for wrapping: a line of its own keeps the totals equal.
                 ->when($order->gift_charge > 0, fn ($c) => $c->push(['name' => 'Gift wrap', 'quantity' => 1, 'price' => $this->taka($order->gift_charge)]))->all(),
-            'paymentMethod' => $order->payment_method ?: 'cod',
+            'paymentMethod' => $order->onAccount() ? 'cod' : ($order->payment_method ?: 'cod'),
             'source' => $this->source($order->source),
             'note' => Str::limit(trim(implode(' | ', array_filter([
                 'Website order '.$order->order_number,
@@ -140,6 +140,11 @@ class EcomDrive implements OrderManagementSystem
             'deliveryCharge' => $this->taka($order->delivery_charge),
             'discount' => $this->taka($order->discount_amount),
         ];
+
+        // Bought on account: the courier must not ask for money, so all of it goes as the advance.
+        if ($order->onAccount()) {
+            return ['advance' => $this->taka($order->total)] + $payload;
+        }
 
         // Money already received online goes as the advance (with the transaction id).
         if ($order->paid_amount > 0) {

@@ -61,7 +61,9 @@
             @if ($offers > 0)<tr><td>Offers</td><td class="n">− {{ Money::format($offers) }}</td></tr>@endif
             @if ($order->staff_discount > 0)<tr><td>Discount</td><td class="n">− {{ Money::format($order->staff_discount) }}</td></tr>@endif
             <tr class="big"><td>Total</td><td class="n">{{ Money::format($order->total) }}</td></tr>
-            @if ($payment)
+            @if ($order->onAccount())
+                <tr class="big"><td>On account, to pay</td><td class="n">{{ Money::format($order->owed()) }}</td></tr>
+            @elseif ($payment)
                 <tr><td>Paid by {{ $payment->payer_account }}</td><td class="n">{{ Money::format($payment->amount) }}</td></tr>
                 @if ($payment->gateway_trx_id)<tr><td colspan="2">Ref {{ $payment->gateway_trx_id }}</td></tr>@endif
                 @if ($payment->note)<tr><td colspan="2">{{ $payment->note }}</td></tr>@endif

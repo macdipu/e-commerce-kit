@@ -15,7 +15,7 @@
         <div class="row" style="gap:10mm;align-items:flex-start">
             <div class="col grow" style="gap:2mm">@if ($o->note)<p><b>Note:</b> {{ $o->note }}</p>@endif<p class="sb">Thank you for your order!</p></div>
             <div class="col" style="width:72mm;gap:2mm">@include('print.parts.totals', ['totDue' => 'Total'])
-                <div class="row between inv" style="padding:3mm 4mm;margin-top:3mm;font-size:14px"><b>{{ $o->isCod() ? 'Payable' : 'Paid' }}</b><b>{{ $k->money($o->due) }}</b></div>
+                <div class="row between inv" style="padding:3mm 4mm;margin-top:3mm;font-size:14px"><b>{{ $o->isCod() ? 'Payable' : $o->paidWord('Paid') }}</b><b>{{ $k->money($o->due) }}</b></div>
             </div>
         </div>
     @endif

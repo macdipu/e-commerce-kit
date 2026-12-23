@@ -8,6 +8,6 @@
     </table>
     @include('print.parts.continued')
     <div style="flex:1"></div>
-    <div class="row between center"><b>{{ $o->pcs() }} unit(s) · {{ $pg }}/{{ $pages }}</b><b style="font-size:1.3em">{{ $o->isCod() ? 'COD '.$k->money($o->due) : 'PAID' }}</b></div>
+    <div class="row between center"><b>{{ $o->pcs() }} unit(s) · {{ $pg }}/{{ $pages }}</b><b style="font-size:1.3em">{{ $o->isCod() ? 'COD '.$k->money($o->due) : $o->paidWord('PAID') }}</b></div>
     {{ $k->bc($o->number) }}
 </div>

@@ -24,6 +24,7 @@ final class CartLine
         /** @var list<array{id: int, question: string, answer: string}>|null the same in plain words */
         public readonly ?array $answers = null,
         public readonly int $extra = 0,     // chosen add-ons, already part of the unit price
+        public readonly bool $wholesale = false, // a customer group's price: no offer or coupon comes off it
     ) {}
 
     public function total(): int

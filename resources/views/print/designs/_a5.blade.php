@@ -19,7 +19,7 @@
                 <div><span>Delivery fee</span><span>{{ $k->money($o->delivery) }}</span></div>@if ($o->gift)<div><span>Gift wrap</span><span>{{ $k->money($o->gift) }}</span></div>@endif
                 <div class="b"><span>Grand total</span><span>{{ $k->money($o->total) }}</span></div>
                 @if ($o->paid)<div><span>Paid</span><span>−{{ $k->money($o->paid) }}</span></div>@endif
-                <div class="due"><span>Due amount</span><span>{{ $k->money($o->due) }}</span></div>
+                <div class="due"><span>{{ $o->owed > 0 ? 'To pay later' : 'Due amount' }}</span><span>{{ $k->money($o->due + $o->owed) }}</span></div>
             </div>
         </div>
     @else

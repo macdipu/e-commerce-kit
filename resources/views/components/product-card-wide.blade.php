@@ -2,9 +2,9 @@
 @props(['product', 'eager' => false])
 @php
     use App\Domain\Support\Money;
-    [$min, $max] = $product->priceRange();
+    [$min, $max, $old] = \App\Domain\Wholesale\Wholesale::onCard($product);
     $inStock = $product->inStock();
-    $save = $product->compare_at_price > $product->price ? $product->compare_at_price - $product->price : 0;
+    $save = $old !== null ? $old - ($old === $product->compare_at_price ? $product->price : $min) : 0;
     $isBest = $product->sold_count >= \App\Http\Controllers\Storefront\CategoryController::BEST_SELLING_FROM;
 @endphp
 <article {{ $attributes->merge(['class' => 'relative flex flex-col overflow-hidden rounded-[8px] bg-white md:flex-row md:items-center']) }}>
@@ -25,7 +25,7 @@
         </h3>
         <p class="mt-2 flex flex-wrap items-baseline gap-x-1.5">
             <span class="text-[14px] font-bold text-accent md:text-[18px]">{{ Money::format($min) }}@if ($max > $min)<span class="text-xs font-medium"> +</span>@endif</span>
-            @if ($save > 0)<span class="text-[14px] font-medium text-[#767a7a] line-through md:text-[18px]">{{ Money::format($product->compare_at_price) }}</span>@endif
+            @if ($save > 0)<span class="text-[14px] font-medium text-[#767a7a] line-through md:text-[18px]">{{ Money::format((int) $old) }}</span>@endif
         </p>
         @if ($save > 0)
             <span class="mt-1.5 w-fit rounded-full bg-[#bfdb38] px-1.5 text-[10px] leading-4 font-semibold text-[#232930] md:mt-2 md:px-2 md:text-[12px] md:leading-[22px]">{{ __('Save :amount', ['amount' => Money::format($save)]) }}</span>

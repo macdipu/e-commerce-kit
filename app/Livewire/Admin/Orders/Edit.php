@@ -21,6 +21,7 @@ use App\Domain\Shipping\Models\District;
 use App\Domain\Shipping\Models\Thana;
 use App\Domain\Support\Money;
 use App\Domain\Support\Phone;
+use App\Domain\Wholesale\Wholesale;
 use Illuminate\Contracts\View\View;
 use Illuminate\Validation\Rule;
 use InvalidArgumentException;
@@ -161,7 +162,7 @@ class Edit extends Component
             return;
         }
         $variant = $variantId ? ProductVariant::query()->where('product_id', $productId)->find($variantId) : null;
-        $line = CartService::price($product, $variant, 1);
+        $line = CartService::price($product, $variant, 1, group: Wholesale::of(Order::query()->seenBy(auth()->user())->findOrFail($this->orderId)->customer));
         $this->items[] = [
             'item_id' => null, 'product_id' => $productId, 'variant_id' => $variant?->id, 'quantity' => 1,
             'name' => $product->name.($variant ? ' — '.$variant->title : ''), 'unit_price' => $line->unitPrice,
@@ -207,7 +208,7 @@ class Edit extends Component
             'items.*.item_id' => ['nullable', 'integer'],
             'items.*.product_id' => ['required', 'integer'],
             'items.*.variant_id' => ['nullable', 'integer'],
-            'items.*.quantity' => ['required', 'integer', 'min:1', 'max:'.CartService::MAX_QUANTITY],
+            'items.*.quantity' => ['required', 'integer', 'min:1', 'max:'.Wholesale::most(staff: true)],
             'items.*.price' => $money,
             'name' => ['required', 'string', 'max:120'],
             'phone' => [$keepSavedPhone ? 'nullable' : 'required', fn ($a, $v, $fail) => Phone::isValid($v) ? null : $fail('Enter a valid Bangladeshi mobile number.')],

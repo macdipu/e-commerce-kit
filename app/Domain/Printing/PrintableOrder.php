@@ -6,6 +6,7 @@ use App\Domain\Checkout\OrderQuestions;
 use App\Domain\Orders\Models\Order;
 use App\Domain\Orders\Models\OrderItem;
 use App\Domain\Shipping\Models\Shipment;
+use App\Domain\Support\Money;
 use App\Domain\Support\Phone;
 use App\Domain\Warranty\Warranty;
 use Illuminate\Support\Carbon;
@@ -48,6 +49,7 @@ final class PrintableOrder
         public readonly int $gift = 0,
         public readonly bool $isGift = false,
         public readonly ?string $giftMessage = null,
+        public readonly int $owed = 0, // bought on account: nothing to collect, but not paid
     ) {}
 
     public static function fromOrder(Order $order, bool $showPhone, ?string $skuPrefix = null, bool $warranty = false): self
@@ -94,7 +96,7 @@ final class PrintableOrder
             total: $order->total,
             paid: $order->paid_amount,
             due: $order->amountDue(),
-            method: strtolower((string) $order->payment_method) === 'cod' ? 'Cash on delivery' : Str::headline((string) $order->payment_method),
+            method: strtolower((string) $order->payment_method) === 'cod' ? 'Cash on delivery' : $order->methodName(),
             courier: $parcel ? self::courierName($parcel->courier) : null,
             courierKey: $parcel?->courier,
             consignment: $parcel?->consignment_id,
@@ -103,6 +105,7 @@ final class PrintableOrder
             trackUrl: route('orders.track', ['order' => $order->order_number]),
             gift: $order->gift_charge,
             isGift: $order->is_gift,
+            owed: $order->owed(),
             giftMessage: $order->gift_message,
         );
     }
@@ -178,6 +181,12 @@ final class PrintableOrder
         }
 
         return $sum;
+    }
+
+    /** The word where a paid order says "Paid", with what is still to pay later. */
+    public function paidWord(string $word): string
+    {
+        return $this->owed > 0 ? 'On account: '.Money::format($this->owed) : $word;
     }
 
     public function isCod(): bool

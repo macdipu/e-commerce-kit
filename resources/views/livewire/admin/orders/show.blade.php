@@ -5,7 +5,7 @@
     use Illuminate\Support\Str;
 
     $phone = $canSeePhone ? $order->shipping_phone : Phone::mask($order->shipping_phone);
-    $method = strtolower((string) $order->payment_method) === 'cod' ? 'Cash on delivery' : Str::headline((string) $order->payment_method);
+    $method = strtolower((string) $order->payment_method) === 'cod' ? 'Cash on delivery' : $order->methodName();
     $active = $shipments->firstWhere('is_active', true);
     $asking = OrderStatus::tryFrom($askStatus);
     $cancelTo = collect($transitions)->first(fn ($t) => $t === OrderStatus::Cancelled);
@@ -14,6 +14,7 @@
     $due = $order->amountDue();
     $payChip = match (true) {
         $order->payment_status === 'refunded' => ['c-draft', 'Refunded'],
+        $order->owed() > 0 => ['c-pending', 'On account, owes '.Money::format($order->owed())],
         $due === 0 => ['c-paid', 'Paid'],
         $order->paid_amount > 0 => ['c-pending', 'Part paid'],
         strtolower((string) $order->payment_method) === 'cod' => ['c-unpaid', 'Due on delivery'],

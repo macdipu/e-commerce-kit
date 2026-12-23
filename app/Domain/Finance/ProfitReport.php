@@ -126,7 +126,7 @@ class ProfitReport
             ->where(fn ($q) => $q->whereIn('orders.status', ['delivered', 'partial_delivered', 'returned'])
                 ->orWhere(fn ($q) => $q->where('orders.status', 'cancelled')->whereNotNull('orders.shipped_at')))
             ->whereRaw('('.self::ENDED.') between ? and ?', [$from->toDateTimeString(), $to->toDateTimeString()])
-            ->select(['orders.id', 'orders.order_number', 'orders.status', 'orders.total', 'orders.paid_amount', 'orders.return_condition', 'orders.source', 'orders.handover', 'orders.rider_id', 'orders.branch_id', 'orders.shipped_at'])
+            ->select(['orders.id', 'orders.order_number', 'orders.status', 'orders.total', 'orders.paid_amount', 'orders.payment_method', 'orders.owed_off', 'orders.return_condition', 'orders.source', 'orders.handover', 'orders.rider_id', 'orders.branch_id', 'orders.shipped_at'])
             ->selectRaw('('.self::ENDED.') as ended')
             ->selectRaw($items('coalesce(sum(i.quantity * i.cost_price), 0)').' as goods')
             ->selectRaw($items('coalesce(sum(i.cost_price is null), 0)').' as no_cost')
@@ -155,6 +155,9 @@ class ProfitReport
         // Paying back what was paid too much is not a loss of sales.
         $givenBack = max(0, (int) $r->paid_back - max(0, (int) $r->paid_in - (int) $r->total));
         $sales = max(0, ($delivered ? (int) $r->total - $givenBack : (int) $r->paid_amount) - (int) $r->by_hand);
+        if ($r->payment_method === Order::ACCOUNT && ($delivered || ($sold && $r->returns > 0))) {
+            $sales = max(0, (int) $r->total - (int) $r->owed_off); // sold, also while the customer still owes it
+        }
         $goods = $sold ? (int) $r->goods - (int) $r->goods_back : 0;
         $lost = (int) $r->goods_damaged + ($damaged ? (int) $r->goods - (int) $r->goods_back : 0);
 

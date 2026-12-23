@@ -98,7 +98,7 @@
                     @if ($order->discount_amount > 0)<div class="flex justify-between"><dt class="text-stone-500">{{ __('Discount') }}</dt><dd>−{{ Money::format($order->discount_amount) }}</dd></div>@endif
                     <div class="flex justify-between font-semibold"><dt>{{ __('Total') }}</dt><dd>{{ Money::format($order->total) }}</dd></div>
                     @if ($order->paid_amount > 0)<div class="flex justify-between text-brand-700"><dt>{{ __('Paid') }}</dt><dd>{{ Money::format($order->paid_amount) }}</dd></div>@endif
-                    <div class="flex justify-between font-semibold"><dt>{{ \App\Domain\Handover\Handover::payLabel($order->handover) }}</dt><dd>{{ Money::format($order->amountDue()) }}</dd></div>
+                    <div class="flex justify-between font-semibold"><dt>{{ $order->onAccount() ? __('To pay later, on your account') : \App\Domain\Handover\Handover::payLabel($order->handover) }}</dt><dd>{{ Money::format($order->amountDue() + $order->owed()) }}</dd></div>
                 </dl>
                 <button type="button" wire:click="orderAgain" wire:loading.attr="disabled" wire:target="orderAgain" class="hs-btn-secondary mt-4">{{ __('Order again') }}</button>
                 @error('again')<p class="hs-error" role="alert">{{ $message }}</p>@enderror

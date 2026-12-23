@@ -3,6 +3,7 @@
 namespace App\Domain\Returns;
 
 use App\Domain\Access\AuditLogger;
+use App\Domain\Credit\CustomerCredit;
 use App\Domain\Orders\Enums\OrderStatus;
 use App\Domain\Orders\Models\Order;
 use App\Domain\Orders\Models\OrderItem;
@@ -73,6 +74,10 @@ class ReturnedGoods
             ->whereIn('status', ['refunded', 'manual', 'processing'])->sum('amount');
         $byHand = (int) OrderReturn::query()->where('order_id', $order->id)->whereNull('refund_id')->sum('amount');
 
+        if ($order->onAccount()) {
+            return $order->paid_amount; // what they still owe comes off the bill instead
+        }
+
         return max(0, $order->total - $refunded - $byHand);
     }
 
@@ -115,6 +120,14 @@ class ReturnedGoods
                 foreach ($units as $id => $n) {
                     if ($n > ($left[$id] ?? 0)) {
                         throw new ReturnException('More is coming back than the customer has.');
+                    }
+                }
+                if ($locked->onAccount() && ! $exchange) {
+                    // Everything back: nothing left to pay, delivery included.
+                    $all = array_sum($left) === array_sum($units);
+                    $over = CustomerCredit::takeOff($locked, $all ? $locked->bill() : self::worth($locked, $units));
+                    if ($amount > $over) {
+                        throw new ReturnException('The price of these items comes off what the customer owes. You can give back at most '.Money::format($over).'.');
                     }
                 }
                 if ($amount < 0 || $amount > self::mostBack($locked)) {
@@ -166,6 +179,9 @@ class ReturnedGoods
      */
     private function recordMoney(Order $order, int $amount, User $by): ?Refund
     {
+        if ($order->onAccount()) {
+            return $this->payments->refundAccount($order, $amount, 'Items came back', $by);
+        }
         $payment = Payment::query()->with('refunds')->where('order_id', $order->id)->where('status', 'paid')->latest('id')->get()
             ->first(fn (Payment $p) => $p->amount - (int) $p->refunds->whereIn('status', ['refunded', 'manual', 'processing'])->sum('amount') >= $amount);
 

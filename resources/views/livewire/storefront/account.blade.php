@@ -34,6 +34,13 @@
             </div>
         </div>
 
+        @if ($owed !== null)
+            <div class="mt-6 flex flex-wrap justify-between gap-3 rounded-2xl bg-white p-5 shadow-[0_1px_4px_rgba(0,0,0,.05)]">
+                <div><p class="text-[13px] text-[#646464]">{{ __('To pay on your account') }}</p><p class="text-[20px] font-bold text-[#232930]">{{ Money::format($owed) }}</p></div>
+                <div><p class="text-[13px] text-[#646464]">{{ __('You can still buy for') }}</p><p class="text-[20px] font-bold text-[#232930]">{{ Money::format(max(0, $customer->credit_limit - $owed)) }}</p></div>
+            </div>
+        @endif
+
         @if (! $customer->phone)
             {{-- Google account without a mobile number: orders are kept by mobile number. --}}
             <div class="mt-6 rounded-2xl bg-white p-5 shadow-[0_1px_4px_rgba(0,0,0,.05)] sm:p-6">
