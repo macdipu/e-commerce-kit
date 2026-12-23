@@ -2,6 +2,7 @@
 
 namespace App\Domain\Catalog\Models;
 
+use App\Domain\Branches\Models\Branch;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -20,6 +21,7 @@ use Illuminate\Support\Carbon;
  * @property string $reason
  * @property int|null $user_id
  * @property string|null $note
+ * @property int|null $branch_id empty = main branch
  * @property Carbon $created_at
  */
 class InventoryMovement extends Model
@@ -28,13 +30,13 @@ class InventoryMovement extends Model
 
     protected $fillable = [
         'product_id', 'product_variant_id', 'variant_title', 'change', 'balance_after', 'reason',
-        'reference_type', 'reference_id', 'user_id', 'note',
+        'reference_type', 'reference_id', 'user_id', 'note', 'branch_id',
     ];
 
     /** Why the stock changed, in plain words. */
     public const REASONS = [
         'order' => 'Sold', 'cancel' => 'Order cancelled', 'return' => 'Came back', 'damaged' => 'Damaged',
-        'restock' => 'New stock', 'correction' => 'Count corrected', 'manual' => 'Changed by hand',
+        'restock' => 'New stock', 'correction' => 'Count corrected', 'manual' => 'Changed by hand', 'transfer' => 'Moved between branches',
     ];
 
     protected function casts(): array
@@ -52,6 +54,12 @@ class InventoryMovement extends Model
     public function variant(): BelongsTo
     {
         return $this->belongsTo(ProductVariant::class, 'product_variant_id');
+    }
+
+    /** @return BelongsTo<Branch, $this> */
+    public function branch(): BelongsTo
+    {
+        return $this->belongsTo(Branch::class);
     }
 
     /** @return BelongsTo<User, $this> */

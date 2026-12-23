@@ -3,6 +3,8 @@
 namespace App\Domain\Purchasing;
 
 use App\Domain\Access\AuditLogger;
+use App\Domain\Branches\Branches;
+use App\Domain\Branches\Models\Branch;
 use App\Domain\Catalog\Enums\ProductType;
 use App\Domain\Catalog\Models\Product;
 use App\Domain\Catalog\Models\ProductVariant;
@@ -83,14 +85,18 @@ class Purchasing
      *
      * @param  array<int|string, int|string>  $units  purchase item id => units that came in now
      */
-    public function receive(Purchase $purchase, array $units, ?string $note, User $by): Purchase
+    public function receive(Purchase $purchase, array $units, ?string $note, User $by, ?Branch $branch = null): Purchase
     {
+        $branch ??= Branches::of($by);
+        if ($branch && (! $branch->is_active || ! Branches::allows($by, $branch))) {
+            throw new PurchasingException('Choose a branch where you work.');
+        }
         $units = array_filter(array_map('intval', $units), fn (int $n) => $n > 0);
         if ($units === []) {
             throw new PurchasingException('Enter how many came in of at least one item.');
         }
 
-        return DB::transaction(function () use ($purchase, $units, $note) {
+        return DB::transaction(function () use ($purchase, $units, $note, $branch) {
             /** @var Purchase $locked */
             $locked = Purchase::query()->lockForUpdate()->findOrFail($purchase->id);
             if (! $locked->isOpen()) {
@@ -117,8 +123,8 @@ class Purchasing
                 }
                 // A product or variation removed since: the goods still count as received, stock is not changed.
                 if ($item->product && ! $item->product->trashed() && ! ($item->product_variant_id && ! $item->variant)) {
-                    $movement = $this->inventory->adjust($item->product, $item->variant, $n, 'restock', $locked, trim('Purchase '.$locked->number.' '.($note ?? '')));
-                    $this->averageCost($item->variant ?? $item->product, $movement->balance_after - $n, $n, $item->unit_cost);
+                    $this->inventory->adjust($item->product, $item->variant, $n, 'restock', $locked, trim('Purchase '.$locked->number.' '.($note ?? '')), branch: $branch);
+                    $this->averageCost($item->variant ?? $item->product, Branches::everywhere($item->product, $item->variant) - $n, $n, $item->unit_cost);
                 }
                 $item->increment('received_quantity', $n);
                 $value += $n * $item->unit_cost;

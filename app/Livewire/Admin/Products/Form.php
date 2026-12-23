@@ -4,6 +4,7 @@ namespace App\Livewire\Admin\Products;
 
 use App\Domain\Access\AuditLogger;
 use App\Domain\Access\Permission as P;
+use App\Domain\Branches\Branches;
 use App\Domain\Catalog\Actions\SaveProduct;
 use App\Domain\Catalog\ColourNames;
 use App\Domain\Catalog\Enums\DetailKind;
@@ -680,7 +681,7 @@ class Form extends Component
     /** Changing stock needs the same permission here as on the products list ("Adjust stock"). */
     private function canAdjustStock(): bool
     {
-        return (bool) auth()->user()?->can(P::ManageInventory->value);
+        return (bool) auth()->user()?->can(P::ManageInventory->value) && Branches::atMain(auth()->user());
     }
 
     protected function messages(): array

@@ -15,7 +15,7 @@
                     @foreach ($counts as $c)
                         <tr wire:key="count-{{ $c->id }}">
                             <td><a class="link v" href="{{ route('admin.stock-counts.show', $c) }}" wire:navigate>{{ $c->number }}</a></td>
-                            <td>{{ $c->scope }}@if ($c->note)<span class="help" style="display:block">{{ $c->note }}</span>@endif</td>
+                            <td>{{ $c->scope }}@if ($c->branch) · {{ $c->branch->name }}@endif @if ($c->note)<span class="help" style="display:block">{{ $c->note }}</span>@endif</td>
                             <td>{{ $c->created_at->format('d M Y') }}<span class="help" style="display:block">{{ $c->user?->name }}</span></td>
                             <td>{{ number_format($c->counted_count) }} of {{ number_format($c->items_count) }}</td>
                             <td>{{ number_format($c->different_count) }}</td>
@@ -33,6 +33,9 @@
             <form wire:submit="start" class="card modal">
                 <div class="card-h" style="font-size:18px"><span id="sc-title">New stock count</span><button type="button" class="icon-btn sp" aria-label="Close" wire:click="cancelNew"><x-admin.lucide name="x" class="i" width="18" height="18" /></button></div>
                 <div style="padding:20px;display:flex;flex-direction:column;gap:14px">
+                    @if ($branches->count() > 1)
+                        <label class="field"><span>Branch</span><select class="input" wire:model="branchId" @error('branchId') aria-invalid="true" @enderror><option value="">Choose…</option>@foreach ($branches as $b)<option value="{{ $b->id }}">{{ $b->name }}</option>@endforeach</select>@error('branchId')<span class="err" role="alert">{{ $message }}</span>@enderror</label>
+                    @endif
                     <label class="field"><span>What do you count?</span>
                         <select id="sc-scope" class="input" wire:model.live="scope">
                             @foreach (Index::SCOPES as $key => $label)<option value="{{ $key }}">{{ $label }}</option>@endforeach

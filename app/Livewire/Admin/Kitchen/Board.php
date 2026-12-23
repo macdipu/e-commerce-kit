@@ -112,7 +112,7 @@ class Board extends Component
      */
     private function orders(): Builder
     {
-        return Order::query()
+        return Order::query()->seenBy(auth()->user())
             ->whereIn('status', collect(self::COLUMNS)->flatMap(fn (array $c) => $c['statuses'])->all())
             ->whereRaw('coalesce(wanted_from, placed_at) >= ?', [now()->subDay()]);
     }

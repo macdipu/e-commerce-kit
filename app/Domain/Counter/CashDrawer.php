@@ -3,6 +3,8 @@
 namespace App\Domain\Counter;
 
 use App\Domain\Access\AuditLogger;
+use App\Domain\Branches\Branches;
+use App\Domain\Branches\Models\Branch;
 use App\Domain\Counter\Models\CounterDrawer;
 use App\Domain\Counter\Models\CounterReturn;
 use App\Domain\Payments\Models\Payment;
@@ -25,13 +27,17 @@ class CashDrawer
     }
 
     /** @throws CounterException */
-    public function open(User $cashier, int $openingCash): CounterDrawer
+    public function open(User $cashier, int $openingCash, ?Branch $branch = null): CounterDrawer
     {
+        $branch = Branches::of($cashier) ?? $branch;
+        if ($branch && ! $branch->is_active) {
+            throw new CounterException('This branch is switched off.');
+        }
         if ($openingCash < 0) {
             throw new CounterException('Enter the cash in the drawer, or 0.');
         }
         try {
-            $drawer = (new CounterDrawer)->forceFill(['user_id' => $cashier->id, 'is_open' => true, 'opened_at' => now(), 'opening_cash' => $openingCash]);
+            $drawer = (new CounterDrawer)->forceFill(['user_id' => $cashier->id, 'is_open' => true, 'opened_at' => now(), 'opening_cash' => $openingCash, 'branch_id' => $branch?->key()]);
             $drawer->save();
         } catch (UniqueConstraintViolationException) {
             throw new CounterException('Your drawer is already open.');

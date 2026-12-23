@@ -2,6 +2,8 @@
 
 namespace App\Domain\Catalog\Services;
 
+use App\Domain\Branches\Models\Branch;
+use App\Domain\Branches\Models\BranchStock;
 use App\Domain\Catalog\Exceptions\InsufficientStock;
 use App\Domain\Catalog\Jobs\NotifyProductAlerts;
 use App\Domain\Catalog\Models\InventoryMovement;
@@ -19,13 +21,14 @@ use Illuminate\Support\Facades\DB;
  *  - refuses to go below zero unless backorders are allowed,
  *  - keeps the parent product's total in sync for variable products,
  *  - writes one row to the inventory ledger.
+ * The number on the product or variation is the main branch's; other branches have theirs in branch_stock.
  */
 class InventoryService
 {
-    public const REASONS = ['manual', 'restock', 'correction', 'order', 'cancel', 'return', 'damaged'];
+    public const REASONS = ['manual', 'restock', 'correction', 'order', 'cancel', 'return', 'damaged', 'transfer'];
 
     /** Reasons that mean the shop itself added stock (these may trigger "back in stock" SMS). */
-    public const RESTOCK_REASONS = ['manual', 'restock', 'correction'];
+    public const RESTOCK_REASONS = ['manual', 'restock', 'correction', 'transfer'];
 
     /**
      * @throws InsufficientStock
@@ -38,12 +41,13 @@ class InventoryService
         ?Model $reference = null,
         ?string $note = null,
         bool $allowBelowZero = false,
+        ?Branch $branch = null,
     ): InventoryMovement {
         if (! in_array($reason, self::REASONS, true)) {
             throw new \InvalidArgumentException("Unknown stock change reason [{$reason}].");
         }
 
-        return DB::transaction(function () use ($product, $variant, $change, $reason, $reference, $note, $allowBelowZero) {
+        return DB::transaction(function () use ($product, $variant, $change, $reason, $reference, $note, $allowBelowZero, $branch) {
             /** @var Product $lockedProduct */
             $lockedProduct = Product::query()->whereKey($product->id)->lockForUpdate()->firstOrFail();
 
@@ -53,6 +57,12 @@ class InventoryService
                     ->where('product_id', $lockedProduct->id)->lockForUpdate()->firstOrFail();
             } else {
                 $target = $lockedProduct;
+            }
+
+            if ($branch && ! $branch->is_main) {
+                $newStock = $this->adjustBranch($branch, $lockedProduct, $variant ? $target : null, $change, $allowBelowZero);
+
+                return $this->record($lockedProduct, $variant, $change, $newStock, $reason, $reference, $note, $branch);
             }
 
             $newStock = $target->stock + $change;
@@ -84,19 +94,40 @@ class InventoryService
                 $variant->stock = $newStock;
             }
 
-            return InventoryMovement::query()->create([
-                'product_id' => $lockedProduct->id,
-                'product_variant_id' => $variant?->id,
-                'variant_title' => $variant?->title,
-                'change' => $change,
-                'balance_after' => $newStock,
-                'reason' => $reason,
-                'reference_type' => $reference?->getMorphClass(),
-                'reference_id' => $reference?->getKey(),
-                'user_id' => Auth::id(),
-                'note' => $note,
-            ]);
+            return $this->record($lockedProduct, $variant, $change, $newStock, $reason, $reference, $note, null);
         }, attempts: 3);
+    }
+
+    /** The product row is locked already, so nobody else changes or creates this row now. */
+    private function adjustBranch(Branch $branch, Product $product, ?ProductVariant $variant, int $change, bool $allowBelowZero): int
+    {
+        $row = BranchStock::query()->where('branch_id', $branch->id)->where('product_id', $product->id)
+            ->where('product_variant_id', $variant?->id)->lockForUpdate()->first()
+            ?? (new BranchStock)->forceFill(['branch_id' => $branch->id, 'product_id' => $product->id, 'product_variant_id' => $variant?->id, 'stock' => 0]);
+        $newStock = $row->stock + $change;
+        if ($change < 0 && $newStock < 0 && ! $allowBelowZero && ! $product->sellsWithoutStock()) {
+            throw new InsufficientStock($product, $variant, $row->stock, -$change);
+        }
+        $row->forceFill(['stock' => $newStock])->save();
+
+        return $newStock;
+    }
+
+    private function record(Product $product, ?ProductVariant $variant, int $change, int $balance, string $reason, ?Model $reference, ?string $note, ?Branch $branch): InventoryMovement
+    {
+        return InventoryMovement::query()->create([
+            'product_id' => $product->id,
+            'product_variant_id' => $variant?->id,
+            'variant_title' => $variant?->title,
+            'change' => $change,
+            'balance_after' => $balance,
+            'reason' => $reason,
+            'reference_type' => $reference?->getMorphClass(),
+            'reference_id' => $reference?->getKey(),
+            'user_id' => Auth::id(),
+            'note' => $note,
+            'branch_id' => $branch?->key(),
+        ]);
     }
 
     /** Set an absolute stock level (records the difference in the ledger). */

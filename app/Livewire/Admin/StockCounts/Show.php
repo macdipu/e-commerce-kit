@@ -3,6 +3,7 @@
 namespace App\Livewire\Admin\StockCounts;
 
 use App\Domain\Access\Permission as P;
+use App\Domain\Branches\Branches;
 use App\Domain\Catalog\Exceptions\StockCountException;
 use App\Domain\Catalog\Models\InventoryMovement;
 use App\Domain\Catalog\Models\StockCount;
@@ -54,6 +55,7 @@ class Show extends Component
     public function mount(StockCount $stockCount): void
     {
         $this->allow();
+        abort_unless(Branches::allows(auth()->user(), Branches::find($stockCount->branch_id)), 404);
         $this->countId = $stockCount->id;
         if (! array_key_exists($this->tab, self::TABS)) {
             $this->tab = 'all';
@@ -194,6 +196,7 @@ class Show extends Component
             ->join('orders', 'orders.id', '=', 'inventory_movements.reference_id')
             ->where('inventory_movements.reference_type', $order->getMorphClass())
             ->whereIn('inventory_movements.product_id', $items->pluck('product_id')->filter()->unique())
+            ->whereRaw('inventory_movements.branch_id <=> ?', [$this->count()->branch_id])
             ->whereIn('orders.status', array_column(self::NOT_SENT, 'value'))
             ->groupBy('inventory_movements.product_id', 'inventory_movements.product_variant_id')
             ->selectRaw('inventory_movements.product_id, inventory_movements.product_variant_id, -SUM(inventory_movements.`change`) as units')

@@ -15,12 +15,12 @@ class CounterReceiptController extends Controller
     public function __invoke(Request $request, string $order): View
     {
         abort_unless($request->user()->canAny([P::SellAtCounter->value, P::ManageOrders->value]), 403);
-        $sale = Order::query()->where('order_number', $order)->where('source', Order::COUNTER)
+        $sale = Order::query()->seenBy(auth()->user())->where('order_number', $order)->where('source', Order::COUNTER)
             ->with(['items.serials', 'creator:id,name', 'payments' => fn ($q) => $q->where('status', 'paid')])->firstOrFail();
 
         return view('admin.counter-receipt', [
             'order' => $sale,
-            'shop' => PrintSettings::shop(),
+            'shop' => array_filter(['name' => $sale->branch ? PrintSettings::shop()['name'].' — '.$sale->branch->name : null, 'address' => $sale->branch?->address, 'phone' => $sale->branch?->phone]) + PrintSettings::shop(),
             'width' => $request->query('width') === '58' ? 58 : 80,
         ]);
     }

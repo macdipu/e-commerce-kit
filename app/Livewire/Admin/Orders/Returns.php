@@ -47,12 +47,13 @@ class Returns extends Component
     public function mount(Order $order): void
     {
         $this->authorize(P::ManageOrders->value);
+        abort_unless(Order::query()->seenBy(auth()->user())->whereKey($order->id)->exists(), 404); // another branch's order
         $this->orderId = $order->id;
     }
 
     private function order(): Order
     {
-        return Order::query()->with('items')->findOrFail($this->orderId);
+        return Order::query()->seenBy(auth()->user())->with('items')->findOrFail($this->orderId);
     }
 
     private function request(int $id): CustomerRequest

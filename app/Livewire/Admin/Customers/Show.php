@@ -127,7 +127,7 @@ class Show extends Component
     {
         $customer = Customer::query()->findOrFail($this->customerId);
         // Ten orders per page, newest first (a regular buyer can have hundreds).
-        $orders = $customer->orders()->with('items:id,order_id,name,quantity')->paginate(10, pageName: 'orders');
+        $orders = $customer->orders()->seenBy(auth()->user())->with('items:id,order_id,name,quantity')->paginate(10, pageName: 'orders');
 
         return view('livewire.admin.customers.show', [
             'customer' => $customer,

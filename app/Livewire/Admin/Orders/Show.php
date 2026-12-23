@@ -91,13 +91,14 @@ class Show extends Component
     public function mount(Order $order): void
     {
         $this->authorize(P::ManageOrders->value);
+        abort_unless(Order::query()->seenBy(auth()->user())->whereKey($order->id)->exists(), 404); // another branch's order
         $this->orderId = $order->id;
         $this->assignTo = $order->assigned_to;
     }
 
     private function order(): Order
     {
-        return Order::query()->findOrFail($this->orderId);
+        return Order::query()->seenBy(auth()->user())->findOrFail($this->orderId);
     }
 
     /** Cancelling asks for a reason first (Settings → Order management); choosing one is optional. */
@@ -114,7 +115,7 @@ class Show extends Component
     {
         $this->authorize(P::UpdateOrderStatus->value);
         DB::transaction(function () use ($label, $audit) {
-            $order = Order::query()->lockForUpdate()->findOrFail($this->orderId);
+            $order = Order::query()->seenBy(auth()->user())->lockForUpdate()->findOrFail($this->orderId);
             $old = $order->labels ?? [];
             $has = in_array($label, $old, true);
             // A label deleted from the settings can still be taken off, but not put on.
@@ -532,7 +533,7 @@ class Show extends Component
 
     public function render(): View
     {
-        $order = Order::query()->with([
+        $order = Order::query()->seenBy(auth()->user())->with([
             'items.product.primaryImage', 'items.variant.image', 'history.user:id,name', 'notes.user:id,name',
             'customer', 'assignee:id,name', 'zone',
         ])->findOrFail($this->orderId);
@@ -587,7 +588,7 @@ class Show extends Component
             'activity' => $this->activity($order, $risk, $shipments),
             'sourceLabel' => self::SOURCES[$order->source] ?? Str::headline((string) $order->source),
             'otherOrders' => $order->customer
-                ? Order::query()->where('customer_id', $order->customer_id)->whereKeyNot($order->id)->latest('placed_at')->limit(5)->get(['id', 'order_number', 'status', 'total', 'placed_at'])
+                ? Order::query()->seenBy(auth()->user())->where('customer_id', $order->customer_id)->whereKeyNot($order->id)->latest('placed_at')->limit(5)->get(['id', 'order_number', 'status', 'total', 'placed_at'])
                 : collect(),
         ])->title('Order '.$order->order_number);
     }

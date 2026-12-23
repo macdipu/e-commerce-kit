@@ -29,7 +29,7 @@
                             <td>@if ($m->product && ! $m->product->trashed() && $canEdit)<a class="v" href="{{ route('admin.products.edit', ['product' => $m->product->slug]) }}" wire:navigate>{{ $m->product->name }}</a>@else<span class="v">{{ $m->product?->name ?? '—' }}</span>@endif
                                 @if ($m->variant_title)<span class="sub" style="display:block">{{ $m->variant_title }}</span>@endif</td>
                             <td class="v" style="color:var({{ $m->change < 0 ? '--bad-ink' : '--good-ink' }})">{{ $m->change > 0 ? '+' : '−' }}{{ number_format(abs($m->change)) }}</td>
-                            <td>{{ number_format($m->balance_after) }}</td>
+                            <td>{{ number_format($m->balance_after) }}@if ($m->branch)<span class="sub" style="display:block">{{ $m->branch->name }}</span>@endif</td>
                             <td>{{ InventoryMovement::REASONS[$m->reason] ?? ucfirst($m->reason) }}@if ($order) · @if ($canOrders)<a href="{{ route('admin.orders.show', $order->order_number) }}" wire:navigate>#{{ $order->order_number }}</a>@else#{{ $order->order_number }}@endif @endif</td>
                             <td>{{ $m->user?->name ?? ($order ? 'Website' : 'System') }}</td>
                             <td>{{ $m->note ?: '—' }}</td>

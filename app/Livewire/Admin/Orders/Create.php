@@ -4,6 +4,7 @@ namespace App\Livewire\Admin\Orders;
 
 use App\Domain\Access\AuditLogger;
 use App\Domain\Access\Permission as P;
+use App\Domain\Branches\Branches;
 use App\Domain\Cart\CartService;
 use App\Domain\Catalog\Exceptions\InsufficientStock;
 use App\Domain\Catalog\Models\Product;
@@ -119,6 +120,7 @@ class Create extends Component
     public function mount(): void
     {
         $this->authorize(P::CreateOrders->value);
+        abort_unless(Branches::atMain(auth()->user()), 403, 'Orders to send are made at the main branch.');
         $this->checkoutToken = (string) Str::uuid();
         $this->orderAnswers = OrderQuestions::blank(app(OrderQuestions::class)->forOrder());
 

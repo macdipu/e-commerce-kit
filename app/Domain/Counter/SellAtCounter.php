@@ -145,6 +145,7 @@ class SellAtCounter
             'shipping_address' => '',
             'source' => Order::COUNTER,
             'counter_drawer_id' => $drawer->id,
+            'branch_id' => $drawer->branch_id,
             'created_by' => $cashier->id,
             'placed_at' => now(),
             'confirmed_at' => now(),

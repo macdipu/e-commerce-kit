@@ -3,6 +3,7 @@
 namespace App\Livewire\Admin\Counter;
 
 use App\Domain\Access\Permission as P;
+use App\Domain\Branches\Branches;
 use App\Domain\Cart\CartService;
 use App\Domain\Catalog\Models\Product;
 use App\Domain\Catalog\Models\ProductVariant;
@@ -57,6 +58,9 @@ class Sell extends Component
 
     /** Cash in the drawer when it is opened (taka). */
     public string $openingCash = '';
+
+    /** Where the drawer is, for people who work in several branches. */
+    public string $branchId = '';
 
     /** The "Close drawer" box is open. */
     public bool $closing = false;
@@ -124,7 +128,14 @@ class Sell extends Component
         $this->allow();
         $this->validate(['openingCash' => ['required', 'regex:/^\d{1,7}(\.\d{1,2})?$/']], ['openingCash.regex' => 'Enter an amount like 2000, or 0.', 'openingCash.required' => 'Enter the cash in the drawer now, or 0.']);
         try {
-            $drawers->open(auth()->user(), Money::toPoisha($this->openingCash));
+            $branches = Modules::on('branches') ? Branches::choices(auth()->user()) : collect();
+            $branch = $branches->count() === 1 ? $branches->first() : $branches->firstWhere('id', (int) $this->branchId);
+            if ($branches->isNotEmpty() && ! $branch) {
+                $this->addError('branchId', 'Choose the branch.');
+
+                return;
+            }
+            $drawers->open(auth()->user(), Money::toPoisha($this->openingCash), $branch);
         } catch (CounterException $e) {
             $this->addError('openingCash', $e->getMessage());
 
@@ -194,7 +205,7 @@ class Sell extends Component
         $this->returnOrderId = null;
         $this->returnUnits = [];
         $number = strtoupper(trim($this->returnNumber));
-        $order = $number === '' ? null : Order::query()->where('source', Order::COUNTER)
+        $order = $number === '' ? null : Order::query()->seenBy(auth()->user())->where('source', Order::COUNTER)
             ->where(fn ($q) => $q->where('order_number', $number)->orWhere('order_number', 'HS-'.$number))->with('items')->first();
         if (! $order) {
             $this->addError('returnNumber', 'No counter sale has this receipt number.');
@@ -212,7 +223,7 @@ class Sell extends Component
     public function makeReturn(CounterReturns $returns): void
     {
         $this->allow();
-        $order = $this->returnOrderId ? Order::query()->where('source', Order::COUNTER)->find($this->returnOrderId) : null;
+        $order = $this->returnOrderId ? Order::query()->seenBy(auth()->user())->where('source', Order::COUNTER)->find($this->returnOrderId) : null;
         if (! $order) {
             $this->cancelReturn();
 
@@ -315,6 +326,9 @@ class Sell extends Component
         $products = Product::query()->with(['bundleItems.component', 'bundleItems.componentVariant', 'primaryImage'])
             ->whereKey(array_column($this->items, 'product_id'))->get()->keyBy('id');
         $variants = ProductVariant::query()->whereKey(array_filter(array_column($this->items, 'variant_id')))->get()->keyBy('id');
+        $drawer = CashDrawer::openFor(auth()->user());
+        $branch = $drawer?->branch;
+        Branches::showStock($branch, $products->concat($products->flatMap(fn (Product $p) => $p->bundleItems->pluck('component')->filter())), $variants->concat($products->flatMap(fn (Product $p) => $p->bundleItems->pluck('componentVariant')->filter())));
         $lines = collect($this->items)->map(function ($item, $index) use ($products, $variants) {
             $product = $products->get($item['product_id']);
             $variant = $item['variant_id'] ? $variants->get($item['variant_id']) : null;
@@ -330,14 +344,14 @@ class Sell extends Component
         $total = $subtotal - $offers - $staff;
         $given = $this->method === 'cash' && preg_match('/^\d{1,7}(\.\d{1,2})?$/', $this->cashGiven) ? Money::toPoisha($this->cashGiven) : null;
 
-        $drawer = CashDrawer::openFor(auth()->user());
-
-        $returnOrder = $this->returning && $this->returnOrderId ? Order::query()->with('items')->find($this->returnOrderId) : null;
+        $returnOrder = $this->returning && $this->returnOrderId ? Order::query()->seenBy(auth()->user())->with('items')->find($this->returnOrderId) : null;
         $returnUnits = collect($this->returnUnits)->map(fn ($n) => max(0, (int) $n))->all();
 
         return view('livewire.admin.counter.sell', [
             'questions' => app(OrderQuestions::class),
             'drawer' => $drawer,
+            'branch' => $branch,
+            'branches' => ! $drawer && Modules::on('branches') ? Branches::choices(auth()->user()) : collect(),
             'returnOrder' => $returnOrder,
             'returnable' => $returnOrder ? CounterReturns::returnable($returnOrder) : [],
             'returnAmount' => $returnOrder && array_sum($returnUnits) > 0 ? CounterReturns::refundFor($returnOrder, $returnUnits) : 0,

@@ -3,6 +3,7 @@
 namespace App\Domain\Counter;
 
 use App\Domain\Access\AuditLogger;
+use App\Domain\Branches\Branches;
 use App\Domain\Counter\Models\CounterDrawer;
 use App\Domain\Counter\Models\CounterReturn;
 use App\Domain\Counter\Models\CounterReturnItem;
@@ -127,7 +128,7 @@ class CounterReturns
                     (new CounterReturnItem)->forceFill(['counter_return_id' => $return->id, 'order_item_id' => $id, 'quantity' => $n])->save();
                 }
 
-                $this->stock->restoreItems($locked, $units, 'return');
+                $this->stock->restoreItems($locked, $units, 'return', Branches::find($drawer->branch_id)); // they are on this shelf now
                 $this->sales->removeItems($locked, $units);
 
                 $names = $locked->items->filter(fn (OrderItem $i) => isset($units[$i->id]))

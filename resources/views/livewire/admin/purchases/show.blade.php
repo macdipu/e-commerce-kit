@@ -73,6 +73,9 @@
                     @endforeach
                     @error('receiveUnits')<p class="err" role="alert">{{ $message }}</p>@enderror
                     @error('receiveUnits.*')<p class="err" role="alert">{{ $message }}</p>@enderror
+                    @if ($branches->count() > 1)
+                        <label class="field"><span>Branch</span><select class="input" wire:model="branchId" @error('branchId') aria-invalid="true" @enderror><option value="">Choose…</option>@foreach ($branches as $b)<option value="{{ $b->id }}">{{ $b->name }}</option>@endforeach</select>@error('branchId')<span class="err" role="alert">{{ $message }}</span>@enderror</label>
+                    @endif
                     <label class="field"><span>Note <span class="help">(optional)</span></span>
                         <input id="rcv-note" class="input" type="text" wire:model="receiveNote" maxlength="120" placeholder="e.g. Challan 778">
                     </label>

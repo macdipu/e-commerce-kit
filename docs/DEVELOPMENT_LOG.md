@@ -2,6 +2,20 @@
 
 Newest entries at the top.
 
+## 2026-12-23 — Step 11: branches and warehouses
+- Module `branches`, off by default. Migration `2027_01_12_000100`: `branches`, `branch_stock`, `stock_transfers` (+ items), and `branch_id`
+  on orders, drawers, stock counts, stock history and users. The stock on a product or variation stays the main branch's, so the website,
+  cart and checkout did not change. An empty `branch_id` means the main branch; on a user it means all branches.
+- `InventoryService::adjust(branch: …)` is still the only writer of stock. Orders give and take stock in their own branch. A counter return
+  goes into the branch of the drawer that takes it back, because the goods are there.
+- A transfer is one step (reason `transfer`): out of one branch and into the other, or nothing. It never goes below zero.
+- The average cost price counts the stock of all branches. A product has one cost price, not one for each branch.
+- `Order::seenBy($user)` limits someone who works in one branch: order pages, search, printing, requests, customers' orders, kitchen,
+  delivery staff, dashboard and bell. Use it in every new admin page that shows orders. It does nothing while the module is off.
+  Profit, courier cash and the couriers part of the dashboard stay for the whole shop: do not give those permissions to branch staff.
+- Tests: `tests/Feature/Branches/BranchesTest.php`, and a journey in `back-office.spec.js`. 1,666 Pest tests passed; Playwright with
+  counter on and off: 49 passed, 15 skipped by design, each.
+
 ## 2026-12-23 — Step 10, part 3: kitchen screen and own delivery staff (step 10 done)
 - Migration `2027_01_11_000100`: `orders.rider_id`, `rider_cash` (taken / handed in, rows never changed; what someone holds is the
   difference). New permissions `kitchen.use`, `deliveries.own`, `riders.manage`; module `riders`. Admin and Manager get the kitchen and

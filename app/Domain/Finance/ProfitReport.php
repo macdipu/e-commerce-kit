@@ -70,7 +70,7 @@ class ProfitReport
     /**
      * Every order that ended in the month.
      *
-     * @return Collection<int, array{id: int, number: string, status: string, ended: string, sales: int, goods: int, courier: int, lost: int, profit: int, partly: bool, no_cost: bool, no_courier: bool}>
+     * @return Collection<int, array{id: int, branch: int|null, number: string, status: string, ended: string, sales: int, goods: int, courier: int, lost: int, profit: int, partly: bool, no_cost: bool, no_courier: bool}>
      */
     public function orders(CarbonImmutable $month): Collection
     {
@@ -126,7 +126,7 @@ class ProfitReport
             ->where(fn ($q) => $q->whereIn('orders.status', ['delivered', 'partial_delivered', 'returned'])
                 ->orWhere(fn ($q) => $q->where('orders.status', 'cancelled')->whereNotNull('orders.shipped_at')))
             ->whereRaw('('.self::ENDED.') between ? and ?', [$from->toDateTimeString(), $to->toDateTimeString()])
-            ->select(['orders.id', 'orders.order_number', 'orders.status', 'orders.total', 'orders.paid_amount', 'orders.return_condition', 'orders.source', 'orders.handover', 'orders.rider_id', 'orders.shipped_at'])
+            ->select(['orders.id', 'orders.order_number', 'orders.status', 'orders.total', 'orders.paid_amount', 'orders.return_condition', 'orders.source', 'orders.handover', 'orders.rider_id', 'orders.branch_id', 'orders.shipped_at'])
             ->selectRaw('('.self::ENDED.') as ended')
             ->selectRaw($items('coalesce(sum(i.quantity * i.cost_price), 0)').' as goods')
             ->selectRaw($items('coalesce(sum(i.cost_price is null), 0)').' as no_cost')
@@ -146,7 +146,7 @@ class ProfitReport
             ->orderBy('orders.id');
     }
 
-    /** @return array{id: int, number: string, status: string, ended: string, sales: int, goods: int, courier: int, lost: int, profit: int, partly: bool, no_cost: bool, no_courier: bool} */
+    /** @return array{id: int, branch: int|null, number: string, status: string, ended: string, sales: int, goods: int, courier: int, lost: int, profit: int, partly: bool, no_cost: bool, no_courier: bool} */
     private static function order(object $r): array
     {
         $delivered = $r->status === 'delivered';
@@ -159,7 +159,7 @@ class ProfitReport
         $lost = (int) $r->goods_damaged + ($damaged ? (int) $r->goods - (int) $r->goods_back : 0);
 
         return [
-            'id' => (int) $r->id, 'number' => (string) $r->order_number, 'status' => (string) $r->status, 'ended' => (string) $r->ended,
+            'id' => (int) $r->id, 'branch' => $r->branch_id !== null ? (int) $r->branch_id : null, 'number' => (string) $r->order_number, 'status' => (string) $r->status, 'ended' => (string) $r->ended,
             'sales' => $sales, 'goods' => $goods, 'courier' => (int) $r->courier, 'lost' => $lost,
             'profit' => $sales - $goods - (int) $r->courier - $lost,
             'partly' => $r->status === 'partial_delivered' && (int) $r->returns === 0,

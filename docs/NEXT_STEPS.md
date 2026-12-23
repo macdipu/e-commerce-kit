@@ -6,7 +6,7 @@
 > `size_chart_id` columns.
 >
 > **Step 9 is built** (Counter page, payments, receipt, cash drawer, returns, barcode labels). Follow-ups done too.
-> Playwright suite passed 2026-12-23 with the module on and off (44 passed, 10 skipped by design, each; installed Chrome).
+> Playwright suite passed 2026-12-23 with the module on and off (49 passed, 15 skipped by design, each; installed Chrome).
 > `back-office.spec.js` covers a counter sale with a return, a purchase, a stock count, an expense in Profit,
 > and a customer's cancel and return.
 > Before release: a real USB scanner and receipt printer test.
@@ -16,7 +16,8 @@
 > **Step 8 part 1 is built** (customers cancel, return, exchange; items that came back). **Part 2 is built** (order e-mails,
 > order again). Before release: one real e-mail through SMTP. **Part 3 is built** (gift wrap,
 > message, slip without prices). **Part 4 is built** (warranty, serial numbers), so step 8 is done.
-> Owner's decision 2026-12-23: build all planned features first, release after. 10 (restaurant) is done. Next: 11 (branches), 12, then VAT.
+> Owner's decision 2026-12-23: build all planned features first, release after. 10 (restaurant) and 11 (branches) are done. Next: 12, then VAT.
+> Branches, not built: a transfer that waits until the other branch confirms it, and website orders sent from another branch.
 
 State: shop plan steps 1–5 and 4b are committed on `main`, **not released**. Check `git status` for what is not pushed yet. 1,385 Pest tests pass.
 

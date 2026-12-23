@@ -10,6 +10,7 @@ All notable changes are documented here. Format: [Keep a Changelog](https://keep
 - Size charts are now Table specifications. Each old chart is copied for the same categories and products, with the "Size chart" button kept. The separate Size charts page, its menu item and the size chart pickers in Categories and the product form are gone. The old `size_charts` table is kept, unused.
 
 ### Added
+- Branches and warehouses (Settings → Shop setup, off by default): each place has its own stock, and you move goods between them. The website sells from the main branch; counter sales, stock counts and purchases use the branch you choose. An employee can be limited to one branch and then sees only its orders and stock. The Branches page shows each branch's sales and profit.
 - Kitchen screen (part of Restaurant): new, cooking and ready orders with their add-ons and notes, a sound for new orders, and orders for later kept apart.
 - Own delivery staff (Settings → Shop setup, off by default): give orders to your own people. They see only their orders on their phone, with the address, a call button and the money to take. You see the cash each of them holds and record what they hand in.
 - "Restaurant & fast food" in the example lists of Settings → Shop setup.

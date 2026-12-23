@@ -123,7 +123,7 @@ class Index extends Component
     public function checkCourier(int $orderId, CourierHistoryService $service, AuditLogger $audit): void
     {
         $this->authorize(P::CheckCourierRecords->value);
-        $this->askCouriers($orderId, fn () => Order::query()->whereKey($orderId)->value('shipping_phone'), 'orders list', $service, $audit);
+        $this->askCouriers($orderId, fn () => Order::query()->seenBy(auth()->user())->whereKey($orderId)->value('shipping_phone'), 'orders list', $service, $audit);
     }
 
     /** "Check record" on the Incomplete tab: the same courier check, for the phone a checkout left. */
@@ -220,7 +220,7 @@ class Index extends Component
 
         $done = 0;
         $skipped = [];
-        foreach (Order::query()->whereIn('id', array_map('intval', $this->selected))->get() as $order) {
+        foreach (Order::query()->seenBy(auth()->user())->whereIn('id', array_map('intval', $this->selected))->get() as $order) {
             try {
                 $service->transition($order, $target, auth()->user(), 'Bulk update');
                 $done++;
@@ -253,7 +253,7 @@ class Index extends Component
 
             return;
         }
-        $result = $shipments->bookMany(Order::query()->whereIn('id', array_map('intval', $this->selected))->get(), $courier, auth()->user());
+        $result = $shipments->bookMany(Order::query()->seenBy(auth()->user())->whereIn('id', array_map('intval', $this->selected))->get(), $courier, auth()->user());
         $this->selected = [];
         $this->toast($result['booked'].' parcel(s) booked with '.$couriers->driver($courier)->label().'.'
             .($result['failed'] ? ' Not booked: '.collect($result['failed'])->map(fn ($m, $n) => $n.' ('.$m.')')->implode('; ') : ''));
@@ -264,7 +264,7 @@ class Index extends Component
     {
         $this->authorize(P::UpdateOrderStatus->value);
         $courier = $this->pickedCourier($couriers);
-        $order = Order::query()->findOrFail($orderId);
+        $order = Order::query()->seenBy(auth()->user())->findOrFail($orderId);
         if (! $courier) {
             $this->toast('No courier is connected.', true);
 
@@ -358,7 +358,7 @@ class Index extends Component
     public function quickAction(int $orderId, string $to, OrderStatusService $service): void
     {
         $this->authorize(P::UpdateOrderStatus->value);
-        $order = Order::query()->findOrFail($orderId);
+        $order = Order::query()->seenBy(auth()->user())->findOrFail($orderId);
         $allowed = collect(self::nextActions($order->status, $order->isDelivery()))->where('kind', 'status')->pluck('to')->all();
         $target = OrderStatus::tryFrom($to);
         if (! $target || ! in_array($target->value, $allowed, true)) {
@@ -538,7 +538,7 @@ class Index extends Component
     /** @return Builder<Order> */
     private function query(): Builder
     {
-        return Order::query()->matching($this->search)
+        return Order::query()->seenBy(auth()->user())->matching($this->search)
             ->with(['customer:id,orders_count,delivered_count,cancelled_count,returned_count', 'assignee:id,name', 'creator:id,name', 'discountGiver:id,name', 'editor:id,name',
                 'items:id,order_id,product_id,product_variant_id,name,variant_title,quantity', 'items.product:id', 'items.product.primaryImage', 'items.variant:id,image_id', 'items.variant.image'])
             ->withCount('items')
@@ -573,7 +573,7 @@ class Index extends Component
 
     public function render(): View
     {
-        $counts = Order::query()->selectRaw('status, count(*) as c')->groupBy('status')->pluck('c', 'status');
+        $counts = Order::query()->seenBy(auth()->user())->selectRaw('status, count(*) as c')->groupBy('status')->pluck('c', 'status');
         $incomplete = $this->showingIncomplete();
         $recovery = app(CheckoutRecovery::class);
         // The Incomplete tab lists unfinished checkouts instead of orders (same page size).
@@ -622,7 +622,7 @@ class Index extends Component
             'canExport' => auth()->user()->can(P::ExportOrders->value),
             'riskyFrom' => DashboardStats::riskyFrom(),
             'watchFrom' => self::watchFrom(),
-            'riskCount' => Order::query()->whereIn('status', DashboardStats::OPEN)->where('risk_score', '>=', DashboardStats::riskyFrom())->count(),
+            'riskCount' => Order::query()->seenBy(auth()->user())->whereIn('status', DashboardStats::OPEN)->where('risk_score', '>=', DashboardStats::riskyFrom())->count(),
         ]);
     }
 

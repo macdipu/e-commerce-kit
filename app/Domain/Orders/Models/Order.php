@@ -2,6 +2,8 @@
 
 namespace App\Domain\Orders\Models;
 
+use App\Domain\Branches\Branches;
+use App\Domain\Branches\Models\Branch;
 use App\Domain\Customers\Models\Customer;
 use App\Domain\Handover\Handover;
 use App\Domain\Orders\Enums\OrderStatus;
@@ -58,6 +60,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $wanted_from the time the customer chose; null = as soon as possible
  * @property Carbon|null $wanted_until
  * @property int|null $assigned_to
+ * @property int|null $branch_id the branch that sold it; empty = main branch
  * @property int|null $rider_id who of the shop's own people brings it (App\Domain\Riders)
  * @property int $confirmation_attempts
  * @property array<string, mixed>|null $tracking_context
@@ -227,6 +230,24 @@ class Order extends Model
     public function customer(): BelongsTo
     {
         return $this->belongsTo(Customer::class);
+    }
+
+    /** @return BelongsTo<Branch, $this> */
+    public function branch(): BelongsTo
+    {
+        return $this->belongsTo(Branch::class);
+    }
+
+    /**
+     * Someone who works in one branch sees only its orders. Use it wherever staff open or list orders.
+     *
+     * @param  Builder<Order>  $query
+     */
+    public function scopeSeenBy(Builder $query, ?User $user): void
+    {
+        if ($branch = Branches::of($user)) {
+            $query->where($this->qualifyColumn('branch_id'), $branch->key());
+        }
     }
 
     /** @return BelongsTo<User, $this> */

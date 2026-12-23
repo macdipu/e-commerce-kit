@@ -3,6 +3,7 @@
 namespace App\Domain\Reports;
 
 use App\Domain\Access\Permission as P;
+use App\Domain\Branches\Branches;
 use App\Domain\Catalog\Models\Product;
 use App\Domain\Checkout\Models\CheckoutSession;
 use App\Domain\Orders\Models\Order;
@@ -119,7 +120,7 @@ class Attention
      */
     private function snapshot(array $keys): array
     {
-        return Cache::remember('hs-attention:v2:'.md5(implode(',', $keys)), self::CACHE_SECONDS, fn () => $this->compute($keys));
+        return Cache::remember('hs-attention:v2:'.md5(implode(',', $keys).'|'.Branches::of(auth()->user())?->id), self::CACHE_SECONDS, fn () => $this->compute($keys));
     }
 
     /**
@@ -198,16 +199,16 @@ class Attention
         };
 
         if (isset($want['pending'])) {
-            $add('pending', Order::query()->where('status', 'pending'), 'placed_at');
+            $add('pending', Order::query()->seenBy(auth()->user())->where('status', 'pending'), 'placed_at');
         }
         if (isset($want['risky'])) {
-            $add('risky', Order::query()->whereIn('status', DashboardStats::OPEN)->where('risk_score', '>=', DashboardStats::riskyFrom()), 'placed_at');
+            $add('risky', Order::query()->seenBy(auth()->user())->whereIn('status', DashboardStats::OPEN)->where('risk_score', '>=', DashboardStats::riskyFrom()), 'placed_at');
         }
         if (isset($want['failed'])) {
-            $add('failed', Order::query()->where('status', 'failed_delivery'), 'updated_at');
+            $add('failed', Order::query()->seenBy(auth()->user())->where('status', 'failed_delivery'), 'updated_at');
         }
         if (isset($want['refunds'])) {
-            $add('refunds', Order::query()->owedRefund(), 'updated_at');
+            $add('refunds', Order::query()->seenBy(auth()->user())->owedRefund(), 'updated_at');
         }
         if (isset($want['requests'])) {
             $add('requests', DB::table('customer_requests')->where('status', 'waiting'), 'created_at');

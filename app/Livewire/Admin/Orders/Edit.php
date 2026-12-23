@@ -79,6 +79,7 @@ class Edit extends Component
     public function mount(Order $order): void
     {
         $this->authorize(P::EditOrders->value);
+        abort_unless(Order::query()->seenBy(auth()->user())->whereKey($order->id)->exists(), 404); // another branch's order
         $this->orderId = $order->id;
 
         $this->items = $order->items->map(fn (OrderItem $i) => [
@@ -177,7 +178,7 @@ class Edit extends Component
     /** An order keeps how it is handed over, also when the shop no longer offers that. */
     private function savedHandover(): string
     {
-        return (string) Order::query()->whereKey($this->orderId)->value('handover');
+        return (string) Order::query()->seenBy(auth()->user())->whereKey($this->orderId)->value('handover');
     }
 
     /** Use the delivery charge of the chosen area again. */
@@ -223,7 +224,7 @@ class Edit extends Component
             'giftMessage' => ['nullable', 'string', 'max:'.GiftWrap::MAX_MESSAGE],
         ], ['items.required' => 'An order needs at least one product.', 'deliveryCharge.regex' => 'Enter an amount like 60 or 60.50.', 'items.*.price.regex' => 'Enter a price like 850 or 850.50.', 'items.*.price.required' => 'Enter a price for every product.', 'discount.regex' => 'Enter an amount like 50 or 50.50.']);
 
-        $order = Order::query()->findOrFail($this->orderId);
+        $order = Order::query()->seenBy(auth()->user())->findOrFail($this->orderId);
         try {
             $editor->update(
                 $order,
@@ -269,7 +270,7 @@ class Edit extends Component
 
     public function render(): View
     {
-        $order = Order::query()->findOrFail($this->orderId);
+        $order = Order::query()->seenBy(auth()->user())->findOrFail($this->orderId);
         $valid = fn (string $v) => preg_match('/^\d{1,7}(\.\d{1,2})?$/', $v) === 1;
         $subtotal = $this->subtotal();
         $delivery = $this->handover === Handover::DELIVERY && $valid($this->deliveryCharge) ? Money::toPoisha($this->deliveryCharge) : 0;

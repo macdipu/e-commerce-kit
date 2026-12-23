@@ -3,6 +3,7 @@
 namespace App\Livewire\Admin\Orders;
 
 use App\Domain\Access\Permission as P;
+use App\Domain\Branches\Branches;
 use App\Domain\Catalog\Models\Product;
 use App\Domain\Catalog\Models\ProductImage;
 use App\Domain\ShopTypes\Modules;
@@ -28,9 +29,14 @@ class ProductPicker extends Component
     #[Locked]
     public bool $forPurchase = false;
 
-    public function mount(): void
+    /** Show this branch's stock (Counter, moving goods); empty = main branch. */
+    #[Locked]
+    public ?int $branchId = null;
+
+    public function mount(?int $branchId = null): void
     {
         $this->authorizeUse();
+        $this->branchId = $branchId;
     }
 
     public function updatedSearch(): void
@@ -55,7 +61,7 @@ class ProductPicker extends Component
     {
         $user = auth()->user();
         if ($this->forPurchase) {
-            abort_unless($user?->can(P::ManagePurchases->value), 403);
+            abort_unless($user?->canAny([P::ManagePurchases->value, P::ManageInventory->value]), 403);
 
             return;
         }
@@ -87,6 +93,10 @@ class ProductPicker extends Component
             ->orderBy('name')
             ->limit($term === '' ? 20 : 10)
             ->get();
+
+        if ($this->branchId) {
+            Branches::showStock(Branches::find($this->branchId), $products, $products->flatMap(fn (Product $p) => $p->variants));
+        }
 
         // Variant photos, when a variant has its own.
         $variantImages = ProductImage::query()

@@ -2,6 +2,7 @@
 
 namespace App\Domain\Catalog\Models;
 
+use App\Domain\Branches\Models\Branch;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -17,6 +18,7 @@ use Illuminate\Support\Carbon;
  * @property string $status
  * @property string|null $note
  * @property int|null $user_id
+ * @property int|null $branch_id empty = main branch
  * @property int|null $closed_by
  * @property Carbon|null $closed_at
  * @property Carbon $created_at
@@ -27,11 +29,17 @@ class StockCount extends Model
 
     protected $attributes = ['status' => 'open'];
 
-    protected $fillable = ['number', 'scope', 'status', 'note', 'user_id', 'closed_by', 'closed_at'];
+    protected $fillable = ['number', 'scope', 'status', 'note', 'user_id', 'closed_by', 'closed_at', 'branch_id'];
 
     protected function casts(): array
     {
         return ['closed_at' => 'datetime'];
+    }
+
+    /** @return BelongsTo<Branch, $this> */
+    public function branch(): BelongsTo
+    {
+        return $this->belongsTo(Branch::class);
     }
 
     /** @return HasMany<StockCountItem, $this> */

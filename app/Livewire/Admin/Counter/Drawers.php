@@ -3,6 +3,7 @@
 namespace App\Livewire\Admin\Counter;
 
 use App\Domain\Access\Permission as P;
+use App\Domain\Branches\Branches;
 use App\Domain\Counter\CashDrawer;
 use App\Domain\Counter\CounterException;
 use App\Domain\Counter\Models\CounterDrawer;
@@ -11,6 +12,7 @@ use App\Domain\Payments\Models\Payment;
 use App\Domain\ShopTypes\Modules;
 use App\Domain\Support\Money;
 use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Locked;
@@ -52,11 +54,17 @@ class Drawers extends Component
         abort_unless(Modules::on('counter'), 404);
     }
 
+    /** @return Builder<CounterDrawer> only the drawers of their own branch, for someone who works in one */
+    private function drawers(): Builder
+    {
+        return CounterDrawer::query()->when(Branches::of(auth()->user()), fn ($q, $b) => $q->where('branch_id', $b->key()));
+    }
+
     /** Screen only. */
     public function startClose(int $id): void
     {
         $this->cancelClose();
-        $this->closingId = CounterDrawer::query()->whereKey($id)->whereNull('closed_at')->value('id');
+        $this->closingId = $this->drawers()->whereKey($id)->whereNull('closed_at')->value('id');
     }
 
     /** Screen only. */
@@ -74,7 +82,7 @@ class Drawers extends Component
             'countedCash' => ['required', 'regex:/^\d{1,7}(\.\d{1,2})?$/'],
             'closeNote' => ['required', 'string', 'max:255'],
         ], ['countedCash.regex' => 'Enter an amount like 5000 or 0.', 'countedCash.required' => 'Count the cash in the drawer and enter it.', 'closeNote.required' => 'Write why you close this drawer for the cashier.']);
-        $drawer = $this->closingId ? CounterDrawer::query()->find($this->closingId) : null;
+        $drawer = $this->closingId ? $this->drawers()->find($this->closingId) : null;
         if (! $drawer) {
             $this->cancelClose();
 
@@ -99,7 +107,7 @@ class Drawers extends Component
 
     public function render(): View
     {
-        $drawers = CounterDrawer::query()->with('cashier:id,name')->withCount('orders')
+        $drawers = $this->drawers()->with(['cashier:id,name', 'branch:id,name'])->withCount('orders')
             ->addSelect(['cash_taken' => Payment::query()->join('orders', 'orders.id', '=', 'payments.order_id')
                 ->whereColumn('orders.counter_drawer_id', 'counter_drawers.id')->where('payments.gateway', Payment::COUNTER)
                 ->where('payments.purpose', 'counter_cash')->whereIn('payments.status', ['paid', 'refunded'])
@@ -110,13 +118,13 @@ class Drawers extends Component
             ->when($this->show === 'short', fn ($q) => $q->whereNotNull('closed_at')->whereColumn('counted_cash', '<', 'expected_cash'))
             ->latest('opened_at')->latest('id')->paginate(30);
 
-        $closing = $this->closingId ? CounterDrawer::query()->with('cashier:id,name')->whereNull('closed_at')->find($this->closingId) : null;
+        $closing = $this->closingId ? $this->drawers()->with('cashier:id,name')->whereNull('closed_at')->find($this->closingId) : null;
 
         return view('livewire.admin.counter.drawers', [
             'closing' => $closing,
             'closingTotals' => $closing ? app(CashDrawer::class)->totals($closing) : null,
             'drawers' => $drawers,
-            'missing' => (int) CounterDrawer::query()->whereNotNull('closed_at')->whereColumn('counted_cash', '<', 'expected_cash')
+            'missing' => (int) $this->drawers()->whereNotNull('closed_at')->whereColumn('counted_cash', '<', 'expected_cash')
                 ->where('closed_at', '>=', now()->subDays(30))->sum(DB::raw('expected_cash - counted_cash')),
         ]);
     }

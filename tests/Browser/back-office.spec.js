@@ -527,3 +527,56 @@ test('an order goes from the kitchen to a delivery person, and the cash comes ba
         await switchModules(parts.filter((p) => !were.includes(p)), false);
     }
 });
+
+test('goods moved to another branch are sold there, and the website stock stays as it was', async () => {
+    const parts = ['Branches and warehouses'];
+    const were = await switchModules(parts, true);
+    if (!(await switchCounter(true))) counterWasOff = true;
+    const name = `Branch ${String(Date.now()).slice(-6)}`;
+    try {
+        const before = await stockOf('SED-OAT-500');
+        await page.goto(`${ADMIN}/branches`);
+        await page.getByRole('button', { name: 'Add branch' }).click();
+        await page.getByRole('dialog').getByLabel('Name').fill(name);
+        await page.getByRole('button', { name: 'Save branch' }).click();
+        await expect(page.getByRole('link', { name })).toBeVisible();
+
+        await page.getByRole('link', { name: 'Move goods' }).click();
+        await page.waitForURL(/transfer/);
+        await page.locator('#bt-to').selectOption({ label: name });
+        await pick('SED-OAT-500');
+        await page.getByLabel(/^How many of/).fill('2');
+        await page.getByRole('button', { name: 'Move goods' }).click();
+        await expect(page.getByText(/Goods moved: TR-/)).toBeVisible();
+        expect(await stockOf('SED-OAT-500')).toBe(before - 2);
+
+        await page.goto(`${ADMIN}/counter`);
+        await page.fill('#cs-opening', '0');
+        await page.locator('#cs-branch').selectOption({ label: name });
+        await page.getByRole('button', { name: 'Open drawer' }).click();
+        await expect(page.getByText(`You sell the stock of ${name}.`)).toBeVisible();
+        await pick('SED-OAT-500');
+        const opens = page.waitForEvent('popup');
+        await page.getByRole('button', { name: /^Complete sale/ }).click();
+        const receipt = await opens;
+        await expect(receipt.locator('h1')).toContainText(name);
+        await receipt.close();
+        expect(await stockOf('SED-OAT-500')).toBe(before - 2);
+
+        await page.goto(`${ADMIN}/counter`);
+        const cash = (await page.getByText(/^Drawer open since/).innerText()).split('cash')[1].replace(/[^\d.]/g, '');
+        await page.getByRole('button', { name: 'Close drawer' }).click();
+        await page.fill('#cs-counted', cash);
+        await page.getByRole('dialog').getByRole('button', { name: 'Close drawer' }).click();
+        await expect(page.locator('#cs-opening')).toBeVisible();
+
+        await page.setViewportSize({ width: 390, height: 844 });
+        await page.goto(`${ADMIN}/branches`);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
+        await page.getByRole('link', { name }).click();
+        await expect(page.getByRole('row').filter({ hasText: 'SED-OAT-500' })).toContainText('1');
+    } finally {
+        await page.setViewportSize({ width: 1280, height: 720 });
+        await switchModules(parts.filter((p) => !were.includes(p)), false);
+    }
+});

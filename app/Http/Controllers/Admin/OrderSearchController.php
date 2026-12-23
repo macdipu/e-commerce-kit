@@ -29,7 +29,7 @@ class OrderSearchController extends Controller
         }
 
         $showPhone = $request->user()->can(P::ViewCustomerPhone->value);
-        $matches = Order::query()->matching($term);
+        $matches = Order::query()->seenBy(auth()->user())->matching($term);
         $total = (clone $matches)->count();
 
         $items = $matches->latest('placed_at')->limit(self::SHOWN)

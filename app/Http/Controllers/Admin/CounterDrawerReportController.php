@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Domain\Access\Permission as P;
+use App\Domain\Branches\Branches;
 use App\Domain\Counter\CashDrawer;
 use App\Domain\Counter\Models\CounterDrawer;
 use App\Domain\Counter\SellAtCounter;
@@ -18,6 +19,7 @@ class CounterDrawerReportController extends Controller
     {
         $user = $request->user();
         abort_unless(($drawer->user_id === $user->id && $user->can(P::SellAtCounter->value)) || $user->can(P::ViewReports->value), 403);
+        abort_unless($drawer->user_id === $user->id || Branches::allows($user, Branches::find($drawer->branch_id)), 404);
         $drawer->load(['cashier:id,name', 'closer:id,name']);
 
         return view('admin.counter-drawer', [

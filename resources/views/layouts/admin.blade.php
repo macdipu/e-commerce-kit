@@ -25,6 +25,7 @@
             ['label' => 'Categories', 'icon' => 'folder', 'route' => 'admin.categories.index', 'can' => P::ManageCategories],
             ['label' => 'Specifications', 'icon' => 'info', 'route' => 'admin.details.index', 'can' => P::ManageCategories],
             ['label' => 'Stock history', 'icon' => 'clock', 'route' => 'admin.stock-history', 'can' => P::ManageInventory],
+            ['label' => 'Branches', 'icon' => 'store', 'route' => 'admin.branches', 'match' => 'admin.branches*', 'can' => P::ManageInventory, 'module' => 'branches'],
             ['label' => 'Stock counts', 'icon' => 'check-circle', 'route' => 'admin.stock-counts', 'match' => 'admin.stock-counts*', 'can' => P::ManageInventory],
             ['label' => 'Purchases', 'icon' => 'truck', 'route' => 'admin.purchases', 'match' => ['admin.purchases*', 'admin.suppliers*'], 'can' => P::ManagePurchases],
         ]],

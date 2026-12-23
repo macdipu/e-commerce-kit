@@ -3,11 +3,15 @@
 namespace App\Livewire\Admin\StockCounts;
 
 use App\Domain\Access\Permission as P;
+use App\Domain\Branches\Branches;
+use App\Domain\Branches\Models\Branch;
 use App\Domain\Catalog\Exceptions\StockCountException;
 use App\Domain\Catalog\Models\Category;
 use App\Domain\Catalog\Models\StockCount;
 use App\Domain\Catalog\Services\StockCounting;
+use App\Domain\ShopTypes\Modules;
 use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
@@ -32,6 +36,8 @@ class Index extends Component
 
     public string $note = '';
 
+    public string $branchId = '';
+
     public function mount(): void
     {
         $this->authorize(P::ManageInventory->value);
@@ -47,7 +53,7 @@ class Index extends Component
     /** Screen only. */
     public function cancelNew(): void
     {
-        $this->reset('starting', 'scope', 'categoryId', 'note');
+        $this->reset('starting', 'scope', 'categoryId', 'note', 'branchId');
         $this->resetValidation();
     }
 
@@ -65,8 +71,15 @@ class Index extends Component
 
             return;
         }
+        $branches = $this->branches();
+        $branch = $branches->count() === 1 ? $branches->first() : $branches->firstWhere('id', (int) $this->branchId);
+        if ($branches->isNotEmpty() && ! $branch) {
+            $this->addError('branchId', 'Choose the branch.');
+
+            return;
+        }
         try {
-            $count = $counting->start($this->scope, $category, $this->note, auth()->user());
+            $count = $counting->start($this->scope, $category, $this->note, auth()->user(), $branch);
         } catch (StockCountException $e) {
             $this->addError('scope', $e->getMessage());
 
@@ -75,12 +88,20 @@ class Index extends Component
         $this->redirectRoute('admin.stock-counts.show', $count, navigate: true);
     }
 
+    /** @return Collection<int, Branch> */
+    private function branches(): Collection
+    {
+        return Modules::on('branches') ? Branches::choices(auth()->user()) : new Collection;
+    }
+
     public function render(): View
     {
         return view('livewire.admin.stock-counts.index', [
-            'counts' => StockCount::query()->with(['user:id,name'])
+            'counts' => StockCount::query()->with(['user:id,name', 'branch:id,name'])
+                ->when(Branches::of(auth()->user()), fn ($q, $b) => $q->where('branch_id', $b->key()))
                 ->withCount(['items', 'items as counted_count' => fn ($q) => $q->whereNotNull('counted'), 'items as different_count' => fn ($q) => $q->different()])
                 ->latest('id')->paginate(25),
+            'branches' => $this->starting ? $this->branches() : new Collection,
             'categories' => $this->starting ? Category::query()->ordered()->get(['id', 'name', 'parent_id']) : collect(),
         ]);
     }

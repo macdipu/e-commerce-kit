@@ -73,6 +73,12 @@ Route::middleware('can:'.P::ManageInventory->value)->group(function () {
     Route::livewire('/stock-counts/{stockCount}', Admin\StockCounts\Show::class)->name('stock-counts.show');
 });
 
+Route::middleware(['can:'.P::ManageInventory->value, 'module:branches'])->group(function () {
+    Route::livewire('/branches', Admin\Branches\Index::class)->name('branches');
+    Route::livewire('/branches/transfer', Admin\Branches\Transfer::class)->name('branches.transfer');
+    Route::livewire('/branches/{branch}', Admin\Branches\Show::class)->name('branches.show');
+});
+
 // Buying stock from suppliers.
 Route::middleware('can:'.P::ManagePurchases->value)->group(function () {
     Route::livewire('/suppliers', Admin\Suppliers\Index::class)->name('suppliers');

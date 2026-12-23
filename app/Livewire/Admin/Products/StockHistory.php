@@ -3,6 +3,7 @@
 namespace App\Livewire\Admin\Products;
 
 use App\Domain\Access\Permission as P;
+use App\Domain\Branches\Branches;
 use App\Domain\Catalog\Models\InventoryMovement;
 use App\Domain\Catalog\Models\Product;
 use App\Domain\Orders\Models\Order;
@@ -60,7 +61,8 @@ class StockHistory extends Component
         [$from, $to] = [$day($this->from), $day($this->to)];
 
         $rows = InventoryMovement::query()
-            ->with(['product' => fn ($q) => $q->withTrashed()->select(['id', 'name', 'slug', 'deleted_at']), 'user:id,name', 'reference'])
+            ->with(['product' => fn ($q) => $q->withTrashed()->select(['id', 'name', 'slug', 'deleted_at']), 'user:id,name', 'reference', 'branch:id,name'])
+            ->when(Branches::of(auth()->user()), fn ($q, $b) => $q->where('branch_id', $b->key()))
             ->when(ctype_digit($this->product), fn ($q) => $q->where('product_id', (int) $this->product))
             ->when($term !== '', fn ($q) => $q->where(fn ($q) => $q
                 ->where('variant_title', 'like', '%'.$term.'%')

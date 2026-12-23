@@ -3,11 +3,15 @@
 namespace App\Livewire\Admin\Purchases;
 
 use App\Domain\Access\Permission as P;
+use App\Domain\Branches\Branches;
+use App\Domain\Branches\Models\Branch;
 use App\Domain\Purchasing\Models\Purchase;
 use App\Domain\Purchasing\Models\Supplier;
 use App\Domain\Purchasing\Purchasing;
 use App\Domain\Purchasing\PurchasingException;
+use App\Domain\ShopTypes\Modules;
 use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Collection;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
@@ -27,6 +31,8 @@ class Show extends Component
     public array $receiveUnits = [];
 
     public string $receiveNote = '';
+
+    public string $branchId = '';
 
     public function mount(Purchase $purchase): void
     {
@@ -64,7 +70,7 @@ class Show extends Component
     /** Screen only. */
     public function cancelReceive(): void
     {
-        $this->reset('receiving', 'receiveUnits', 'receiveNote');
+        $this->reset('receiving', 'receiveUnits', 'receiveNote', 'branchId');
         $this->resetValidation();
     }
 
@@ -76,8 +82,15 @@ class Show extends Component
             'receiveUnits.*' => ['nullable', 'integer', 'min:0', 'max:'.Purchasing::MAX_QUANTITY],
             'receiveNote' => ['nullable', 'string', 'max:120'],
         ], ['receiveUnits.*.*' => 'Enter a whole number.']);
+        $branches = $this->branches();
+        $branch = $branches->count() === 1 ? $branches->first() : $branches->firstWhere('id', (int) $this->branchId);
+        if ($branches->isNotEmpty() && ! $branch) {
+            $this->addError('branchId', 'Choose where the goods are.');
+
+            return;
+        }
         try {
-            $purchase = $purchasing->receive($this->purchase(), array_map(fn ($n) => (int) $n, $this->receiveUnits), $this->receiveNote, auth()->user());
+            $purchase = $purchasing->receive($this->purchase(), array_map(fn ($n) => (int) $n, $this->receiveUnits), $this->receiveNote, auth()->user(), $branch);
         } catch (PurchasingException $e) {
             $this->addError('receiveUnits', $e->getMessage());
 
@@ -100,6 +113,12 @@ class Show extends Component
         $this->dispatch('hs-toast', message: $purchase->number.' is '.strtolower($purchase->statusLabel()).'.');
     }
 
+    /** @return Collection<int, Branch> */
+    private function branches(): Collection
+    {
+        return Modules::on('branches') ? Branches::choices(auth()->user()) : new Collection;
+    }
+
     public function render(): View
     {
         $purchase = Purchase::query()->with(['supplier', 'items', 'user:id,name', 'payments.user:id,name'])->findOrFail($this->purchaseId);
@@ -107,6 +126,7 @@ class Show extends Component
 
         return view('livewire.admin.purchases.show', [
             'purchase' => $purchase,
+            'branches' => $this->receiving ? $this->branches() : new Collection,
             'supplier' => $supplier,
             'paid' => (int) $purchase->payments->sum('amount'),
         ])->title($purchase->number);

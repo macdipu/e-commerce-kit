@@ -3,6 +3,8 @@
 namespace App\Domain\Catalog\Services;
 
 use App\Domain\Access\AuditLogger;
+use App\Domain\Branches\Branches;
+use App\Domain\Branches\Models\Branch;
 use App\Domain\Catalog\Enums\ProductType;
 use App\Domain\Catalog\Exceptions\StockCountException;
 use App\Domain\Catalog\Models\Category;
@@ -35,13 +37,14 @@ class StockCounting
     public function __construct(private InventoryService $inventory, private AuditLogger $audit) {}
 
     /** @param  string  $scope  all, category or scan */
-    public function start(string $scope, ?Category $category, ?string $note, User $by): StockCount
+    public function start(string $scope, ?Category $category, ?string $note, User $by, ?Branch $branch = null): StockCount
     {
+        $branch ??= Branches::of($by);
         if (! in_array($scope, ['all', 'category', 'scan'], true) || ($scope === 'category' && ! $category)) {
             throw new StockCountException('Choose what to count.');
         }
 
-        return DB::transaction(function () use ($scope, $category, $note, $by) {
+        return DB::transaction(function () use ($scope, $category, $note, $by, $branch) {
             $count = StockCount::query()->create([
                 'number' => 'SC-NEW-'.bin2hex(random_bytes(6)),
                 'scope' => match ($scope) {
@@ -49,6 +52,7 @@ class StockCounting
                 },
                 'note' => $note !== null && trim($note) !== '' ? trim($note) : null,
                 'user_id' => $by->id,
+                'branch_id' => $branch?->key(),
             ]);
             $count->update(['number' => 'SC-'.str_pad((string) $count->id, 5, '0', STR_PAD_LEFT)]);
 
@@ -183,7 +187,7 @@ class StockCounting
                 }
                 $change = (int) $item->difference();
                 // Below zero is possible when more was sold since than was really there: those orders cannot be sent.
-                $this->inventory->adjust($target[0], $target[1], $change, 'correction', $locked, 'Stock count '.$locked->number, allowBelowZero: true);
+                $this->inventory->adjust($target[0], $target[1], $change, 'correction', $locked, 'Stock count '.$locked->number, allowBelowZero: true, branch: $locked->branch);
                 $item->update(['applied_change' => $change]);
                 $changed++;
             }
@@ -241,9 +245,10 @@ class StockCounting
             throw new StockCountException($item->label().' was removed or no longer keeps stock, so it cannot be counted.');
         }
         [$product, $variant] = $target;
+        $branch = Branches::find(StockCount::query()->whereKey($item->stock_count_id)->value('branch_id'));
         $item->update([
             'counted' => $units,
-            'expected' => ($variant ?? $product)->stock,
+            'expected' => Branches::stock($branch, $product, $variant, lock: true),
             'movement_mark' => (int) InventoryMovement::query()->max('id'),
             'unit_cost' => $variant->cost_price ?? $product->cost_price,
             'counted_by' => $by->id,
@@ -283,6 +288,7 @@ class StockCounting
         return $count->items()->different()->whereExists(fn ($q) => $q->selectRaw('1')->from('inventory_movements as m')
             ->whereColumn('m.product_id', 'stock_count_items.product_id')
             ->whereRaw('m.product_variant_id <=> stock_count_items.product_variant_id')
+            ->whereRaw('m.branch_id <=> ?', [$count->branch_id])
             ->whereColumn('m.id', '>', 'stock_count_items.movement_mark')
             ->whereIn('m.reason', ['manual', 'correction'])
             ->where(fn ($q) => $q->whereNull('m.reference_type')->orWhere('m.reference_type', $count->getMorphClass())))

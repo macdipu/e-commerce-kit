@@ -85,7 +85,7 @@ class InvoiceController extends Controller
         Gate::authorize(P::ManageOrders->value);
 
         $ids = $this->ids((string) $request->input('ids'));
-        $count = $ids === [] ? 0 : Order::query()->whereIn('id', $ids)->update([
+        $count = $ids === [] ? 0 : Order::query()->seenBy(auth()->user())->whereIn('id', $ids)->update([
             'printed_at' => now(),
             'print_count' => DB::raw('print_count + 1'),
         ]);
@@ -114,7 +114,7 @@ class InvoiceController extends Controller
             $with[] = 'items.serials';
         }
 
-        $orders = Order::query()->with($with)->whereIn('id', $ids)->orderBy('placed_at')->get();
+        $orders = Order::query()->seenBy(auth()->user())->with($with)->whereIn('id', $ids)->orderBy('placed_at')->get();
         abort_if($orders->isEmpty(), 404);
 
         return $orders;

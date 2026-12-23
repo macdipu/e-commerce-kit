@@ -4,6 +4,7 @@ namespace App\Livewire\Admin\Products;
 
 use App\Domain\Access\AuditLogger;
 use App\Domain\Access\Permission as P;
+use App\Domain\Branches\Branches;
 use App\Domain\Catalog\Enums\ProductStatus;
 use App\Domain\Catalog\Exceptions\InsufficientStock;
 use App\Domain\Catalog\FeaturedProducts;
@@ -160,6 +161,7 @@ class Index extends Component
     public function openStock(int $productId): void
     {
         $this->authorize(P::ManageInventory->value);
+        abort_unless(Branches::atMain(auth()->user()), 403);
         $this->reset(['stockVariantId', 'stockChange', 'stockNote']);
         $this->resetValidation();
         $this->stockReason = 'restock';
@@ -169,6 +171,7 @@ class Index extends Component
     public function saveStock(InventoryService $inventory, AuditLogger $audit): void
     {
         $this->authorize(P::ManageInventory->value);
+        abort_unless(Branches::atMain(auth()->user()), 403);
         $product = Product::query()->findOrFail($this->stockProductId);
 
         $this->validate([
@@ -198,6 +201,7 @@ class Index extends Component
     public function toggleSoldOut(int $productId, AuditLogger $audit): void
     {
         $this->authorize(P::ManageInventory->value);
+        abort_unless(Branches::atMain(auth()->user()), 403);
         abort_unless(Modules::on('restaurant'), 404);
         $product = Product::query()->findOrFail($productId);
         $off = ! $product->isSoldOutToday();
@@ -339,7 +343,7 @@ class Index extends Component
             'featuredLimit' => FeaturedProducts::limit(),
             'canCreate' => $user->can(P::CreateProducts->value),
             'canDelete' => $user->can(P::DeleteProducts->value),
-            'canStock' => $user->can(P::ManageInventory->value),
+            'canStock' => $user->can(P::ManageInventory->value) && Branches::atMain($user),
             'canExport' => $user->can(P::ExportProducts->value),
         ]);
     }

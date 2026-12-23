@@ -2,6 +2,7 @@
 
 namespace App\Domain\Counter\Models;
 
+use App\Domain\Branches\Models\Branch;
 use App\Domain\Orders\Models\Order;
 use App\Models\User;
 use Carbon\Carbon;
@@ -22,6 +23,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property int|null $expected_cash poisha, set when closed
  * @property int|null $counted_cash poisha, set when closed
  * @property string|null $note
+ * @property int|null $branch_id empty = main branch
  */
 class CounterDrawer extends Model
 {
@@ -49,6 +51,12 @@ class CounterDrawer extends Model
     public function closer(): BelongsTo
     {
         return $this->belongsTo(User::class, 'closed_by');
+    }
+
+    /** @return BelongsTo<Branch, $this> */
+    public function branch(): BelongsTo
+    {
+        return $this->belongsTo(Branch::class);
     }
 
     /** @return HasMany<Order, $this> */

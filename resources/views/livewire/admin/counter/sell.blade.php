@@ -7,7 +7,7 @@
     <div data-page-head style="display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:flex-end">
         <div style="display:flex;flex-direction:column;gap:4px">
             <h1 class="h1">Counter</h1>
-            <p class="sub">Scan a barcode or search, take the money, print the receipt. Stock is shared with the website.</p>
+            <p class="sub">Scan a barcode or search, take the money, print the receipt. {{ $branch ? 'You sell the stock of '.$branch->name.'.' : 'Stock is shared with the website.' }}</p>
         </div>
         <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center">
             @can(\App\Domain\Access\Permission::ViewReports->value)<a href="{{ route('admin.counter.drawers') }}" wire:navigate class="btn btn-ghost">All drawers</a>@endcan
@@ -33,6 +33,9 @@
                     <input id="cs-opening" class="input" type="text" inputmode="decimal" wire:model="openingCash" maxlength="10" placeholder="0" @error('openingCash') aria-invalid="true" @enderror>
                     @error('openingCash')<span class="err">{{ $message }}</span>@enderror
                 </label>
+                @if ($branches->count() > 1)
+                    <label class="field"><span>Branch</span><select id="cs-branch" class="input" wire:model="branchId" @error('branchId') aria-invalid="true" @enderror><option value="">Choose…</option>@foreach ($branches as $b)<option value="{{ $b->id }}">{{ $b->name }}</option>@endforeach</select>@error('branchId')<span class="err">{{ $message }}</span>@enderror</label>
+                @endif
                 <button type="submit" class="btn btn-primary" style="align-self:flex-start">Open drawer</button>
                 @if ($lastDrawer)
                     @php $diff = $lastDrawer->difference(); @endphp
@@ -45,7 +48,7 @@
         <section class="card" aria-label="Products in this sale">
             <div class="card-h">Products @if ($lines->isNotEmpty())<button type="button" class="btn btn-ghost btn-sm sp" wire:click="clear" wire:confirm="Remove everything from this sale?">Clear</button>@endif</div>
             <div style="padding:20px;display:flex;flex-direction:column;gap:16px">
-                <livewire:admin.orders.product-picker />
+                <livewire:admin.orders.product-picker :branch-id="$branch?->id" :key="'pp-'.$drawer->id" />
                 @error('items')<p class="err" role="alert">{{ $message }}</p>@enderror
                 @if ($lines->isEmpty())
                     <p class="help">Scan a barcode, or type a name or SKU and press Enter. Press the same product again to add one more.</p>

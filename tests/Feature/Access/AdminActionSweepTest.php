@@ -1,6 +1,7 @@
 <?php
 
 use App\Domain\Access\Role;
+use App\Domain\Branches\Models\Branch;
 use App\Domain\Catalog\Models\Product;
 use App\Domain\Catalog\Models\ProductImport;
 use App\Domain\Catalog\Models\StockCount;
@@ -39,7 +40,7 @@ beforeEach(function () {
     Mail::fake();
     Storage::fake('public');
     $this->seed(LocationSeeder::class);
-    foreach (['pickup', 'slots', 'restaurant', 'riders'] as $module) {
+    foreach (['pickup', 'slots', 'restaurant', 'riders', 'branches'] as $module) {
         settings()->set('modules.'.$module, true);
     }
     settings()->set('modules.counter', true); // so its screens open; staff without the permission still get 403
@@ -70,6 +71,7 @@ function sweepRecords(): array
         Product::class => $product->refresh(), Order::class => $order, Customer::class => Customer::query()->findOrFail($order->customer_id),
         LandingPage::class => $landing, Page::class => $page, CourierPayout::class => $payout, ProductImport::class => $import, User::class => staff(Role::Sales), RoleModel::class => RoleModel::findByName(Role::Sales->value),
         Supplier::class => $supplier, Purchase::class => $purchase,
+        Branch::class => Branch::query()->where('is_main', true)->firstOrFail(),
         StockCount::class => StockCount::query()->create(['number' => 'SC-SWEEP', 'scope' => 'All products']),
     ];
 }
@@ -116,6 +118,9 @@ it('ACC-050 opens every admin page for the roles that may see it and refuses the
  */
 const SCREEN_ONLY = [
     'AuditLogs\Index' => ['clearFilters'],
+    'Branches\Index' => ['cancel'],
+    'Branches\Show' => ['open'],
+    'Branches\Transfer' => ['removeLine'],
     'Categories\Index' => ['cancel'],
     'Content\Banners' => ['cancel'],
     'Customers\CartsWishlists' => ['openSms', 'closeSms', 'sendSms', 'smsRecipient'], // openSms checks the record's own permission; the rest need an opened record

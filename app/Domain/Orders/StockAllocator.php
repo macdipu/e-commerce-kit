@@ -2,6 +2,7 @@
 
 namespace App\Domain\Orders;
 
+use App\Domain\Branches\Models\Branch;
 use App\Domain\Catalog\Enums\ProductType;
 use App\Domain\Catalog\Exceptions\InsufficientStock;
 use App\Domain\Catalog\Models\Product;
@@ -13,6 +14,7 @@ use App\Domain\Orders\Models\OrderItem;
 /**
  * Takes stock out for an order and puts it back when an order is cancelled
  * or returned. Fixed bundles in "components" mode move the component stock.
+ * All of it in the branch the order belongs to (website orders: the main one).
  * Must be called inside a DB transaction.
  */
 class StockAllocator
@@ -37,14 +39,14 @@ class StockAllocator
     {
         foreach ($this->movements($order) as [$product, $variant, $qty, $lineProductId]) {
             $this->inventory->adjust($product, $variant, -$qty, 'order', $order,
-                allowBelowZero: $allowBelowZero || in_array((int) $lineProductId, array_map('intval', $belowZeroProductIds), true));
+                allowBelowZero: $allowBelowZero || in_array((int) $lineProductId, array_map('intval', $belowZeroProductIds), true), branch: $order->branch);
         }
     }
 
     public function restore(Order $order, string $reason): void
     {
         foreach ($this->movements($order) as [$product, $variant, $qty]) {
-            $this->inventory->adjust($product, $variant, $qty, $reason, $order);
+            $this->inventory->adjust($product, $variant, $qty, $reason, $order, branch: $order->branch);
         }
     }
 
@@ -55,8 +57,8 @@ class StockAllocator
     public function writeOffReturn(Order $order): void
     {
         foreach ($this->movements($order) as [$product, $variant, $qty]) {
-            $this->inventory->adjust($product, $variant, $qty, 'return', $order);
-            $this->inventory->adjust($product, $variant, -$qty, 'damaged', $order, 'Returned damaged', allowBelowZero: true);
+            $this->inventory->adjust($product, $variant, $qty, 'return', $order, branch: $order->branch);
+            $this->inventory->adjust($product, $variant, -$qty, 'damaged', $order, 'Returned damaged', allowBelowZero: true, branch: $order->branch);
         }
     }
 
@@ -64,11 +66,12 @@ class StockAllocator
      * Put part of an order back into stock (goods brought back to the counter).
      *
      * @param  array<int, int>  $units  order item id => units coming back
+     * @param  Branch|null  $at  where they came in, when that is not the branch that sold them
      */
-    public function restoreItems(Order $order, array $units, string $reason): void
+    public function restoreItems(Order $order, array $units, string $reason, ?Branch $at = null): void
     {
         foreach ($this->movements($order, $units) as [$product, $variant, $qty]) {
-            $this->inventory->adjust($product, $variant, $qty, $reason, $order);
+            $this->inventory->adjust($product, $variant, $qty, $reason, $order, branch: $at ?? $order->branch);
         }
     }
 
@@ -80,7 +83,7 @@ class StockAllocator
     public function writeOffItems(Order $order, array $units): void
     {
         foreach ($this->movements($order, $units) as [$product, $variant, $qty]) {
-            $this->inventory->adjust($product, $variant, -$qty, 'damaged', $order, 'Returned damaged', allowBelowZero: true);
+            $this->inventory->adjust($product, $variant, -$qty, 'damaged', $order, 'Returned damaged', allowBelowZero: true, branch: $order->branch);
         }
     }
 

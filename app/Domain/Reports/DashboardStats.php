@@ -88,10 +88,10 @@ class DashboardStats
     /** @return array<string, mixed> */
     public function strip(): array
     {
-        $placed = fn ($a, $b) => Order::query()->whereBetween('placed_at', [$a, $b]);
+        $placed = fn ($a, $b) => Order::query()->seenBy(auth()->user())->whereBetween('placed_at', [$a, $b]);
         $history = fn (array $to, $a, $b) => DB::table('order_status_histories')->whereIn('to_status', $to)->whereBetween('created_at', [$a, $b])->distinct()->count('order_id');
 
-        $pending = Order::query()->whereIn('status', self::CONFIRM);
+        $pending = Order::query()->seenBy(auth()->user())->whereIn('status', self::CONFIRM);
         $oldestPending = (clone $pending)->min('placed_at');
 
         return [
@@ -99,13 +99,13 @@ class DashboardStats
             'orders' => $this->pair(fn ($a, $b) => $placed($a, $b)->count()),
             'toConfirm' => (int) $pending->count(),
             'oldestPending' => $oldestPending ? CarbonImmutable::parse($oldestPending) : null,
-            'confirmed' => $this->pair(fn ($a, $b) => Order::query()->whereBetween('confirmed_at', [$a, $b])->count()),
-            'confirmedValue' => (int) Order::query()->whereBetween('confirmed_at', [$this->from, $this->to])->sum('total'),
-            'shipped' => $this->pair(fn ($a, $b) => Order::query()->whereBetween('shipped_at', [$a, $b])->count()),
-            'toBook' => (int) Order::query()->whereIn('status', self::BOOK)->count(),
-            'delivered' => $this->pair(fn ($a, $b) => Order::query()->whereBetween('delivered_at', [$a, $b])->count()),
+            'confirmed' => $this->pair(fn ($a, $b) => Order::query()->seenBy(auth()->user())->whereBetween('confirmed_at', [$a, $b])->count()),
+            'confirmedValue' => (int) Order::query()->seenBy(auth()->user())->whereBetween('confirmed_at', [$this->from, $this->to])->sum('total'),
+            'shipped' => $this->pair(fn ($a, $b) => Order::query()->seenBy(auth()->user())->whereBetween('shipped_at', [$a, $b])->count()),
+            'toBook' => (int) Order::query()->seenBy(auth()->user())->whereIn('status', self::BOOK)->count(),
+            'delivered' => $this->pair(fn ($a, $b) => Order::query()->seenBy(auth()->user())->whereBetween('delivered_at', [$a, $b])->count()),
             'returned' => $this->pair(fn ($a, $b) => $history(['returning', 'returned'], $a, $b)),
-            'cancelled' => $this->pair(fn ($a, $b) => Order::query()->whereBetween('cancelled_at', [$a, $b])->count()),
+            'cancelled' => $this->pair(fn ($a, $b) => Order::query()->seenBy(auth()->user())->whereBetween('cancelled_at', [$a, $b])->count()),
             'checkouts' => (int) CheckoutSession::query()->whereIn('status', ['started', 'abandoned'])->whereBetween('created_at', [$this->from, $this->to])->count(),
             'carts' => (int) DB::table('carts')->whereBetween('updated_at', [$this->from, $this->to])
                 ->whereExists(fn ($q) => $q->from('cart_items')->whereColumn('cart_items.cart_id', 'carts.id'))->count(),
@@ -124,7 +124,7 @@ class DashboardStats
     {
         [$since, $end] = $previous ? [$this->prevFrom, $this->prevTo] : [$this->from, $this->to];
         // Parcels only: a counter sale is handed over in the shop.
-        $delivered = Order::query()->whereBetween('delivered_at', [$since, $end])->where('source', '!=', Order::COUNTER)->count();
+        $delivered = Order::query()->seenBy(auth()->user())->whereBetween('delivered_at', [$since, $end])->where('source', '!=', Order::COUNTER)->count();
         $returned = DB::table('order_status_histories as h')->join('orders as o', 'o.id', '=', 'h.order_id')->where('o.source', '!=', Order::COUNTER)
             ->whereIn('h.to_status', ['returning', 'returned'])->whereBetween('h.created_at', [$since, $end])->distinct()->count('h.order_id');
         $finished = $delivered + $returned;
@@ -155,7 +155,7 @@ class DashboardStats
         $risky = self::riskyFrom();
         $now = $this->to;
 
-        $orders = Order::query()
+        $orders = Order::query()->seenBy(auth()->user())
             ->whereIn('status', self::OPEN)
             ->when($filter === 'confirm', fn ($q) => $q->whereIn('status', self::CONFIRM))
             ->when($filter === 'hold', fn ($q) => $q->whereIn('status', self::HOLD))
@@ -187,7 +187,7 @@ class DashboardStats
     /** @return array<string, int> */
     public function boardCounts(): array
     {
-        $by = Order::query()->whereIn('status', self::OPEN)->selectRaw('status, count(*) as c')->groupBy('status')->pluck('c', 'status');
+        $by = Order::query()->seenBy(auth()->user())->whereIn('status', self::OPEN)->selectRaw('status, count(*) as c')->groupBy('status')->pluck('c', 'status');
 
         return [
             'all' => (int) $by->sum(),
@@ -195,7 +195,7 @@ class DashboardStats
             'hold' => (int) $by->only(self::HOLD)->sum(),
             'book' => (int) $by->only(self::BOOK)->sum(),
             'failed' => (int) ($by['failed_delivery'] ?? 0),
-            'risky' => (int) Order::query()->whereIn('status', [...self::CONFIRM, ...self::HOLD])->where('risk_score', '>=', self::riskyFrom())->count(),
+            'risky' => (int) Order::query()->seenBy(auth()->user())->whereIn('status', [...self::CONFIRM, ...self::HOLD])->where('risk_score', '>=', self::riskyFrom())->count(),
         ];
     }
 
@@ -255,7 +255,7 @@ class DashboardStats
     /** Sales this calendar month so far (void orders not counted). */
     public function monthSales(): int
     {
-        return (int) Order::query()->whereBetween('placed_at', [$this->to->startOfMonth(), $this->to])
+        return (int) Order::query()->seenBy(auth()->user())->whereBetween('placed_at', [$this->to->startOfMonth(), $this->to])
             ->whereNotIn('status', OrderStatus::voidValues())->sum(DB::raw(self::SALE_VALUE));
     }
 
@@ -267,7 +267,7 @@ class DashboardStats
      */
     public function orderMix(): array
     {
-        $by = Order::query()->whereBetween('placed_at', [$this->from, $this->to])
+        $by = Order::query()->seenBy(auth()->user())->whereBetween('placed_at', [$this->from, $this->to])
             ->selectRaw('status, count(*) as c')->groupBy('status')->pluck('c', 'status')->map(fn ($c) => (int) $c);
 
         $delivered = (int) $by->only(['delivered', 'partial_delivered'])->sum();
@@ -285,7 +285,7 @@ class DashboardStats
      */
     public function parcelMoney(): array
     {
-        $open = fn (array $statuses) => Order::query()->whereIn('status', $statuses)
+        $open = fn (array $statuses) => Order::query()->seenBy(auth()->user())->whereIn('status', $statuses)
             ->selectRaw('count(*) as c, coalesce(sum(total), 0) as t')->first();
         $transit = $open(['shipped', 'failed_delivery']);
         // Every parcel coming back from any courier: on its way back now, or came back in the
@@ -293,11 +293,11 @@ class DashboardStats
         // Value is the order total: a rough figure (a partial delivery counts in full).
         $backIn = DB::table('order_status_histories')->select('order_id')
             ->whereIn('to_status', self::BACK)->whereBetween('created_at', [$this->from, $this->to]);
-        $returning = Order::query()->whereNotNull('shipped_at')
+        $returning = Order::query()->seenBy(auth()->user())->whereNotNull('shipped_at')
             ->where(fn ($q) => $q->where('status', 'returning')
                 ->orWhere(fn ($q) => $q->whereIn('status', self::BACK)->whereIn('id', $backIn)))
             ->selectRaw('count(*) as c, coalesce(sum(total), 0) as t')->first();
-        $delivered = Order::query()->whereBetween('delivered_at', [$this->from, $this->to])->where('source', '!=', Order::COUNTER)
+        $delivered = Order::query()->seenBy(auth()->user())->whereBetween('delivered_at', [$this->from, $this->to])->where('source', '!=', Order::COUNTER)
             ->selectRaw('count(*) as c, coalesce(sum(total), 0) as t')->first();
 
         $row = fn (string $key, string $label, $r, string $tone, array $params) => [
@@ -365,18 +365,18 @@ class DashboardStats
      */
     public function pipeline(): array
     {
-        $open = Order::query()->whereIn('status', [...self::CONFIRM, ...self::BOOK, 'shipped', 'failed_delivery'])
+        $open = Order::query()->seenBy(auth()->user())->whereIn('status', [...self::CONFIRM, ...self::BOOK, 'shipped', 'failed_delivery'])
             ->selectRaw('status, count(*) as c')->groupBy('status')->pluck('c', 'status');
         $strip = [
-            'delivered' => (int) Order::query()->whereBetween('delivered_at', [$this->from, $this->to])->count(),
+            'delivered' => (int) Order::query()->seenBy(auth()->user())->whereBetween('delivered_at', [$this->from, $this->to])->count(),
             'returned' => (int) DB::table('order_status_histories')->whereIn('to_status', ['returning', 'returned'])->whereBetween('created_at', [$this->from, $this->to])->distinct()->count('order_id'),
         ];
 
         return [
-            ['key' => 'pending', 'label' => 'Pending', 'count' => (int) $open->only(self::CONFIRM)->sum(), 'spark' => $this->lastSevenDays(Order::query(), 'placed_at'), 'tone' => 'accent', 'params' => ['queue' => 'confirm']],
+            ['key' => 'pending', 'label' => 'Pending', 'count' => (int) $open->only(self::CONFIRM)->sum(), 'spark' => $this->lastSevenDays(Order::query()->seenBy(auth()->user()), 'placed_at'), 'tone' => 'accent', 'params' => ['queue' => 'confirm']],
             ['key' => 'confirmed', 'label' => 'Confirmed', 'count' => (int) $open->only(self::BOOK)->sum(), 'spark' => $this->reachedPerDay(['confirmed']), 'tone' => 'brand', 'params' => ['queue' => 'book']],
             ['key' => 'courier', 'label' => 'With courier', 'count' => (int) $open->only(['shipped', 'failed_delivery'])->sum(), 'spark' => $this->reachedPerDay(['shipped']), 'tone' => 'violet', 'params' => ['status' => 'shipped']],
-            ['key' => 'delivered', 'label' => 'Delivered', 'count' => $strip['delivered'], 'spark' => $this->lastSevenDays(Order::query(), 'delivered_at'), 'tone' => 'good', 'params' => ['status' => 'delivered']],
+            ['key' => 'delivered', 'label' => 'Delivered', 'count' => $strip['delivered'], 'spark' => $this->lastSevenDays(Order::query()->seenBy(auth()->user()), 'delivered_at'), 'tone' => 'good', 'params' => ['status' => 'delivered']],
             ['key' => 'returned', 'label' => 'Returned', 'count' => $strip['returned'], 'spark' => $this->reachedPerDay(['returning', 'returned']), 'tone' => 'bad', 'params' => ['status' => 'returned']],
         ];
     }
@@ -403,7 +403,7 @@ class DashboardStats
     {
         $days = max(2, min(90, $days));
         $start = $this->to->subDays($days * 2 - 1)->startOfDay();
-        $daily = Order::query()->whereBetween('placed_at', [$start, $this->to])->whereNotIn('status', OrderStatus::voidValues())
+        $daily = Order::query()->seenBy(auth()->user())->whereBetween('placed_at', [$start, $this->to])->whereNotIn('status', OrderStatus::voidValues())
             ->selectRaw('date(placed_at) as d, sum('.self::SALE_VALUE.') as t')->groupBy('d')->pluck('t', 'd');
         $day = fn (int $ago) => (int) ($daily[$this->to->subDays($ago)->toDateString()] ?? 0);
         $current = array_map($day, range($days - 1, 0));
@@ -425,7 +425,7 @@ class DashboardStats
      */
     public function sources(): array
     {
-        $by = Order::query()->where('placed_at', '>=', $this->to->subDays(30))
+        $by = Order::query()->seenBy(auth()->user())->where('placed_at', '>=', $this->to->subDays(30))
             ->selectRaw('source, count(*) as c')->groupBy('source')->pluck('c', 'source')->map(fn ($c) => (int) $c);
         $total = (int) $by->sum();
         if ($total === 0) {
@@ -446,7 +446,7 @@ class DashboardStats
     /** @return Collection<int, Order> the latest orders with their active parcel */
     public function recent(int $limit = 5): Collection
     {
-        return Order::query()
+        return Order::query()->seenBy(auth()->user())
             ->select(['id', 'order_number', 'status', 'total', 'paid_amount', 'payment_method', 'payment_status', 'shipping_name', 'shipping_phone', 'placed_at'])
             ->with(['shipments' => fn ($q) => $q->where('is_active', true)->select(['id', 'order_id', 'courier', 'is_active'])])
             ->latest('placed_at')->limit($limit)->get();
@@ -455,6 +455,6 @@ class DashboardStats
     /** Orders placed in the last hour (the "+N new" chip on recent orders). */
     public function newLastHour(): int
     {
-        return Order::query()->where('placed_at', '>=', $this->to->subHour())->count();
+        return Order::query()->seenBy(auth()->user())->where('placed_at', '>=', $this->to->subHour())->count();
     }
 }

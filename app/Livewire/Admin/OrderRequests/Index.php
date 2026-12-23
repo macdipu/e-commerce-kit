@@ -39,12 +39,13 @@ class Index extends Component
     {
         $this->authorize(P::ManageOrders->value);
         $tab = array_key_exists($this->tab, self::TABS) ? $this->tab : 'waiting';
-        $counts = CustomerRequest::query()->toBase()->whereIn('status', CustomerRequest::OPEN)->groupBy('status')->selectRaw('status, count(*) as n')->pluck('n', 'status');
+        $counts = CustomerRequest::query()->whereHas('order', fn ($q) => $q->seenBy(auth()->user()))->toBase()->whereIn('status', CustomerRequest::OPEN)->groupBy('status')->selectRaw('status, count(*) as n')->pluck('n', 'status');
 
         return view('livewire.admin.order-requests.index', [
             'shown' => $tab,
             'counts' => $counts,
             'requests' => CustomerRequest::query()->with(['order:id,order_number,shipping_name,status,total', 'items.orderItem:id,name'])
+                ->whereHas('order', fn ($q) => $q->seenBy(auth()->user()))
                 ->when($tab === 'closed', fn ($q) => $q->whereNotIn('status', CustomerRequest::OPEN)->latest('id'), fn ($q) => $q->where('status', $tab)->oldest('id'))
                 ->paginate(30),
         ]);

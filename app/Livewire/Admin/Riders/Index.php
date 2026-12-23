@@ -41,7 +41,7 @@ class Index extends Component
     {
         $this->allow();
         $this->error = null;
-        $order = Order::query()->findOrFail($orderId);
+        $order = Order::query()->seenBy(auth()->user())->findOrFail($orderId);
         $rider = $riderId !== '' ? User::query()->findOrFail((int) $riderId) : null;
         try {
             $deliveries->assign($order, $rider);
@@ -71,14 +71,14 @@ class Index extends Component
         $holding = RiderCash::query()->groupBy('rider_id')->selectRaw('rider_id, sum(case when kind = ? then amount else -cast(amount as signed) end) as held', [RiderCash::TAKEN])->pluck('held', 'rider_id')->map(fn ($v) => (int) $v);
         $active = Deliveries::riders();
         $riders = $active->merge(User::query()->whereKey($holding->filter()->keys()->diff($active->modelKeys()))->get());
-        $orders = Order::query()->whereNotNull('rider_id')->whereIn('status', [...Deliveries::OPEN, OrderStatus::Shipped])->orderBy('id')->get();
+        $orders = Order::query()->seenBy(auth()->user())->whereNotNull('rider_id')->whereIn('status', [...Deliveries::OPEN, OrderStatus::Shipped])->orderBy('id')->get();
 
         return view('livewire.admin.riders.index', [
             'riders' => $riders,
             'active' => $active,
             'held' => $holding,
             'orders' => $orders->groupBy('rider_id'),
-            'waiting' => Order::query()->whereNull('rider_id')->where('handover', 'delivery')->whereIn('status', Deliveries::OPEN)
+            'waiting' => Order::query()->seenBy(auth()->user())->whereNull('rider_id')->where('handover', 'delivery')->whereIn('status', Deliveries::OPEN)
                 ->whereDoesntHave('shipments', fn ($q) => $q->where('is_active', true))->where('placed_at', '>=', now()->subDays(30))
                 ->orderByRaw('coalesce(wanted_from, placed_at)')->limit(50)->get(),
             'entries' => RiderCash::query()->with(['rider:id,name', 'user:id,name', 'order:id,order_number'])->latest('id')->limit(30)->get(),

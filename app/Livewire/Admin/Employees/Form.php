@@ -9,6 +9,8 @@ use App\Domain\Access\Permission as P;
 use App\Domain\Access\Permissions;
 use App\Domain\Access\Role as R;
 use App\Domain\Access\SignedInDevices;
+use App\Domain\Branches\Branches;
+use App\Domain\ShopTypes\Modules;
 use App\Models\User;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Contracts\View\View;
@@ -45,6 +47,9 @@ class Form extends Component
 
     public bool $isActive = true;
 
+    /** The only branch they work in; '' = all branches. */
+    public string $branchId = '';
+
     /** Must use two-step verification: sent to set it up before using the admin. */
     public bool $twoFactorRequired = false;
 
@@ -66,6 +71,7 @@ class Form extends Component
             $this->email = $user->email;
             $this->phone = (string) $user->phone;
             $this->isActive = $user->is_active;
+            $this->branchId = (string) $user->branch_id;
             $this->twoFactorRequired = (bool) $user->two_factor_required;
             $this->roles = $user->getRoleNames()->all();
         }
@@ -101,6 +107,7 @@ class Form extends Component
             'roles' => ['array'],
             'roles.*' => ['string', Rule::exists('roles', 'name')],
             'isActive' => ['boolean'],
+            'branchId' => ['nullable', 'integer', Rule::exists('branches', 'id')->where('is_active', true)],
             'twoFactorRequired' => ['boolean'],
         ];
     }
@@ -128,6 +135,13 @@ class Form extends Component
 
             return;
         }
+        // Someone who works in one branch cannot give people more than that.
+        $own = Branches::of($actor);
+        if ($own && ! $actor->is($existing) && (int) $data['branchId'] !== $own->id) {
+            $this->addError('branchId', 'You can only choose your own branch.');
+
+            return;
+        }
         if ($existing && $existing->is_active && ! $data['isActive'] && $access->isSuperAdmin($existing) && $access->superAdminCount() <= 1) {
             $this->addError('isActive', 'At least one active Super Admin must remain.');
 
@@ -150,6 +164,9 @@ class Form extends Component
                 // You cannot deactivate yourself or change your own two-step rule.
                 if (! $actor->is($user)) {
                     $user->is_active = $data['isActive'];
+                    if (Modules::on('branches')) {
+                        $user->branch_id = (int) $data['branchId'] ?: null;
+                    }
                     $user->two_factor_required = $data['twoFactorRequired'];
                 }
                 $user->save();
@@ -210,7 +227,7 @@ class Form extends Component
     /** @return array<string, mixed> (key avoids "two_factor", which the audit log redacts) */
     private function auditValues(User $user): array
     {
-        return $user->only(['name', 'email', 'phone', 'is_active']) + ['requires_two_step' => (bool) $user->two_factor_required];
+        return $user->only(['name', 'email', 'phone', 'is_active', 'branch_id']) + ['requires_two_step' => (bool) $user->two_factor_required];
     }
 
     public function render(): View
@@ -234,6 +251,7 @@ class Form extends Component
         return view('livewire.admin.employees.form', [
             'availableRoles' => $this->assignableRoles(),
             'editingSelf' => $editingSelf,
+            'branches' => Modules::on('branches') ? Branches::choices($actor) : collect(),
             'employee' => $employee,
             'activity' => $activity,
             'canSeeLog' => $canSeeLog,

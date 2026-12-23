@@ -26,7 +26,7 @@ Written 2026-12-22 from reading the code. **Built so far: steps 1 and 2.** It co
 | **Orders** | Confirmation calls, editing, holds, printing, fraud checks | 🔨 Customer cancels, returns, exchanges (8) |
 | **Delivery** | Steadfast, Pathao, Carrybee, tracking, charges by area | Pickup, delivery times and own delivery staff (built) |
 | **Taking money** | Cash on delivery, bKash, SSLCommerz, aamarPay, Send Money, refunds, courier cash matching | 🧩 cash drawer (9) · due payments (12) |
-| **Stock** | Counts, low-stock warning, back-in-stock SMS | 🔨 Stock history (3) · suppliers, purchases, stock count (6) · 🧩 barcode labels and scanning (9) · 🧩 branches (11) |
+| **Stock** | Counts, low-stock warning, back-in-stock SMS | 🔨 Stock history (3) · suppliers, purchases, stock count (6) · 🧩 barcode labels and scanning (9) · 🔨 branches (11) |
 | **Costs and profit** | Cost price is saved | 🔨 Expenses, profit, VAT (7) · ➡️ full accounting |
 | **Customers** | Accounts, history, reviews, questions, wishlists | 🔨 E-mails, warranty (8) · 🧩 points, store credit, groups (12) |
 | **Marketing** | Coupons, offers, banners, ad tracking | 🔨 Gift wrap and message (8) |
@@ -43,7 +43,7 @@ Each is built with the first step that needs it, not before.
 | **A module switch in the admin** | Done in step 4 (`ShopTypes/Modules`, route middleware `module:<key>`). Each later module adds itself to that list | 4 ✅ |
 | **An order says how it is handed over**: courier, pickup, counter or table | Every order needs a customer, phone and address, which a walk-in buyer does not give | 9 |
 | **A cart line is known by product + variation + choices** | The database allows one line per product and variation, so a gift-wrapped toy and the same toy unwrapped would merge | 8 |
-| **Stock belongs to a place** | There is one stock number per product. Until branches exist, only `InventoryService` may change stock, so one class changes later | 11 |
+| **Stock belongs to a place** | There is one stock number per product. Done: the product's number is the main branch's, other branches use `branch_stock`; only `InventoryService` changes either | 11 |
 
 ## 4. Steps
 Each can be released alone. Steps 1–8 are core; 9–12 are modules. Step 9 is built after step 5, because some shops need it
@@ -116,7 +116,7 @@ without prices.
 **10. Restaurant** (built 2026-12-23) — choices and add-ons per item, notes, opening hours, "sold out today", pickup, tables, delivery slots,
 own delivery staff, a short order flow, a kitchen screen.
 
-**11. Branches and warehouses** — stock per place, transfers, staff limited to their branch, reports per branch.
+**11. Branches and warehouses** (built 2026-12-23) — stock per place, transfers, staff limited to their branch, reports per branch.
 
 **12. Smaller modules, each when a real shop asks** — wholesale prices and customer groups · due payments · points and store
 credit · expiry dates and batches · digital products · bookings · age-restricted goods.

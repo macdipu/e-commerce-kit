@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Domain\Branches\Models\Branch;
 use App\Domain\Settings\AppMode;
 use App\Domain\Settings\PublicDemo;
 use Database\Factories\UserFactory;
@@ -9,6 +10,7 @@ use Database\Seeders\DemoSeeder;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\Storage;
@@ -19,6 +21,8 @@ use Spatie\Permission\Traits\HasRoles;
  * A staff member who can log in to the admin panel. Customers are a separate
  * model (Phase 4). `is_active`, `two_factor_required`, `avatar_path` and `locale`
  * are intentionally not mass assignable.
+ *
+ * @property int|null $branch_id the only branch they work in; empty = all branches
  */
 #[Fillable(['name', 'email', 'phone', 'password'])]
 #[Hidden(['password', 'remember_token', 'two_factor_secret', 'two_factor_recovery_codes'])]
@@ -34,7 +38,13 @@ class User extends Authenticatable
     protected string $guard_name = 'web';
 
     /** Defaults for columns added later, so a just-created model reads them without a reload. */
-    protected $attributes = ['avatar_path' => null, 'locale' => null, 'two_factor_required' => false];
+    protected $attributes = ['branch_id' => null, 'avatar_path' => null, 'locale' => null, 'two_factor_required' => false];
+
+    /** @return BelongsTo<Branch, $this> the only branch they work in; none = all branches (Branches::of) */
+    public function branch(): BelongsTo
+    {
+        return $this->belongsTo(Branch::class);
+    }
 
     /** A demo-store staff account (public password); never usable on a live shop. */
     public function isDemoAccount(): bool

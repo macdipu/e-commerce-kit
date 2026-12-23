@@ -22,7 +22,7 @@
                     @foreach ($drawers as $d)
                         @php $diff = $d->difference(); @endphp
                         <tr wire:key="drawer-{{ $d->id }}">
-                            <td class="v">{{ $d->cashier?->name ?? 'Removed staff member' }}</td>
+                            <td class="v">{{ $d->cashier?->name ?? 'Removed staff member' }}@if ($d->branch)<span class="sub" style="display:block">{{ $d->branch->name }}</span>@endif</td>
                             <td>{{ $d->opened_at->format('d M, h:i A') }}</td>
                             <td>@if ($d->closed_at){{ $d->closed_at->format('d M, h:i A') }}@else<span class="chip">Open</span>@endif</td>
                             <td>{{ $d->orders_count }}</td>

@@ -43,6 +43,16 @@
                             @endif
                             @error('roles')<span class="err" role="alert">{{ $message }}</span>@enderror
                         </label>
+                        @if ($branches->isNotEmpty())
+                            <label class="field"><span>Branch</span>
+                                <select id="branchId" class="input" wire:model="branchId" @disabled($editingSelf) @error('branchId') aria-invalid="true" @enderror>
+                                    <option value="">All branches</option>
+                                    @foreach ($branches as $b)<option value="{{ $b->id }}">{{ $b->name }}</option>@endforeach
+                                </select>
+                                <span class="help">With one branch chosen, they see only its orders and stock.</span>
+                                @error('branchId')<span class="err">{{ $message }}</span>@enderror
+                            </label>
+                        @endif
                     </div>
                 </div>
             </section>
