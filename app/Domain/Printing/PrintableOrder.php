@@ -44,6 +44,9 @@ final class PrintableOrder
         public readonly ?string $trackingCode,
         public readonly ?string $note,
         public readonly string $trackUrl,
+        public readonly int $gift = 0,
+        public readonly bool $isGift = false,
+        public readonly ?string $giftMessage = null,
     ) {}
 
     public static function fromOrder(Order $order, bool $showPhone, ?string $skuPrefix = null): self
@@ -95,8 +98,11 @@ final class PrintableOrder
             courierKey: $parcel?->courier,
             consignment: $parcel?->consignment_id,
             trackingCode: $parcel?->tracking_code,
-            note: implode(' · ', array_filter([trim((string) $order->customer_note), OrderQuestions::text($order->answers)])) ?: null,
+            note: implode(' · ', array_filter([$order->is_gift ? 'GIFT WRAP' : '', trim((string) $order->customer_note), OrderQuestions::text($order->answers)])) ?: null,
             trackUrl: route('orders.track', ['order' => $order->order_number]),
+            gift: $order->gift_charge,
+            isGift: $order->is_gift,
+            giftMessage: $order->gift_message,
         );
     }
 

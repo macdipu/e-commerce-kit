@@ -38,6 +38,10 @@ class Delivery extends Component
 
     public bool $showNote = true;
 
+    public bool $giftWrap = false;
+
+    public string $giftPrice = '';
+
     /** Shop-wide free delivery (every area), on top of each area's own limit. */
     public bool $freeOverEnabled = false;
 
@@ -61,6 +65,8 @@ class Delivery extends Component
         $this->minOrder = Money::toInput((int) $settings->get('checkout.min_order_amount', 0)) ?: '';
         $this->termsText = (string) $settings->get('checkout.terms_text', '');
         $this->showNote = (bool) $settings->get('checkout.show_note', true);
+        $this->giftWrap = (bool) $settings->get('checkout.gift_wrap', false);
+        $this->giftPrice = Money::toInput((int) $settings->get('checkout.gift_price', 0)) ?: '';
         $freeOver = (int) $settings->get('checkout.free_delivery_over', 0);
         $this->freeOverEnabled = $freeOver > 0;
         $this->freeOver = $freeOver > 0 ? Money::toInput($freeOver) : '';
@@ -95,10 +101,13 @@ class Delivery extends Component
             'minOrder' => $money,
             'termsText' => ['nullable', 'string', 'max:500'],
             'showNote' => ['boolean'],
+            'giftWrap' => ['boolean'],
+            'giftPrice' => $money,
             'freeOverEnabled' => ['boolean'],
             'freeOver' => [$this->freeOverEnabled ? 'required' : 'nullable', 'regex:/^\d{1,7}(\.\d{1,2})?$/'],
         ], [
             'zones.*.charge.regex' => 'Enter the charge in taka, e.g. 70.',
+            'giftPrice.regex' => 'Enter the price in taka, e.g. 50. Leave empty for free.',
             'freeOver.required' => 'Enter the order amount above which delivery is free.',
             'freeOver.regex' => 'Enter an amount in taka, e.g. 2500.',
         ]);
@@ -147,6 +156,8 @@ class Delivery extends Component
             'min_order_amount' => $this->minOrder !== '' ? Money::toPoisha($this->minOrder) : 0,
             'terms_text' => trim($this->termsText) ?: null,
             'show_note' => $this->showNote,
+            'gift_wrap' => $this->giftWrap,
+            'gift_price' => $this->giftPrice !== '' ? Money::toPoisha($this->giftPrice) : 0,
             'free_delivery_over' => $this->freeOverEnabled ? Money::toPoisha($this->freeOver) : 0,
         ]);
 

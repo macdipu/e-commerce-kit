@@ -12,7 +12,7 @@
     <div class="tot" style="gap:.6mm">
         <div><span>Subtotal</span><span>{{ $k->money($o->subtotal) }}</span></div>
         @if ($o->discount)<div><span>Discount</span><span>−{{ $k->money($o->discount) }}</span></div>@endif
-        <div><span>Delivery</span><span>{{ $k->money($o->delivery) }}</span></div>
+        <div><span>Delivery</span><span>{{ $k->money($o->delivery) }}</span></div>@if ($o->gift)<div><span>Gift wrap</span><span>{{ $k->money($o->gift) }}</span></div>@endif
         @if ($o->paid)<div><span>Paid</span><span>−{{ $k->money($o->paid) }}</span></div>@endif
     </div>
     <div class="row between inv" style="padding:1.8mm 2mm;font-size:13px"><b>{{ $o->isCod() ? 'TOTAL DUE' : 'PAID' }}</b><b>{{ $k->money($o->due) }}</b></div>

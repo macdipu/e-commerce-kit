@@ -64,7 +64,7 @@ class SendOrderEmail implements ShouldQueue
         }
         try {
             $this->useSavedMailServer();
-            CanonicalUrl::during(fn () => Mail::to($address)->locale((string) config('app.locale'))->send(new OrderMail($order, $this->event, $request)));
+            CanonicalUrl::during(fn () => Mail::to($address)->locale(SiteSettings::shopLocale())->send(new OrderMail($order, $this->event, $request)));
             $message->forceFill(['status' => 'sent', 'sent_at' => now(), 'error' => null])->save();
         } catch (Throwable $e) {
             // The address may be inside the mail server's answer: keep it out of the log.

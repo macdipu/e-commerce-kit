@@ -4,7 +4,7 @@
 
     /** @var array<string, mixed> $shop */
     $count = $orders->count();
-    $label = ['invoice' => 'Invoice', 'sticker' => 'Sticker', 'picking' => 'Picking list', 'sheet' => 'Delivery sheet'][$type];
+    $label = ['invoice' => 'Invoice', 'sticker' => 'Sticker', 'picking' => 'Picking list', 'sheet' => 'Delivery sheet', 'gift' => 'Gift slip'][$type];
     $title = $thumb ? ($chosen ?? 'Preview') : ($single && in_array($type, ['invoice', 'sticker'], true) ? $label.' '.$single->order_number : ($count > 1 && in_array($type, ['invoice', 'sticker'], true) ? $count.' '.strtolower($label).'s' : $label));
     $designs = in_array($type, ['invoice', 'sticker'], true) ? PrintDesigns::ofKind($type) : [];
     // One @page rule per design used (Chrome prints each sheet on its own paper size).
@@ -12,7 +12,7 @@
     $mm = fn ($v) => rtrim(rtrim(number_format((float) $v, 2, '.', ''), '0'), '.').'mm';
     $brand = preg_match('/^#[0-9a-fA-F]{6}$/', (string) settings('business.primary_color')) ? settings('business.primary_color') : '#0d5652';
     $markIds = in_array($type, ["invoice", "sticker"], true) ? $ids : "";
-    $tabs = ['invoice' => 'Invoices', 'sticker' => 'Stickers', 'picking' => 'Picking list', 'sheet' => 'Delivery sheet'];
+    $tabs = ['invoice' => 'Invoices', 'sticker' => 'Stickers', 'picking' => 'Picking list', 'sheet' => 'Delivery sheet', 'gift' => 'Gift slips'];
 @endphp
 <!DOCTYPE html>
 <html lang="en">
@@ -33,6 +33,11 @@
         @endforeach
         @if (in_array($type, ['picking', 'sheet'], true))
             @page { size: A4; margin: 12mm; }
+        @endif
+        @if ($type === 'gift')
+            @page { size: A5; margin: 10mm; }
+            .pd-gift { width: 148mm; min-height: 210mm; padding: 10mm; }
+            @media print { .pd-gift { width: auto; min-height: 0; padding: 0; break-after: page; } .pd-gift:last-child { break-after: auto; } }
         @endif
     </style>
 </head>
@@ -79,6 +84,8 @@
         @include('print.picking', ['pkOrders' => $orders])
     @elseif ($type === 'sheet')
         @include('print.delivery-sheet', ['dsOrders' => $orders])
+    @elseif ($type === 'gift')
+        @include('print.gift', ['gfOrders' => $orders])
     @else
         @foreach ($sheets as $s)
             @php $d = $s['design']; @endphp

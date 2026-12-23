@@ -2,6 +2,19 @@
 
 Newest entries at the top.
 
+## 2026-12-23 — Step 8, part 3: gift wrap, message and gift slip
+- Migration `2027_01_06_000100_add_gift_to_orders_table`: `orders.is_gift`, `gift_charge` (poisha, part of `total`), `gift_message`.
+- `Checkout\GiftWrap` (switch and price: `checkout.gift_wrap`, off; `checkout.gift_price`). `PricingEngine::quote(gift:)` adds
+  the price once per order; no coupon or offer touches it. The browser only says yes or no.
+- Checkout, staff orders and order editing. An edited order keeps the price the wrapping was sold at.
+- Total = subtotal − discount + delivery + gift charge. Shown on the thank-you and tracking pages, e-mails, invoices, stickers, CSV.
+  Not part of what returned goods are worth, nor of a product's own profit. EcomDrive gets it as a product line.
+- Print → Gift slips (A5, `type=gift`): message and items in the shop's language, never prices, phone or payment.
+- `SiteSettings::shopLocale()`: admin pages change `app.locale` for staff, so a mail sent at once could use the wrong language.
+- Not built: gift wrap on landing pages and for AI agents.
+- 1,586 Pest tests pass. Playwright: counter on 44 passed, 10 skipped by design. Counter off: one menu scroll test failed once
+  while the computer was overloaded (two after it did not run); all three then passed 5 times in a row.
+
 ## 2026-12-23 — Step 8, part 2: order e-mails and "Order again"
 - Migration `2027_01_05_000100_create_email_messages_table`: log of automatic customer e-mails. A unique key means none is
   sent twice; the address is kept only as a hash.

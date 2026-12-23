@@ -108,7 +108,7 @@ sales − goods − courier − returns − expenses. VAT per product. **Ask an 
 *Part 1 built 2026-12-23:* expenses and profit. *Still to build:* VAT.
 
 ### Release E: after the sale
-**8. Returns, gifts and messages** (G7, G8; part 1, cancel / return / exchange, and part 2, e-mails / reorder, built 2026-12-23) — cancel before confirmation, return or exchange request with a photo, reorder;
+**8. Returns, gifts and messages** (G7, G8; part 1, cancel / return / exchange, part 2, e-mails / reorder, and part 3, gift wrap, built 2026-12-23) — cancel before confirmation, return or exchange request with a photo, reorder;
 serial number and warranty end date; order e-mails; gift wrap (price added by the server), gift message, invoice
 without prices.
 

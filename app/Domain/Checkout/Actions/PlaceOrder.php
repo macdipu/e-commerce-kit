@@ -10,6 +10,7 @@ use App\Domain\Catalog\Models\Product;
 use App\Domain\Catalog\Models\ProductVariant;
 use App\Domain\Checkout\CheckoutException;
 use App\Domain\Checkout\Data\OrderRequest;
+use App\Domain\Checkout\GiftWrap;
 use App\Domain\Checkout\Models\CheckoutSession;
 use App\Domain\Checkout\Models\OrderQuestion;
 use App\Domain\Checkout\OrderQuestions;
@@ -147,10 +148,14 @@ class PlaceOrder
         $thana = $request->thanaId ? Thana::query()->where('district_id', $district?->id)->find($request->thanaId) : null;
         $zone = $this->delivery->zoneFor($district?->id, $thana?->id);
         $landingPage = $request->landingPageId ? LandingPage::query()->find($request->landingPageId) : null;
-        $quote = $this->pricing->quote(collect($lines), $request->couponCode, $phone, $zone, $landingPage?->isLive() ? $landingPage : null, lockCoupon: true);
+        $quote = $this->pricing->quote(collect($lines), $request->couponCode, $phone, $zone, $landingPage?->isLive() ? $landingPage : null, lockCoupon: true, gift: $request->gift);
 
         if ($request->couponCode && $quote->couponError) {
             throw new CheckoutException($quote->couponError);
+        }
+
+        if ($request->gift && ! GiftWrap::enabled()) {
+            throw new CheckoutException(__('Gift wrap is not available right now. Please look at the total and order again.'));
         }
 
         $subtotal = $quote->subtotal;
@@ -207,7 +212,10 @@ class PlaceOrder
             'applied_discounts' => $quote->discounts ?: null,
             'coupon_code' => $quote->coupon?->code,
             'delivery_charge' => $deliveryCharge,
-            'total' => $subtotal - $discount + $deliveryCharge,
+            'is_gift' => $request->gift,
+            'gift_charge' => $quote->giftCharge,
+            'gift_message' => $request->gift ? GiftWrap::message($request->giftMessage) : null,
+            'total' => $subtotal - $discount + $deliveryCharge + $quote->giftCharge,
             'shipping_name' => $request->name,
             'shipping_phone' => $phone,
             'shipping_address' => $request->address,

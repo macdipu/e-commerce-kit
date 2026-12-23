@@ -30,6 +30,9 @@ use Illuminate\Support\Carbon;
  * @property int $subtotal
  * @property int $discount_amount
  * @property int $delivery_charge
+ * @property bool $is_gift wrap it and put the gift slip inside
+ * @property int $gift_charge price of the wrapping, part of total (poisha)
+ * @property string|null $gift_message printed on the gift slip
  * @property int $total
  * @property int $paid_amount
  * @property string|null $coupon_code
@@ -85,6 +88,8 @@ class Order extends Model
             'discount_amount' => 'integer',
             'staff_discount' => 'integer',
             'delivery_charge' => 'integer',
+            'is_gift' => 'boolean',
+            'gift_charge' => 'integer',
             'total' => 'integer',
             'paid_amount' => 'integer',
             'billing_address' => 'array',

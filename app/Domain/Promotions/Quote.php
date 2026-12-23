@@ -24,10 +24,11 @@ final class Quote
         public readonly ?DeliveryZone $zone,
         public readonly ?Coupon $coupon,
         public readonly ?string $couponError,
+        public readonly int $giftCharge = 0,
     ) {}
 
     public function total(): int
     {
-        return max(0, $this->subtotal - $this->discountTotal + (int) $this->deliveryCharge);
+        return max(0, $this->subtotal - $this->discountTotal + (int) $this->deliveryCharge + $this->giftCharge);
     }
 }

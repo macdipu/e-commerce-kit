@@ -7,6 +7,7 @@ use App\Domain\Cart\CartService;
 use App\Domain\Catalog\Exceptions\InsufficientStock;
 use App\Domain\Catalog\Models\Product;
 use App\Domain\Catalog\Models\ProductVariant;
+use App\Domain\Checkout\GiftWrap;
 use App\Domain\Checkout\OrderQuestions;
 use App\Domain\Fraud\CourierSummary;
 use App\Domain\Orders\Models\Order;
@@ -54,6 +55,10 @@ class Edit extends Component
 
     public string $discount = '';
 
+    public bool $gift = false;
+
+    public string $giftMessage = '';
+
     public ?string $error = null;
 
     /** Shown inside the order page (no page of its own): saving and cancelling tell the order page. */
@@ -86,6 +91,8 @@ class Edit extends Component
         $this->note = (string) $order->customer_note;
         $this->deliveryCharge = Money::toDecimal($order->delivery_charge);
         $this->discount = Money::toDecimal($order->discount_amount);
+        $this->gift = $order->is_gift;
+        $this->giftMessage = (string) $order->gift_message;
     }
 
     /** Changing a product's price on an order counts as a staff discount (or surcharge). */
@@ -178,6 +185,8 @@ class Edit extends Component
             'note' => ['nullable', 'string', 'max:500'],
             'deliveryCharge' => $money,
             'discount' => $money,
+            'gift' => ['boolean'],
+            'giftMessage' => ['nullable', 'string', 'max:'.GiftWrap::MAX_MESSAGE],
         ], ['items.required' => 'An order needs at least one product.', 'deliveryCharge.regex' => 'Enter an amount like 60 or 60.50.', 'items.*.price.regex' => 'Enter a price like 850 or 850.50.', 'items.*.price.required' => 'Enter a price for every product.', 'discount.regex' => 'Enter an amount like 50 or 50.50.']);
 
         $order = Order::query()->findOrFail($this->orderId);
@@ -193,7 +202,7 @@ class Edit extends Component
                     'unit_price' => $this->canChangePrice() ? Money::toPoisha($i['price']) : null,
                     'answers' => (array) ($i['answers'] ?? []),
                 ], $this->items),
-                ['name' => $this->name, 'phone' => $keepSavedPhone ? $order->shipping_phone : $this->phone, 'address' => $this->address, 'district_id' => (int) $this->districtId, 'thana_id' => $this->thanaId, 'note' => $this->note, 'answers' => $this->orderAnswers],
+                ['name' => $this->name, 'phone' => $keepSavedPhone ? $order->shipping_phone : $this->phone, 'address' => $this->address, 'district_id' => (int) $this->districtId, 'thana_id' => $this->thanaId, 'note' => $this->note, 'answers' => $this->orderAnswers, 'gift' => $this->gift, 'gift_message' => $this->giftMessage],
                 Money::toPoisha($this->deliveryCharge),
                 // Only staff allowed to give discounts can change it; others keep the order's discount.
                 auth()->user()->can(P::GiveDiscounts->value) ? Money::toPoisha($this->discount) : $order->discount_amount,
@@ -232,7 +241,11 @@ class Edit extends Component
         $delivery = $valid($this->deliveryCharge) ? Money::toPoisha($this->deliveryCharge) : 0;
         $discount = $valid($this->discount) ? min(Money::toPoisha($this->discount), $subtotal) : 0;
 
+        $giftPrice = $order->is_gift ? $order->gift_charge : GiftWrap::price();
+
         return view('livewire.admin.orders.edit', [
+            'giftPrice' => $giftPrice,
+            'giftCharge' => $this->gift ? $giftPrice : 0,
             'order' => $order,
             'questions' => app(OrderQuestions::class),
             'editable' => OrderEditor::isEditable($order),

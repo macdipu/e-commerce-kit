@@ -85,6 +85,10 @@
                     @if ($order->answers)
                         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px">@foreach ($order->answers as $n => $a)<label class="field" wire:key="oa-{{ $n }}"><span>{{ $a['question'] }}</span><input class="input" type="text" maxlength="500" wire:model="orderAnswers.{{ $n }}"></label>@endforeach</div>
                     @endif
+                    @if ($order->is_gift || \App\Domain\Checkout\GiftWrap::enabled())
+                        <label style="display:flex;gap:10px;align-items:center"><input type="checkbox" class="cb" wire:model.live="gift"><span>Gift wrap ({{ Money::format($giftPrice) }})</span></label>
+                        @if ($gift)<label class="field"><span>Gift message</span><textarea class="input" rows="2" maxlength="300" wire:model="giftMessage" placeholder="Printed on the gift slip"></textarea>@error('giftMessage')<span class="err">{{ $message }}</span>@enderror</label>@endif
+                    @endif
                     <label class="field"><span>Order note</span><textarea class="input" rows="2" wire:model="note"></textarea>@error('note')<span class="err">{{ $message }}</span>@enderror</label>
                 </div>
             </section>
@@ -97,11 +101,12 @@
                         <div style="display:flex;justify-content:space-between"><span class="sub">Subtotal</span><b>{{ Money::format($subtotal) }}</b></div>
                         <div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><span class="sub">Delivery <button type="button" wire:click="autoDelivery" class="link" style="font-size:12.5px">Use area rate</button></span><input class="input" style="width:96px;text-align:right" inputmode="decimal" wire:model.live.debounce.400ms="deliveryCharge" aria-label="Delivery charge"></div>
                         @error('deliveryCharge')<p class="err">{{ $message }}</p>@enderror
+                        @if ($giftCharge)<div style="display:flex;justify-content:space-between"><span class="sub">Gift wrap</span><b>{{ Money::format($giftCharge) }}</b></div>@endif
                         <div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><span class="sub">Discount @if ($order->staff_discount > 0)<span class="tag tag-warn" title="Given by staff">Staff {{ Money::format($order->staff_discount) }}</span>@endif</span><input class="input" style="width:96px;text-align:right" inputmode="decimal" wire:model.live.debounce.400ms="discount" aria-label="Discount" @if (! $canDiscount) readonly title="You may not change the discount" @endif></div>
                         @if ($canDiscount)<p class="help">A discount above the offer or coupon is saved as a staff discount, with your name.</p>@endif
                         @error('discount')<p class="err">{{ $message }}</p>@enderror
                         <div class="sep"></div>
-                        <div style="display:flex;justify-content:space-between;font-size:17px"><b>Total</b><b>{{ Money::format($subtotal - $discountAmount + $delivery) }}</b></div>
+                        <div style="display:flex;justify-content:space-between;font-size:17px"><b>Total</b><b>{{ Money::format($subtotal - $discountAmount + $delivery + $giftCharge) }}</b></div>
                         @if ($order->paid_amount > 0)
                             <div style="display:flex;justify-content:space-between"><span class="sub">Already paid</span><b>{{ Money::format($order->paid_amount) }}</b></div>
                         @endif

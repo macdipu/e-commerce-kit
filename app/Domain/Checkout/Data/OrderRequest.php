@@ -41,5 +41,8 @@ final class OrderRequest
         public readonly int $staffDiscount = 0,
         /** @var array<int|string, mixed> the owner's own checkout questions: question id => answer */
         public readonly array $answers = [],
+        /** Wrap it as a gift; the price is added on the server (GiftWrap). */
+        public readonly bool $gift = false,
+        public readonly ?string $giftMessage = null,
     ) {}
 }

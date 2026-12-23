@@ -9,6 +9,7 @@ use App\Domain\Catalog\Exceptions\InsufficientStock;
 use App\Domain\Catalog\Models\Product;
 use App\Domain\Catalog\Models\ProductVariant;
 use App\Domain\Checkout\Actions\PlaceOrder;
+use App\Domain\Checkout\GiftWrap;
 use App\Domain\Checkout\OrderQuestions;
 use App\Domain\Customers\Models\Customer;
 use App\Domain\Orders\Enums\OrderStatus;
@@ -57,7 +58,7 @@ class OrderEditor
 
     /**
      * @param  list<array{item_id: int|null, product_id: int, variant_id: int|null, quantity: int, unit_price?: int|null, answers?: array<int|string, mixed>}>  $items  unit_price null = keep the sold price (new products: today's price)
-     * @param  array{name: string, phone: string, address: string, district_id: int, thana_id: int|null, note: string|null, answers?: array<int|string, mixed>}  $customer
+     * @param  array{name: string, phone: string, address: string, district_id: int, thana_id: int|null, note: string|null, answers?: array<int|string, mixed>, gift?: bool, gift_message?: string|null}  $customer  without "gift" the wrapping stays as it is
      *
      * @throws InvalidArgumentException|InsufficientStock
      */
@@ -110,7 +111,13 @@ class OrderEditor
             // 3. Totals, worked out here.
             $subtotal = (int) $locked->items()->sum('line_total');
             $discount = min($discount, $subtotal);
-            $total = $subtotal - $discount + $deliveryCharge;
+            // Wrapping keeps the price it was sold at; newly added, it costs today's price.
+            $gift = $customer['gift'] ?? $locked->is_gift;
+            if ($gift && ! $locked->is_gift && ! GiftWrap::enabled()) {
+                throw new InvalidArgumentException('Gift wrap is switched off (Settings → Delivery & checkout).');
+            }
+            $giftCharge = $gift ? ($locked->is_gift ? $locked->gift_charge : GiftWrap::price()) : 0;
+            $total = $subtotal - $discount + $deliveryCharge + $giftCharge;
             // The offer / coupon part stays as it was; anything above it is the staff discount.
             $automatic = max(0, $locked->discount_amount - $locked->staff_discount);
             $staffDiscount = max(0, $discount - $automatic);
@@ -136,6 +143,9 @@ class OrderEditor
                 'staff_discount' => $staffDiscount,
                 'staff_discount_by' => $staffDiscountBy,
                 'delivery_charge' => $deliveryCharge,
+                'is_gift' => $gift,
+                'gift_charge' => $giftCharge,
+                'gift_message' => $gift ? (array_key_exists('gift_message', $customer) ? GiftWrap::message($customer['gift_message']) : $locked->gift_message) : null,
                 'total' => $total,
                 'payment_status' => match (true) {
                     $locked->paid_amount <= 0 => 'unpaid',
@@ -255,7 +265,9 @@ class OrderEditor
             'area' => trim($order->district_name.', '.$order->thana_name, ', '),
             'note' => $order->customer_note,
             'answers' => OrderQuestions::text($order->answers),
+            'gift' => $order->is_gift ? 'yes: '.$order->gift_message : 'no',
             'delivery_charge' => $order->delivery_charge,
+            'gift_charge' => $order->gift_charge,
             'discount' => $order->discount_amount,
             'total' => $order->total,
         ];
@@ -272,12 +284,12 @@ class OrderEditor
         if ($a['items'] !== $b['items']) {
             $out[] = 'products now '.implode(', ', $b['items']);
         }
-        foreach (['name' => 'name', 'phone' => 'phone', 'address' => 'address', 'area' => 'area', 'note' => 'note', 'answers' => 'answers'] as $key => $label) {
+        foreach (['name' => 'name', 'phone' => 'phone', 'address' => 'address', 'area' => 'area', 'note' => 'note', 'answers' => 'answers', 'gift' => 'gift wrap'] as $key => $label) {
             if ($a[$key] !== $b[$key]) {
                 $out[] = $label.' changed';
             }
         }
-        foreach (['delivery_charge' => 'delivery charge', 'discount' => 'discount', 'total' => 'total'] as $key => $label) {
+        foreach (['delivery_charge' => 'delivery charge', 'gift_charge' => 'gift wrap', 'discount' => 'discount', 'total' => 'total'] as $key => $label) {
             if ($a[$key] !== $b[$key]) {
                 $out[] = $label.' '.Money::format($a[$key]).' → '.Money::format($b[$key]);
             }

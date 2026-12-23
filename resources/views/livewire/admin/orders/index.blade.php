@@ -127,7 +127,7 @@
             <div style="position:relative" x-data="{ open: false }" x-on:click.outside="open = false" x-on:keydown.escape="open = false">
                 <button type="button" class="btn btn-ghost btn-sm" x-on:click="open = ! open" aria-haspopup="menu" x-bind:aria-expanded="open"><svg class="i i-sm" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V2h12v7"></path><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg> Print <svg class="i i-sm" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button>
                 <div class="pop sel-menu" role="menu" x-show="open" x-cloak x-transition.opacity.duration.100ms style="min-width:180px">
-                    @foreach (['invoice' => 'Invoices', 'sticker' => 'Stickers', 'picking' => 'Picking list', 'sheet' => 'Delivery sheet'] as $printType => $printLabel)
+                    @foreach (['invoice' => 'Invoices', 'sticker' => 'Stickers', 'picking' => 'Picking list', 'sheet' => 'Delivery sheet', 'gift' => 'Gift slips (no prices)'] as $printType => $printLabel)
                         <a role="menuitem" class="pop-i" href="{{ route('admin.orders.invoices', ['ids' => implode(',', $selected), 'type' => $printType]) }}" target="_blank" x-on:click="open = false">{{ $printLabel }}</a>
                     @endforeach
                 </div>

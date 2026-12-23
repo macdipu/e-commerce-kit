@@ -694,5 +694,12 @@
     "Thank you for shopping with us!": "আমাদের কাছ থেকে কেনাকাটার জন্য ধন্যবাদ!",
     "If you did not expect this, please call us.": "আপনি এটি না চেয়ে থাকলে আমাদের কল করুন।",
     "See your order": "আপনার অর্ডার দেখুন",
-    "Questions? Call us:": "প্রশ্ন থাকলে কল করুন:"
+    "Questions? Call us:": "প্রশ্ন থাকলে কল করুন:",
+    "Gift wrap": "গিফট র‍্যাপ",
+    "This is a gift, please wrap it": "এটি উপহার, র‍্যাপ করে দিন",
+    "Message on the card (optional)": "কার্ডের বার্তা (ঐচ্ছিক)",
+    "No prices are printed on the paper inside. Write the address of the person who gets the gift above.": "ভেতরের কাগজে কোনো দাম লেখা থাকে না। যিনি উপহার পাবেন, উপরে তাঁর ঠিকানা লিখুন।",
+    "gift message": "উপহারের বার্তা",
+    "Gift wrap is not available right now. Please look at the total and order again.": "গিফট র‍্যাপ এখন পাওয়া যাচ্ছে না। মোট টাকা দেখে আবার অর্ডার করুন।",
+    "A gift for you": "আপনার জন্য উপহার"
 }

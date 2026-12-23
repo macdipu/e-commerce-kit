@@ -11,6 +11,7 @@ use App\Domain\Catalog\Models\ProductVariant;
 use App\Domain\Checkout\Actions\PlaceOrder;
 use App\Domain\Checkout\CheckoutException;
 use App\Domain\Checkout\Data\OrderRequest;
+use App\Domain\Checkout\GiftWrap;
 use App\Domain\Checkout\Models\CheckoutSession;
 use App\Domain\Checkout\OrderQuestions;
 use App\Domain\Customers\Models\Customer;
@@ -82,6 +83,10 @@ class Create extends Component
 
     /** A discount the staff member gives by hand, in taka (needs "Give staff discounts"). Shown on the order as a staff discount. */
     public string $staffDiscount = '';
+
+    public bool $gift = false;
+
+    public string $giftMessage = '';
 
     public string $email = '';
 
@@ -252,6 +257,8 @@ class Create extends Component
             'couponCode' => ['nullable', 'string', 'max:40'],
             'staffDiscount' => ['nullable', 'regex:/^\d{1,6}(\.\d{1,2})?$/'],
             'markConfirmed' => ['boolean'],
+            'gift' => ['boolean'],
+            'giftMessage' => ['nullable', 'string', 'max:'.GiftWrap::MAX_MESSAGE],
         ], ['items.required' => 'Add at least one product.', 'staffDiscount.regex' => 'Enter an amount like 50 or 50.50.']);
         if ($this->staffDiscount !== '' && Money::toPoisha($this->staffDiscount) > 0 && ! auth()->user()->can(P::GiveDiscounts->value)) {
             $this->addError('staffDiscount', 'You may not give discounts on orders.');
@@ -276,6 +283,8 @@ class Create extends Component
                 email: trim($this->email) ?: null,
                 couponCode: strtoupper(trim($this->couponCode)) ?: null,
                 staffDiscount: $this->staffDiscount !== '' ? Money::toPoisha($this->staffDiscount) : 0,
+                gift: $this->gift,
+                giftMessage: $this->giftMessage,
             ));
         } catch (CheckoutException $e) {
             $this->error = $e->getMessage();
@@ -339,6 +348,7 @@ class Create extends Component
         return view('livewire.admin.orders.create', [
             'questions' => app(OrderQuestions::class),
             'discount' => $discount,
+            'giftCharge' => $this->gift && GiftWrap::enabled() ? GiftWrap::price() : 0,
             'staffDiscountAmount' => $staffDiscount,
             'canDiscount' => auth()->user()->can(P::GiveDiscounts->value),
             'couponError' => $code !== '' ? $quote?->couponError : null,

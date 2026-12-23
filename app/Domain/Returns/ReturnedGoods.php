@@ -47,14 +47,14 @@ class ReturnedGoods
     }
 
     /**
-     * These units' share of what the goods were sold for, after discounts and without delivery (poisha). A suggestion:
+     * These units' share of what the goods were sold for, after discounts, without delivery and gift wrap (poisha). A suggestion:
      * staff decide what is given back.
      *
      * @param  array<int, int>  $units  order item id => units
      */
     public static function worth(Order $order, array $units): int
     {
-        $goods = max(0, $order->total - $order->delivery_charge);
+        $goods = max(0, $order->total - $order->delivery_charge - $order->gift_charge);
         $worth = 0;
         foreach ($order->items as $item) {
             $n = min(max(0, (int) ($units[$item->id] ?? 0)), $item->quantity);

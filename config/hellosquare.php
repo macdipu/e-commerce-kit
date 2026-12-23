@@ -148,6 +148,8 @@ return [
         'min_order_amount' => 0,          // poisha
         'terms_text' => null,
         'show_note' => true,
+        'gift_wrap' => false,
+        'gift_price' => 0,                // poisha, once per order
         'free_delivery_over' => 0,        // poisha; 0 = off. Whole shop, on top of each area's own limit.
     ],
 

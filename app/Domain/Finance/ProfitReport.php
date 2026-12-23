@@ -98,7 +98,7 @@ class ProfitReport
             ->groupBy('i.product_id', DB::raw('if(i.product_id is null, i.name, null)'))
             ->selectRaw('i.product_id, max(i.name) as name, sum(i.quantity - coalesce(b.units, 0)) as units,
                 sum(if(orders.subtotal = 0 or i.quantity = 0, 0, i.line_total * ((i.quantity - coalesce(b.units, 0)) / i.quantity)
-                    * ((cast(orders.total as signed) - cast(orders.delivery_charge as signed)) / orders.subtotal))) as sales,
+                    * ((cast(orders.total as signed) - cast(orders.delivery_charge as signed) - cast(orders.gift_charge as signed)) / orders.subtotal))) as sales,
                 sum((i.quantity - coalesce(b.home, 0)) * i.cost_price) as goods,
                 sum(i.cost_price is null and i.quantity > coalesce(b.home, 0)) as no_cost')
             ->havingRaw('units > 0')->get()

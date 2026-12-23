@@ -305,3 +305,46 @@ test('a customer asks to return an item, staff accept it and take it back', asyn
     await openTracking();
     await expect(shopper.getByText('Send it to our shop')).toBeVisible();
 });
+
+test('gift wrap is added to the total at checkout, and the slip has no prices', async ({ browser }) => {
+    const setting = async (on) => {
+        await page.goto(`${ADMIN}/settings/delivery`);
+        const box = page.getByLabel('Offer gift wrap');
+        if ((await box.isChecked()) !== on) await box.locator('xpath=..').click();
+        if (on) await page.getByLabel('Gift wrap price (৳)').fill('50');
+        await page.getByRole('button', { name: 'Save changes' }).click();
+        await expect(page.getByText('Delivery & checkout settings saved.')).toBeVisible();
+    };
+    await setting(true);
+    try {
+        // The shopper sees the price before ordering (no order here: only a few an hour are allowed).
+        const buyer = await browser.newPage({ viewport: { width: 390, height: 844 } });
+        await buyer.goto('/products/rolled-oats');
+        await buyer.locator('#purchase').getByRole('button', { name: 'এখনই কিনুন' }).click();
+        await buyer.waitForURL('**/checkout');
+        const total = async () => Number((await buyer.locator('section dl > div').last().locator('dd').innerText()).replace(/[^\d.]/g, ''));
+        const before = await total();
+        await buyer.getByLabel('এটি উপহার, র‍্যাপ করে দিন').check();
+        await expect(buyer.locator('#giftMessage')).toBeVisible();
+        expect(await total()).toBe(before + 50);
+        expect(await buyer.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
+        await buyer.close();
+
+        await page.goto(`${ADMIN}/orders/create`);
+        await pick('SED-OAT-500');
+        await page.getByLabel('Phone number').fill('019' + String(Date.now()).slice(-7) + '6');
+        await page.getByLabel('Full name').fill('Gift Receiver');
+        await page.getByLabel('District').selectOption({ label: 'Dhaka' });
+        await page.getByLabel('Address', { exact: true }).fill('House 7, Road 7');
+        await page.getByLabel(/^Gift wrap/).check();
+        await page.getByLabel('Gift message').fill('Happy birthday!');
+        await page.getByRole('button', { name: 'Create order' }).click();
+        await page.waitForURL(/\/orders\/HS-\w+$/);
+        const slip = await page.getByRole('link', { name: 'Print gift slip' }).getAttribute('href');
+        await page.goto(slip);
+        await expect(page.locator('#pd-sheets')).toContainText('Happy birthday!');
+        await expect(page.locator('#pd-sheets')).not.toContainText('৳');
+    } finally {
+        await setting(false);
+    }
+});

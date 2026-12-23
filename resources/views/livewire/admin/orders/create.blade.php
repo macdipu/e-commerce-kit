@@ -79,6 +79,10 @@
                     @if (($asks = $questions->forOrder())->isNotEmpty())
                         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px"><x-question-fields admin :questions="$asks" model="orderAnswers" id="oq" /></div>
                     @endif
+                    @if (\App\Domain\Checkout\GiftWrap::enabled())
+                        <label style="display:flex;gap:10px;align-items:center"><input type="checkbox" class="cb" wire:model.live="gift"><span>Gift wrap ({{ Money::format(\App\Domain\Checkout\GiftWrap::price()) }})</span></label>
+                        @if ($gift)<label class="field"><span>Gift message</span><textarea class="input" rows="2" maxlength="300" wire:model="giftMessage" placeholder="Printed on the gift slip"></textarea>@error('giftMessage')<span class="err">{{ $message }}</span>@enderror</label>@endif
+                    @endif
                     <label class="field"><span>Order note</span><textarea class="input" rows="2" wire:model="note" placeholder="e.g. Call before delivery"></textarea>@error('note')<span class="err">{{ $message }}</span>@enderror</label>
                 </div>
             </section>
@@ -90,6 +94,7 @@
                     <div style="display:flex;flex-direction:column;gap:10px;font-size:14px">
                         <div style="display:flex;justify-content:space-between"><span class="sub">Subtotal</span><b>{{ Money::format($subtotal) }}</b></div>
                         <div style="display:flex;justify-content:space-between"><span class="sub">Delivery</span><b>{{ Money::format($delivery) }}</b></div>
+                        @if ($giftCharge)<div style="display:flex;justify-content:space-between"><span class="sub">Gift wrap</span><b>{{ Money::format($giftCharge) }}</b></div>@endif
                         <div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><span class="sub">Discount @if ($discount)<b style="color:var(--good-ink)">-{{ Money::format($discount) }}</b>@endif</span><input class="input" style="width:120px;text-align:right;text-transform:uppercase" wire:model.live.debounce.500ms="couponCode" placeholder="Coupon" aria-label="Coupon code" autocomplete="off"></div>
                         @if ($couponError)<p class="err">{{ $couponError }}</p>@endif
                         @error('couponCode')<p class="err">{{ $message }}</p>@enderror
@@ -98,7 +103,7 @@
                             @error('staffDiscount')<p class="err">{{ $message }}</p>@enderror
                         @endif
                         <div class="sep"></div>
-                        <div style="display:flex;justify-content:space-between;font-size:17px"><b>Total</b><b>{{ Money::format(max(0, $subtotal - $discount - $staffDiscountAmount) + $delivery) }}</b></div>
+                        <div style="display:flex;justify-content:space-between;font-size:17px"><b>Total</b><b>{{ Money::format(max(0, $subtotal - $discount - $staffDiscountAmount) + $delivery + $giftCharge) }}</b></div>
                     </div>
                     <label class="field"><span>Payment</span><select class="input" title="Orders taken by staff are cash on delivery"><option>Cash on delivery</option></select></label>
                     @if ($canConfirm)

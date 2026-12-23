@@ -21,14 +21,14 @@ use Illuminate\Support\Facades\Gate;
  * delivery sheet. Uses the browser's "Print → Save as PDF" instead of a PDF
  * library, to save server memory. Every sheet is drawn at its real paper size.
  *
- * GET  ?ids=1,2,3 (up to 100) &type=invoice|sticker|label|picking|sheet &design=invoice-5
+ * GET  ?ids=1,2,3 (up to 100) &type=invoice|sticker|label|picking|sheet|gift &design=invoice-5
  *      Without a design, each order uses its courier's design from Settings →
  *      Printing, else the shop default. "label" is the old name for sticker.
  * POST printed: marks the orders as printed after the print window closes.
  */
 class InvoiceController extends Controller
 {
-    private const TYPES = ['invoice', 'sticker', 'picking', 'sheet'];
+    private const TYPES = ['invoice', 'sticker', 'picking', 'sheet', 'gift'];
 
     public function __invoke(Request $request): View
     {

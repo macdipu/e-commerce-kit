@@ -7,6 +7,7 @@ use App\Domain\Cart\CartService;
 use App\Domain\Checkout\Actions\PlaceOrder;
 use App\Domain\Checkout\CheckoutException;
 use App\Domain\Checkout\Data\OrderRequest;
+use App\Domain\Checkout\GiftWrap;
 use App\Domain\Checkout\IncompleteCheckoutRecorder;
 use App\Domain\Checkout\OrderLimits;
 use App\Domain\Checkout\OrderQuestions;
@@ -61,6 +62,11 @@ class Checkout extends Component
 
     /** The owner's own checkout questions: question id => answer. */
     public array $orderAnswers = [];
+
+    /** "This is a gift": wrapping at the shop's price, and a message for the gift slip. */
+    public bool $gift = false;
+
+    public string $giftMessage = '';
 
     public bool $differentBilling = false;
 
@@ -185,6 +191,8 @@ class Checkout extends Component
             'districtId' => [$requireDistrict ? 'required' : 'nullable', 'integer', Rule::exists('districts', 'id')->where('is_active', true)],
             'thanaId' => [$requireThana ? 'required' : 'nullable', 'integer', Rule::exists('thanas', 'id')->where('district_id', $this->districtId)->where('is_active', true)],
             'note' => ['nullable', 'string', 'max:500'],
+            'gift' => ['boolean'],
+            'giftMessage' => ['nullable', 'string', 'max:'.GiftWrap::MAX_MESSAGE],
             'acceptTerms' => ['accepted'],
             'differentBilling' => ['boolean'],
             'billingName' => [$this->differentBilling ? 'required' : 'nullable', 'string', 'max:120'],
@@ -197,7 +205,7 @@ class Checkout extends Component
     {
         return [
             'name' => __('full name'), 'phone' => __('mobile number'), 'address' => __('address'),
-            'districtId' => __('district'), 'thanaId' => __('thana / upazila'),
+            'districtId' => __('district'), 'thanaId' => __('thana / upazila'), 'giftMessage' => __('gift message'),
         ] + OrderQuestions::attributes(app(OrderQuestions::class)->forOrder(), 'orderAnswers');
     }
 
@@ -362,6 +370,8 @@ class Checkout extends Component
                 couponCode: $this->couponCode,
                 awaitingPayment: $awaitingPayment,
                 answers: $this->orderAnswers,
+                gift: $this->gift,
+                giftMessage: $this->giftMessage,
             ));
         } catch (CheckoutException $e) {
             OrderLimits::releaseForIp($ip); // no order was made, so it does not count
@@ -422,16 +432,17 @@ class Checkout extends Component
 
     public function render(): View
     {
+        $this->gift = $this->gift && GiftWrap::enabled(); // the owner may switch it off meanwhile
         $cart = app(CartService::class);
         $lines = $cart->lines();
         $calculator = app(DeliveryCalculator::class);
         $zone = $this->districtId ? $calculator->zoneFor($this->districtId, $this->thanaId) : null;
-        $quote = app(PricingEngine::class)->quote($lines, $this->couponCode, Phone::normalize($this->phone), $zone);
+        $quote = app(PricingEngine::class)->quote($lines, $this->couponCode, Phone::normalize($this->phone), $zone, gift: $this->gift);
         if ($this->couponCode && $quote->couponError) {
             // e.g. the cart changed and the coupon no longer applies
             $this->couponMessage = $quote->couponError;
             $this->couponCode = null;
-            $quote = app(PricingEngine::class)->quote($lines, null, null, $zone);
+            $quote = app(PricingEngine::class)->quote($lines, null, null, $zone, gift: $this->gift);
         }
 
         return view('livewire.storefront.checkout', [

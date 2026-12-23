@@ -125,12 +125,15 @@ class EcomDrive implements OrderManagementSystem
                 'name' => Str::limit($item->name.($item->variant_title ? ' - '.$item->variant_title : '').($item->answers ? ' ['.OrderQuestions::text($item->answers).']' : ''), 190, ''),
                 'quantity' => $item->quantity,
                 'price' => $this->taka($item->unit_price),
-            ], fn ($v) => $v !== null && $v !== ''))->values()->all(),
+            ], fn ($v) => $v !== null && $v !== ''))->values()
+                // It has no field for wrapping: a line of its own keeps the totals equal.
+                ->when($order->gift_charge > 0, fn ($c) => $c->push(['name' => 'Gift wrap', 'quantity' => 1, 'price' => $this->taka($order->gift_charge)]))->all(),
             'paymentMethod' => $order->payment_method ?: 'cod',
             'source' => $this->source($order->source),
             'note' => Str::limit(trim(implode(' | ', array_filter([
                 'Website order '.$order->order_number,
                 $order->coupon_code ? 'Coupon '.$order->coupon_code : null,
+                $order->is_gift ? 'GIFT WRAP'.($order->gift_message ? ': '.$order->gift_message : '') : null,
                 $order->customer_note,
                 OrderQuestions::text($order->answers),
             ]))), 1000, ''),

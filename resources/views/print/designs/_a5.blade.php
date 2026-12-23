@@ -16,7 +16,7 @@
             <div class="tot grid" style="width:66mm">
                 <div><span>Sub total</span><span>{{ $k->money($o->subtotal) }}</span></div>
                 @if ($o->discount)<div><span>Discount</span><span>−{{ $k->money($o->discount) }}</span></div>@endif
-                <div><span>Delivery fee</span><span>{{ $k->money($o->delivery) }}</span></div>
+                <div><span>Delivery fee</span><span>{{ $k->money($o->delivery) }}</span></div>@if ($o->gift)<div><span>Gift wrap</span><span>{{ $k->money($o->gift) }}</span></div>@endif
                 <div class="b"><span>Grand total</span><span>{{ $k->money($o->total) }}</span></div>
                 @if ($o->paid)<div><span>Paid</span><span>−{{ $k->money($o->paid) }}</span></div>@endif
                 <div class="due"><span>Due amount</span><span>{{ $k->money($o->due) }}</span></div>

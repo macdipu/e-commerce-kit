@@ -52,7 +52,9 @@ class SiteSettings
             $config->set(['hellosquare.admin_path' => $adminPath, 'fortify.prefix' => $adminPath, 'fortify.home' => '/'.$adminPath]);
         }
         if (is_string($locale) && isset(self::LOCALES[$locale])) {
-            $config->set('app.locale', $locale);
+            $config->set(['app.locale' => $locale, 'hellosquare.shop_locale' => $locale]);
+        } elseif ($config->get('hellosquare.shop_locale') === null) {
+            $config->set('hellosquare.shop_locale', $config->get('app.locale'));
         }
         if ($mail && filled($mail['host'])) {
             $config->set([
@@ -73,6 +75,12 @@ class SiteSettings
                 $config->set('mail.reply_to', ['address' => $mail['reply_to'], 'name' => $mail['from_name'] ?: null]);
             }
         }
+    }
+
+    /** The shop's own language. (Admin pages change app.locale to the staff member's language while they run.) */
+    public static function shopLocale(): string
+    {
+        return (string) (config('hellosquare.shop_locale') ?? config('app.locale'));
     }
 
     public static function validAdminPath(string $path): bool

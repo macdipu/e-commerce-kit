@@ -10,6 +10,7 @@ All notable changes are documented here. Format: [Keep a Changelog](https://keep
 - Size charts are now Table specifications. Each old chart is copied for the same categories and products, with the "Size chart" button kept. The separate Size charts page, its menu item and the size chart pickers in Categories and the product form are gone. The old `size_charts` table is kept, unused.
 
 ### Added
+- Gift wrap: customers can add wrapping, at a price you set or free, and a message at checkout. Print a gift slip with the message and items but no prices. Off until you switch it on in Settings → Delivery & checkout.
 - Emails to customers about their order: received, sent, delivered, cancelled, and your answer to a request. All off until you switch them on in Settings → Email, which also needs "Send with SMTP". Only customers who give an email address get them.
 - "Order again" on the Track order page and in My account puts the items of an earlier order in the cart, at today's prices.
 - Customers can cancel, return or exchange from the Track order page. Before you confirm an order they cancel it at once; after that they ask, and you answer in the new Customer requests page. Returns and exchanges, with photos, are off until you switch them on in Settings → Order management, where you also set how many days customers have.

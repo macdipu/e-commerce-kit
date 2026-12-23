@@ -200,6 +200,22 @@
                     </div>
                 </section>
 
+                @if (\App\Domain\Checkout\GiftWrap::enabled())
+                    @php $giftPrice = \App\Domain\Checkout\GiftWrap::price(); @endphp
+                    <section class="{{ $card }}">
+                        <label class="flex cursor-pointer items-center gap-2.5 text-[14px] text-[#232930] md:text-[16px]">
+                            <input id="gift" type="checkbox" wire:model.live="gift" class="size-[18px] shrink-0 accent-[var(--accent)]">
+                            <span class="font-medium">{{ __('This is a gift, please wrap it') }} <span class="text-[#646464]">({{ $giftPrice ? '+'.Money::format($giftPrice) : __('Free') }})</span></span>
+                        </label>
+                        @if ($gift)
+                            <label for="giftMessage" class="mt-4 mb-1.5 block text-[14px] text-[#646464]">{{ __('Message on the card (optional)') }}</label>
+                            <textarea id="giftMessage" rows="3" wire:model.blur="giftMessage" maxlength="{{ \App\Domain\Checkout\GiftWrap::MAX_MESSAGE }}" class="w-full rounded-md border border-stone-300 px-3 py-2 text-[14px] focus:border-accent focus:outline-none"></textarea>
+                            @error('giftMessage')<p class="hs-error">{{ $message }}</p>@enderror
+                            <p class="mt-1.5 text-[12px] text-[#646464]">{{ __('No prices are printed on the paper inside. Write the address of the person who gets the gift above.') }}</p>
+                        @endif
+                    </section>
+                @endif
+
                 {{-- Totals --}}
                 <section class="{{ $card }}" aria-label="{{ __('Order total') }}">
                     <dl class="space-y-3 text-[15px]">
@@ -211,6 +227,7 @@
                             <dt class="text-[#646464]">{{ __('Delivery cost') }} @if ($zone)<span class="text-[#999]">({{ $zone->label() }})</span>@endif</dt>
                             <dd class="text-[#232930]">{{ $quote->deliveryCharge === null ? __('Select district') : ($quote->deliveryCharge === 0 ? __('Free') : Money::format($quote->deliveryCharge)) }}</dd>
                         </div>
+                        @if ($gift)<div class="flex justify-between"><dt class="text-[#646464]">{{ __('Gift wrap') }}</dt><dd class="text-[#232930]">{{ $quote->giftCharge ? Money::format($quote->giftCharge) : __('Free') }}</dd></div>@endif
                         <div class="flex justify-between border-t border-stone-100 pt-4 text-[17px] font-semibold text-[#232930]"><dt>{{ __('Total') }}</dt><dd>{{ Money::format($quote->total()) }}</dd></div>
                     </dl>
                     @if ($preorderAdvance)

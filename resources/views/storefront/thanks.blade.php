@@ -29,6 +29,7 @@
                 <div class="flex justify-between"><dt class="text-stone-600">{{ __('Subtotal') }}</dt><dd>{{ Money::format($order->subtotal) }}</dd></div>
                 @if ($order->discount_amount)<div class="flex justify-between"><dt class="text-stone-600">{{ __('Discount') }}</dt><dd>-{{ Money::format($order->discount_amount) }}</dd></div>@endif
                 <div class="flex justify-between"><dt class="text-stone-600">{{ __('Delivery') }}</dt><dd>{{ $order->delivery_charge ? Money::format($order->delivery_charge) : __('Free') }}</dd></div>
+                @if ($order->is_gift)<div class="flex justify-between"><dt class="text-stone-600">{{ __('Gift wrap') }}</dt><dd>{{ $order->gift_charge ? Money::format($order->gift_charge) : __('Free') }}</dd></div>@endif
                 <div class="flex justify-between text-base font-bold"><dt>{{ __('Total to pay on delivery') }}</dt><dd class="text-brand-700">{{ Money::format($order->amountDue()) }}</dd></div>
             </dl>
         </div>

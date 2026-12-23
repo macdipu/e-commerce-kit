@@ -20,6 +20,7 @@
                     <tr><td style="padding:8px 8px 8px 0">{{ $item->quantity }} × {{ $item->name }}@if ($item->variant_title) ({{ $item->variant_title }})@endif</td><td align="right" style="padding:8px 0;white-space:nowrap">{{ Money::format($item->unit_price * $item->quantity) }}</td></tr>
                 @endforeach
                 <tr><td style="padding:8px 8px 2px 0;border-top:1px solid #e7e5e4">{{ __('Delivery charge') }}</td><td align="right" style="padding:8px 0 2px;border-top:1px solid #e7e5e4">{{ Money::format($order->delivery_charge) }}</td></tr>
+                @if ($order->gift_charge > 0)<tr><td style="padding:2px 8px 2px 0">{{ __('Gift wrap') }}</td><td align="right">{{ Money::format($order->gift_charge) }}</td></tr>@endif
                 @if ($order->discount_amount > 0)<tr><td style="padding:2px 8px 2px 0">{{ __('Discount') }}</td><td align="right">−{{ Money::format($order->discount_amount) }}</td></tr>@endif
                 <tr><td style="padding:2px 8px 2px 0"><strong>{{ __('Total') }}</strong></td><td align="right"><strong>{{ Money::format($order->total) }}</strong></td></tr>
                 @if (in_array($event, ['order_placed', 'order_shipped'], true))<tr><td style="padding:2px 8px 2px 0"><strong>{{ __('To pay on delivery') }}</strong></td><td align="right"><strong>{{ Money::format($order->amountDue()) }}</strong></td></tr>@endif

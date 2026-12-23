@@ -483,7 +483,7 @@ class Index extends Component
 
         return CsvDownload::make('orders', [
             'Order', 'Placed', 'Status', 'Labels', 'Customer', 'Phone', 'Address', 'Thana', 'District', 'Products',
-            'Subtotal', 'Discount', 'Delivery', 'Total', 'Paid', 'Payment method', 'Payment status', 'Source', 'Courier', 'Consignment', 'Risk score',
+            'Subtotal', 'Discount', 'Delivery', 'Total', 'Paid', 'Payment method', 'Payment status', 'Source', 'Courier', 'Consignment', 'Risk score', 'Gift wrap',
         ], $query, fn (Order $o) => [
             $o->order_number, $o->placed_at->format('Y-m-d H:i'), $o->status->label(), implode(', ', $o->labels ?? []), $o->shipping_name,
             $showPhone ? $o->shipping_phone : Phone::mask($o->shipping_phone),
@@ -491,7 +491,7 @@ class Index extends Component
             $o->items->map(fn ($i) => $i->name.($i->variant_title ? ' ('.$i->variant_title.')' : '').' x'.$i->quantity)->implode('; '),
             CsvDownload::taka($o->subtotal), CsvDownload::taka($o->discount_amount), CsvDownload::taka($o->delivery_charge),
             CsvDownload::taka($o->total), CsvDownload::taka($o->paid_amount), $o->payment_method, $o->payment_status, $o->source,
-            $o->shipments->first()?->courier, $o->shipments->first()?->consignment_id, $o->risk_score,
+            $o->shipments->first()?->courier, $o->shipments->first()?->consignment_id, $o->risk_score, $o->is_gift ? CsvDownload::taka($o->gift_charge) : '',
         ]);
     }
 

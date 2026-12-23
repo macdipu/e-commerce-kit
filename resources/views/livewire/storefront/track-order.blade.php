@@ -88,6 +88,7 @@
                 </ul>
                 <dl class="mt-3 space-y-1 border-t border-stone-100 pt-3 text-sm">
                     <div class="flex justify-between"><dt class="text-stone-500">{{ __('Delivery charge') }}</dt><dd>{{ Money::format($order->delivery_charge) }}</dd></div>
+                    @if ($order->is_gift)<div class="flex justify-between"><dt class="text-stone-500">{{ __('Gift wrap') }}</dt><dd>{{ $order->gift_charge ? Money::format($order->gift_charge) : __('Free') }}</dd></div>@endif
                     @if ($order->discount_amount > 0)<div class="flex justify-between"><dt class="text-stone-500">{{ __('Discount') }}</dt><dd>−{{ Money::format($order->discount_amount) }}</dd></div>@endif
                     <div class="flex justify-between font-semibold"><dt>{{ __('Total') }}</dt><dd>{{ Money::format($order->total) }}</dd></div>
                     @if ($order->paid_amount > 0)<div class="flex justify-between text-brand-700"><dt>{{ __('Paid') }}</dt><dd>{{ Money::format($order->paid_amount) }}</dd></div>@endif

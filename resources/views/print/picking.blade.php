@@ -24,5 +24,6 @@
         </tbody>
         <tfoot><tr><td></td><td></td><td>Total</td><td class="c">{{ array_sum(array_column($pkRows, 'qty')) }}</td><td></td></tr></tfoot>
     </table>
+    @if (($pkGifts = $pkOrders->filter(fn ($pkO) => $pkO->isGift)->pluck('number'))->isNotEmpty())<p style="margin-top:6mm"><b>Gift wrap, no invoice inside:</b> {{ $pkGifts->implode(', ') }}</p>@endif
     <div class="sign"><div>Picked by</div><div>Checked by</div></div>
 </article>

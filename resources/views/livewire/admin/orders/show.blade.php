@@ -124,6 +124,9 @@
         <div class="banner-note"><span>Editing this order. Save or cancel when done.</span></div>
         <livewire:admin.orders.edit :order="$order" :inline="true" :key="'inline-edit-'.$order->id" />
     @else
+        @if ($order->is_gift)
+            <div class="banner-note" role="note"><span style="flex:1;min-width:0"><b>This is a gift: wrap it.</b> Put the gift slip inside, not the invoice.@if ($order->gift_message)<br><span style="white-space:pre-line;overflow-wrap:anywhere">Message: {{ $order->gift_message }}</span>@endif</span><a href="{{ route('admin.orders.invoices', ['ids' => $order->id, 'type' => 'gift']) }}" target="_blank" class="btn btn-ghost btn-sm">Print gift slip</a></div>
+        @endif
         <section class="card" aria-label="Basic details">
             <div class="card-h">Basic details</div>
             <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:20px;padding:20px">
@@ -168,6 +171,7 @@
                     <div style="padding:20px;display:flex;flex-direction:column;gap:12px">
                         <div style="display:flex;justify-content:space-between;gap:12px"><span class="sub">Subtotal <span class="muted">({{ $itemCount }} {{ $itemCount === 1 ? 'item' : 'items' }})</span></span><span class="v">{{ Money::format($order->subtotal) }}</span></div>
                         <div style="display:flex;justify-content:space-between;gap:12px"><span class="sub">Delivery charge @if ($order->zone)({{ $order->zone->name }})@endif</span><span class="v">{{ Money::format($order->delivery_charge) }}</span></div>
+                        @if ($order->is_gift)<div style="display:flex;justify-content:space-between;gap:12px"><span class="sub">Gift wrap</span><span class="v">{{ Money::format($order->gift_charge) }}</span></div>@endif
                         @if ($order->discount_amount - $order->staff_discount > 0)
                             <div style="display:flex;justify-content:space-between;gap:12px"><span class="sub">{{ $order->coupon_code ? 'Coupon '.$order->coupon_code : 'Discount' }}</span><span class="v" style="color:var(--good-ink)">-{{ Money::format($order->discount_amount - $order->staff_discount) }}</span></div>
                         @endif

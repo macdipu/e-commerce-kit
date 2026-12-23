@@ -73,6 +73,12 @@
                     {{-- Extras --}}
                     <x-admin.settings-switch label="Thana / upazila is required" wire:model="requireThana" />
                     <x-admin.settings-switch label="Allow a different billing address" wire:model="showBilling" />
+                    <x-admin.settings-switch label="Offer gift wrap" help="Customers can add wrapping and a message. You print a gift slip without prices." wire:model.live="giftWrap" />
+                    @if ($giftWrap)
+                        <x-admin.settings-field label="Gift wrap price (৳)" for="giftPrice" error="giftPrice" help="Added once per order. Leave empty for free.">
+                            <input id="giftPrice" class="input" type="text" inputmode="decimal" wire:model="giftPrice" placeholder="Free">
+                        </x-admin.settings-field>
+                    @endif
                     <x-admin.settings-field label="Text under the order button" for="termsText" error="termsText">
                         <input id="termsText" class="input" type="text" wire:model="termsText" maxlength="500" placeholder="e.g. By ordering you agree to our return policy.">
                     </x-admin.settings-field>
