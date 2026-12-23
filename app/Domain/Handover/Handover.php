@@ -2,6 +2,7 @@
 
 namespace App\Domain\Handover;
 
+use App\Domain\Cart\CartLine;
 use App\Domain\Handover\Models\DiningTable;
 use App\Domain\ShopTypes\Modules;
 
@@ -16,6 +17,26 @@ final class Handover
     public const PICKUP = 'pickup';
 
     public const TABLE = 'table';
+
+    /** Everything in the order is sent online (DigitalGoods). Nobody chooses it: see forLines(). */
+    public const ONLINE = 'online';
+
+    /** The customer comes for what they booked (Bookings). */
+    public const VISIT = 'visit';
+
+    /**
+     * What the goods themselves decide: an order without anything to send needs no address. Null: the customer chooses.
+     *
+     * @param  iterable<CartLine>  $lines
+     */
+    public static function forLines(iterable $lines): ?string
+    {
+        $lines = collect($lines);
+        $visit = $lines->filter(fn (CartLine $l) => $l->product->isBooking() && $l->product->booking_at === 'shop')->count();
+        $online = $lines->filter(fn (CartLine $l) => $l->product->isOnline())->count();
+
+        return $lines->isEmpty() || $visit + $online < $lines->count() ? null : ($visit > 0 ? self::VISIT : self::ONLINE);
+    }
 
     /** @return array<string, string> what staff can choose for a new order today: key => name for staff */
     public static function options(): array
@@ -44,6 +65,8 @@ final class Handover
         return match ($handover) {
             self::PICKUP => 'Collect from the shop',
             self::TABLE => 'At a table',
+            self::ONLINE => 'Sent online',
+            self::VISIT => 'Comes to the shop',
             default => 'Delivery',
         };
     }
@@ -53,7 +76,8 @@ final class Handover
     {
         return match ($handover) {
             self::PICKUP => __('To pay when you collect'),
-            self::TABLE => __('To pay at the shop'),
+            self::TABLE, self::VISIT => __('To pay at the shop'),
+            self::ONLINE => __('To pay'),
             default => __('To pay on delivery'),
         };
     }

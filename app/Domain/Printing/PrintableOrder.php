@@ -101,7 +101,7 @@ final class PrintableOrder
             courierKey: $parcel?->courier,
             consignment: $parcel?->consignment_id,
             trackingCode: $parcel?->tracking_code,
-            note: implode(' · ', array_filter([$order->wantedText() ? 'FOR '.$order->wantedText() : '', $order->is_gift ? 'GIFT WRAP' : '', trim((string) $order->customer_note), OrderQuestions::text($order->answers)])) ?: null,
+            note: implode(' · ', array_filter([$order->min_age ? 'CHECK AGE: '.$order->min_age.'+' : '', $order->wantedText() ? 'FOR '.$order->wantedText() : '', $order->is_gift ? 'GIFT WRAP' : '', trim((string) $order->customer_note), OrderQuestions::text($order->answers)])) ?: null,
             trackUrl: route('orders.track', ['order' => $order->order_number]),
             gift: $order->gift_charge,
             isGift: $order->is_gift,

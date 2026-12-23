@@ -18,6 +18,7 @@ use App\Http\Controllers\Admin\InvoiceController;
 use App\Http\Controllers\Admin\LandingPreviewController;
 use App\Http\Controllers\Admin\LandingVideoController;
 use App\Http\Controllers\Admin\OrderSearchController;
+use App\Http\Controllers\Admin\ProductFileController;
 use App\Http\Controllers\Admin\ProductLabelsController;
 use App\Http\Controllers\Admin\TableCodesController;
 use App\Http\Middleware\StaffHome;
@@ -56,6 +57,13 @@ Route::livewire('/products/import/{import}', Admin\ProductImport\Show::class)
 Route::livewire('/products/{product}/edit', Admin\Products\Form::class)
     ->middleware(['can:'.P::ManageProducts->value, 'can:'.P::EditProducts->value])
     ->name('products.edit');
+Route::middleware(['can:'.P::ManageProducts->value, 'can:'.P::EditProducts->value])->group(function () {
+    Route::livewire('/products/{product}/kind', Admin\Products\Kind::class)->name('products.kind');
+    // Files that customers get after paying, uploaded in small pieces.
+    Route::post('/products/{product}/files', [ProductFileController::class, 'store'])
+        ->middleware(['module:digital', 'throttle:240,1,admin.products.files'])->name('products.files');
+});
+Route::livewire('/bookings', Admin\Bookings\Index::class)->middleware(['can:'.P::ManageOrders->value, 'module:bookings'])->name('bookings');
 Route::livewire('/products/{product}/page', Admin\Products\PageDesign::class)
     ->middleware(['can:'.P::ManageProducts->value, 'can:'.P::DesignProductPages->value])
     ->name('products.page');

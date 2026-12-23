@@ -40,6 +40,9 @@
                                         <td class="v">{{ Money::format($line->total()) }}</td>
                                         <td><button type="button" class="btn btn-ghost btn-sm" wire:click="removeItem({{ $i }})" aria-label="Remove {{ $line->name() }}">{!! $trash !!}</button></td>
                                     </tr>
+                                    @if ($line->product->isBooking())
+                                        <tr wire:key="item-b-{{ $i }}"><td colspan="5"><label class="field" style="max-width:320px"><span>Time <span class="help">(can be set later under Bookings)</span></span><x-booking-select :choices="\App\Domain\Bookings\Bookings::choices($line->product, staff: true)" :model="'items.'.$i.'.answers.booking'" :id="'ib-'.$i" class="input" /></label></td></tr>
+                                    @endif
                                     @if (($asks = $questions->forProduct($line->product))->isNotEmpty())
                                         <tr wire:key="item-q-{{ $i }}"><td colspan="5"><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px"><x-question-fields admin :questions="$asks" :model="'items.'.$i.'.answers'" :id="'iq-'.$i" /></div></td></tr>
                                     @endif
@@ -66,7 +69,8 @@
                 </div>
             </section>
 
-            <section class="card"><div class="card-h">{{ $handover === 'delivery' ? 'Delivery address' : 'Handing over' }}</div>
+            @if ($fixed)<section class="card" style="padding:16px 20px"><p class="v">{{ \App\Domain\Handover\Handover::label($fixed) }}</p><p class="help">Nothing to send, so no address is needed.</p></section>@endif
+            <section class="card" @if ($fixed) hidden @endif><div class="card-h">{{ $handover === 'delivery' ? 'Delivery address' : 'Handing over' }}</div>
                 <div style="padding:20px;display:flex;flex-direction:column;gap:16px">
                     @if (count($handovers) > 1)
                         <label class="field"><span>How does the customer get it?</span><select class="input" wire:model.live="handover">@foreach ($handovers as $k => $name)<option value="{{ $k }}">{{ $name }}</option>@endforeach</select>@error('handover')<span class="err">{{ $message }}</span>@enderror</label>

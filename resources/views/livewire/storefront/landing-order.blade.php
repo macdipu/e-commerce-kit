@@ -59,6 +59,9 @@
                     <span class="w-7 text-center font-bold" aria-live="polite">{{ $qty }}</span>
                     <button type="button" wire:click="increment({{ $offer->id }})" class="grid size-10 place-items-center" aria-label="{{ __('Increase quantity') }}"><x-icon name="plus" class="size-4" /></button>
                 </div>
+                @if ($qty > 0 && $offer->product->isBooking())
+                    <div class="w-full border-t border-stone-200 pt-3"><label for="lb-{{ $offer->id }}" class="hs-label">{{ __('Time') }} *</label><x-booking-select :choices="\App\Domain\Bookings\Bookings::choices($offer->product)" :model="'itemAnswers.'.$offer->id.'.booking'" :id="'lb-'.$offer->id" class="hs-input py-3" /></div>
+                @endif
                 @if ($qty > 0 && ($asks = $questions->forProduct($offer->product))->isNotEmpty())
                     <div class="grid w-full gap-3 border-t border-stone-200 pt-3"><x-question-fields :questions="$asks" :model="'itemAnswers.'.$offer->id" :id="'lq-'.$offer->id" /></div>
                 @endif
@@ -77,6 +80,7 @@
             <input id="lo-phone" type="tel" inputmode="tel" wire:model.blur="phone" x-data="{ sent: '', full(v) { let d = v.replace(/[০-৯]/g, c => '০১২৩৪৫৬৭৮৯'.indexOf(c)).replace(/\D/g, ''); if (d.startsWith('880')) d = d.slice(2); else if (d.startsWith('88') && d.length === 13) d = d.slice(2); else if (d.length === 10 && d.startsWith('1')) d = '0' + d; return /^01[3-9]\d{8}$/.test(d) ? d : ''; } }" x-on:input="const d = full($el.value); if (d && d !== sent) { sent = d; $wire.set('phone', $el.value); }" autocomplete="tel" placeholder="01XXXXXXXXX" class="hs-input py-3 text-lg" @error('phone') aria-invalid="true" @enderror>
             @error('phone')<p class="hs-error">{{ $message }}</p>@enderror
         </div>
+        @if (! $fixed)
         <div>
             <label for="lo-district" class="hs-label">{{ __('District') }} @if (settings('checkout.require_district', true))*@endif</label>
             <select id="lo-district" wire:model.live="districtId" class="hs-input py-3" @error('districtId') aria-invalid="true" @enderror>
@@ -98,6 +102,9 @@
             <textarea id="lo-address" rows="2" wire:model.blur="address" placeholder="{{ __('House, road, area, landmark') }}" class="hs-input py-3" @error('address') aria-invalid="true" @enderror></textarea>
             @error('address')<p class="hs-error">{{ $message }}</p>@enderror
         </div>
+        @elseif ($fixed === 'online')
+            <p class="text-sm text-stone-600 sm:col-span-2">{{ __('You get it online right after you pay. No address is needed.') }}</p>
+        @endif
         @if (($asks = $questions->forOrder())->isNotEmpty())
             <div class="grid gap-4 sm:col-span-2"><x-question-fields :questions="$asks" model="orderAnswers" id="loq" /></div>
         @endif
@@ -118,7 +125,7 @@
             @endforeach
             <div class="flex justify-between">
                 <dt class="text-stone-600">{{ __('Delivery') }} @if ($zone)<span class="text-stone-400">({{ $zone->label() }})</span>@endif</dt>
-                <dd>{{ $quote->freeDelivery ? __('Free') : ($quote->deliveryCharge === null ? __('Select district') : ($quote->deliveryCharge === 0 ? __('Free') : Money::format($quote->deliveryCharge))) }}</dd>
+                <dd>{{ $fixed || $quote->freeDelivery ? __('Free') : ($quote->deliveryCharge === null ? __('Select district') : ($quote->deliveryCharge === 0 ? __('Free') : Money::format($quote->deliveryCharge))) }}</dd>
             </div>
             <div class="flex justify-between border-t border-stone-200 pt-2 text-lg font-bold"><dt>{{ __('Total') }}</dt><dd class="text-brand-700">{{ Money::format($quote->total()) }}</dd></div>
         </dl>
@@ -142,6 +149,7 @@
         @if ($otpRequired)
             @include('livewire.storefront.partials.otp')
         @else
+        <x-age-check :age="$minAge" class="mt-4" />
         <button type="submit" class="hs-btn-primary mt-5 w-full py-4 text-lg" wire:loading.attr="disabled" wire:target="placeOrder">
             <span wire:loading.remove wire:target="placeOrder">
                 @if ($codBlockedAction && ! $advance && $payWith)

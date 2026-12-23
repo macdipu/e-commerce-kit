@@ -5,6 +5,7 @@ namespace App\Domain\Cart;
 use App\Domain\Catalog\Models\Product;
 use App\Domain\Catalog\Models\ProductImage;
 use App\Domain\Catalog\Models\ProductVariant;
+use Carbon\CarbonImmutable;
 
 /** A priced cart line, built from the database (never from browser input). */
 final class CartLine
@@ -25,6 +26,8 @@ final class CartLine
         public readonly ?array $answers = null,
         public readonly int $extra = 0,     // chosen add-ons, already part of the unit price
         public readonly bool $wholesale = false, // a customer group's price: no offer or coupon comes off it
+        /** @var array{booking_time_id: int, booked_from: CarbonImmutable, booked_until: CarbonImmutable, left: int, text: string}|null the chosen time of a service */
+        public readonly ?array $booking = null,
     ) {}
 
     public function total(): int

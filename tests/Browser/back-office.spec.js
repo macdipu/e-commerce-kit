@@ -647,3 +647,85 @@ test('a reseller gets the wholesale price, buys on account and pays later', asyn
         await switchModules(parts.filter((p) => !were.includes(p)), false);
     }
 });
+
+test('an e-book is uploaded, paid for and downloaded; a haircut is booked', async ({ browser }) => {
+    const parts = ['Products sent online', 'Bookings', 'Expiry dates'];
+    const were = await switchModules(parts, true);
+    const kind = async (sku) => {
+        await page.goto(`${ADMIN}/products?search=${sku}`);
+        await page.locator('a[href*="/products/"][href$="/edit"]').first().click();
+        await page.getByRole('link', { name: 'How it is sold' }).click();
+        await page.waitForURL(/\/kind$/);
+    };
+    const save = async () => {
+        await page.getByRole('button', { name: 'Save', exact: true }).click();
+        await expect(page.getByText('Saved.', { exact: true }).first()).toBeVisible();
+    };
+    // After many orders from one connection the fraud check asks for an SMS code, which demo mode shows.
+    const order = async (url) => {
+        await shop.getByRole('button', { name: /অর্ডার নিশ্চিত করুন/ }).click();
+        const code = shop.locator('text=Your code is').locator('strong');
+        await Promise.race([shop.waitForURL(url), code.waitFor()]);
+        if (await code.isVisible()) {
+            await shop.fill('#otpCode', (await code.innerText()).trim());
+            await shop.getByRole('button', { name: 'যাচাই করে অর্ডার করুন' }).click();
+            await shop.waitForURL(url);
+        }
+    };
+    const visitor = await browser.newContext();
+    const shop = await visitor.newPage();
+    try {
+        await kind('SED-OAT-500');
+        await page.locator('#pk-kind').selectOption('online');
+        await save();
+        await page.locator('#pk-file').setInputFiles({ name: 'Oat recipes.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4 recipes') });
+        await expect(page.getByText('Oat recipes.pdf')).toBeVisible();
+        const slug = page.url().match(/products\/([^/]+)\/kind/)[1];
+
+        await shop.goto(`/products/${slug}`);
+        await shop.locator('[wire\\:click="buyNow"]').first().click();
+        await shop.waitForURL('**/checkout');
+        await expect(shop.locator('#address')).toHaveCount(0);
+        await shop.locator('#name').fill('Ebook Buyer');
+        await shop.locator('#phone').fill('01712' + String(Date.now()).slice(-6));
+        await shop.locator('#phone').blur();
+        await order(/\/pay\//);
+        await shop.locator('button[value="pay"]').click();
+        await shop.waitForURL('**/thank-you**');
+        const [download] = await Promise.all([shop.waitForEvent('download'), shop.locator('[data-online-goods] a').first().click()]);
+        expect(download.suggestedFilename()).toBe('Oat recipes.pdf');
+
+        await kind('SED-OAT-500');
+        await page.locator('#pk-kind').selectOption('booking');
+        await save();
+        await page.fill('#pk-from', '10:00');
+        await page.fill('#pk-until', '13:00');
+        await page.getByRole('button', { name: 'Add times' }).click();
+        await expect(page.getByText('3 times added.').first()).toBeVisible();
+
+        await shop.goto(`/products/${slug}`);
+        const time = shop.locator('#pq-time option:not([disabled])').nth(4);
+        await shop.locator('#pq-time').selectOption(await time.getAttribute('value'));
+        await shop.locator('[wire\\:click="buyNow"]').first().click();
+        await shop.waitForURL('**/checkout');
+        await shop.locator('#name').fill('Haircut Guest');
+        await shop.locator('#phone').fill('01713' + String(Date.now()).slice(-6));
+        await shop.locator('#phone').blur();
+        await order('**/thank-you**');
+        await page.goto(`${ADMIN}/bookings`);
+        await expect(page.getByRole('row').filter({ hasText: 'Haircut Guest' })).toBeVisible();
+
+        await page.setViewportSize({ width: 390, height: 844 });
+        for (const path of ['/bookings', `/products/${slug}/kind`, '/expiry']) {
+            await page.goto(`${ADMIN}${path}`);
+            expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
+        }
+    } finally {
+        await visitor.close();
+        await page.setViewportSize({ width: 1280, height: 720 });
+        await kind('SED-OAT-500');
+        await page.locator('#pk-kind').selectOption('goods');
+        await save();
+        await switchModules(parts.filter((p) => !were.includes(p)), false);
+    }
+});

@@ -3,6 +3,7 @@
 namespace App\Livewire\Admin\Orders;
 
 use App\Domain\Access\Permission as P;
+use App\Domain\Bookings\Bookings;
 use App\Domain\Cart\CartService;
 use App\Domain\Catalog\Exceptions\InsufficientStock;
 use App\Domain\Catalog\Models\Product;
@@ -91,7 +92,7 @@ class Edit extends Component
             'name' => $i->name.($i->variant_title ? ' — '.$i->variant_title : ''),
             'unit_price' => $i->unit_price,
             'price' => Money::toInput($i->unit_price),
-            'answers' => array_column($i->answers ?? [], 'answer'), 'asked' => array_column($i->answers ?? [], 'question'),
+            'answers' => array_column($i->answers ?? [], 'answer'), 'asked' => array_map(fn (array $a) => $a['id'] === Bookings::ANSWER ? $a['question'].' (change it under Bookings)' : $a['question'], $i->answers ?? []),
         ])->values()->all();
         $this->orderAnswers = array_column($order->answers ?? [], 'answer');
         $this->name = $order->shipping_name;

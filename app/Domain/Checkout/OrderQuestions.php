@@ -2,6 +2,7 @@
 
 namespace App\Domain\Checkout;
 
+use App\Domain\Bookings\Bookings;
 use App\Domain\Catalog\Models\Category;
 use App\Domain\Catalog\Models\Product;
 use App\Domain\Checkout\Models\OrderQuestion;
@@ -214,6 +215,11 @@ class OrderQuestions
     {
         $out = [];
         foreach ($copy ?? [] as $i => $row) {
+            if ($row['id'] === Bookings::ANSWER) {
+                $out[] = $row; // changed on the Bookings page only
+
+                continue;
+            }
             $text = is_string($changes[$i] ?? null) ? mb_substr(trim($changes[$i]), 0, 500) : $row['answer'];
             if ($text !== '') {
                 // A corrected text no longer matches the choice that was ticked.

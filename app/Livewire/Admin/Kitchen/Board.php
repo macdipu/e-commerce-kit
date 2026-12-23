@@ -5,6 +5,7 @@ namespace App\Livewire\Admin\Kitchen;
 use App\Domain\Access\Permission as P;
 use App\Domain\Catalog\Exceptions\InsufficientStock;
 use App\Domain\Handover\GiveToCustomer;
+use App\Domain\Handover\Handover;
 use App\Domain\Orders\Enums\OrderStatus;
 use App\Domain\Orders\Models\Order;
 use App\Domain\Orders\OrderStatusService;
@@ -112,7 +113,7 @@ class Board extends Component
      */
     private function orders(): Builder
     {
-        return Order::query()->seenBy(auth()->user())
+        return Order::query()->seenBy(auth()->user())->whereNotIn('handover', [Handover::ONLINE, Handover::VISIT])
             ->whereIn('status', collect(self::COLUMNS)->flatMap(fn (array $c) => $c['statuses'])->all())
             ->whereRaw('coalesce(wanted_from, placed_at) >= ?', [now()->subDay()]);
     }

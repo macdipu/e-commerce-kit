@@ -9,6 +9,7 @@ use App\Domain\Warranty\Models\SerialNumber;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
 
 /**
  * Snapshot of a purchased product (name/price are copied so later catalog
@@ -28,6 +29,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property int $line_total
  * @property list<array{product_id: int, variant_id: int|null, name: string, quantity: int}>|null $bundle_components
  * @property int|null $warranty_months as it was when sold
+ * @property int|null $booking_time_id
+ * @property Carbon|null $booked_from the time of a booking (Bookings)
+ * @property Carbon|null $booked_until
  * @property list<array{id: int, question: string, answer: string, value?: string|list<string>, extra?: int}>|null $answers the owner's own questions, copied
  */
 class OrderItem extends Model
@@ -41,7 +45,7 @@ class OrderItem extends Model
     {
         return [
             'unit_price' => 'integer', 'cost_price' => 'integer', 'quantity' => 'integer', 'discount_amount' => 'integer',
-            'line_total' => 'integer', 'bundle_components' => 'array', 'answers' => 'array', 'warranty_months' => 'integer',
+            'line_total' => 'integer', 'bundle_components' => 'array', 'answers' => 'array', 'warranty_months' => 'integer', 'booked_from' => 'datetime', 'booked_until' => 'datetime',
         ];
     }
 

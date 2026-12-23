@@ -10,6 +10,7 @@
         ['label' => null, 'items' => [
             ['label' => 'Dashboard', 'icon' => 'dashboard', 'route' => 'admin.dashboard', 'can' => P::ViewDashboard],
             ['label' => 'Orders', 'icon' => 'cart', 'route' => 'admin.orders.index', 'match' => 'admin.orders.*', 'can' => P::ManageOrders, 'badge' => 'pending'],
+            ['label' => 'Bookings', 'icon' => 'calendar', 'route' => 'admin.bookings', 'match' => 'admin.bookings', 'can' => P::ManageOrders, 'module' => 'bookings'],
             ['label' => 'Customer requests', 'icon' => 'undo', 'route' => 'admin.requests', 'can' => P::ManageOrders, 'badge' => 'requests'],
             ['label' => 'Warranty check', 'icon' => 'shield-check', 'route' => 'admin.warranty', 'can' => P::ManageOrders],
             ['label' => 'Counter', 'icon' => 'bag', 'route' => 'admin.counter', 'match' => 'admin.counter*', 'can' => P::SellAtCounter, 'module' => 'counter'],

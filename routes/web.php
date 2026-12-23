@@ -85,6 +85,7 @@ Route::post('/wishlist/sync', [WishlistController::class, 'sync'])->middleware('
 // Ad events that begin in the browser (wishlist heart, call / WhatsApp / Messenger taps).
 Route::post('/shop-event', TrackEventController::class)->middleware('throttle:40,1,web.shop.event')->name('shop.event');
 Route::view('/track-order', 'storefront.track')->middleware('throttle:60,1,web.orders.track')->name('orders.track');
+Route::get('/order/{order}/file/{file}', [OrderController::class, 'file'])->whereNumber('file')->middleware('throttle:60,1,web.orders.file')->name('orders.file');
 Route::get('/order/{order}/thank-you', [OrderController::class, 'thanks'])->middleware('throttle:60,1,web.orders.thanks')->name('orders.thanks');
 Route::get('/landing/{landingPage}', [LandingController::class, 'show'])->name('landing.show');
 Route::get('/order/{order}/pay', fn (string $order) => view('storefront.pay', ['orderNumber' => $order, 'key' => (string) request('key')]))->middleware('throttle:60,1,web.orders.pay')->name('orders.pay');

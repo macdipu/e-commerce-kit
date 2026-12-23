@@ -41,7 +41,7 @@ beforeEach(function () {
     Mail::fake();
     Storage::fake('public');
     $this->seed(LocationSeeder::class);
-    foreach (['pickup', 'slots', 'restaurant', 'riders', 'branches', 'wholesale', 'due', 'expiry'] as $module) {
+    foreach (['pickup', 'slots', 'restaurant', 'riders', 'branches', 'wholesale', 'due', 'expiry', 'digital', 'bookings', 'age'] as $module) {
         settings()->set('modules.'.$module, true);
     }
     settings()->set('modules.counter', true); // so its screens open; staff without the permission still get 403
@@ -122,6 +122,7 @@ const SCREEN_ONLY = [
     'AuditLogs\Index' => ['clearFilters'],
     'Branches\Index' => ['cancel'],
     'Wholesale\Show' => ['cancel'],
+    'Bookings\Index' => ['cancel', 'startMove'],
     'Expiry\Index' => ['cancel', 'startThrow'],
     'Branches\Show' => ['open'],
     'Branches\Transfer' => ['removeLine'],

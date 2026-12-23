@@ -2,6 +2,23 @@
 
 Newest entries at the top.
 
+## 2026-12-23 — Step 12, part 3: products sent online, bookings, age limits (step 12 done)
+- Modules `digital`, `bookings`, `age`, all off by default. Migration `2027_01_15_000100`: `products.kind` (goods / online / booking) and
+  settings, `product_files`, `booking_times`, times on order lines, `orders.min_age`. Page: product → "How it is sold" (`Products\Kind`).
+  While its module is off, an online or booking product cannot be bought.
+- `Handover::forLines()`: an order with nothing to send is `online` or `visit`, without address, charge or courier. The server decides
+  this from the goods in `PlaceOrder`, whatever the form sent.
+- `Digital\DigitalGoods` decides who may download: paid, on account, or handed over; never while a payment waits for a review or after a
+  refund. Files are on the private disk (`storage/app/private/product-files`: **include it in backups**), only sent as a download, and the
+  link needs the order's secret key. No cash on delivery for an order that is only sent online.
+- `Bookings\Bookings`: the time travels as `answers['booking']`, so the cart, landing pages, staff orders and AI agents carry it. Places are
+  counted while the product row is locked. Staff may leave the time open and set it on the Bookings page. No message is sent when it changes.
+- Found by the browser journey: when the fraud check asked for an advance, an e-book order took only ৳100 and never opened. An order that is
+  only sent online now always asks for the full price (`OrderPayment::purposeFor`).
+- Browser suite: 51 passed, 17 skipped by design, counter on and off. The test shop now allows 200 orders an hour from one address.
+- `Media\ChunkedUpload`: the upload in pieces, now shared by landing page videos and product files.
+- Tests: `tests/Feature/Kinds`, `tests/Feature/Expiry`, and journeys in `back-office.spec.js`.
+
 ## 2026-12-23 — Step 12, part 2: expiry dates and batches
 - Module `expiry`, off by default. Migration `2027_01_14_000100`: `stock_batches`. No new permission: "Adjust stock".
 - `Expiry\ExpiryDates`: a batch describes stock, it never changes it. What is left is worked out from the stock number (goods

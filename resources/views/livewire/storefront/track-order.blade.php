@@ -56,10 +56,11 @@
                 </div>
                 <p class="mt-2 text-lg font-semibold text-brand-700" role="status">{{ $order->customerStepLabel() }}</p>
                 @if ($order->table_name !== null)<p class="mt-1 text-sm text-stone-600">{{ __('At table :name', ['name' => $order->table_name]) }}</p>
-                @elseif (! $order->isDelivery())<p class="mt-1 text-sm text-stone-600">{{ __('Collect from the shop') }}@if ($where = \App\Domain\Handover\Handover::pickupAddress()): {{ $where }}@endif</p>@endif
+                @elseif ($order->handover === 'visit')<p class="mt-1 text-sm text-stone-600">{{ __('Come to') }}@if ($where = \App\Domain\Handover\Handover::pickupAddress()): {{ $where }}@endif</p>
+                @elseif ($order->handover === 'pickup')<p class="mt-1 text-sm text-stone-600">{{ __('Collect from the shop') }}@if ($where = \App\Domain\Handover\Handover::pickupAddress()): {{ $where }}@endif</p>@endif
                 @if ($wanted = $order->wantedText())<p class="mt-1 text-sm font-medium text-stone-900">{{ $wanted }}</p>@endif
 
-                @if ($current !== null)
+                @if ($current !== null && $order->handover !== 'online')
                     <ol class="mt-5 grid grid-cols-4 gap-1 text-center text-xs sm:text-sm" aria-label="{{ __('Order progress') }}">
                         @foreach ($steps as $k => $step)
                             <li class="flex flex-col items-center gap-1.5">
@@ -79,6 +80,8 @@
                     </div>
                 @endif
             </div>
+
+            <x-online-goods :order="$order" />
 
             <div class="rounded-2xl border border-stone-200 p-4 sm:p-6">
                 <h2 class="font-semibold text-stone-900">{{ __('Items') }}</h2>

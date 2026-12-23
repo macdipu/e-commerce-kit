@@ -48,6 +48,9 @@ return [
 
     // Largest video file a landing page accepts, in MB (sent in small pieces, so the
     // server's upload limit does not matter; this only protects the disk).
+    // Largest file of a product sent online (Admin → product → How it is sold).
+    'product_file_max_mb' => (int) env('PRODUCT_FILE_MAX_MB', 200),
+
     'landing_video_max_mb' => (int) env('LANDING_VIDEO_MAX_MB', 50),
 
     // License attribution (NOTICE: AGPL-3.0 section 7(b) term). Placement can be changed in

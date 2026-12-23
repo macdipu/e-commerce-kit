@@ -128,7 +128,7 @@ class PlaceOrder
             if (! $product || $quantity < 1 || $quantity > Wholesale::most($staff)) {
                 throw new CheckoutException(__('One of the products in your cart is no longer available.'));
             }
-            $line = CartService::price($product, $variant, $quantity, null, $item['landing_page_id'] ?? $request->landingPageId, $item['answers'] ?? [], $group);
+            $line = CartService::price($product, $variant, $quantity, null, $item['landing_page_id'] ?? $request->landingPageId, $item['answers'] ?? [], $group, $staff);
             if ($product->isSoldOutToday()) {
                 throw new CheckoutException(__('Sorry, “:name” is sold out today.', ['name' => $product->name]));
             }
@@ -136,7 +136,14 @@ class PlaceOrder
                 throw new CheckoutException(__('“:name” is no longer available. Please remove it from your cart.', ['name' => $product->name]));
             }
             $this->checkAnswers($this->questions->forProduct($product), $item['answers'] ?? [], $request, $product->name);
+            if ($product->isBooking()) {
+                self::checkBooking($line, $item['answers']['booking'] ?? null, $staff);
+            }
             $lines[] = $line;
+        }
+        $minAge = collect($lines)->max(fn (CartLine $l) => $l->product->minAge());
+        if ($minAge !== null && ! $staff && ! $request->ageConfirmed) {
+            throw new CheckoutException(__('Please confirm that you are at least :age years old.', ['age' => $minAge]));
         }
         $orderQuestions = $this->questions->forOrder();
         $this->checkAnswers($orderQuestions, $request->answers, $request);
@@ -157,17 +164,19 @@ class PlaceOrder
         }
 
         // 3. Delivery, offers and coupon — computed by the shared PricingEngine.
-        if (! Handover::allowed($request->handover)) {
+        $fixed = Handover::forLines($lines); // nothing to send: no address, whatever the form sent
+        $handover = $fixed ?? $request->handover;
+        if (! $fixed && ! Handover::allowed($handover)) {
             throw new CheckoutException(__('Collecting from the shop is not possible right now. Please choose delivery.'));
         }
-        $delivers = $request->handover === Handover::DELIVERY;
-        $table = $request->handover === Handover::TABLE ? DiningTable::query()->where('is_active', true)->find($request->tableId) : null;
-        if ($request->handover === Handover::TABLE && ! $table) {
+        $delivers = $handover === Handover::DELIVERY;
+        $table = $handover === Handover::TABLE ? DiningTable::query()->where('is_active', true)->find($request->tableId) : null;
+        if ($handover === Handover::TABLE && ! $table) {
             throw new CheckoutException(__('Please scan the code on your table again.'));
         }
-        $time = $request->slot !== null ? TimeSlots::take($request->slot, $request->handover) : [];
-        if ($time === [] && $request->createdBy === null) {
-            if (! TimeSlots::asapAllowed() && TimeSlots::enabled($request->handover)) {
+        $time = $request->slot !== null && ! $fixed ? TimeSlots::take($request->slot, $handover) : [];
+        if ($time === [] && $request->createdBy === null && ! $fixed) {
+            if (! TimeSlots::asapAllowed() && TimeSlots::enabled($handover)) {
                 throw new CheckoutException(__('Please choose a time.'));
             }
             if (! OpeningHours::isOpen()) {
@@ -209,6 +218,14 @@ class PlaceOrder
                 throw new CheckoutException(__('We could not place this order online. Please call us to order.'));
             }
             $needsOnlinePayment = true;
+        }
+
+        // Sent online: paid first, except by staff and when it is free.
+        if ($handover === Handover::ONLINE && ! $staff && $request->paymentMethod !== Order::ACCOUNT) {
+            $needsOnlinePayment = $subtotal - $discount + $quote->giftCharge > 0;
+            if ($needsOnlinePayment && ! app(PaymentManager::class)->hasAdvanceMethod()) {
+                throw new CheckoutException(__('This has to be paid online, which this shop cannot take yet. Please call us to order.'));
+            }
         }
 
         // On account: only an approved customer, within their limit, and in the shop only when it is really them.
@@ -275,7 +292,8 @@ class PlaceOrder
             'customer_note' => $request->note,
             'answers' => OrderQuestions::copy($orderQuestions, $request->answers),
             'source' => $request->source,
-            'handover' => $request->handover,
+            'handover' => $handover,
+            'min_age' => $minAge,
             'dining_table_id' => $table?->id,
             'table_name' => $table?->name,
             'landing_page_id' => $request->landingPageId,
@@ -343,6 +361,24 @@ class PlaceOrder
         $sessions()->update(['status' => 'converted', 'order_id' => $order->id, 'updated_at' => now()]);
 
         return $order;
+    }
+
+    /**
+     * The product row is locked, so nobody else takes the last place now. Staff may leave the time open and set it later.
+     *
+     * @throws CheckoutException
+     */
+    private static function checkBooking(CartLine $line, mixed $key, bool $staff): void
+    {
+        if ($staff && ($key === null || $key === '')) {
+            return;
+        }
+        if (! $line->booking) {
+            throw new CheckoutException($line->name().': '.($key ? __('This time can no longer be chosen. Please pick another one.') : __('Please choose a time.')));
+        }
+        if ($line->booking['left'] < $line->quantity) {
+            throw new CheckoutException($line->name().': '.($line->booking['left'] > 0 ? __('Only :count places are left at this time.', ['count' => $line->booking['left']]) : __('This time is full. Please pick another one.')));
+        }
     }
 
     /**
@@ -417,6 +453,9 @@ class PlaceOrder
             'bundle_components' => $components,
             'answers' => $line->answers,
             'warranty_months' => $line->product->warranty_months,
+            'booking_time_id' => $line->booking['booking_time_id'] ?? null,
+            'booked_from' => $line->booking['booked_from'] ?? null,
+            'booked_until' => $line->booking['booked_until'] ?? null,
         ];
     }
 

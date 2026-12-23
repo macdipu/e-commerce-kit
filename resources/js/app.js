@@ -534,6 +534,36 @@ window.hsVideoUpload = (path, url, token, chunk, max) => ({
     },
 });
 
+// A file customers get after paying (Admin\ProductFileController), sent in small pieces like the videos above.
+window.hsFileUpload = (url, token, chunk, max) => ({
+    pct: null,
+    err: '',
+    async send(file) {
+        this.err = '';
+        if (!file) return;
+        if (file.size > max) { this.err = `The file is too large (at most ${Math.round(max / 1048576)} MB).`; return; }
+        const id = [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, '0')).join('');
+        const total = Math.max(1, Math.ceil(file.size / chunk));
+        this.pct = 0;
+        for (let i = 0; i < total; i++) {
+            const body = new FormData();
+            Object.entries({ upload_id: id, index: i, total, name: file.name }).forEach(([k, v]) => body.append(k, v));
+            body.append('chunk', file.slice(i * chunk, (i + 1) * chunk), 'part');
+            let data = {};
+            let ok = false;
+            try {
+                const res = await fetch(url, { method: 'POST', body, credentials: 'same-origin', headers: { 'X-CSRF-TOKEN': token, Accept: 'application/json' } });
+                data = await res.json().catch(() => ({}));
+                ok = res.ok;
+            } catch { ok = false; }
+            if (!ok) { this.err = data.message || 'The file could not be uploaded. Please check the internet and try again.'; this.pct = null; return; }
+            this.pct = Math.round(((i + 1) * 100) / total);
+        }
+        this.pct = null;
+        this.$wire.$refresh();
+    },
+});
+
 // Copy text to the clipboard from admin buttons: x-on:click="hsCopy('text', $el)".
 window.hsCopy = async (text, el) => {
     try {

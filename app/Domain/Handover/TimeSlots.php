@@ -20,7 +20,7 @@ final class TimeSlots
 
     public static function enabled(string $handover): bool
     {
-        return Modules::on('slots') && $handover !== Handover::TABLE && TimeSlot::query()->whereIn('for', ['both', $handover])->exists();
+        return Modules::on('slots') && in_array($handover, [Handover::DELIVERY, Handover::PICKUP], true) && TimeSlot::query()->whereIn('for', ['both', $handover])->exists();
     }
 
     /** Off: every customer must choose a time. */

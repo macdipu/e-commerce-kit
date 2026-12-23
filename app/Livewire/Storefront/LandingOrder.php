@@ -14,6 +14,7 @@ use App\Domain\Checkout\IncompleteCheckoutRecorder;
 use App\Domain\Checkout\OrderLimits;
 use App\Domain\Checkout\OrderQuestions;
 use App\Domain\Customers\CustomerAccounts;
+use App\Domain\Handover\Handover;
 use App\Domain\Landing\Models\LandingPage;
 use App\Domain\Landing\Models\LandingPageProduct;
 use App\Domain\Orders\Enums\OrderStatus;
@@ -95,6 +96,9 @@ class LandingOrder extends Component
             $this->quantities[$offer->id] = $offer->is_preselected ? max(1, $offer->default_quantity) : 0;
         }
     }
+
+    /** Asked only for a product with an age limit. */
+    public bool $ageConfirmed = false;
 
     private function page(): LandingPage
     {
@@ -212,6 +216,11 @@ class LandingOrder extends Component
         return [$rules, $labels];
     }
 
+    private function minAge(): ?int
+    {
+        return $this->lines()->max(fn (CartLine $l) => $l->product->minAge());
+    }
+
     /** Alternative to ordering here: put the selection in the shop cart. */
     public function addToCart(CartService $cart): void
     {
@@ -265,14 +274,16 @@ class LandingOrder extends Component
         }
 
         [$rules, $labels] = $this->answerRules(withOrder: true);
+        $fixed = Handover::forLines($this->lines()); // nothing to send: no address
         $this->validate([
             'quantities' => ['array'],
             'quantities.*' => ['integer', 'min:0', 'max:'.CartService::MAX_QUANTITY],
             'name' => ['required', 'string', 'min:2', 'max:120'],
             'phone' => ['required', 'string', fn ($a, $v, $fail) => Phone::isValid($v) ? null : $fail(__('Please enter a valid mobile number, e.g. 01712345678.'))],
-            'address' => ['required', 'string', 'min:5', 'max:500'],
-            'districtId' => [settings('checkout.require_district', true) ? 'required' : 'nullable', 'integer', Rule::exists('districts', 'id')->where('is_active', true)],
-            'thanaId' => [settings('checkout.require_thana', false) ? 'required' : 'nullable', 'integer', Rule::exists('thanas', 'id')->where('district_id', $this->districtId)],
+            'address' => $fixed ? ['nullable', 'string', 'max:500'] : ['required', 'string', 'min:5', 'max:500'],
+            'ageConfirmed' => [$this->minAge() ? 'accepted' : 'boolean'],
+            'districtId' => [! $fixed && settings('checkout.require_district', true) ? 'required' : 'nullable', 'integer', Rule::exists('districts', 'id')->where('is_active', true)],
+            'thanaId' => [! $fixed && settings('checkout.require_thana', false) ? 'required' : 'nullable', 'integer', Rule::exists('thanas', 'id')->where('district_id', $this->districtId)],
             'note' => ['nullable', 'string', 'max:500'],
             ...$rules,
         ], [], [...$labels, 'name' => __('full name'), 'phone' => __('mobile number'), 'address' => __('address'), 'districtId' => __('district'), 'thanaId' => __('thana / upazila')]);
@@ -338,6 +349,7 @@ class LandingOrder extends Component
                 answers: $this->orderAnswers,
                 source: 'landing',
                 landingPageId: $this->pageId,
+                ageConfirmed: $this->ageConfirmed,
                 trackingContext: [
                     ...Tracking::context(),
                     // Kept even when false (array_filter would drop it): the server-side tracker skips
@@ -432,13 +444,16 @@ class LandingOrder extends Component
         $calculator = app(DeliveryCalculator::class);
         $zone = $this->districtId ? $calculator->zoneFor($this->districtId, $this->thanaId) : null;
         $lines = $this->lines();
-        $quote = app(PricingEngine::class)->quote($lines, null, Phone::normalize($this->phone), $zone, $page->isLive() ? $page : null);
+        $fixed = Handover::forLines($lines);
+        $quote = app(PricingEngine::class)->quote($lines, null, Phone::normalize($this->phone), $zone, $page->isLive() ? $page : null, delivers: ! $fixed);
 
         return view('livewire.storefront.landing-order', [
             'offers' => $this->offers(),
             'questions' => app(OrderQuestions::class),
             'quote' => $quote,
             'zone' => $zone,
+            'fixed' => $fixed,
+            'minAge' => $this->minAge(),
             'districts' => District::query()->where('is_active', true)->orderBy('name')->get(['id', 'name', 'name_bn']),
             'thanas' => $this->districtId ? Thana::query()->where('district_id', $this->districtId)->where('is_active', true)->orderByDesc('is_metro')->orderBy('name')->get(['id', 'name', 'name_bn']) : collect(),
             'live' => $page->isLive(),

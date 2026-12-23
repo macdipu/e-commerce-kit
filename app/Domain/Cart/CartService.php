@@ -2,6 +2,7 @@
 
 namespace App\Domain\Cart;
 
+use App\Domain\Bookings\Bookings;
 use App\Domain\Cart\Models\Cart;
 use App\Domain\Cart\Models\CartItem;
 use App\Domain\Catalog\Models\Product;
@@ -75,7 +76,14 @@ class CartService
         if ($checked['errors'] !== []) {
             throw new InvalidArgumentException($product->name.': '.reset($checked['errors']));
         }
+        $time = $answers['booking'] ?? null;
         $answers = $checked['input'];
+        if ($product->isBooking()) {
+            if (! Bookings::find($product, $time)) {
+                throw new InvalidArgumentException(__('Please choose a time.'));
+            }
+            $answers['booking'] = $time;
+        }
         $answersKey = $answers === [] ? '' : sha1((string) json_encode($answers));
         $quantity = max(1, min($quantity, Wholesale::most()));
         $cart = $this->currentOrCreate();
@@ -187,14 +195,14 @@ class CartService
      * @param  array<int|string, mixed>  $answers  question id => answer
      * @param  CustomerGroup|null  $group  whose wholesale prices apply (Wholesale)
      */
-    public static function price(Product $product, ?ProductVariant $variant, int $quantity, ?int $itemId = null, ?int $landingPageId = null, array $answers = [], ?CustomerGroup $group = null): CartLine
+    public static function price(Product $product, ?ProductVariant $variant, int $quantity, ?int $itemId = null, ?int $landingPageId = null, array $answers = [], ?CustomerGroup $group = null, bool $staff = false): CartLine
     {
         $offer = $landingPageId ? LandingOffers::offerPrice($landingPageId, $product->id, $variant?->id) : null;
 
         $purchasable = ! $product->trashed() && $product->isVisible()
             && (! $product->isVariable() || ($variant && $variant->is_active && $variant->product_id === $product->id))
             && ($product->isVariable() || ! $variant)
-            && ! $product->isWaitlist();
+            && ! $product->isWaitlist() && $product->kindIsOn();
 
         if ($variant) {
             $available = $product->isSoldOutToday() ? 0 : ($product->sellsWithoutStock() ? null : max(0, $variant->stock));
@@ -202,6 +210,10 @@ class CartService
             $available = $product->availableStock();
         }
 
+        $booking = isset($answers['booking']) ? Bookings::find($product, $answers['booking'], $staff) : null;
+        if (isset($answers['booking']) && $product->isBooking()) {
+            $available = $booking['left'] ?? 0;
+        }
         $questions = $answers === [] ? collect() : app(OrderQuestions::class)->forProduct($product);
         $extra = OrderQuestions::extra($questions, $answers);
         $usual = $variant->price ?? $product->price;
@@ -219,9 +231,10 @@ class CartService
             purchasable: $purchasable,
             landingPageId: $offer !== null ? $landingPageId : null,
             answerInput: $answers,
-            answers: $answers === [] ? null : OrderQuestions::copy($questions, $answers),
+            answers: $booking ? [Bookings::answer($booking['text']), ...OrderQuestions::copy($questions, $answers) ?? []] : ($answers === [] ? null : OrderQuestions::copy($questions, $answers)),
             extra: $extra,
             wholesale: $special !== null,
+            booking: $booking,
         );
     }
 
@@ -234,6 +247,9 @@ class CartService
             throw new InvalidArgumentException(__('Please choose an option.'));
         }
         if (! $product->isVariable() && $variant) {
+            throw new InvalidArgumentException(__('This product is not available.'));
+        }
+        if (! $product->kindIsOn()) {
             throw new InvalidArgumentException(__('This product is not available.'));
         }
         if ($product->isWaitlist()) {

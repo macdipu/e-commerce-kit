@@ -52,5 +52,7 @@ final class OrderRequest
         public readonly ?string $slot = null,
         /** Table orders: from the server's own session or a staff member, never from the browser. */
         public readonly ?int $tableId = null,
+        /** The customer says they are old enough for what they buy (products with an age limit). */
+        public readonly bool $ageConfirmed = false,
     ) {}
 }

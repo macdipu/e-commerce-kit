@@ -81,6 +81,9 @@
                             @endforeach
                         </div>
                     @endif
+                    @if ($handover === 'online')
+                        <p class="mb-4 rounded-md bg-stone-50 px-3 py-2.5 text-[14px] text-[#444]">{{ $free ? __('Free. You get it online right after you order.') : __('You get it online right after you pay. No address is needed.') }}</p>
+                    @endif
                     @if ($handover === 'pickup')
                         <div class="mb-4 rounded-md bg-stone-50 px-3 py-2.5 text-[14px] text-[#444]">
                             <p class="font-medium text-[#232930]">{{ __('Collect it here') }}</p>
@@ -174,13 +177,14 @@
 
             <div class="space-y-4 md:space-y-5">
                 {{-- Payment method --}}
+                @if (! $free)
                 <section class="{{ $card }}" aria-labelledby="h-payment">
                     <h2 id="h-payment" class="{{ $title }}">{{ __('Payment method') }}</h2>
                     <div class="grid gap-3 sm:grid-cols-2" role="radiogroup" aria-label="{{ __('Payment method') }}">
                         @if ($codEnabled)
                             <label @class(['relative flex h-11 items-center gap-2.5 rounded-md border px-3 text-[14px] text-[#232930]', 'cursor-pointer' => ! $codBlockedAction, 'cursor-not-allowed border-stone-200 bg-stone-50 opacity-60' => $codBlockedAction, 'border-accent bg-[#eef2ff]' => ! $codBlockedAction && $paymentMethod === 'cod', 'border-stone-300' => ! $codBlockedAction && $paymentMethod !== 'cod']) @if ($codBlockedAction) aria-disabled="true" @endif>
                                 <input type="radio" wire:model.live="paymentMethod" value="cod" class="sr-only" @disabled($codBlockedAction)>
-                                <x-icon name="banknotes" class="size-5 text-emerald-600" /> <span @class(['line-through' => $codBlockedAction])>{{ $delivers ? __('Cash on delivery') : ($handover === 'table' ? __('Pay at the shop') : __('Pay when you collect')) }}</span>
+                                <x-icon name="banknotes" class="size-5 text-emerald-600" /> <span @class(['line-through' => $codBlockedAction])>{{ $delivers ? __('Cash on delivery') : (in_array($handover, ['table', 'visit'], true) ? __('Pay at the shop') : __('Pay when you collect')) }}</span>
                                 @if (! $codBlockedAction && $paymentMethod === 'cod')<span class="absolute right-2.5 grid size-5 place-items-center rounded-full bg-accent text-white"><x-icon name="check" class="size-3.5 stroke-2" /></span>@endif
                             </label>
                         @endif
@@ -214,6 +218,8 @@
                         </p>
                     @endif
                 </section>
+
+                @endif
 
                 {{-- Coupon --}}
                 <section x-data="{ open: true }" class="rounded-2xl bg-white shadow-[0_1px_1px_rgba(0,0,0,.1)]">
@@ -294,6 +300,7 @@
                 </section>
                 @endif
 
+                <x-age-check :age="$minAge" />
                 <label class="flex cursor-pointer items-start gap-2.5 px-1 text-[14px] text-[#444]">
                     <input type="checkbox" wire:model="acceptTerms" class="mt-0.5 size-[18px] shrink-0 accent-[var(--accent)]">
                     <span>{{ __('I have read and agree to the') }} <a href="{{ route('pages.show', 'terms') }}" target="_blank" class="font-medium text-accent">{{ __('Terms and Conditions') }}</a>, <a href="{{ route('pages.show', 'privacy-policy') }}" target="_blank" class="font-medium text-accent">{{ __('Privacy Policy') }}</a> &amp; <a href="{{ route('pages.show', 'refund-policy') }}" target="_blank" class="font-medium text-accent">{{ __('Refund and Return Policy') }}</a>.</span>

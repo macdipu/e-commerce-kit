@@ -75,13 +75,13 @@ to 3 options and 100 combinations, each with its own price, stock and SKU (Produ
 
 | Business | Ready? | Main blocker |
 |---|---|---|
-| Packaged food, grocery | Yes | No expiry dates |
+| Packaged food, grocery | Yes | Expiry dates built 2026-12-23, not released |
 | Clothing, shoes | Yes | – |
 | Toys | Mostly | No gift wrap |
 | Cosmetics, gifts | Mostly | No brand pages |
 | Electronics | Yes | – (warranty and serial numbers since 2026-12-23) |
 | Restaurant | Yes | No shared bill per table; counter sales do not show in the kitchen |
-| Digital products, bookings | No | Every order needs a delivery address |
+| Digital products, bookings | Yes (built 2026-12-23, not released) | No separate code for each buyer; no reminders |
 
 ### Every shop
 | # | Gap | Where it shows in the code |

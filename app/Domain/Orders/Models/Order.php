@@ -40,6 +40,7 @@ use Illuminate\Support\Str;
  * @property string|null $gift_message printed on the gift slip
  * @property int $total
  * @property int $paid_amount
+ * @property int|null $min_age the customer confirmed being at least this old
  * @property int $owed_off taken off the bill of an order on account, for goods that came back
  * @property string|null $coupon_code
  * @property string $shipping_name
@@ -55,7 +56,7 @@ use Illuminate\Support\Str;
  * @property string|null $customer_note
  * @property list<array{id: int, question: string, answer: string}>|null $answers the owner's own questions, copied
  * @property string $source
- * @property string $handover delivery | pickup | table (App\Domain\Handover\Handover)
+ * @property string $handover delivery | pickup | table | online | visit (App\Domain\Handover\Handover)
  * @property int|null $dining_table_id
  * @property string|null $table_name
  * @property int|null $time_slot_id
@@ -211,8 +212,12 @@ class Order extends Model
         $status ??= $this->status;
 
         return $this->isDelivery() ? $status->label() : match ($status) {
-            OrderStatus::ReadyToShip => $this->handover === Handover::TABLE ? 'Ready to serve' : 'Ready to collect',
-            OrderStatus::Delivered => 'Handed over',
+            OrderStatus::ReadyToShip => match ($this->handover) {
+                Handover::TABLE => 'Ready to serve', Handover::VISIT, Handover::ONLINE => 'Ready', default => 'Ready to collect',
+            },
+            OrderStatus::Delivered => match ($this->handover) {
+                Handover::ONLINE => 'Sent online', Handover::VISIT => 'Done', default => 'Handed over',
+            },
             default => $status->label(),
         };
     }
@@ -223,8 +228,10 @@ class Order extends Model
         $status ??= $this->status;
 
         return $this->isDelivery() ? $status->customerLabel() : match ($status) {
-            OrderStatus::ReadyToShip => $this->handover === Handover::TABLE ? __('Ready') : __('Ready to collect'),
-            OrderStatus::Delivered => $this->handover === Handover::TABLE ? __('Served') : __('Collected'),
+            OrderStatus::ReadyToShip => $this->handover === Handover::PICKUP ? __('Ready to collect') : __('Ready'),
+            OrderStatus::Delivered => match ($this->handover) {
+                Handover::TABLE => __('Served'), Handover::ONLINE => __('Sent online'), Handover::VISIT => __('Done'), default => __('Collected'),
+            },
             default => $status->customerLabel(),
         };
     }

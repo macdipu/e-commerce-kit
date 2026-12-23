@@ -7,6 +7,7 @@ use App\Domain\Catalog\Enums\ProductStatus;
 use App\Domain\Catalog\Enums\ProductType;
 use App\Domain\Catalog\ProductLinks;
 use App\Domain\Catalog\SkuGenerator;
+use App\Domain\Digital\Models\ProductFile;
 use App\Domain\Orders\Enums\OrderStatus;
 use App\Domain\Orders\Models\OrderItem;
 use App\Domain\ShopTypes\Modules;
@@ -57,6 +58,12 @@ use Illuminate\Support\Collection;
  * @property int|null $delivery_charge fixed charge in poisha (mode "fixed")
  * @property string|null $brand
  * @property int|null $warranty_months
+ * @property string $kind goods | online (DigitalGoods) | booking (Bookings)
+ * @property string|null $online_text
+ * @property string $booking_at shop | customer
+ * @property int $booking_days how many days ahead
+ * @property int $booking_notice hours
+ * @property int|null $min_age
  * @property bool $has_serials staff write down the serial number of each unit sold
  * @property string|null $unit_label
  * @property string|null $video_url
@@ -95,6 +102,8 @@ class Product extends Model
 
     public const DELIVERY_MODES = [self::DELIVERY_DEFAULT, self::DELIVERY_FREE, self::DELIVERY_FIXED];
 
+    protected $attributes = ['kind' => 'goods', 'booking_at' => 'shop', 'booking_days' => 30, 'booking_notice' => 2];
+
     protected $fillable = [
         'type', 'name', 'brand', 'slug', 'sku', 'short_description', 'description',
         'price', 'compare_at_price', 'cost_price', 'track_stock', 'low_stock_threshold',
@@ -127,6 +136,9 @@ class Product extends Model
             'cost_price' => 'integer',
             'delivery_charge' => 'integer',
             'warranty_months' => 'integer',
+            'booking_days' => 'integer',
+            'booking_notice' => 'integer',
+            'min_age' => 'integer',
             'has_serials' => 'boolean',
             'stock' => 'integer',
             'track_stock' => 'boolean',
@@ -404,6 +416,35 @@ class Product extends Model
     public function isVariable(): bool
     {
         return $this->type === ProductType::Variable;
+    }
+
+    /** Sent online: files or a text, after payment. */
+    public function isOnline(): bool
+    {
+        return $this->kind === 'online' && Modules::on('digital');
+    }
+
+    /** A service with a time to choose. */
+    public function isBooking(): bool
+    {
+        return $this->kind === 'booking' && Modules::on('bookings');
+    }
+
+    /** False while the part of the shop that sells this kind of product is switched off. */
+    public function kindIsOn(): bool
+    {
+        return $this->kind === 'goods' || $this->isOnline() || $this->isBooking();
+    }
+
+    public function minAge(): ?int
+    {
+        return $this->min_age !== null && Modules::on('age') ? $this->min_age : null;
+    }
+
+    /** @return HasMany<ProductFile, $this> */
+    public function files(): HasMany
+    {
+        return $this->hasMany(ProductFile::class);
     }
 
     public function isBundle(): bool

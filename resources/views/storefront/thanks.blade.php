@@ -11,7 +11,7 @@
         <div class="text-center">
             <span class="mx-auto grid size-16 place-items-center rounded-full bg-brand-50 text-brand"><x-icon name="check" class="size-8" /></span>
             <h1 class="mt-5 text-2xl font-bold text-stone-900 sm:text-3xl">{{ __('Thank you! Your order has been placed.') }}</h1>
-            <p class="mt-2 text-stone-600">{{ __('We will call you soon to confirm your order.') }}</p>
+            @if ($order->status->needsConfirmation())<p class="mt-2 text-stone-600">{{ __('We will call you soon to confirm your order.') }}</p>@endif
             <p class="mt-4 inline-block rounded-xl bg-stone-100 px-4 py-2 font-mono text-lg font-bold tracking-wider text-stone-900">{{ $order->order_number }}</p>
             <p class="mt-1 text-xs text-stone-500">{{ __('Keep this order number to track your order.') }}</p>
         </div>
@@ -34,19 +34,23 @@
             </dl>
         </div>
 
+        <x-online-goods :order="$order" class="mt-6" />
+
+        @if ($order->handover !== 'online')
         <div class="mt-6 rounded-2xl border border-stone-200 p-5 text-sm">
-            <p class="font-semibold text-stone-900">{{ $order->isDelivery() ? __('Delivery to') : ($order->table_name !== null ? __('At table :name', ['name' => $order->table_name]) : __('Collect from the shop')) }}</p>
+            <p class="font-semibold text-stone-900">{{ $order->isDelivery() ? __('Delivery to') : ($order->table_name !== null ? __('At table :name', ['name' => $order->table_name]) : ($order->handover === 'visit' ? __('Come to') : __('Collect from the shop'))) }}</p>
             <p class="mt-1 text-stone-700">{{ $order->shipping_name }} · {{ $order->shipping_phone }}</p>
             @if ($order->isDelivery())
             <p class="text-stone-700">{{ $order->shipping_address }}@if ($order->thana_name), {{ $order->thana_name }}@endif @if ($order->district_name), {{ $order->district_name }}@endif</p>
             @elseif ($order->table_name === null)
                 <p class="text-stone-700">{{ \App\Domain\Handover\Handover::pickupAddress() }}</p>
                 <p class="text-stone-500">{{ \App\Domain\Handover\Handover::pickupNote() }}</p>
-                <p class="mt-2 text-stone-500">{{ __('We tell you when it is ready.') }}</p>
+                @if ($order->handover === 'pickup')<p class="mt-2 text-stone-500">{{ __('We tell you when it is ready.') }}</p>@endif
             @endif
             @if ($wanted = $order->wantedText())<p class="mt-2 font-medium text-stone-900">{{ $wanted }}</p>@endif
             @if ($order->zone?->estimated_days)<p class="mt-2 text-stone-500">{{ __('Estimated delivery: :days days', ['days' => $order->zone->estimated_days]) }}</p>@endif
         </div>
+        @endif
 
         <div class="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center">
             <a href="{{ route('shop') }}" class="hs-btn-primary">{{ __('Continue shopping') }}</a>

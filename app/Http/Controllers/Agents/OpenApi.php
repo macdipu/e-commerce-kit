@@ -17,7 +17,7 @@ final class OpenApi
                 'product' => ['type' => 'string', 'description' => 'The product slug from the product list.'],
                 'variant_id' => ['type' => 'integer', 'description' => 'Needed when the product has options (needs_variant is true).'],
                 'quantity' => ['type' => 'integer', 'minimum' => 1, 'default' => 1],
-                'answers' => ['type' => 'object', 'description' => 'Answers to the product\'s own questions (questions in get_product), by question id: {"12": "Rahim"}, or a list for "a list of choices": {"13": ["Extra cheese"]}. choice_prices are added to the price of each unit.'],
+                'answers' => ['type' => 'object', 'description' => 'Answers to the product\'s own questions (questions in get_product), by question id: {"12": "Rahim"}, or a list for "a list of choices": {"13": ["Extra cheese"]}. choice_prices are added to the price of each unit. For a service with booking_times: {"booking": "<booking key>"}.'],
             ],
         ],
     ];
@@ -63,6 +63,7 @@ final class OpenApi
                         'email' => ['type' => 'string'],
                         'note' => ['type' => 'string', 'description' => 'A note for the shop, e.g. gift wrapping or delivery time.'],
                     ]],
+                    'age_confirmed' => ['type' => 'boolean', 'description' => 'Needed for products with min_age: true only after the person said they are old enough.'],
                     'answers' => ['type' => 'object', 'description' => 'Answers to order_questions from shop_info, by question id.'],
                     'customer_confirmed' => ['type' => 'boolean', 'description' => 'true only when the person approved this exact order and total.'],
                     'agent' => ['type' => 'object', 'properties' => ['name' => ['type' => 'string', 'description' => 'Your assistant\'s name, e.g. ChatGPT, Claude, Gemini. Shown to the shop.']]],

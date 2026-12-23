@@ -2,6 +2,7 @@
 
 namespace App\Domain\Agents;
 
+use App\Domain\Bookings\Bookings;
 use App\Domain\Cart\CartLine;
 use App\Domain\Cart\CartService;
 use App\Domain\Catalog\Models\Category;
@@ -16,6 +17,7 @@ use App\Domain\Checkout\OrderQuestions;
 use App\Domain\Fraud\OtpException;
 use App\Domain\Fraud\OtpService;
 use App\Domain\Fraud\RiskEngine;
+use App\Domain\Handover\Handover;
 use App\Domain\Orders\Models\Order;
 use App\Domain\Payments\PaymentManager;
 use App\Domain\Promotions\PricingEngine;
@@ -223,6 +225,13 @@ class AgentShop
         if (is_string($lines)) {
             return [422, ['error' => 'invalid_items', 'message' => $lines]];
         }
+        if (Handover::forLines($lines) === Handover::ONLINE) {
+            return [409, ['error' => 'payment_required', 'message' => 'This is sent online after payment. The person has to order and pay on the website.', 'shop_url' => url('/')]];
+        }
+        $age = collect($lines)->max(fn (CartLine $l) => $l->product->minAge());
+        if ($age && ($in['age_confirmed'] ?? null) !== true) {
+            return [422, ['error' => 'age_needed', 'message' => 'Ask the person whether they are at least '.$age.' years old. Send age_confirmed: true only when they say yes.']];
+        }
         $orderAnswers = (array) ($in['answers'] ?? []);
         $own = app(OrderQuestions::class);
         $wrong = OrderQuestions::check($own->forOrder(), $orderAnswers)['errors'];
@@ -294,6 +303,7 @@ class AgentShop
                 riskDecision: $risk->decision->value,
                 riskAssessmentId: $risk->assessmentId,
                 phoneVerified: $verified,
+                ageConfirmed: $age !== null,
             ));
         } catch (CheckoutException $e) {
             OrderLimits::releaseForIp($ip);
@@ -446,6 +456,10 @@ class AgentShop
             'rating' => $p->review_count > 0 ? round($p->rating_avg / 100, 1) : null,
             'review_count' => $p->review_count > 0 ? (int) $p->review_count : null,
             'questions' => $full ? (self::questions(app(OrderQuestions::class)->forProduct($p)) ?: null) : null,
+            'min_age' => $p->minAge(),
+            'sent_online' => $p->isOnline() ?: null,
+            // Send the key of the chosen time as answers.booking of this item.
+            'booking_times' => $full && $p->isBooking() ? collect(Bookings::choices($p))->flatMap(fn (array $times, string $day) => collect($times)->filter(fn (array $t) => $t['left'] > 0)->map(fn (array $t, string $key) => ['booking' => $key, 'time' => $day.', '.$t['label'], 'places_left' => $t['left']])->values())->take(100)->all() : null,
             'needs_variant' => $p->isVariable() ?: null,
             'variants' => $variants ?: null,
         ], fn ($v) => $v !== null);

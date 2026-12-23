@@ -1,7 +1,8 @@
 @php
     use App\Domain\Support\Money;
     $discount = Money::discountPercent($price, $compareAt);
-    $soldOut = $available !== null && $available <= 0;
+    // A full time is not a sold-out service: another one can be chosen.
+    $soldOut = $available !== null && $available <= 0 && ! $product->isBooking();
     $waitlist = $product->isWaitlist();
     $preorder = $product->isPreorder();
     // Buttons the owner chose to show (Settings → Storefront → Product page; a product's own design can hide the call/WhatsApp ones).
@@ -67,6 +68,15 @@
         </button>
     @endif
 
+    @if ($age = $product->minAge())
+        <p class="mt-4 text-[14px] font-medium text-[#232930]">{{ __('Only for people of :age years and older.', ['age' => $age]) }}</p>
+    @endif
+    @if ($product->isOnline())
+        <p class="mt-4 text-[14px] text-[#444]">{{ __('You get it online right after you pay. No address is needed.') }}</p>
+    @endif
+    @if ($product->isBooking() && ! $waitlist)
+        <div class="mt-5 max-w-md"><label for="pq-time" class="hs-label">{{ __('Time') }} *</label><x-booking-select :choices="$times" model="answers.booking" id="pq-time" class="hs-input py-3" /></div>
+    @endif
     @if (! $waitlist && $questions->isNotEmpty())
         <div class="mt-5 grid max-w-md gap-3"><x-question-fields :questions="$questions" model="answers" id="pq" /></div>
     @endif
@@ -81,7 +91,7 @@
         </div>
         @if ($soldOut)
             <span class="text-[14px] font-semibold text-red-600">{{ __('Out of stock') }}</span>
-        @elseif ($available !== null && $available <= ($variant?->low_stock_threshold ?? $product->low_stock_threshold))
+        @elseif (! $product->isBooking() && $available !== null && $available <= ($variant?->low_stock_threshold ?? $product->low_stock_threshold))
             <span class="text-[13px] font-semibold text-accent">{{ __('Hurry! Only :count left.', ['count' => $available]) }}</span>
         @endif
     </div>

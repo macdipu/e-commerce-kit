@@ -10,6 +10,7 @@ use App\Domain\Access\Role;
 use App\Domain\Cart\CartService;
 use App\Domain\Checkout\OrderQuestions;
 use App\Domain\Content\ShopWords;
+use App\Domain\Digital\DigitalGoods;
 use App\Domain\Fraud\Listeners\AutoBlockReturners;
 use App\Domain\Landing\LandingOffers;
 use App\Domain\Messaging\Listeners\QueueOrderEmails;
@@ -140,6 +141,10 @@ class AppServiceProvider extends ServiceProvider
         }
 
         // Fraud rules: block a number once it has too many returned orders (off by default).
+        // Products sent online: paid means delivered.
+        Event::listen(OrderPlaced::class, [DigitalGoods::class, 'handle']);
+        Event::listen(PaymentReceived::class, [DigitalGoods::class, 'handle']);
+
         Event::listen(OrderStatusChanged::class, [AutoBlockReturners::class, 'handle']);
         Event::listen(OrderStatusChanged::class, [CloseCustomerRequests::class, 'handle']);
 

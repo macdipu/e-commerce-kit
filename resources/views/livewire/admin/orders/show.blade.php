@@ -128,6 +128,7 @@
         @if ($wanted = $order->wantedText())
             <div class="banner-note" role="note"><span><b>{{ $order->isDelivery() ? 'Deliver' : 'Collect' }}: {{ $wanted }}</b></span></div>
         @endif
+        @if ($order->min_age)<div class="banner-note"><span>Only for people of {{ $order->min_age }} and older. The customer confirmed it; check it when you hand over the order.</span></div>@endif
         @if ($order->is_gift)
             <div class="banner-note" role="note"><span style="flex:1;min-width:0"><b>This is a gift: wrap it.</b> Put the gift slip inside, not the invoice.@if ($order->gift_message)<br><span style="white-space:pre-line;overflow-wrap:anywhere">Message: {{ $order->gift_message }}</span>@endif</span><a href="{{ route('admin.orders.invoices', ['ids' => $order->id, 'type' => 'gift']) }}" target="_blank" class="btn btn-ghost btn-sm">Print gift slip</a></div>
         @endif

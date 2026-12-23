@@ -4,6 +4,7 @@ namespace App\Domain\Returns;
 
 use App\Domain\Access\AuditLogger;
 use App\Domain\Catalog\Services\ImageProcessor;
+use App\Domain\Handover\Handover;
 use App\Domain\Orders\Enums\OrderStatus;
 use App\Domain\Orders\Models\Order;
 use App\Domain\Orders\Models\OrderStatusHistory;
@@ -78,7 +79,7 @@ class CustomerRequests
     /** Last moment to ask for a return or exchange; null when it is not possible (any more). */
     public function returnableUntil(Order $order): ?CarbonImmutable
     {
-        if (! settings('orders.customer_returns', false) || ! ReturnedGoods::possible($order) || $this->hasOpen($order, ['return', 'exchange'])) {
+        if (! settings('orders.customer_returns', false) || $order->handover === Handover::ONLINE || ! ReturnedGoods::possible($order) || $this->hasOpen($order, ['return', 'exchange'])) {
             return null;
         }
         $delivered = $order->status === OrderStatus::Delivered && $order->delivered_at ? $order->delivered_at

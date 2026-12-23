@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Storefront;
 
+use App\Domain\Bookings\Bookings;
 use App\Domain\Cart\CartService;
 use App\Domain\Cart\Models\CartItem;
 use App\Domain\Catalog\Models\Product;
@@ -151,6 +152,9 @@ class ProductPurchase extends Component
         if ($product->isSoldOutToday()) {
             return 0;
         }
+        if ($product->isBooking()) {
+            return ($this->answers['booking'] ?? '') === '' ? null : (Bookings::find($product, $this->answers['booking'])['left'] ?? 0);
+        }
         if ($product->sellsWithoutStock()) {
             return null;
         }
@@ -189,6 +193,11 @@ class ProductPurchase extends Component
         }
         if ($wrong !== []) {
             $this->message = __('Please answer the questions above first.');
+
+            return;
+        }
+        if ($product->isBooking() && ! Bookings::find($product, $this->answers['booking'] ?? null)) {
+            $this->message = __('Please choose a time.');
 
             return;
         }
@@ -310,7 +319,8 @@ class ProductPurchase extends Component
             'breaks' => array_filter(Wholesale::signedIn()?->pricesOf($product->id, $variant?->id) ?? [], fn (int $from) => $from > 1, ARRAY_FILTER_USE_KEY),
             'questions' => $this->questions(),
             // With questions, the same product can be added again with another answer.
-            'inCart' => $this->questions()->isEmpty() && $this->cartItemId() !== null,
+            'times' => Bookings::choices($product),
+            'inCart' => ! $product->isBooking() && $this->questions()->isEmpty() && $this->cartItemId() !== null,
         ]);
     }
 }

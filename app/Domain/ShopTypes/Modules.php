@@ -3,6 +3,7 @@
 namespace App\Domain\ShopTypes;
 
 use App\Domain\Branches\Models\Branch;
+use App\Domain\Catalog\Models\Product;
 use App\Domain\Expiry\Models\StockBatch;
 use App\Domain\Handover\Handover;
 use App\Domain\Handover\Models\DiningTable;
@@ -28,6 +29,9 @@ class Modules
         'riders' => ['name' => 'Own delivery staff', 'about' => 'Your own people bring orders: they see their deliveries on their phone, and you see the cash each of them holds.', 'default' => false],
         'branches' => ['name' => 'Branches and warehouses', 'about' => 'Stock for each place, moving goods between them, and staff who only see their own branch. The website sells from the main branch.', 'default' => false],
         'expiry' => ['name' => 'Expiry dates', 'about' => 'For food, medicine and cosmetics: note the date and batch of goods that come in, and see what expires soon.', 'default' => false],
+        'digital' => ['name' => 'Products sent online', 'about' => 'E-books, courses, software or designs: files or a link that customers get on their order page as soon as they paid. No address or courier.', 'default' => false],
+        'bookings' => ['name' => 'Bookings', 'about' => 'Services with a time, such as a haircut, a class or a repair visit: customers choose a free time, and you see who comes when.', 'default' => false],
+        'age' => ['name' => 'Age limits', 'about' => 'Products only for people from a certain age: customers confirm it when they order, and invoices say to check it.', 'default' => false],
         'wholesale' => ['name' => 'Wholesale prices', 'about' => 'Groups of customers with their own prices: a percentage off, or a price per product and quantity. They see them after signing in.', 'default' => false],
         'due' => ['name' => 'Buying on account', 'about' => 'Customers you approve take goods now and pay later, up to a limit you set. You see who owes what and record what they pay.', 'default' => false],
     ];
@@ -56,6 +60,9 @@ class Modules
             'riders' => RiderCash::query()->exists() || Order::query()->whereNotNull('rider_id')->exists(),
             'branches' => Branch::query()->where('is_main', false)->exists(),
             'expiry' => StockBatch::query()->exists(),
+            'digital' => Product::query()->where('kind', 'online')->exists(),
+            'bookings' => Product::query()->where('kind', 'booking')->exists(),
+            'age' => Product::query()->whereNotNull('min_age')->exists(),
             'wholesale' => CustomerGroup::query()->exists(),
             'due' => Order::query()->where('payment_method', Order::ACCOUNT)->exists(),
             default => false,

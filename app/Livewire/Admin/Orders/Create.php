@@ -5,6 +5,7 @@ namespace App\Livewire\Admin\Orders;
 use App\Domain\Access\AuditLogger;
 use App\Domain\Access\Permission as P;
 use App\Domain\Branches\Branches;
+use App\Domain\Cart\CartLine;
 use App\Domain\Cart\CartService;
 use App\Domain\Catalog\Exceptions\InsufficientStock;
 use App\Domain\Catalog\Models\Product;
@@ -33,6 +34,7 @@ use App\Domain\Support\Money;
 use App\Domain\Support\Phone;
 use App\Domain\Wholesale\Wholesale;
 use Illuminate\Contracts\View\View;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -252,6 +254,14 @@ class Create extends Component
         $this->items = array_values($this->items);
     }
 
+    /** @return Collection<int, CartLine> the chosen items, to see whether anything has to be sent */
+    private function pricedForKind(): Collection
+    {
+        $products = Product::query()->whereKey(array_column($this->items, 'product_id'))->get()->keyBy('id');
+
+        return collect($this->items)->map(fn (array $i) => $products->get($i['product_id']))->filter()->map(fn (Product $p) => CartService::price($p, null, 1))->values();
+    }
+
     public function save(PlaceOrder $placeOrder): void
     {
         $this->authorize(P::CreateOrders->value);
@@ -262,7 +272,7 @@ class Create extends Component
         $phone = $this->phone !== '' ? $this->phone : (string) $this->prefilledPhone();
         $usePrefilled = $this->phone === '' && Phone::isValid($phone);
 
-        $delivers = $this->handover === Handover::DELIVERY;
+        $delivers = $this->handover === Handover::DELIVERY && ! Handover::forLines($this->pricedForKind());
         $this->validate([
             'items' => ['required', 'array', 'min:1', 'max:30'],
             'items.*.product_id' => ['required', 'integer', Rule::exists('products', 'id')],
@@ -362,7 +372,7 @@ class Create extends Component
             $product = Product::query()->with(['bundleItems.component', 'bundleItems.componentVariant'])->find($item['product_id']);
             $variant = $item['variant_id'] ? ProductVariant::query()->with('image')->find($item['variant_id']) : null;
 
-            return $product ? ['index' => $index, 'line' => CartService::price($product, $variant, max(1, (int) $item['quantity']), answers: $item['answers'] ?? [], group: $group)] : null;
+            return $product ? ['index' => $index, 'line' => CartService::price($product, $variant, max(1, (int) $item['quantity']), answers: $item['answers'] ?? [], group: $group, staff: true)] : null;
         })->filter();
 
         $subtotal = (int) $lines->sum(fn ($l) => $l['line']->total());
@@ -375,7 +385,8 @@ class Create extends Component
         // Display only: PlaceOrder applies the same cap (never more than what is left after offers).
         $staffDiscount = $this->staffDiscount !== '' && preg_match('/^\d{1,6}(\.\d{1,2})?$/', $this->staffDiscount)
             ? min(Money::toPoisha($this->staffDiscount), max(0, $subtotal - $discount)) : 0;
-        $delivery = $this->handover !== Handover::DELIVERY ? 0 : ($this->deliveryChargeOverride !== '' && preg_match('/^\d{1,6}(\.\d{1,2})?$/', $this->deliveryChargeOverride)
+        $fixed = Handover::forLines($lines->pluck('line'));
+        $delivery = $fixed || $this->handover !== Handover::DELIVERY ? 0 : ($this->deliveryChargeOverride !== '' && preg_match('/^\d{1,6}(\.\d{1,2})?$/', $this->deliveryChargeOverride)
             ? Money::toPoisha($this->deliveryChargeOverride)
             : (int) ($quote->deliveryCharge ?? $calculator->chargeFor($zone, $lines->map(fn ($l) => $l['line']->product), $subtotal) ?? 0));
 
@@ -383,6 +394,7 @@ class Create extends Component
 
         return view('livewire.admin.orders.create', [
             'group' => $group,
+            'fixed' => $fixed,
             'accountLeft' => $accountLeft,
             'handovers' => Handover::options(),
             'tables' => $this->handover === Handover::TABLE ? DiningTable::query()->where('is_active', true)->orderBy('id')->pluck('name', 'id') : [],

@@ -545,6 +545,10 @@
                         @if ($productId && $savedStatus === 'active')
                             <a href="{{ $savedUrl }}" target="_blank" rel="noopener" class="btn btn-ghost btn-sm" style="align-self:flex-start"><x-icon name="external" class="i i-sm" /> View in shop</a>
                         @endif
+                        @if ($productId && (\App\Domain\ShopTypes\Modules::on('digital') || \App\Domain\ShopTypes\Modules::on('bookings') || \App\Domain\ShopTypes\Modules::on('age')))
+                            <a href="{{ route('admin.products.kind', $savedSlug) }}" wire:navigate class="btn btn-outline btn-sm" style="align-self:flex-start">How it is sold</a>
+                            <span class="help">Goods, sent online or booked for a time, and an age limit.</span>
+                        @endif
                         @if ($productId)
                             @can(\App\Domain\Access\Permission::DesignProductPages->value)
                                 <a href="{{ route('admin.products.page', $savedSlug) }}" wire:navigate class="btn btn-outline btn-sm" style="align-self:flex-start">Design this product's page</a>

@@ -2,10 +2,14 @@
 
 namespace App\Http\Controllers\Storefront;
 
+use App\Domain\Digital\DigitalGoods;
+use App\Domain\Digital\Models\ProductFile;
 use App\Domain\Orders\Models\Order;
 use App\Http\Controllers\Controller;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class OrderController extends Controller
 {
@@ -15,11 +19,24 @@ class OrderController extends Controller
      */
     public function thanks(Request $request, string $order): View
     {
-        $model = Order::query()->where('order_number', $order)->with('items', 'zone')->first();
+        return view('storefront.thanks', ['order' => $this->order($request, $order)->load('items', 'zone')]);
+    }
+
+    /** A file the customer bought (DigitalGoods decides). Always a download, never opened in the shop's own address. */
+    public function file(Request $request, string $order, int $file): StreamedResponse
+    {
+        $found = DigitalGoods::file($this->order($request, $order), $file);
+        abort_unless($found && Storage::disk(ProductFile::DISK)->exists($found->path), 404);
+
+        return Storage::disk(ProductFile::DISK)->download($found->path, $found->name, ['X-Content-Type-Options' => 'nosniff', 'Cache-Control' => 'private, no-store']);
+    }
+
+    private function order(Request $request, string $number): Order
+    {
+        $order = Order::query()->where('order_number', $number)->first();
         $key = (string) $request->query('key', '');
+        abort_unless($order && $key !== '' && hash_equals($order->tracking_key, $key), 404);
 
-        abort_unless($model && $key !== '' && hash_equals($model->tracking_key, $key), 404);
-
-        return view('storefront.thanks', ['order' => $model]);
+        return $order;
     }
 }

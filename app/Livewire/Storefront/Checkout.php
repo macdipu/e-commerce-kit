@@ -104,6 +104,9 @@ class Checkout extends Component
     /** "I agree to the terms" (pre-ticked; the shop's policy pages are linked next to it). */
     public bool $acceptTerms = true;
 
+    /** "I am at least 18", asked only when the cart has a product with an age limit. */
+    public bool $ageConfirmed = false;
+
     public function mount(): void
     {
         $this->checkoutToken = (string) Str::uuid();
@@ -210,7 +213,8 @@ class Checkout extends Component
                 }
             }],
             'email' => ['nullable', 'email:rfc', 'max:190'],
-            'handover' => ['required', Rule::in(array_keys(Handover::shopperOptions()))],
+            'handover' => ['required', Rule::in($this->fixedHandover() ? [$this->fixedHandover()] : array_keys(Handover::shopperOptions()))],
+            'ageConfirmed' => [$this->minAge() ? 'accepted' : 'boolean'],
             'timeKey' => [! TimeSlots::asapAllowed() && TimeSlots::enabled($this->handover) ? 'required' : 'nullable', 'string', 'max:30'],
             'address' => $delivers ? ['required', 'string', 'min:5', 'max:500'] : ['nullable', 'string', 'max:500'],
             'districtId' => [$requireDistrict ? 'required' : 'nullable', 'integer', Rule::exists('districts', 'id')->where('is_active', true)],
@@ -230,7 +234,7 @@ class Checkout extends Component
     {
         return [
             'name' => __('full name'), 'phone' => __('mobile number'), 'address' => __('address'),
-            'districtId' => __('district'), 'timeKey' => __('time'), 'thanaId' => __('thana / upazila'), 'giftMessage' => __('gift message'),
+            'districtId' => __('district'), 'ageConfirmed' => __('your age'), 'timeKey' => __('time'), 'thanaId' => __('thana / upazila'), 'giftMessage' => __('gift message'),
         ] + OrderQuestions::attributes(app(OrderQuestions::class)->forOrder(), 'orderAnswers');
     }
 
@@ -316,6 +320,7 @@ class Checkout extends Component
             return;
         }
 
+        $this->settleHandover();
         try {
             $this->validate();
         } catch (ValidationException $e) {
@@ -355,7 +360,7 @@ class Checkout extends Component
         $this->codCheckedPhone = Phone::normalize($this->phone);
         $chose = $this->paymentMethod;
         $this->applyCodDecision($risk);
-        if ($risk->decision->needsPayment() && $chose === 'cod') {
+        if ($risk->decision->needsPayment() && $chose === 'cod' && ! $this->isFree()) {
             $this->error = $this->paymentMethod === 'cod'
                 ? __('Cash on delivery is not available for this number. Please call us to order.')
                 : __('Cash on delivery is not available for this number. Please pay online to place your order.');
@@ -363,7 +368,7 @@ class Checkout extends Component
             return;
         }
         // Online payment chosen, or the fraud check asks for an advance → order waits for payment.
-        $awaitingPayment = $this->paymentMethod !== Order::ACCOUNT && ($this->paymentMethod !== 'cod' || $risk->decision->needsPayment());
+        $awaitingPayment = ! $this->isFree() && $this->paymentMethod !== Order::ACCOUNT && ($this->paymentMethod !== 'cod' || $risk->decision->needsPayment());
 
         // Count this order against the connection's hourly and daily limits.
         if (! OrderLimits::reserveForIp($ip)) {
@@ -400,6 +405,7 @@ class Checkout extends Component
                 handover: $this->handover,
                 slot: $this->timeKey !== '' ? $this->timeKey : null,
                 tableId: AtTable::current()?->id,
+                ageConfirmed: $this->ageConfirmed,
             ));
         } catch (CheckoutException $e) {
             OrderLimits::releaseForIp($ip); // no order was made, so it does not count
@@ -445,15 +451,52 @@ class Checkout extends Component
         $this->redirectRoute('orders.pay', ['order' => $order->order_number, 'key' => $order->tracking_key]);
     }
 
+    /** Nothing to send: Handover::forLines() decides, not the customer. */
+    private function fixedHandover(): ?string
+    {
+        return Handover::forLines(app(CartService::class)->lines());
+    }
+
+    private function minAge(): ?int
+    {
+        return app(CartService::class)->lines()->max(fn (CartLine $l) => $l->product->minAge());
+    }
+
+    /** Something sent online that costs nothing: no payment, and so no choice of one. */
+    private function isFree(): bool
+    {
+        return $this->handover === Handover::ONLINE
+            && app(PricingEngine::class)->quote(app(CartService::class)->lines(), $this->couponCode, Phone::normalize($this->phone), gift: $this->gift, delivers: false)->total() === 0;
+    }
+
+    private function settleHandover(): void
+    {
+        $fixed = $this->fixedHandover();
+        if ($fixed) {
+            $this->handover = $fixed;
+            $this->timeKey = '';
+        } elseif (! isset(Handover::shopperOptions()[$this->handover])) {
+            $this->handover = Handover::DELIVERY; // the owner may switch it off meanwhile
+        }
+        if ($this->isFree()) {
+            $this->paymentMethod = 'cod';
+        } elseif ($this->handover === Handover::ONLINE && $this->paymentMethod === 'cod') {
+            $this->paymentMethod = $this->methodKeys()[0] ?? 'cod';
+        }
+    }
+
     /** @return list<string> */
     private function methodKeys(): array
     {
+        if ($this->isFree()) {
+            return ['cod'];
+        }
         $keys = array_keys(app(PaymentManager::class)->enabled());
         if (CustomerCredit::may(app(CustomerAccounts::class)->current())) {
             $keys[] = Order::ACCOUNT;
         }
 
-        return app(PaymentManager::class)->codEnabled() && $this->codBlockedAction === null ? ['cod', ...$keys] : $keys;
+        return app(PaymentManager::class)->codEnabled() && $this->codBlockedAction === null && $this->handover !== Handover::ONLINE ? ['cod', ...$keys] : $keys;
     }
 
     protected function retryPlaceOrder(): void
@@ -467,9 +510,7 @@ class Checkout extends Component
         $cart = app(CartService::class);
         $lines = $cart->lines();
         $calculator = app(DeliveryCalculator::class);
-        if (! isset(Handover::shopperOptions()[$this->handover])) {
-            $this->handover = Handover::DELIVERY; // the owner may switch it off meanwhile
-        }
+        $this->settleHandover();
         $delivers = $this->handover === Handover::DELIVERY;
         $zone = $delivers && $this->districtId ? $calculator->zoneFor($this->districtId, $this->thanaId) : null;
         $quote = app(PricingEngine::class)->quote($lines, $this->couponCode, Phone::normalize($this->phone), $zone, gift: $this->gift, delivers: $delivers);
@@ -486,10 +527,12 @@ class Checkout extends Component
             'quote' => $quote,
             'gateways' => app(PaymentManager::class)->enabled(),
             'accountLeft' => CustomerCredit::may($buyer = app(CustomerAccounts::class)->current()) ? max(0, (int) $buyer->credit_limit - CustomerCredit::owed($buyer)) : null,
-            'codEnabled' => app(PaymentManager::class)->codEnabled(),
+            'codEnabled' => app(PaymentManager::class)->codEnabled() && $this->handover !== Handover::ONLINE,
+            'free' => $this->isFree(),
+            'minAge' => $this->minAge(),
             'zone' => $zone,
             'delivers' => $delivers,
-            'ways' => Handover::shopperOptions(),
+            'ways' => $this->fixedHandover() ? [] : Handover::shopperOptions(),
             'times' => TimeSlots::choices($this->handover),
             'districts' => District::query()->where('is_active', true)->orderBy('name')->get(['id', 'name', 'name_bn']),
             'thanas' => $this->districtId
