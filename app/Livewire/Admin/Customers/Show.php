@@ -52,7 +52,7 @@ class Show extends Component
         $customer = Customer::query()->findOrFail($this->customerId);
         $customer->forceFill(['notes' => trim($this->notes) ?: null])->save();
         $audit->log('customer.notes_updated', $customer);
-        session()->flash('status', 'Notes saved.');
+        $this->dispatch('hs-toast', message: 'Notes saved.');
         $this->dispatch('hs-toast', message: 'Notes saved.');
     }
 

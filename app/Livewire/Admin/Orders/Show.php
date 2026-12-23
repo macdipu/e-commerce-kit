@@ -172,7 +172,7 @@ class Show extends Component
 
         $this->reset('statusNote', 'askStatus', 'askCorrection', 'followUpAt', 'correctTo', 'cancelReason');
         $this->returnCondition = 'restock';
-        session()->flash('status', 'Status changed to '.$target->label().'.');
+        $this->dispatch('hs-toast', message: 'Status changed to '.$target->label().'.');
     }
 
     /** Fix a wrong status: any status is allowed (stock still moves correctly). */
@@ -273,7 +273,7 @@ class Show extends Component
         }
         try {
             $shipments->book($order->refresh(), $key, auth()->user());
-            session()->flash('status', ($confirmedNow ? 'Order confirmed and parcel' : 'Parcel').' booked with '.$couriers->driver($key)->label().'.');
+            $this->dispatch('hs-toast', message: ($confirmedNow ? 'Order confirmed and parcel' : 'Parcel').' booked with '.$couriers->driver($key)->label().'.');
         } catch (CourierException $e) {
             $this->addError('courier', ($confirmedNow ? 'The order is now confirmed, but the parcel was not booked. ' : '').$e->getMessage());
         }
@@ -286,7 +286,7 @@ class Show extends Component
         $record = OrderSyncRecord::forOrder($this->orderId);
         if ($record && $record->canRetry()) {
             $sync->retry($record);
-            session()->flash('status', 'Sending to '.($sync->driver()?->label() ?? 'order management').' again.');
+            $this->dispatch('hs-toast', message: 'Sending to '.($sync->driver()?->label() ?? 'order management').' again.');
         }
     }
 
@@ -328,7 +328,7 @@ class Show extends Component
         try {
             $payments->approveManual($payment, auth()->user(), strtoupper(trim($this->approveTrxId)));
             $this->approveTrxId = '';
-            session()->flash('status', 'Payment approved.');
+            $this->dispatch('hs-toast', message: 'Payment approved.');
         } catch (PaymentException $e) {
             $this->addError('payment', $e->getMessage());
         }
@@ -361,7 +361,7 @@ class Show extends Component
         try {
             $payments->acceptReviewed($payment, Money::toPoisha($this->reviewAmount), auth()->user());
             $this->reset('reviewAmount');
-            session()->flash('status', 'Payment recorded.');
+            $this->dispatch('hs-toast', message: 'Payment recorded.');
         } catch (PaymentException $e) {
             $this->addError('payment', $e->getMessage());
         }
@@ -373,7 +373,7 @@ class Show extends Component
         $payment = Payment::query()->where('order_id', $this->orderId)->findOrFail($paymentId);
         try {
             $payments->closeReviewed($payment, auth()->user());
-            session()->flash('status', 'Payment closed as not received.');
+            $this->dispatch('hs-toast', message: 'Payment closed as not received.');
         } catch (PaymentException $e) {
             $this->addError('payment', $e->getMessage());
         }
@@ -393,7 +393,7 @@ class Show extends Component
             if ($refund->status === 'processing') {
                 $this->addError('payment', 'The gateway did not confirm this refund. Check its merchant panel, then mark the refund as sent or not sent below.');
             } else {
-                session()->flash('status', 'Refund recorded.');
+                $this->dispatch('hs-toast', message: 'Refund recorded.');
             }
         } catch (PaymentException $e) {
             $this->addError('payment', $e->getMessage());
@@ -407,7 +407,7 @@ class Show extends Component
         $refund = Refund::query()->whereHas('payment', fn ($q) => $q->where('order_id', $this->orderId))->findOrFail($refundId);
         try {
             $payments->settleRefund($refund, $sent, auth()->user());
-            session()->flash('status', $sent ? 'Refund recorded.' : 'Refund marked as not sent. You can try it again.');
+            $this->dispatch('hs-toast', message: $sent ? 'Refund recorded.' : 'Refund marked as not sent. You can try it again.');
         } catch (PaymentException $e) {
             $this->addError('payment', $e->getMessage());
         }
@@ -431,7 +431,7 @@ class Show extends Component
         $old = $order->assigned_to;
         $order->forceFill(['assigned_to' => $this->assignTo])->save();
         $audit->log('order.assigned', $order, ['assigned_to' => $old], ['assigned_to' => $this->assignTo]);
-        session()->flash('status', 'Assignment saved.');
+        $this->dispatch('hs-toast', message: 'Assignment saved.');
     }
 
     /** How each orders.source value is named on the order page. */

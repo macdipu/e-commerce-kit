@@ -34,6 +34,7 @@ All notable changes are documented here. Format: [Keep a Changelog](https://keep
 - Product import reads dates (2027-03-12 or 12/03/2027) and refuses two answers for a one-answer list.
 
 ### Fixed
+- Messages such as "Refund recorded." and "Status changed" on the order page, "Notes saved." on the customer page and the page design message now show at once. They used to appear only on the next page you opened.
 - Ticking two add-ons quickly on a product page could lose the second one, so it was missing from the order.
 - Closing the storefront preview while it was still loading could leave the preview on for the staff member who opened it. Customers never saw it.
 
