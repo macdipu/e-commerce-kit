@@ -28,6 +28,24 @@ class SalesCounter
         }
     }
 
+    /**
+     * Part of an order came back (counter returns).
+     *
+     * @param  array<int, int>  $units  order item id => units
+     */
+    public function removeItems(Order $order, array $units): void
+    {
+        $byProduct = [];
+        foreach ($order->items()->whereNotNull('product_id')->whereKey(array_keys($units))->get(['id', 'product_id']) as $item) {
+            $byProduct[(int) $item->product_id] = ($byProduct[(int) $item->product_id] ?? 0) + (int) $units[$item->id];
+        }
+        ksort($byProduct);
+        foreach ($byProduct as $productId => $n) {
+            Product::withTrashed()->whereKey($productId)
+                ->update(['sold_count' => DB::raw("CASE WHEN sold_count > {$n} THEN sold_count - {$n} ELSE 0 END")]);
+        }
+    }
+
     /** @return array<int, int> product id => units, in id order so rows are always locked in the same order */
     private function units(Order $order): array
     {

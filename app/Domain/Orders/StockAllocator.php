@@ -61,20 +61,39 @@ class StockAllocator
     }
 
     /**
+     * Put part of an order back into stock (goods brought back to the counter).
+     *
+     * @param  array<int, int>  $units  order item id => units coming back
+     */
+    public function restoreItems(Order $order, array $units, string $reason): void
+    {
+        foreach ($this->movements($order, $units) as [$product, $variant, $qty]) {
+            $this->inventory->adjust($product, $variant, $qty, $reason, $order);
+        }
+    }
+
+    /**
      * Flatten order items into stock movements, sorted by product id so
      * concurrent orders always lock rows in the same order (no deadlocks).
      * The 4th value is the product of the order line the movement belongs to
      * (for a bundle, the bundle itself, not the component).
      *
+     * @param  array<int, int>|null  $units  only these units of these order items (order item id => units); null = all
      * @return list<array{0: Product, 1: ProductVariant|null, 2: int, 3: int|null}>
      */
-    private function movements(Order $order): array
+    private function movements(Order $order, ?array $units = null): array
     {
         $order->loadMissing('items');
         $moves = [];
 
         foreach ($order->items as $item) {
             /** @var OrderItem $item */
+            if ($units !== null) {
+                if (($units[$item->id] ?? 0) < 1) {
+                    continue;
+                }
+                $item = (clone $item)->setAttribute('quantity', min($item->quantity, $units[$item->id]));
+            }
             if ($item->bundle_components) {
                 foreach ($item->bundle_components as $component) {
                     $moves[] = [$component['product_id'], $component['variant_id'], $component['quantity'] * $item->quantity, $item->product_id];

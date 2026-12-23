@@ -26,7 +26,7 @@
                             <td>{{ $d->opened_at->format('d M, h:i A') }}</td>
                             <td>@if ($d->closed_at){{ $d->closed_at->format('d M, h:i A') }}@else<span class="chip">Open</span>@endif</td>
                             <td>{{ $d->orders_count }}</td>
-                            <td>{{ Money::format($d->expected_cash ?? $d->opening_cash + (int) $d->cash_taken) }}</td>
+                            <td>{{ Money::format($d->expected_cash ?? max(0, $d->opening_cash + (int) $d->cash_taken - (int) $d->cash_back)) }}</td>
                             <td>{{ $d->counted_cash !== null ? Money::format($d->counted_cash) : '—' }}</td>
                             <td>@if ($diff === null)—@elseif ($diff === 0)Right @else<span class="{{ $diff < 0 ? 'bad' : '' }}">{{ ($diff < 0 ? '− ' : '+ ').Money::format(abs($diff)) }}</span>@if ($d->note)<span class="help" style="display:block">{{ $d->note }}</span>@endif @endif</td>
                             <td><a class="link" href="{{ route('admin.counter.drawer', ['drawer' => $d->id]) }}" target="_blank" rel="noopener">Report</a></td>

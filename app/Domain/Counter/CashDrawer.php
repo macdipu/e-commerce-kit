@@ -4,6 +4,7 @@ namespace App\Domain\Counter;
 
 use App\Domain\Access\AuditLogger;
 use App\Domain\Counter\Models\CounterDrawer;
+use App\Domain\Counter\Models\CounterReturn;
 use App\Domain\Payments\Models\Payment;
 use App\Models\User;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -11,7 +12,8 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * Each cashier opens their own drawer with the cash already in it, sells (every sale belongs to the open drawer),
- * then counts the cash and closes it. Expected cash = cash at opening + cash taken; the difference is kept.
+ * then counts the cash and closes it. Expected cash = cash at opening + cash taken − cash given back for returns;
+ * the difference is kept.
  */
 class CashDrawer
 {
@@ -42,7 +44,7 @@ class CashDrawer
     /**
      * What the drawer took, by payment method (poisha), and the cash that should be in it.
      *
-     * @return array{sales: int, methods: array<string, int>, cash: int, expected: int}
+     * @return array{sales: int, methods: array<string, int>, cash: int, returned: array<string, int>, expected: int}
      */
     public function totals(CounterDrawer $drawer): array
     {
@@ -56,11 +58,18 @@ class CashDrawer
             $methods[$key] = (int) ($rows['counter_'.$key] ?? 0);
         }
 
+        $back = CounterReturn::query()->where('counter_drawer_id', $drawer->id)->groupBy('method')->selectRaw('method, sum(amount) as amount')->pluck('amount', 'method');
+        $returned = [];
+        foreach (SellAtCounter::METHODS as $key => $label) {
+            $returned[$key] = (int) ($back[$key] ?? 0);
+        }
+
         return [
             'sales' => $drawer->orders()->count(),
             'methods' => $methods,
             'cash' => $methods['cash'],
-            'expected' => $drawer->opening_cash + $methods['cash'],
+            'returned' => $returned,
+            'expected' => max(0, $drawer->opening_cash + $methods['cash'] - $returned['cash']),
         ];
     }
 

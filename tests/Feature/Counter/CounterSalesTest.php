@@ -8,6 +8,7 @@ use App\Domain\Checkout\Actions\PlaceOrder;
 use App\Domain\Checkout\Data\OrderRequest;
 use App\Domain\Counter\CashDrawer;
 use App\Domain\Counter\CounterException;
+use App\Domain\Counter\CounterReturns;
 use App\Domain\Counter\CounterSale;
 use App\Domain\Counter\Models\CounterDrawer;
 use App\Domain\Counter\SellAtCounter;
@@ -18,6 +19,7 @@ use App\Domain\Orders\Models\Order;
 use App\Domain\Orders\OrderEditor;
 use App\Domain\Orders\OrderStatusService;
 use App\Domain\Payments\Models\Payment;
+use App\Domain\Payments\Models\Refund;
 use App\Domain\Shipping\Models\District;
 use App\Livewire\Admin\Counter\Drawers;
 use App\Livewire\Admin\Counter\Sell;
@@ -166,7 +168,7 @@ it('needs an open drawer and shows what is missing when it is closed', function 
     ($this->sale)([['product_id' => $this->honey->id, 'variant_id' => null, 'quantity' => 2]]);
     ($this->sale)([['product_id' => $this->honey->id, 'variant_id' => null, 'quantity' => 1]], ['method' => 'bkash']);
     $totals = app(CashDrawer::class)->totals($this->drawer);
-    expect($totals)->toBe(['sales' => 2, 'methods' => ['cash' => 100000, 'bkash' => 50000, 'nagad' => 0, 'card' => 0], 'cash' => 100000, 'expected' => 200000]);
+    expect($totals)->toBe(['sales' => 2, 'methods' => ['cash' => 100000, 'bkash' => 50000, 'nagad' => 0, 'card' => 0], 'cash' => 100000, 'returned' => ['cash' => 0, 'bkash' => 0, 'nagad' => 0, 'card' => 0], 'expected' => 200000]);
 
     // ৳50 short: a note is needed, then the difference is kept.
     $page = Livewire::actingAs($this->cashier)->test(Sell::class)->call('startClose')->assertSee('Cash that should be in the drawer')
@@ -186,4 +188,48 @@ it('needs an open drawer and shows what is missing when it is closed', function 
     Livewire::actingAs($manager)->test(Drawers::class)->assertSee('Missing in the last 30 days: ৳50')
         ->set('show', 'short')->assertSee('− ৳50')->set('show', 'open')->assertDontSee('− ৳50');
     expect(CounterDrawer::query()->whereNull('closed_at')->count())->toBe(1);
+});
+
+it('takes part of a sale back, then the rest, with the money out of the drawer', function () {
+    // 3 honey (৳1,500) + 1 shirt (৳800) with a ৳230 discount: the buyer paid ৳2,070.
+    $order = ($this->sale)([['product_id' => $this->honey->id, 'variant_id' => null, 'quantity' => 3], ['product_id' => $this->shirt->id, 'variant_id' => $this->large->id, 'quantity' => 1]], ['staffDiscount' => 23000]);
+    [$honeyLine, $shirtLine] = [$order->items->firstWhere('product_id', $this->honey->id), $order->items->firstWhere('product_id', $this->shirt->id)];
+    expect([$order->total, $this->honey->fresh()->stock, $this->honey->fresh()->sold_count])->toBe([207000, 2, 3]);
+
+    // One honey back: its share of what was paid (৳500 × 2070/2300 = ৳450), as cash from the drawer.
+    $page = Livewire::actingAs($this->cashier)->test(Sell::class)->call('startReturn')
+        ->set('returnNumber', 'nothing')->call('findSale')->assertHasErrors('returnNumber')
+        ->set('returnNumber', strtolower($order->order_number))->call('findSale')->assertHasNoErrors()->assertSee('3 can come back')
+        ->set('returnUnits.'.$honeyLine->id, '1')->assertSee('Give back: ৳450')
+        ->call('makeReturn')->assertHasErrors('returnReason')
+        ->set('returnReason', 'Bottle cracked')->call('makeReturn')->assertHasNoErrors()->assertSet('returning', false);
+    $order->refresh();
+    expect([$order->status, $order->paid_amount, $order->payment_status])->toBe([OrderStatus::Delivered, 162000, 'partial'])
+        ->and([$this->honey->fresh()->stock, $this->honey->fresh()->sold_count])->toBe([3, 2])
+        ->and(app(CashDrawer::class)->totals($this->drawer)['expected'])->toBe(100000 + 207000 - 45000)
+        ->and(Refund::query()->sole()->status)->toBe('manual');
+
+    // Too many, or nothing: refused.
+    expect(fn () => app(CounterReturns::class)->handle($order, [$honeyLine->id => 3], 'cash', 'x', $this->cashier))->toThrow(CounterException::class, 'More is coming back')
+        ->and(fn () => app(CounterReturns::class)->handle($order, [$honeyLine->id => 0], 'cash', 'x', $this->cashier))->toThrow(CounterException::class, 'Choose what comes back.');
+
+    // The rest: all the money left goes back, and the sale no longer counts.
+    $back = app(CounterReturns::class)->handle($order, [$honeyLine->id => 2, $shirtLine->id => 1], 'bkash', 'Changed mind', $this->cashier);
+    $order->refresh();
+    expect($back->amount)->toBe(162000)
+        ->and([$order->status, $order->paid_amount])->toBe([OrderStatus::Returned, 0])
+        ->and([$this->honey->fresh()->stock, $this->large->fresh()->stock, $this->honey->fresh()->sold_count])->toBe([5, 3, 0])
+        ->and(app(CashDrawer::class)->totals($this->drawer)['expected'])->toBe(100000 + 207000 - 45000) // bKash is not cash
+        ->and(fn () => app(CounterReturns::class)->handle($order, [$honeyLine->id => 1], 'cash', 'x', $this->cashier))->toThrow(CounterException::class, 'nothing more can come back');
+    $this->actingAs($this->cashier)->get(adminUrl('counter/drawers/'.$this->drawer->id))->assertSee('Cash given back');
+});
+
+it('takes back only counter sales, from a cashier with an open drawer', function () {
+    $order = ($this->sale)([['product_id' => $this->honey->id, 'variant_id' => null, 'quantity' => 1]]);
+    $line = $order->items->first();
+    expect(fn () => app(CounterReturns::class)->handle($order, [$line->id => 1], 'cash', 'x', staff(Role::Sales)))->toThrow(CounterException::class, 'Open your cash drawer first.');
+    $web = $order->replicate()->forceFill(['source' => 'web', 'order_number' => 'HS-WEB1', 'tracking_key' => 'k2', 'checkout_token' => (string) Str::uuid()]);
+    $web->save();
+    expect(fn () => app(CounterReturns::class)->handle($web, [$line->id => 1], 'cash', 'x', $this->cashier))->toThrow(CounterException::class, 'Only counter sales');
+    Livewire::actingAs($this->cashier)->test(Sell::class)->call('startReturn')->set('returnNumber', 'HS-WEB1')->call('findSale')->assertHasErrors('returnNumber');
 });

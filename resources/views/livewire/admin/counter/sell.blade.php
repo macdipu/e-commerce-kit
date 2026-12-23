@@ -13,6 +13,7 @@
             @can(\App\Domain\Access\Permission::ViewReports->value)<a href="{{ route('admin.counter.drawers') }}" wire:navigate class="btn btn-ghost">All drawers</a>@endcan
             @if ($drawer)
                 <span class="chip" title="Opened {{ $drawer->opened_at->format('d M, h:i A') }}">Drawer open since {{ $drawer->opened_at->isToday() ? $drawer->opened_at->format('h:i A') : $drawer->opened_at->format('d M, h:i A') }} · {{ $drawerTotals['sales'] }} {{ $drawerTotals['sales'] === 1 ? 'sale' : 'sales' }} · cash {{ Money::format($drawerTotals['expected']) }}</span>
+                <button type="button" class="btn btn-outline" wire:click="startReturn">Return</button>
                 <button type="button" class="btn btn-outline" wire:click="startClose">Close drawer</button>
             @endif
             @if ($lastOrder)
@@ -132,6 +133,48 @@
     </form>
     @endif
 
+    @if ($returning && $drawer)
+        <div class="modal-bg" role="dialog" aria-modal="true" aria-labelledby="return-title" wire:keydown.escape="cancelReturn">
+            <div class="card modal" style="width:100%;max-width:560px">
+                <div class="card-h" style="font-size:18px"><span id="return-title">Goods brought back</span><button type="button" class="icon-btn sp" aria-label="Close" wire:click="cancelReturn"><x-admin.lucide name="x" class="i" width="18" height="18" /></button></div>
+                <div style="padding:20px;display:flex;flex-direction:column;gap:16px">
+                    <form wire:submit="findSale" style="display:flex;gap:8px;align-items:flex-end">
+                        <label class="field" style="flex:1"><span>Receipt number</span>
+                            <input id="cs-return-number" class="input" type="text" wire:model="returnNumber" maxlength="20" placeholder="HS-XXXXXXXX" autocomplete="off" @error('returnNumber') aria-invalid="true" @enderror>
+                        </label>
+                        <button type="submit" class="btn btn-outline">Find</button>
+                    </form>
+                    @error('returnNumber')<p class="err" role="alert">{{ $message }}</p>@enderror
+                    @if ($returnOrder)
+                        <p class="help">Sold {{ $returnOrder->placed_at->format('d M Y, h:i A') }} · paid {{ Money::format($returnOrder->total) }}@if ($returnOrder->paid_amount !== $returnOrder->total) · {{ Money::format($returnOrder->total - $returnOrder->paid_amount) }} already given back @endif</p>
+                        @if (array_sum($returnable) === 0)
+                            <p class="help">Everything of this sale has already come back.</p>
+                        @else
+                            <ul class="cs-lines">
+                                @foreach ($returnOrder->items as $item)
+                                    <li class="cs-line" style="grid-template-columns:minmax(0,1fr) auto" wire:key="ret-{{ $item->id }}">
+                                        <span class="cs-name"><span class="v">{{ $item->name }}@if ($item->variant_title) ({{ $item->variant_title }})@endif</span><span class="k">{{ $item->quantity }} sold · {{ $returnable[$item->id] ?? 0 }} can come back</span></span>
+                                        <span class="cs-qty"><input class="input input-sm" type="number" min="0" max="{{ $returnable[$item->id] ?? 0 }}" inputmode="numeric" wire:model.live.debounce.300ms="returnUnits.{{ $item->id }}" aria-label="Units of {{ $item->name }} coming back" @disabled(($returnable[$item->id] ?? 0) === 0)></span>
+                                    </li>
+                                @endforeach
+                            </ul>
+                            <fieldset style="border:0;padding:0;margin:0"><legend class="v" style="margin-bottom:8px">Give the money back by</legend>
+                                <div class="seg-tabs" role="group" aria-label="Give the money back by">@foreach ($methods as $key => $label)<button type="button" wire:click="$set('returnMethod', '{{ $key }}')" aria-pressed="{{ $returnMethod === $key ? 'true' : 'false' }}">{{ $label }}</button>@endforeach</div>
+                            </fieldset>
+                            <label class="field"><span>Why did it come back?</span><input id="cs-return-reason" class="input" type="text" wire:model="returnReason" maxlength="255" placeholder="e.g. Wrong size" @error('returnReason') aria-invalid="true" @enderror>@error('returnReason')<span class="err">{{ $message }}</span>@enderror</label>
+                            <p class="cs-change" role="status">Give back: {{ Money::format($returnAmount) }}</p>
+                            @error('returnUnits')<p class="err" role="alert">{{ $message }}</p>@enderror
+                        @endif
+                    @endif
+                </div>
+                <div style="display:flex;gap:12px;justify-content:flex-end;padding:16px 20px;border-top:1px solid var(--line)">
+                    <button type="button" class="btn btn-ghost" wire:click="cancelReturn">Cancel</button>
+                    @if ($returnOrder && array_sum($returnable) > 0)<button type="button" class="btn btn-primary" wire:click="makeReturn" wire:loading.attr="disabled" wire:target="makeReturn" @disabled($returnAmount === 0 && array_sum(array_map('intval', $returnUnits)) === 0)>Take back and give {{ Money::format($returnAmount) }}</button>@endif
+                </div>
+            </div>
+        </div>
+    @endif
+
     @if ($closing && $drawer)
         @php $counted = preg_match('/^\d{1,7}(\.\d{1,2})?$/', $countedCash) ? Money::toPoisha($countedCash) : null; @endphp
         <div class="modal-bg" role="dialog" aria-modal="true" aria-labelledby="close-title" wire:keydown.escape="cancelClose">
@@ -143,6 +186,7 @@
                         @foreach ($methods as $key => $label)
                             @if ($drawerTotals['methods'][$key] > 0 || $key === 'cash')<div><dt>{{ $label }} taken</dt><dd>{{ Money::format($drawerTotals['methods'][$key]) }}</dd></div>@endif
                         @endforeach
+                        @if ($drawerTotals['returned']['cash'] > 0)<div><dt>Cash given back</dt><dd>− {{ Money::format($drawerTotals['returned']['cash']) }}</dd></div>@endif
                         <div class="cs-big"><dt>Cash that should be in the drawer</dt><dd>{{ Money::format($drawerTotals['expected']) }}</dd></div>
                     </dl>
                     <label class="field"><span>Cash you counted (৳)</span>

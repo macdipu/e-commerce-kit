@@ -2,6 +2,18 @@
 
 Newest entries at the top.
 
+## 2026-12-23 — Counter sales, part 3: returns at the counter
+- Migration `2026_12_31_000300_create_counter_returns`: `counter_returns` (order, drawer, cashier, refund, method,
+  amount, reason) and `counter_return_items` (order item, units).
+- `App\Domain\Counter\CounterReturns`: part of a sale in several visits; money back = the units' share of what was
+  paid (`line_total × units × total / subtotal`), or all that is left when everything comes back; a manual refund on
+  the counter payment (`PaymentService::refund(manual: true)`). `StockAllocator::restoreItems` and
+  `SalesCounter::removeItems` handle single lines. A sale brought back in full is set to Returned directly (stock and
+  sold count were already moved per line; customer counters are adjusted), not through `OrderStatusService`.
+- `CashDrawer::totals` subtracts cash given back. Counter page: "Return" dialog.
+- Limits: a sale brought back in part still counts at its full total in the dashboard sales figures; returns need the
+  cashier's own open drawer and the "Sell at the counter" permission.
+
 ## 2026-12-23 — Counter sales, part 2: cash drawer
 - Migration `2026_12_31_000200_create_counter_drawers`: `counter_drawers` (one open per cashier through a unique
   `(user_id, is_open)` where closed drawers have `is_open` null) and `orders.counter_drawer_id`.

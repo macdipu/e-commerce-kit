@@ -40,12 +40,14 @@
             @foreach ($methods as $key => $label)
                 <tr><td>{{ $label }}</td><td class="n">{{ Money::format($totals['methods'][$key]) }}</td></tr>
             @endforeach
+            @if (array_sum($totals['returned']) > 0)<tr><td>Given back for returns</td><td class="n">− {{ Money::format(array_sum($totals['returned'])) }}</td></tr>@endif
             <tr><td>All payments</td><td class="n">{{ Money::format(array_sum($totals['methods'])) }}</td></tr>
         </table>
         <hr>
         <table>
             <tr><td>Cash at opening</td><td class="n">{{ Money::format($drawer->opening_cash) }}</td></tr>
             <tr><td>Cash taken</td><td class="n">{{ Money::format($totals['cash']) }}</td></tr>
+            @if ($totals['returned']['cash'] > 0)<tr><td>Cash given back</td><td class="n">− {{ Money::format($totals['returned']['cash']) }}</td></tr>@endif
             <tr class="big"><td>Cash expected</td><td class="n">{{ Money::format($drawer->expected_cash ?? $totals['expected']) }}</td></tr>
             @if ($drawer->counted_cash !== null)
                 <tr><td>Cash counted</td><td class="n">{{ Money::format($drawer->counted_cash) }}</td></tr>

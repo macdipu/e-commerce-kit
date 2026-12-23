@@ -8,9 +8,11 @@ use App\Domain\Catalog\Models\Product;
 use App\Domain\Catalog\Models\ProductVariant;
 use App\Domain\Counter\CashDrawer;
 use App\Domain\Counter\CounterException;
+use App\Domain\Counter\CounterReturns;
 use App\Domain\Counter\CounterSale;
 use App\Domain\Counter\Models\CounterDrawer;
 use App\Domain\Counter\SellAtCounter;
+use App\Domain\Orders\Models\Order;
 use App\Domain\Promotions\PricingEngine;
 use App\Domain\ShopTypes\Modules;
 use App\Domain\Support\Money;
@@ -61,6 +63,23 @@ class Sell extends Component
     public string $countedCash = '';
 
     public string $closeNote = '';
+
+    /** The "Return" box is open. */
+    public bool $returning = false;
+
+    /** Receipt number typed to find the sale. */
+    public string $returnNumber = '';
+
+    /** The counter sale found. */
+    #[Locked]
+    public ?int $returnOrderId = null;
+
+    /** @var array<int|string, int|string> order item id => units coming back */
+    public array $returnUnits = [];
+
+    public string $returnMethod = 'cash';
+
+    public string $returnReason = '';
 
     /** The sale just made, for "Print receipt". */
     #[Locked]
@@ -147,6 +166,69 @@ class Sell extends Component
         $diff = (int) $closed->difference();
         session()->flash('status', 'Drawer closed. '.($diff === 0 ? 'The cash is right.' : Money::format(abs($diff)).($diff < 0 ? ' missing.' : ' too much.')));
         $this->redirectRoute('admin.counter', navigate: true);
+    }
+
+    /** Screen only. */
+    public function startReturn(): void
+    {
+        $this->cancelReturn();
+        $this->returning = true;
+    }
+
+    /** Screen only. */
+    public function cancelReturn(): void
+    {
+        $this->reset('returning', 'returnNumber', 'returnOrderId', 'returnUnits', 'returnMethod', 'returnReason');
+        $this->resetValidation();
+    }
+
+    /** Find a counter sale by its receipt number. */
+    public function findSale(): void
+    {
+        $this->allow();
+        $this->resetValidation();
+        $this->returnOrderId = null;
+        $this->returnUnits = [];
+        $number = strtoupper(trim($this->returnNumber));
+        $order = $number === '' ? null : Order::query()->where('source', Order::COUNTER)
+            ->where(fn ($q) => $q->where('order_number', $number)->orWhere('order_number', 'HS-'.$number))->with('items')->first();
+        if (! $order) {
+            $this->addError('returnNumber', 'No counter sale has this receipt number.');
+
+            return;
+        }
+        $this->returnOrderId = $order->id;
+        $this->returnUnits = array_map(fn () => 0, CounterReturns::returnable($order));
+        $this->returnMethod = (string) str_replace('counter_', '', $order->payment_method);
+        if (! isset(SellAtCounter::METHODS[$this->returnMethod])) {
+            $this->returnMethod = 'cash';
+        }
+    }
+
+    public function makeReturn(CounterReturns $returns): void
+    {
+        $this->allow();
+        $order = $this->returnOrderId ? Order::query()->where('source', Order::COUNTER)->find($this->returnOrderId) : null;
+        if (! $order) {
+            $this->cancelReturn();
+
+            return;
+        }
+        $this->validate([
+            'returnUnits' => ['array'],
+            'returnUnits.*' => ['integer', 'min:0', 'max:'.CartService::MAX_QUANTITY],
+            'returnMethod' => ['required', 'in:'.implode(',', array_keys(SellAtCounter::METHODS))],
+            'returnReason' => ['required', 'string', 'max:255'],
+        ], ['returnReason.required' => 'Write why the goods came back.']);
+        try {
+            $return = $returns->handle($order, $this->returnUnits, $this->returnMethod, $this->returnReason, auth()->user());
+        } catch (CounterException $e) {
+            $this->addError('returnUnits', $e->getMessage());
+
+            return;
+        }
+        $this->cancelReturn();
+        $this->dispatch('hs-toast', message: 'Return saved. Give back '.Money::format($return->amount).' by '.SellAtCounter::METHODS[$return->method].'.');
     }
 
     /** Screen only: the + and − buttons. */
@@ -245,8 +327,14 @@ class Sell extends Component
 
         $drawer = CashDrawer::openFor(auth()->user());
 
+        $returnOrder = $this->returning && $this->returnOrderId ? Order::query()->with('items')->find($this->returnOrderId) : null;
+        $returnUnits = collect($this->returnUnits)->map(fn ($n) => max(0, (int) $n))->all();
+
         return view('livewire.admin.counter.sell', [
             'drawer' => $drawer,
+            'returnOrder' => $returnOrder,
+            'returnable' => $returnOrder ? CounterReturns::returnable($returnOrder) : [],
+            'returnAmount' => $returnOrder && array_sum($returnUnits) > 0 ? CounterReturns::refundFor($returnOrder, $returnUnits) : 0,
             'drawerTotals' => $drawer ? app(CashDrawer::class)->totals($drawer) : null,
             'lastDrawer' => CounterDrawer::query()->where('user_id', auth()->id())->whereNotNull('closed_at')->latest('closed_at')->first(),
             'lines' => $lines,

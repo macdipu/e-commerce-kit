@@ -4,6 +4,7 @@ namespace App\Livewire\Admin\Counter;
 
 use App\Domain\Access\Permission as P;
 use App\Domain\Counter\Models\CounterDrawer;
+use App\Domain\Counter\Models\CounterReturn;
 use App\Domain\Payments\Models\Payment;
 use App\Domain\ShopTypes\Modules;
 use Illuminate\Contracts\View\View;
@@ -42,7 +43,9 @@ class Drawers extends Component
             ->addSelect(['cash_taken' => Payment::query()->join('orders', 'orders.id', '=', 'payments.order_id')
                 ->whereColumn('orders.counter_drawer_id', 'counter_drawers.id')->where('payments.gateway', Payment::COUNTER)
                 ->where('payments.purpose', 'counter_cash')->whereIn('payments.status', ['paid', 'refunded'])
-                ->selectRaw('coalesce(sum(payments.amount), 0)')])
+                ->selectRaw('coalesce(sum(payments.amount), 0)'),
+                'cash_back' => CounterReturn::query()->whereColumn('counter_returns.counter_drawer_id', 'counter_drawers.id')
+                    ->where('method', 'cash')->selectRaw('coalesce(sum(amount), 0)')])
             ->when($this->show === 'open', fn ($q) => $q->whereNull('closed_at'))
             ->when($this->show === 'short', fn ($q) => $q->whereNotNull('closed_at')->whereColumn('counted_cash', '<', 'expected_cash'))
             ->latest('opened_at')->latest('id')->paginate(30);
