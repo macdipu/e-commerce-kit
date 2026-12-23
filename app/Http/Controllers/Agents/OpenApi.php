@@ -17,7 +17,7 @@ final class OpenApi
                 'product' => ['type' => 'string', 'description' => 'The product slug from the product list.'],
                 'variant_id' => ['type' => 'integer', 'description' => 'Needed when the product has options (needs_variant is true).'],
                 'quantity' => ['type' => 'integer', 'minimum' => 1, 'default' => 1],
-                'answers' => ['type' => 'object', 'description' => 'Answers to the product\'s own questions (questions in get_product), by question id: {"12": "Rahim"}.'],
+                'answers' => ['type' => 'object', 'description' => 'Answers to the product\'s own questions (questions in get_product), by question id: {"12": "Rahim"}, or a list for "a list of choices": {"13": ["Extra cheese"]}. choice_prices are added to the price of each unit.'],
             ],
         ],
     ];

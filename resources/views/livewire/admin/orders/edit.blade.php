@@ -31,12 +31,12 @@
                         <tbody>
                             @forelse ($items as $i => $item)
                                 @php $prod = $products[$item['product_id']] ?? null; $own = $variants[$item['variant_id'] ?? 0] ?? null; $img = $own?->image ?? $prod?->primaryImage; $sku = $own?->sku ?: $prod?->sku; @endphp
-                                <tr wire:key="eitem-{{ $item['item_id'] ?? 'new-'.$item['product_id'].'-'.($item['variant_id'] ?? 0) }}">
+                                <tr wire:key="eitem-{{ $item['item_id'] ?? 'new-'.$i.'-'.$item['product_id'].'-'.($item['variant_id'] ?? 0) }}">
                                     <td><span style="display:flex;gap:10px;align-items:center"><span class="thumb">@if ($img)<img src="{{ $img->url('thumb') }}" alt="">@else{{ mb_strtoupper(mb_substr($item['name'], 0, 1)) }}@endif</span><span><span class="v">{{ $item['name'] }}</span> @if ($item['item_id'] === null)<span class="chip c-info no-dot">new</span>@endif<br><span class="k">{{ $sku }}</span></span></span></td>
                                     <td>@if ($canChangePrice)<input class="input" style="width:96px" inputmode="decimal" wire:model.live.debounce.400ms="items.{{ $i }}.price" aria-label="Price of {{ $item['name'] }}" title="Change the price for this order only. The product's price in the shop stays the same.">@if ($priceOf($item) !== (int) $item['unit_price'])<span class="k" style="display:block;margin-top:4px">Was {{ Money::format((int) $item['unit_price']) }}</span>@endif
                                         @else<input class="input" style="width:96px" value="{{ $item['price'] }}" aria-label="Price" readonly title="You may not change prices. Products already in the order keep the price they were sold at.">@endif</td>
                                     <td><input class="input" style="width:72px" type="number" min="1" max="50" inputmode="numeric" wire:model.live.debounce.400ms="items.{{ $i }}.quantity" aria-label="Quantity"></td>
-                                    <td class="v">{{ Money::format($priceOf($item) * max(1, (int) $item['quantity'])) }}</td>
+                                    <td class="v">{{ Money::format(($priceOf($item) + $extraOf($item)) * max(1, (int) $item['quantity'])) }}@if ($extraOf($item) > 0)<span class="k" style="display:block">with add-ons</span>@endif</td>
                                     <td><button type="button" class="btn btn-ghost btn-sm" wire:click="removeItem({{ $i }})" aria-label="Remove {{ $item['name'] }}">{!! $trash !!}</button></td>
                                 </tr>
                                 @if ($item['asked'] ?? [])

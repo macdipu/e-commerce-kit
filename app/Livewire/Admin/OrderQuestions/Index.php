@@ -7,6 +7,7 @@ use App\Domain\Access\Permission as P;
 use App\Domain\Catalog\Models\Category;
 use App\Domain\Catalog\Models\Product;
 use App\Domain\Checkout\Models\OrderQuestion;
+use App\Domain\Support\Money;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
@@ -35,8 +36,10 @@ class Index extends Component
 
     public string $kind = 'text';
 
-    /** One choice per line. */
+    /** One choice per line; on products with an optional price: "Extra cheese = 50". */
     public string $choices = '';
+
+    public string $maxChoices = '';
 
     public bool $isRequired = false;
 
@@ -75,7 +78,8 @@ class Index extends Component
         $this->label = $q->label;
         $this->help = (string) $q->help;
         $this->kind = $q->kind;
-        $this->choices = implode("\n", $q->choices ?? []);
+        $this->choices = implode("\n", array_map(fn (string $c) => $c.($q->priceOf($c) > 0 ? ' = '.Money::toInput($q->priceOf($c)) : ''), $q->choices ?? []));
+        $this->maxChoices = (string) $q->max_choices;
         $this->isRequired = $q->is_required;
         $this->isActive = $q->is_active;
         $this->scope = $q->for_all ? 'all' : 'some';
@@ -106,9 +110,19 @@ class Index extends Component
     {
         $this->authorize(P::ManageSettings->value);
         $this->label = trim($this->label);
-        $choices = $this->kind === 'choice'
-            ? array_values(array_unique(array_filter(array_map('trim', preg_split('/\R/u', $this->choices) ?: []), fn ($c) => $c !== '')))
-            : [];
+        $list = in_array($this->kind, OrderQuestion::LISTS, true);
+        $prices = [];
+        $choices = [];
+        foreach ($list ? preg_split('/\R/u', $this->choices) ?: [] : [] as $line) {
+            $choice = trim($line);
+            if ($this->place === 'product' && preg_match('/^(.+?)\s*=\s*৳?\s*([\d০-৯]{1,6}(?:\.[\d০-৯]{1,2})?)$/u', $choice, $m)) {
+                $choice = $m[1];
+                $prices[$choice] = Money::toPoisha(strtr($m[2], array_combine(['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'], range(0, 9))));
+            }
+            if ($choice !== '' && ! in_array($choice, $choices, true)) {
+                $choices[] = $choice;
+            }
+        }
 
         $this->validate([
             'place' => ['required', Rule::in(array_keys(OrderQuestion::PLACES))],
@@ -116,6 +130,7 @@ class Index extends Component
             'help' => ['nullable', 'string', 'max:200'],
             'kind' => ['required', Rule::in(array_keys(OrderQuestion::KINDS))],
             'choices' => ['nullable', 'string', 'max:5000'],
+            'maxChoices' => ['nullable', 'integer', 'min:1', 'max:'.OrderQuestion::MAX_CHOICES],
             'isRequired' => ['boolean'],
             'isActive' => ['boolean'],
             'scope' => ['required', 'in:all,some'],
@@ -124,8 +139,9 @@ class Index extends Component
             'productIds' => ['array', 'max:'.self::MAX_PRODUCTS],
             'productIds.*' => ['integer'],
         ], [], ['label' => 'question', 'help' => 'help text']);
-        if ($this->kind === 'choice' && (count($choices) < 2 || count($choices) > OrderQuestion::MAX_CHOICES)) {
-            $this->addError('choices', 'Write between 2 and '.OrderQuestion::MAX_CHOICES.' choices, one on each line.');
+        $least = $this->kind === 'multi' ? 1 : 2;
+        if ($list && (count($choices) < $least || count($choices) > OrderQuestion::MAX_CHOICES)) {
+            $this->addError('choices', 'Write between '.$least.' and '.OrderQuestion::MAX_CHOICES.' choices, one on each line.');
 
             return;
         }
@@ -150,11 +166,11 @@ class Index extends Component
 
             return;
         }
-        $fields = ['place', 'label', 'kind', 'is_required', 'is_active'];
+        $fields = ['place', 'label', 'kind', 'choices', 'prices', 'is_required', 'is_active'];
         $old = $question->exists ? $question->only($fields) : [];
         $question->fill([
             'place' => $this->place, 'label' => $this->label, 'help' => trim($this->help) ?: null, 'kind' => $this->kind,
-            'choices' => $choices ?: null, 'is_required' => $this->isRequired, 'is_active' => $this->isActive, 'for_all' => ! $some,
+            'choices' => $choices ?: null, 'prices' => array_filter($prices) ?: null, 'max_choices' => $this->kind === 'multi' ? ((int) $this->maxChoices ?: null) : null, 'is_required' => $this->isRequired, 'is_active' => $this->isActive, 'for_all' => ! $some,
             'category_ids' => $categories ?: null, 'product_ids' => $products ?: null,
             'position' => $question->exists ? $question->position : (int) OrderQuestion::query()->max('position') + 1,
         ])->save();
@@ -194,7 +210,7 @@ class Index extends Component
 
     private function resetForm(): void
     {
-        $this->reset(['editing', 'questionId', 'place', 'label', 'help', 'kind', 'choices', 'isRequired', 'isActive', 'scope', 'categoryIds', 'productIds', 'productSearch']);
+        $this->reset(['editing', 'questionId', 'place', 'label', 'help', 'kind', 'choices', 'maxChoices', 'isRequired', 'isActive', 'scope', 'categoryIds', 'productIds', 'productSearch']);
         $this->resetValidation();
     }
 

@@ -232,7 +232,8 @@ class OrderEditor
                 throw new InvalidArgumentException('“'.$product->name.'” is not available (hidden, deleted or inactive).');
             }
             $attributes = PlaceOrder::itemAttributes($line);
-            $price = $priceFor($row, (int) $line->unitPrice);
+            // Staff type the price of the product; what the chosen add-ons cost comes on top.
+            $price = $priceFor($row, $line->unitPrice - $line->extra) + $line->extra;
             $attributes['unit_price'] = $price;
             $attributes['line_total'] = $price * $qty;
             $new = (new OrderItem)->forceFill(['order_id' => $order->id] + $attributes);

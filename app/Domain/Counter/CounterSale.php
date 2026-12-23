@@ -9,7 +9,7 @@ namespace App\Domain\Counter;
 final readonly class CounterSale
 {
     /**
-     * @param  list<array{product_id: int, variant_id: int|null, quantity: int}>  $items
+     * @param  list<array{product_id: int, variant_id: int|null, quantity: int, answers?: array<int|string, mixed>}>  $items
      * @param  string  $method  a key of SellAtCounter::METHODS
      * @param  int|null  $cashGiven  poisha the buyer handed over (cash only), to work out the change
      * @param  int  $staffDiscount  poisha; the caller checks the "Give staff discounts" permission

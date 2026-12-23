@@ -380,3 +380,37 @@ test('a serial number saved on an order is found in the warranty check', async (
         await product('', false);
     }
 });
+
+test('add-ons with a price change the price on a phone and reach the cart', async ({ browser }) => {
+    await page.goto(`${ADMIN}/settings/order-questions`);
+    const questions = page.getByRole('row').filter({ hasText: 'Test extras' });
+    await page.getByRole('button', { name: 'Add question' }).click();
+    await page.getByLabel('Question', { exact: true }).fill('Test extras');
+    await page.getByLabel('Where is it asked?').selectOption('product');
+    await page.getByLabel('How is it answered?').selectOption('multi');
+    await page.getByLabel(/^Choices, one on each line/).fill('Honey = 40\nNuts = 25\nNo sugar');
+    await page.getByLabel('Which products?').selectOption('some');
+    await page.getByLabel('Single products').fill('Rolled');
+    await page.getByRole('button', { name: '+ Rolled Oats' }).click();
+    await page.getByRole('button', { name: 'Save changes' }).click();
+    await expect(questions).toBeVisible();
+    try {
+        const buyer = await browser.newPage({ viewport: { width: 390, height: 844 } });
+        await buyer.goto('/products/rolled-oats');
+        const price = async () => poisha(await buyer.locator('#purchase span').first().innerText());
+        const before = await price();
+        await buyer.getByLabel('Honey (+৳40)').check();
+        await buyer.getByLabel('Nuts (+৳25)').check();
+        await expect.poll(price).toBe(before + 6500);
+        expect(await buyer.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
+        await buyer.locator('#purchase').getByRole('button', { name: 'এখনই কিনুন' }).click();
+        await buyer.waitForURL('**/checkout');
+        await expect(buyer.getByText('Honey (+৳40), Nuts (+৳25)').first()).toBeVisible();
+        await buyer.close();
+    } finally {
+        await page.goto(`${ADMIN}/settings/order-questions`);
+        await questions.getByRole('button', { name: /^Edit/ }).click();
+        await page.getByRole('button', { name: 'Delete' }).click();
+        await expect(questions).toHaveCount(0);
+    }
+});

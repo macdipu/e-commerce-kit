@@ -28,7 +28,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property int $line_total
  * @property list<array{product_id: int, variant_id: int|null, name: string, quantity: int}>|null $bundle_components
  * @property int|null $warranty_months as it was when sold
- * @property list<array{id: int, question: string, answer: string}>|null $answers the owner's own questions, copied
+ * @property list<array{id: int, question: string, answer: string, value?: string|list<string>, extra?: int}>|null $answers the owner's own questions, copied
  */
 class OrderItem extends Model
 {

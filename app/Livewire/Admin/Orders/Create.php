@@ -319,7 +319,7 @@ class Create extends Component
             $product = Product::query()->with(['bundleItems.component', 'bundleItems.componentVariant'])->find($item['product_id']);
             $variant = $item['variant_id'] ? ProductVariant::query()->with('image')->find($item['variant_id']) : null;
 
-            return $product ? ['index' => $index, 'line' => CartService::price($product, $variant, max(1, (int) $item['quantity']))] : null;
+            return $product ? ['index' => $index, 'line' => CartService::price($product, $variant, max(1, (int) $item['quantity']), answers: $item['answers'] ?? [])] : null;
         })->filter();
 
         $subtotal = (int) $lines->sum(fn ($l) => $l['line']->total());

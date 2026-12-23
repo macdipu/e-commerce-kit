@@ -95,7 +95,8 @@ class PricingEngine
         $unitPrice = [];
         foreach ($lines as $line) {
             $remaining[$line->key()] = ($remaining[$line->key()] ?? 0) + $line->quantity;
-            $unitPrice[$line->key()] = $line->unitPrice;
+            // Without add-ons: the same product can be in the cart with and without them, and offers are for the product.
+            $unitPrice[$line->key()] = $line->unitPrice - $line->extra;
         }
 
         $result = [];

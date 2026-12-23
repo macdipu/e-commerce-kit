@@ -6,6 +6,7 @@ use App\Domain\Access\Permission as P;
 use App\Domain\Cart\CartService;
 use App\Domain\Catalog\Models\Product;
 use App\Domain\Catalog\Models\ProductVariant;
+use App\Domain\Checkout\OrderQuestions;
 use App\Domain\Counter\CashDrawer;
 use App\Domain\Counter\CounterException;
 use App\Domain\Counter\CounterReturns;
@@ -37,7 +38,7 @@ class Sell extends Component
     #[Locked]
     public string $token = '';
 
-    /** @var list<array{product_id: int, variant_id: int|null, quantity: int|string}> */
+    /** @var list<array{product_id: int, variant_id: int|null, quantity: int|string, answers?: array<int|string, mixed>}> */
     public array $items = [];
 
     public string $phone = '';
@@ -104,14 +105,15 @@ class Sell extends Component
         $this->allow();
         $this->error = null;
         foreach ($this->items as $i => $item) {
-            if ($item['product_id'] === $productId && $item['variant_id'] === $variantId) {
+            // With add-ons chosen, the next one is a line of its own.
+            if ($item['product_id'] === $productId && $item['variant_id'] === $variantId && ! array_filter($item['answers'] ?? [])) {
                 $this->items[$i]['quantity'] = min(CartService::MAX_QUANTITY, (int) $item['quantity'] + 1);
 
                 return;
             }
         }
         if (count($this->items) < SellAtCounter::MAX_LINES) {
-            $this->items[] = ['product_id' => $productId, 'variant_id' => $variantId, 'quantity' => 1];
+            $this->items[] = ['product_id' => $productId, 'variant_id' => $variantId, 'quantity' => 1, 'answers' => []];
         }
     }
 
@@ -263,6 +265,7 @@ class Sell extends Component
             'items.*.product_id' => ['required', 'integer'],
             'items.*.variant_id' => ['nullable', 'integer'],
             'items.*.quantity' => ['required', 'integer', 'min:1', 'max:'.CartService::MAX_QUANTITY],
+            'items.*.answers' => ['nullable', 'array'],
             'phone' => ['nullable', 'string', 'max:20', fn ($a, $v, $fail) => $v === null || trim($v) === '' || Phone::isValid($v) ? null : $fail('Enter a valid mobile number, or leave it empty.')],
             'name' => ['nullable', 'string', 'max:120'],
             'method' => ['required', 'in:'.implode(',', array_keys(SellAtCounter::METHODS))],
@@ -284,7 +287,7 @@ class Sell extends Component
         try {
             $order = $counter->handle(new CounterSale(
                 token: $this->token,
-                items: array_map(fn ($i) => ['product_id' => (int) $i['product_id'], 'variant_id' => $i['variant_id'] ? (int) $i['variant_id'] : null, 'quantity' => (int) $i['quantity']], $this->items),
+                items: array_map(fn ($i) => ['product_id' => (int) $i['product_id'], 'variant_id' => $i['variant_id'] ? (int) $i['variant_id'] : null, 'quantity' => (int) $i['quantity'], 'answers' => (array) ($i['answers'] ?? [])], $this->items),
                 method: $this->method,
                 phone: trim($this->phone) ?: null,
                 name: trim($this->name) ?: null,
@@ -314,7 +317,7 @@ class Sell extends Component
             $product = $products->get($item['product_id']);
             $variant = $item['variant_id'] ? $variants->get($item['variant_id']) : null;
 
-            return $product ? ['index' => $index, 'line' => CartService::price($product, $variant, max(1, min(CartService::MAX_QUANTITY, (int) $item['quantity'])))] : null;
+            return $product ? ['index' => $index, 'line' => CartService::price($product, $variant, max(1, min(CartService::MAX_QUANTITY, (int) $item['quantity'])), answers: (array) ($item['answers'] ?? []))] : null;
         })->filter()->values();
 
         // Display only: SellAtCounter works all of this out again when the sale is made.
@@ -331,6 +334,7 @@ class Sell extends Component
         $returnUnits = collect($this->returnUnits)->map(fn ($n) => max(0, (int) $n))->all();
 
         return view('livewire.admin.counter.sell', [
+            'questions' => app(OrderQuestions::class),
             'drawer' => $drawer,
             'returnOrder' => $returnOrder,
             'returnable' => $returnOrder ? CounterReturns::returnable($returnOrder) : [],

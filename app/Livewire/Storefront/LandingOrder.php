@@ -179,7 +179,7 @@ class LandingOrder extends Component
         foreach ($this->offers() as $offer) {
             $qty = (int) ($this->quantities[$offer->id] ?? 0);
             if ($qty > 0) {
-                $lines->push(CartService::price($offer->product, $offer->variant, min($qty, CartService::MAX_QUANTITY), null, $this->pageId));
+                $lines->push(CartService::price($offer->product, $offer->variant, min($qty, CartService::MAX_QUANTITY), null, $this->pageId, (array) ($this->itemAnswers[$offer->id] ?? [])));
             }
         }
 

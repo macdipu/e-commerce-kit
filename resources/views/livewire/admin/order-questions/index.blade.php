@@ -59,8 +59,11 @@
                     <label class="field"><span>Question</span><input class="input" type="text" wire:model="label" maxlength="120" placeholder="e.g. Name to print" autofocus @error('label') aria-invalid="true" @enderror>@error('label')<span class="err">{{ $message }}</span>@enderror</label>
                     <label class="field"><span>Where is it asked?</span><select class="input" wire:model.live="place">@foreach (OrderQuestion::PLACES as $k => $text)<option value="{{ $k }}">{{ $text }}</option>@endforeach</select></label>
                     <label class="field"><span>How is it answered?</span><select class="input" wire:model.live="kind">@foreach (OrderQuestion::KINDS as $k => $text)<option value="{{ $k }}">{{ $text }}</option>@endforeach</select></label>
-                    @if ($kind === 'choice')
-                        <label class="field"><span>Choices, one on each line</span><textarea class="input" rows="4" wire:model="choices" placeholder="Morning&#10;Evening" @error('choices') aria-invalid="true" @enderror></textarea>@error('choices')<span class="err">{{ $message }}</span>@enderror</label>
+                    @if (in_array($kind, OrderQuestion::LISTS, true))
+                        <label class="field"><span>Choices, one on each line</span><textarea class="input" rows="4" wire:model="choices" placeholder="{{ $place === 'product' ? "Extra cheese = 50\nOlives = 30\nNo onion" : "Morning\nEvening" }}" @error('choices') aria-invalid="true" @enderror></textarea>@if ($place === 'product')<span class="help">Write = and an amount in taka when a choice costs extra. It is added to the price of each one.</span>@endif@error('choices')<span class="err">{{ $message }}</span>@enderror</label>
+                    @endif
+                    @if ($kind === 'multi')
+                        <label class="field"><span>How many can they choose? <span class="help">(empty = as many as they like)</span></span><input class="input" type="number" min="1" max="40" wire:model="maxChoices">@error('maxChoices')<span class="err">{{ $message }}</span>@enderror</label>
                     @endif
                     <label class="field"><span>Help text <span class="help">(optional)</span></span><input class="input" type="text" wire:model="help" maxlength="200" placeholder="e.g. Up to 12 letters">@error('help')<span class="err">{{ $message }}</span>@enderror</label>
                     @if ($place === 'product')

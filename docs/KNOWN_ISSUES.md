@@ -100,8 +100,7 @@ to 3 options and 100 combinations, each with its own price, stock and SKU (Produ
   stock history page.
 
 ### Restaurant
-- Add-ons and choices (extra cheese, spice level, a note per item). The cart joins lines with the same product and
-  variation, so this needs a change to cart and order lines.
+- Add-ons and choices with a price, and a note per item: built 2026-12-23 (Settings → Order questions).
 - Opening hours and a daily "sold out" switch.
 - Pickup or dine-in (no address), and delivery time slots.
 - A short order flow (accepted → cooking → on the way) and a kitchen screen. Today's flow is confirmation call → courier.

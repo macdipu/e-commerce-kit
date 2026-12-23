@@ -61,15 +61,16 @@ class OrderAgain
     /**
      * The earlier answers to the shop's questions that are still asked (a date is asked again: the old one has passed).
      *
-     * @return array<int, string>
+     * @return array<int, string|list<string>>
      */
     private function answers(OrderItem $item): array
     {
-        $old = collect($item->answers ?? [])->pluck('answer', 'id');
+        // "value" is the choice itself; the text also shows what it cost then.
+        $old = collect($item->answers ?? [])->mapWithKeys(fn (array $a) => [$a['id'] => $a['value'] ?? $a['answer']]);
 
         return $this->questions->forProduct($item->product)
             ->filter(fn (OrderQuestion $q) => $q->kind !== 'date' && $old->has($q->id))
             ->mapWithKeys(fn (OrderQuestion $q) => [$q->id => $q->kind === 'yesno'
-                ? (in_array($old[$q->id], ['Yes', __('Yes')], true) ? 'yes' : 'no') : (string) $old[$q->id]])->all();
+                ? (in_array($old[$q->id], ['Yes', __('Yes')], true) ? 'yes' : 'no') : $old[$q->id]])->all();
     }
 }

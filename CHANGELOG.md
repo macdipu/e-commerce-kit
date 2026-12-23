@@ -10,6 +10,8 @@ All notable changes are documented here. Format: [Keep a Changelog](https://keep
 - Size charts are now Table specifications. Each old chart is copied for the same categories and products, with the "Size chart" button kept. The separate Size charts page, its menu item and the size chart pickers in Categories and the product form are gone. The old `size_charts` table is kept, unused.
 
 ### Added
+- Add-ons and choices with a price: in Settings → Order questions, a product question can offer several choices to tick, and any choice can cost extra ("Extra cheese = 50"). The product page shows the new price at once, and the server adds it on the website, landing pages, phone orders, the counter and AI agents. Bundle offers and quantity discounts are given on the product, not on its add-ons. You can now have 100 questions.
+- The Counter asks the questions of a product, such as its add-ons.
 - Warranty and serial numbers: set a warranty in months on a product, and tick "Has serial numbers" to write down the serial number or IMEI of each unit on the order. The warranty starts on the day of delivery. Customers see it on the product and Track order pages, and it prints on invoices and counter receipts. The new Warranty check page finds a sale by serial number, order number, mobile number or name.
 - Gift wrap: customers can add wrapping, at a price you set or free, and a message at checkout. Print a gift slip with the message and items but no prices. Off until you switch it on in Settings → Delivery & checkout.
 - Emails to customers about their order: received, sent, delivered, cancelled, and your answer to a request. All off until you switch them on in Settings → Email, which also needs "Send with SMTP". Only customers who give an email address get them.

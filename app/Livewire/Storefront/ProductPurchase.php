@@ -215,9 +215,10 @@ class ProductPurchase extends Component
         $this->message = null;
         $this->added = true;
         $this->dispatch('cart-updated', count: $cart->count(), subtotal: Money::format($cart->subtotal()));
+        $price = ($variant->price ?? $product->price) + OrderQuestions::extra($this->questions(), $this->answers);
         $this->dispatch('hs-track', ...Tracking::shopEvent('AddToCart', [
-            'value' => round(($variant->price ?? $product->price) * $this->quantity / 100, 2),
-            'items' => [Tracking::item(Tracking::itemIdFor($product, $variant), $product->name, $variant->price ?? $product->price, $this->quantity, $variant?->title)],
+            'value' => round($price * $this->quantity / 100, 2),
+            'items' => [Tracking::item(Tracking::itemIdFor($product, $variant), $product->name, $price, $this->quantity, $variant?->title)],
         ]));
     }
 
@@ -288,8 +289,10 @@ class ProductPurchase extends Component
     {
         $product = $this->product();
         $variant = $this->variant();
-        $price = $variant->price ?? $product->price;
+        $extra = OrderQuestions::extra($this->questions(), $this->answers);
+        $price = ($variant->price ?? $product->price) + $extra;
         $compareAt = $variant ? $variant->compare_at_price : $product->compare_at_price;
+        $compareAt = $compareAt !== null ? $compareAt + $extra : null;
 
         return view('livewire.storefront.product-purchase', [
             'product' => $product,

@@ -197,18 +197,24 @@ class CartService
             $available = $product->availableStock();
         }
 
+        $questions = $answers === [] ? collect() : app(OrderQuestions::class)->forProduct($product);
+        $extra = OrderQuestions::extra($questions, $answers);
+        $usual = $variant->price ?? $product->price;
+        $compareAt = $offer !== null ? $usual : ($variant ? $variant->compare_at_price : $product->compare_at_price);
+
         return new CartLine(
             itemId: $itemId,
             product: $product,
             variant: $variant,
             quantity: $quantity,
-            unitPrice: $offer ?? ($variant->price ?? $product->price),
-            compareAtPrice: $offer !== null ? ($variant->price ?? $product->price) : ($variant ? $variant->compare_at_price : $product->compare_at_price),
+            unitPrice: ($offer ?? $usual) + $extra,
+            compareAtPrice: $compareAt !== null ? $compareAt + $extra : null,
             available: $available,
             purchasable: $purchasable,
             landingPageId: $offer !== null ? $landingPageId : null,
             answerInput: $answers,
-            answers: $answers === [] ? null : OrderQuestions::copy(app(OrderQuestions::class)->forProduct($product), $answers),
+            answers: $answers === [] ? null : OrderQuestions::copy($questions, $answers),
+            extra: $extra,
         );
     }
 

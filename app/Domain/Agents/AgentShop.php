@@ -461,9 +461,11 @@ class AgentShop
         return $questions->map(fn (OrderQuestion $q) => array_filter([
             'id' => $q->id, 'question' => $q->label, 'help' => $q->help, 'required' => $q->is_required,
             'answer' => match ($q->kind) {
-                'choice' => 'one of choices', 'yesno' => 'yes or no', 'date' => 'YYYY-MM-DD', default => 'text',
+                'choice' => 'one of choices', 'multi' => 'a list of choices'.($q->max_choices ? ' (at most '.$q->max_choices.')' : ''), 'yesno' => 'yes or no', 'date' => 'YYYY-MM-DD', default => 'text',
             },
-            'choices' => $q->kind === 'choice' ? $q->choices : null,
+            'choices' => in_array($q->kind, OrderQuestion::LISTS, true) ? $q->choices : null,
+            // Added to the price of each unit.
+            'choice_prices' => ($priced = array_filter(array_combine($q->choices ?? [], array_map($q->priceOf(...), $q->choices ?? [])))) ? array_map(self::taka(...), $priced) : null,
         ], fn ($v) => $v !== null))->values()->all();
     }
 

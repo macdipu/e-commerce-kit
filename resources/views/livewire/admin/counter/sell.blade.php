@@ -63,6 +63,9 @@
                                 </span>
                                 <span class="v cs-total">{{ Money::format($line->total()) }}</span>
                                 <button type="button" class="icon-btn icon-btn-sm" wire:click="removeItem({{ $i }})" aria-label="Remove {{ $line->name() }}"><x-admin.lucide name="x" class="i i-sm" width="16" height="16" /></button>
+                                @if (($asks = $questions->forProduct($line->product))->isNotEmpty())
+                                    <div style="flex-basis:100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px"><x-question-fields admin :questions="$asks" :model="'items.'.$i.'.answers'" :id="'cq-'.$i" /></div>
+                                @endif
                             </li>
                         @endforeach
                     </ul>

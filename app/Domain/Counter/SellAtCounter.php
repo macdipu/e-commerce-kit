@@ -8,6 +8,7 @@ use App\Domain\Catalog\Models\BundleItem;
 use App\Domain\Catalog\Models\Product;
 use App\Domain\Catalog\Models\ProductVariant;
 use App\Domain\Checkout\Actions\PlaceOrder;
+use App\Domain\Checkout\OrderQuestions;
 use App\Domain\Counter\Models\CounterDrawer;
 use App\Domain\Customers\Models\Customer;
 use App\Domain\Orders\Enums\OrderStatus;
@@ -97,7 +98,12 @@ class SellAtCounter
             if (! $product || ($item['variant_id'] && ! $variant) || $quantity < 1 || $quantity > CartService::MAX_QUANTITY) {
                 throw new CounterException('One of the products can no longer be sold. Remove it and add it again.');
             }
-            $line = CartService::price($product, $variant, $quantity);
+            $answers = $item['answers'] ?? [];
+            $wrong = OrderQuestions::check(app(OrderQuestions::class)->forProduct($product), $answers, enforce: false)['errors'];
+            if ($wrong !== []) {
+                throw new CounterException($product->name.': '.reset($wrong));
+            }
+            $line = CartService::price($product, $variant, $quantity, answers: $answers);
             if (! $line->purchasable) {
                 throw new CounterException('“'.$product->name.'” can no longer be sold. Remove it from the sale.');
             }

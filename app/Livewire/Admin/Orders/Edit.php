@@ -109,6 +109,16 @@ class Edit extends Component
         return $this->canChangePrice() && preg_match('/^\d{1,7}(\.\d{1,2})?$/', $price) ? Money::toPoisha($price) : (int) $item['unit_price'];
     }
 
+    /** What the add-ons chosen for a new line cost (poisha). Lines already in the order have them in their price. */
+    private function extraOf(array $item): int
+    {
+        if ($item['item_id'] !== null || ! array_filter($item['answers'] ?? []) || ! $product = Product::query()->find($item['product_id'])) {
+            return 0;
+        }
+
+        return OrderQuestions::extra(app(OrderQuestions::class)->forProduct($product), $item['answers']);
+    }
+
     /** "View full customer phone numbers" permission. */
     private function canSeePhone(): bool
     {
@@ -230,7 +240,7 @@ class Edit extends Component
     /** Display only; the real total is worked out again on save. */
     private function subtotal(): int
     {
-        return (int) collect($this->items)->sum(fn ($i) => $this->priceOf($i) * max(1, (int) $i['quantity']));
+        return (int) collect($this->items)->sum(fn ($i) => ($this->priceOf($i) + $this->extraOf($i)) * max(1, (int) $i['quantity']));
     }
 
     public function render(): View
@@ -257,6 +267,7 @@ class Edit extends Component
             'canDiscount' => (bool) auth()->user()?->can(P::GiveDiscounts->value),
             'canChangePrice' => $this->canChangePrice(),
             'priceOf' => fn (array $item): int => $this->priceOf($item),
+            'extraOf' => fn (array $item): int => $this->extraOf($item),
             // Photo and SKU for each line (display only).
             'products' => Product::query()->with('primaryImage')->whereIn('id', array_column($this->items, 'product_id'))->get(['id', 'sku'])->keyBy('id'),
             'variants' => ProductVariant::query()->with('image')->whereIn('id', array_filter(array_column($this->items, 'variant_id')))->get(['id', 'sku', 'image_id'])->keyBy('id'),

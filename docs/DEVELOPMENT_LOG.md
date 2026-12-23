@@ -2,6 +2,16 @@
 
 Newest entries at the top.
 
+## 2026-12-23 — Step 10, part 1: add-ons with a price
+- Built on the order questions (step 4b), for every shop, not behind a module switch: they already travel through cart, checkout and
+  orders. Migration `2027_01_08_000100_add_prices_to_order_questions`: `prices` (choice => poisha), `max_choices`; new kind `multi`.
+- `OrderQuestions::extra()` is the only place that adds add-ons up; `CartService::price()` puts them in the unit price and keeps the
+  amount in `CartLine::$extra`. `PricingEngine` leaves it out of combo and quantity offers (it kept one price per product, so two
+  pizzas with different toppings would have mixed up). Coupons count the whole amount.
+- The saved answer shows what it cost; `value` keeps the choice itself, for "Order again". Editing the text of an answer on an order
+  does not change its price: staff change the price in its own box.
+- The cost of an add-on is not known, so Profit counts its price as profit.
+
 ## 2026-12-23 — Step 8, part 4: warranty and serial numbers (step 8 done)
 - Migration `2027_01_07_000100_add_warranty_and_serial_numbers`: `products.warranty_months`, `products.has_serials`,
   `order_items.warranty_months` (copied when sold, so a later change does not alter old sales), table `serial_numbers`.

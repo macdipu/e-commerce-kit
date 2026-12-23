@@ -709,5 +709,6 @@
     ":count months": ":count মাস",
     "Warranty until :date": ":date পর্যন্ত ওয়ারেন্টি আছে",
     "Warranty ended on :date": ":date তারিখে ওয়ারেন্টি শেষ হয়েছে",
-    "Serial number": "সিরিয়াল নম্বর"
+    "Serial number": "সিরিয়াল নম্বর",
+    "Choose at most :count.": "সর্বোচ্চ :countটি বেছে নিন।"
 }
