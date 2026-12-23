@@ -12,8 +12,9 @@ Newest entries at the top.
 - Print → Gift slips (A5, `type=gift`): message and items in the shop's language, never prices, phone or payment.
 - `SiteSettings::shopLocale()`: admin pages change `app.locale` for staff, so a mail sent at once could use the wrong language.
 - Not built: gift wrap on landing pages and for AI agents.
-- 1,586 Pest tests pass. Playwright: counter on 44 passed, 10 skipped by design. Counter off: one menu scroll test failed once
-  while the computer was overloaded (two after it did not run); all three then passed 5 times in a row.
+- 1,586 Pest tests pass. Playwright on fresh demo shops, counter off and on: 44 passed, 10 skipped by design, each. On a busy
+  computer two runs failed once each (menu scroll; staff sign-in form arrived empty). Neither came back: the menu test passed
+  5 times in a row and 27 sign-in forms all arrived (13 more tries met the sign-in limit). Watch for them.
 
 ## 2026-12-23 — Step 8, part 2: order e-mails and "Order again"
 - Migration `2027_01_05_000100_create_email_messages_table`: log of automatic customer e-mails. A unique key means none is

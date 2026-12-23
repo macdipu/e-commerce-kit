@@ -6,7 +6,7 @@
 > `size_chart_id` columns.
 >
 > **Step 9 is built** (Counter page, payments, receipt, cash drawer, returns, barcode labels). Follow-ups done too.
-> Playwright suite passed 2026-12-23 with the module on and off (43 passed, 9 skipped by design, each; installed Chrome).
+> Playwright suite passed 2026-12-23 with the module on and off (44 passed, 10 skipped by design, each; installed Chrome).
 > `back-office.spec.js` covers a counter sale with a return, a purchase, a stock count, an expense in Profit,
 > and a customer's cancel and return.
 > Before release: a real USB scanner and receipt printer test.
