@@ -2,6 +2,14 @@
 
 Newest entries at the top.
 
+## 2026-12-23 — Browser tests for the counter, purchases, stock counts and profit
+- `tests/Browser/back-office.spec.js`, desktop project only (shared stock, one drawer per cashier, one switch): counter
+  sale → receipt → part return → drawer closed; purchase received in two parts; scanned stock count applied; expense
+  added and deleted, with Profit following. Checks compare before and after, so it can run twice on the same shop.
+- It switches Counter sales on if it is off, and back off at the end.
+- Whole suite on two throwaway demo shops (counter off and on), installed Chrome: 41 passed, 7 skipped by design, each.
+- No shop code changed, so the Pest suite was not run again.
+
 ## 2026-12-23 — Step 7, part 1: expenses and profit
 - Migration `2027_01_03_000100_create_expenses_table`; permissions `profit.view` and `expenses.manage`, given to the
   super-admin and admin roles only (managers do not get them by default).
