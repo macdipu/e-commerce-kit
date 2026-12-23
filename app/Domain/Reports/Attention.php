@@ -6,7 +6,10 @@ use App\Domain\Access\Permission as P;
 use App\Domain\Branches\Branches;
 use App\Domain\Catalog\Models\Product;
 use App\Domain\Checkout\Models\CheckoutSession;
+use App\Domain\Expiry\ExpiryDates;
+use App\Domain\Expiry\Models\StockBatch;
 use App\Domain\Orders\Models\Order;
+use App\Domain\ShopTypes\Modules;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Cache;
@@ -162,6 +165,7 @@ class Attention
             'refunds' => ['label' => 'Money to give back', 'hint' => 'Paid twice or paid for a cancelled order', 'route' => 'admin.orders.index', 'params' => ['queue' => 'refund'], 'tone' => 'bad', 'icon' => 'banknotes', 'can' => P::ManageOrders],
             'requests' => ['label' => 'Customer requests', 'hint' => 'Cancel, return or exchange: say yes or no', 'route' => 'admin.requests', 'params' => [], 'tone' => 'brand', 'icon' => 'chat', 'can' => P::ManageOrders],
             'low_stock' => ['label' => 'Low stock', 'hint' => 'Restock products', 'route' => 'admin.products.index', 'params' => ['tab' => 'low'], 'tone' => 'accent', 'icon' => 'cube', 'can' => P::ManageProducts],
+            'expiry' => ['label' => 'Expired or expires soon', 'hint' => 'Sell first, or take off the shelf', 'route' => 'admin.expiry', 'params' => [], 'tone' => 'bad', 'icon' => 'clock', 'can' => P::ManageInventory],
             'reviews' => ['label' => 'Reviews to approve', 'hint' => 'Approve or reject', 'route' => 'admin.reviews.index', 'params' => [], 'tone' => 'accent', 'icon' => 'star', 'can' => P::ManageReviews],
             'questions' => ['label' => 'Unanswered questions', 'hint' => 'Answer on the product page', 'route' => 'admin.questions.index', 'params' => [], 'tone' => 'accent', 'icon' => 'question', 'can' => P::ManageQuestions],
         ];
@@ -172,7 +176,7 @@ class Attention
     {
         $keys = [];
         foreach (self::definitions() as $key => $def) {
-            if ($this->user->can($def['can']->value)) {
+            if ($this->user->can($def['can']->value) && ($key !== 'expiry' || Modules::on('expiry'))) {
                 $keys[] = $key;
             }
         }
@@ -220,6 +224,12 @@ class Attention
         }
         if (isset($want['low_stock'])) {
             $add('low_stock', Product::query()->where('status', 'active')->lowStock(), 'updated_at');
+        }
+        if (isset($want['expiry'])) {
+            $soon = ExpiryDates::list(Branches::of(auth()->user()), ExpiryDates::SOON);
+            $counts['expiry'] = $soon->count();
+            // New in the list: the day it came within the time that counts as soon, or the day it was entered.
+            $latest['expiry'] = $soon->map(fn (StockBatch $b) => max($b->expires_on->copy()->subDays(ExpiryDates::SOON)->getTimestamp(), (int) $b->created_at?->getTimestamp()))->max();
         }
         if (isset($want['reviews'])) {
             $add('reviews', DB::table('reviews')->where('status', 'pending'), 'created_at');

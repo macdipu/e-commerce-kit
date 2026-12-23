@@ -73,6 +73,8 @@ Route::middleware('can:'.P::ManageInventory->value)->group(function () {
     Route::livewire('/stock-counts/{stockCount}', Admin\StockCounts\Show::class)->name('stock-counts.show');
 });
 
+Route::livewire('/expiry', Admin\Expiry\Index::class)->middleware(['can:'.P::ManageInventory->value, 'module:expiry'])->name('expiry');
+
 Route::middleware(['can:'.P::ManageInventory->value, 'module:branches'])->group(function () {
     Route::livewire('/branches', Admin\Branches\Index::class)->name('branches');
     Route::livewire('/branches/transfer', Admin\Branches\Transfer::class)->name('branches.transfer');

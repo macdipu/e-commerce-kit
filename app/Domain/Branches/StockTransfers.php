@@ -9,6 +9,7 @@ use App\Domain\Catalog\Exceptions\InsufficientStock;
 use App\Domain\Catalog\Models\Product;
 use App\Domain\Catalog\Models\ProductVariant;
 use App\Domain\Catalog\Services\InventoryService;
+use App\Domain\Expiry\ExpiryDates;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
@@ -67,8 +68,10 @@ class StockTransfers
                     if ($there < $line['quantity']) {
                         throw new InsufficientStock($product, $variant, max(0, $there), $line['quantity']);
                     }
+                    $datesFollow = ExpiryDates::moving($product, $variant, $from, $to, $line['quantity']);
                     $this->inventory->adjust($product, $variant, -$line['quantity'], 'transfer', $transfer, 'To '.$to->name, branch: $from);
                     $this->inventory->adjust($product, $variant, $line['quantity'], 'transfer', $transfer, 'From '.$from->name, branch: $to);
+                    $datesFollow();
                     $transfer->items()->create([
                         'product_id' => $product->id, 'product_variant_id' => $variant?->id, 'quantity' => $line['quantity'],
                         'name' => $product->name.($variant ? ' — '.$variant->title : ''),

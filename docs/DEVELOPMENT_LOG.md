@@ -2,6 +2,15 @@
 
 Newest entries at the top.
 
+## 2026-12-23 — Step 12, part 2: expiry dates and batches
+- Module `expiry`, off by default. Migration `2027_01_14_000100`: `stock_batches`. No new permission: "Adjust stock".
+- `Expiry\ExpiryDates`: a batch describes stock, it never changes it. What is left is worked out from the stock number (goods
+  without a date go first, then the first to expire), so selling needs no extra step and batches cannot add up to more than the
+  stock. `InventoryService::adjust()` writes down what is left before new goods come in; goods of a cancelled or returned order
+  go back into the batches. A transfer to another branch takes the dates along.
+- Selling expired goods is not blocked: which units are on the shelf is only an estimate.
+- Tests: `tests/Feature/Expiry/ExpiryDatesTest.php`.
+
 ## 2026-12-23 — Step 12, part 1: wholesale prices and buying on account
 - Modules `wholesale` and `due`, both off by default. Migration `2027_01_13_000100`: `customer_groups`, `group_prices`,
   `customers.customer_group_id` and `credit_limit` (empty = may not buy on account), `orders.owed_off`, `customer_payments`.

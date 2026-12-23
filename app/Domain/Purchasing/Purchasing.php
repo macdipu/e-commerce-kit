@@ -9,6 +9,7 @@ use App\Domain\Catalog\Enums\ProductType;
 use App\Domain\Catalog\Models\Product;
 use App\Domain\Catalog\Models\ProductVariant;
 use App\Domain\Catalog\Services\InventoryService;
+use App\Domain\Expiry\ExpiryDates;
 use App\Domain\Purchasing\Models\Purchase;
 use App\Domain\Purchasing\Models\PurchaseItem;
 use App\Domain\Purchasing\Models\Supplier;
@@ -16,6 +17,7 @@ use App\Domain\Purchasing\Models\SupplierPayment;
 use App\Models\User;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -84,8 +86,9 @@ class Purchasing
      * Goods that came in.
      *
      * @param  array<int|string, int|string>  $units  purchase item id => units that came in now
+     * @param  array<int|string, array{on?: string|null, batch?: string|null}>  $dates  purchase item id => expiry date (Y-m-d) and batch number
      */
-    public function receive(Purchase $purchase, array $units, ?string $note, User $by, ?Branch $branch = null): Purchase
+    public function receive(Purchase $purchase, array $units, ?string $note, User $by, ?Branch $branch = null, array $dates = []): Purchase
     {
         $branch ??= Branches::of($by);
         if ($branch && (! $branch->is_active || ! Branches::allows($by, $branch))) {
@@ -96,7 +99,7 @@ class Purchasing
             throw new PurchasingException('Enter how many came in of at least one item.');
         }
 
-        return DB::transaction(function () use ($purchase, $units, $note, $branch) {
+        return DB::transaction(function () use ($purchase, $units, $note, $by, $branch, $dates) {
             /** @var Purchase $locked */
             $locked = Purchase::query()->lockForUpdate()->findOrFail($purchase->id);
             if (! $locked->isOpen()) {
@@ -125,6 +128,9 @@ class Purchasing
                 if ($item->product && ! $item->product->trashed() && ! ($item->product_variant_id && ! $item->variant)) {
                     $this->inventory->adjust($item->product, $item->variant, $n, 'restock', $locked, trim('Purchase '.$locked->number.' '.($note ?? '')), branch: $branch);
                     $this->averageCost($item->variant ?? $item->product, Branches::everywhere($item->product, $item->variant) - $n, $n, $item->unit_cost);
+                    if (($dates[$item->id]['on'] ?? '') !== '' && $item->product->track_stock) {
+                        $this->date($item, $n, $dates[$item->id], $locked, $by, $branch);
+                    }
                 }
                 $item->increment('received_quantity', $n);
                 $value += $n * $item->unit_cost;
@@ -140,6 +146,17 @@ class Purchasing
 
             return $locked->fresh(['items', 'supplier']) ?? $locked;
         });
+    }
+
+    /** @param  array{on?: string|null, batch?: string|null}  $date */
+    private function date(PurchaseItem $item, int $n, array $date, Purchase $purchase, User $by, ?Branch $branch): void
+    {
+        // Sold before they came in (pre-orders): those units are not in stock any more.
+        $there = Branches::stock($branch ?? Branches::main(), $item->product->refresh(), $item->variant?->refresh());
+        if ($there < 1) {
+            return;
+        }
+        app(ExpiryDates::class)->add($item->product, $item->variant, min($n, $there), Carbon::parse((string) ($date['on'] ?? '')), $date['batch'] ?? null, $by, $branch ?? Branches::main(), $purchase);
     }
 
     /** Nothing more will come in. */

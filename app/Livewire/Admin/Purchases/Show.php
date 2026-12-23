@@ -32,6 +32,9 @@ class Show extends Component
 
     public string $receiveNote = '';
 
+    /** @var array<int|string, array{on?: string|null, batch?: string|null}> purchase item id => expiry date and batch number */
+    public array $dates = [];
+
     public string $branchId = '';
 
     public function mount(Purchase $purchase): void
@@ -70,7 +73,7 @@ class Show extends Component
     /** Screen only. */
     public function cancelReceive(): void
     {
-        $this->reset('receiving', 'receiveUnits', 'receiveNote', 'branchId');
+        $this->reset('receiving', 'receiveUnits', 'receiveNote', 'branchId', 'dates');
         $this->resetValidation();
     }
 
@@ -81,7 +84,9 @@ class Show extends Component
             'receiveUnits' => ['array'],
             'receiveUnits.*' => ['nullable', 'integer', 'min:0', 'max:'.Purchasing::MAX_QUANTITY],
             'receiveNote' => ['nullable', 'string', 'max:120'],
-        ], ['receiveUnits.*.*' => 'Enter a whole number.']);
+            'dates.*.on' => ['nullable', 'date_format:Y-m-d', 'after:2000-01-01', 'before:2100-01-01'],
+            'dates.*.batch' => ['nullable', 'string', 'max:60'],
+        ], ['receiveUnits.*.*' => 'Enter a whole number.', 'dates.*.on.*' => 'Choose a real date.']);
         $branches = $this->branches();
         $branch = $branches->count() === 1 ? $branches->first() : $branches->firstWhere('id', (int) $this->branchId);
         if ($branches->isNotEmpty() && ! $branch) {
@@ -90,7 +95,7 @@ class Show extends Component
             return;
         }
         try {
-            $purchase = $purchasing->receive($this->purchase(), array_map(fn ($n) => (int) $n, $this->receiveUnits), $this->receiveNote, auth()->user(), $branch);
+            $purchase = $purchasing->receive($this->purchase(), array_map(fn ($n) => (int) $n, $this->receiveUnits), $this->receiveNote, auth()->user(), $branch, Modules::on('expiry') ? $this->dates : []);
         } catch (PurchasingException $e) {
             $this->addError('receiveUnits', $e->getMessage());
 

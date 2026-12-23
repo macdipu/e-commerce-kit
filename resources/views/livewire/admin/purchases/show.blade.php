@@ -68,6 +68,12 @@
                             <div style="display:grid;grid-template-columns:1fr 96px;gap:12px;align-items:center" wire:key="rcv-{{ $item->id }}">
                                 <div><p class="v">{{ $item->label() }}</p><p class="help">{{ $item->remaining() }} still to come · {{ Money::format($item->unit_cost) }} each</p></div>
                                 <input class="input" type="number" min="0" max="{{ $item->remaining() }}" wire:model="receiveUnits.{{ $item->id }}" aria-label="Units of {{ $item->label() }} that came in">
+                                @if (\App\Domain\ShopTypes\Modules::on('expiry'))
+                                    <div style="grid-column:1/-1;display:flex;flex-wrap:wrap;gap:12px">
+                                        <label class="field"><span>Expires on</span><input class="input" type="date" wire:model="dates.{{ $item->id }}.on">@error('dates.'.$item->id.'.on')<span class="err">{{ $message }}</span>@enderror</label>
+                                        <label class="field"><span>Batch number <span class="help">(optional)</span></span><input class="input" type="text" wire:model="dates.{{ $item->id }}.batch" maxlength="60"></label>
+                                    </div>
+                                @endif
                             </div>
                         @endif
                     @endforeach

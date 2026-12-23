@@ -3,6 +3,7 @@
 namespace App\Domain\ShopTypes;
 
 use App\Domain\Branches\Models\Branch;
+use App\Domain\Expiry\Models\StockBatch;
 use App\Domain\Handover\Handover;
 use App\Domain\Handover\Models\DiningTable;
 use App\Domain\Handover\Models\TimeSlot;
@@ -26,6 +27,7 @@ class Modules
         'restaurant' => ['name' => 'Restaurant', 'about' => 'Opening hours, “sold out today”, tables with a QR code to order from, and a kitchen screen.', 'default' => false],
         'riders' => ['name' => 'Own delivery staff', 'about' => 'Your own people bring orders: they see their deliveries on their phone, and you see the cash each of them holds.', 'default' => false],
         'branches' => ['name' => 'Branches and warehouses', 'about' => 'Stock for each place, moving goods between them, and staff who only see their own branch. The website sells from the main branch.', 'default' => false],
+        'expiry' => ['name' => 'Expiry dates', 'about' => 'For food, medicine and cosmetics: note the date and batch of goods that come in, and see what expires soon.', 'default' => false],
         'wholesale' => ['name' => 'Wholesale prices', 'about' => 'Groups of customers with their own prices: a percentage off, or a price per product and quantity. They see them after signing in.', 'default' => false],
         'due' => ['name' => 'Buying on account', 'about' => 'Customers you approve take goods now and pay later, up to a limit you set. You see who owes what and record what they pay.', 'default' => false],
     ];
@@ -53,6 +55,7 @@ class Modules
             'restaurant' => DiningTable::query()->exists(),
             'riders' => RiderCash::query()->exists() || Order::query()->whereNotNull('rider_id')->exists(),
             'branches' => Branch::query()->where('is_main', false)->exists(),
+            'expiry' => StockBatch::query()->exists(),
             'wholesale' => CustomerGroup::query()->exists(),
             'due' => Order::query()->where('payment_method', Order::ACCOUNT)->exists(),
             default => false,

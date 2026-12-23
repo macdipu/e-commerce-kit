@@ -2,6 +2,7 @@
 
 namespace App\Domain\Catalog\Services;
 
+use App\Domain\Branches\Branches;
 use App\Domain\Branches\Models\Branch;
 use App\Domain\Branches\Models\BranchStock;
 use App\Domain\Catalog\Exceptions\InsufficientStock;
@@ -10,6 +11,7 @@ use App\Domain\Catalog\Models\InventoryMovement;
 use App\Domain\Catalog\Models\Product;
 use App\Domain\Catalog\Models\ProductAlert;
 use App\Domain\Catalog\Models\ProductVariant;
+use App\Domain\Expiry\ExpiryDates;
 use App\Domain\Orders\Models\Order;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Auth;
@@ -57,6 +59,12 @@ class InventoryService
                     ->where('product_id', $lockedProduct->id)->lockForUpdate()->firstOrFail();
             } else {
                 $target = $lockedProduct;
+            }
+
+            // New goods: first write down what is left of the batches with an expiry date. Goods of an order that
+            // come back were in one of those batches.
+            if ($change > 0 && ! in_array($reason, ['cancel', 'return'], true)) {
+                ExpiryDates::settle($lockedProduct->id, $variant?->id, $branch?->key(), $branch && ! $branch->is_main ? Branches::stock($branch, $lockedProduct, $variant ? $target : null) : $target->stock);
             }
 
             if ($branch && ! $branch->is_main) {

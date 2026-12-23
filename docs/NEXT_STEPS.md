@@ -16,7 +16,7 @@
 > **Step 8 part 1 is built** (customers cancel, return, exchange; items that came back). **Part 2 is built** (order e-mails,
 > order again). Before release: one real e-mail through SMTP. **Part 3 is built** (gift wrap,
 > message, slip without prices). **Part 4 is built** (warranty, serial numbers), so step 8 is done.
-> Owner's decision 2026-12-23: build all planned features first, release after. 10 (restaurant) and 11 (branches) are done. Step 12: wholesale prices and buying on account are built. Next: expiry dates, digital products, bookings, age limits (no points or store credit: owner said not needed), then VAT.
+> Owner's decision 2026-12-23: build all planned features first, release after. 10 (restaurant) and 11 (branches) are done. Step 12: wholesale prices, buying on account and expiry dates are built. Next: digital products, bookings, age limits (no points or store credit: owner said not needed), then VAT.
 > Buying on account, not built: SMS reminders, statements to print, and cash from these customers in a counter drawer.
 > Branches, not built: a transfer that waits until the other branch confirms it, and website orders sent from another branch.
 
