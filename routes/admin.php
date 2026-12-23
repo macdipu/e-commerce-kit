@@ -66,6 +66,10 @@ Route::livewire('/product-details', Admin\ProductDetails\Index::class)
 Route::livewire('/stock-history', Admin\Products\StockHistory::class)
     ->middleware('can:'.P::ManageInventory->value)
     ->name('stock-history');
+Route::middleware('can:'.P::ManageInventory->value)->group(function () {
+    Route::livewire('/stock-counts', Admin\StockCounts\Index::class)->name('stock-counts');
+    Route::livewire('/stock-counts/{stockCount}', Admin\StockCounts\Show::class)->name('stock-counts.show');
+});
 
 // Buying stock from suppliers.
 Route::middleware('can:'.P::ManagePurchases->value)->group(function () {

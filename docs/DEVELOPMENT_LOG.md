@@ -2,6 +2,20 @@
 
 Newest entries at the top.
 
+## 2026-12-23 — Step 6, part 2: stock count
+- Migration `2027_01_02_000100_create_stock_counts`: `stock_counts` (SC-00001, open → applied / cancelled) and
+  `stock_count_items` (counted, expected, cost at that moment, `applied_change`). Permission: `inventory.manage`.
+- `Catalog\Services\StockCounting`: start (all, a category with its sub-categories, or an empty sheet to scan into),
+  record, scan (+1 per SKU), zeroRest, apply, cancel. Each line keeps the system's stock when it was counted; apply
+  moves the stock by the difference (`InventoryService::adjust`, reason "correction"), so sales, returns and purchases
+  during the count stay right. Lines not counted are left alone.
+- A line whose stock was changed by hand, or by another count, after it was counted (`movement_mark`) is cleared and must
+  be counted again; otherwise it would be corrected twice.
+- The sheet shows units sold in orders that have not been sent, because their stock is already taken off.
+- Tests: `tests/Feature/Catalog/StockCountTest.php`. Tried in Chrome at 1366 and 390 px: 12 fast scans gave 12 units.
+- RES-005 (`ResourceUsageTest`) fails on this computer, also on the commit before this work: it reads the real server's
+  load. It should use `fakeServer()` like its neighbours.
+
 ## 2026-12-23 — Step 6, part 1: suppliers and purchases
 - Migration `2027_01_01_000100_create_purchasing_tables`: `suppliers`, `purchases` (PO-00001, ordered → partly_received →
   received, or closed short / cancelled), `purchase_items` (name, variation and SKU kept), `supplier_payments`; grants

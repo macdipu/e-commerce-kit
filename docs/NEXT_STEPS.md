@@ -7,8 +7,9 @@
 >
 > **Step 9 is built** (Counter page, payments, receipt, cash drawer, returns, barcode labels). Follow-ups done too.
 > Before release: the Playwright suite with the module on and off, and a real USB scanner and receipt printer test.
-> **Step 6 part 1 is built** (suppliers, purchases, average cost, what you owe). Next: step 6 part 2, stock count
-> (count sheet by category or scanner, list of differences, apply as "Count corrected"). Then steps 7, 8, 10–12.
+> **Step 6 is built** (suppliers, purchases, average cost, what you owe, stock count). Not built: a printed count sheet.
+> Next: step 7, expenses, profit and VAT (ask an accountant for the VAT rules first). Then steps 8, 10–12.
+> Small fix waiting: test RES-005 reads the real server's load; give it `fakeServer()`.
 
 State: shop plan steps 1–5 and 4b are committed on `main`, **not released**. Check `git status` for what is not pushed yet. 1,385 Pest tests pass.
 

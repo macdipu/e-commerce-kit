@@ -3,6 +3,7 @@
 use App\Domain\Access\Role;
 use App\Domain\Catalog\Models\Product;
 use App\Domain\Catalog\Models\ProductImport;
+use App\Domain\Catalog\Models\StockCount;
 use App\Domain\Checkout\Actions\PlaceOrder;
 use App\Domain\Checkout\Data\OrderRequest;
 use App\Domain\Content\Models\Page;
@@ -66,6 +67,7 @@ function sweepRecords(): array
         Product::class => $product->refresh(), Order::class => $order, Customer::class => Customer::query()->findOrFail($order->customer_id),
         LandingPage::class => $landing, Page::class => $page, CourierPayout::class => $payout, ProductImport::class => $import, User::class => staff(Role::Sales), RoleModel::class => RoleModel::findByName(Role::Sales->value),
         Supplier::class => $supplier, Purchase::class => $purchase,
+        StockCount::class => StockCount::query()->create(['number' => 'SC-SWEEP', 'scope' => 'All products']),
     ];
 }
 
@@ -123,6 +125,8 @@ const SCREEN_ONLY = [
     'Purchases\Form' => ['removeLine'],
     'Purchases\Index' => ['setTab'],
     'Purchases\Show' => ['startReceive', 'cancelReceive', 'startPay', 'cancelPay'],
+    'StockCounts\Index' => ['startNew', 'cancelNew'],
+    'StockCounts\Show' => ['setTab'],
     'Suppliers\Index' => ['startEdit', 'cancelEdit'],
     'Suppliers\Show' => ['startPay', 'cancelPay'],
     'Counter\Sell' => ['changeQuantity', 'removeItem', 'clear', 'startClose', 'cancelClose', 'startReturn', 'cancelReturn'],

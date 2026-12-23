@@ -101,7 +101,7 @@ Settings → Shop setup; installing the shop asks nothing new.
 **6. Buying and stock control** — suppliers, purchases (ordered → received, also partly), what you owe, average cost after
 each purchase, stock count with a list of differences (by scanner when counter sales is on).
 *Part 1 built 2026-12-23:* suppliers, purchases received in parts, average cost, payments and what is owed.
-*Still to build:* stock count.
+*Part 2 built 2026-12-23:* stock count by category, for all products or by scanner, with a list of differences.
 
 **7. Expenses, profit and VAT** (G5, G6) — expenses by kind (ads, rent, packaging), profit per order, product and month:
 sales − goods − courier − returns − expenses. VAT per product. **Ask an accountant for the VAT rules first.**
