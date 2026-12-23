@@ -164,6 +164,8 @@
                     </div>
                 </section>
 
+                <livewire:admin.orders.serials :order="$order" :key="'serials-'.$order->id.'-'.$order->status->value" />
+
                 @unless ($order->isCounterSale())<livewire:admin.orders.returns :order="$order" :key="'returns-'.$order->id.'-'.$order->status->value" />@endunless
 
                 <section class="card" aria-label="Payment status">

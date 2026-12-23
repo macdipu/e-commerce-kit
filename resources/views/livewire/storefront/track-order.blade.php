@@ -81,7 +81,9 @@
                 <ul class="mt-3 divide-y divide-stone-100 text-sm">
                     @foreach ($order->items as $item)
                         <li class="flex justify-between gap-3 py-2">
-                            <span class="text-stone-700">{{ $item->quantity }} × {{ $item->name }}@if ($item->variant_title) ({{ $item->variant_title }})@endif<x-answers :list="$item->answers" class="text-[13px] text-stone-500" /></span>
+                            <span class="text-stone-700">{{ $item->quantity }} × {{ $item->name }}@if ($item->variant_title) ({{ $item->variant_title }})@endif<x-answers :list="$item->answers" class="text-[13px] text-stone-500" />
+                                @if ($until = \App\Domain\Warranty\Warranty::until($order, $item))<span class="block text-[13px] text-stone-500">{{ $until->isFuture() ? __('Warranty until :date', ['date' => $until->translatedFormat('j M Y')]) : __('Warranty ended on :date', ['date' => $until->translatedFormat('j M Y')]) }}</span>@endif
+                                @if (($serials = $item->serials->whereNull('returned_at'))->isNotEmpty())<span class="block text-[13px] break-words text-stone-500">{{ __('Serial number') }}: {{ $serials->pluck('serial')->implode(', ') }}</span>@endif</span>
                             <span class="shrink-0 font-medium">{{ Money::format($item->unit_price * $item->quantity) }}</span>
                         </li>
                     @endforeach

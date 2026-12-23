@@ -701,5 +701,13 @@
     "No prices are printed on the paper inside. Write the address of the person who gets the gift above.": "ভেতরের কাগজে কোনো দাম লেখা থাকে না। যিনি উপহার পাবেন, উপরে তাঁর ঠিকানা লিখুন।",
     "gift message": "উপহারের বার্তা",
     "Gift wrap is not available right now. Please look at the total and order again.": "গিফট র‍্যাপ এখন পাওয়া যাচ্ছে না। মোট টাকা দেখে আবার অর্ডার করুন।",
-    "A gift for you": "আপনার জন্য উপহার"
+    "A gift for you": "আপনার জন্য উপহার",
+    "Warranty": "ওয়ারেন্টি",
+    "1 month": "১ মাস",
+    "1 year": "১ বছর",
+    ":count years": ":count বছর",
+    ":count months": ":count মাস",
+    "Warranty until :date": ":date পর্যন্ত ওয়ারেন্টি আছে",
+    "Warranty ended on :date": ":date তারিখে ওয়ারেন্টি শেষ হয়েছে",
+    "Serial number": "সিরিয়াল নম্বর"
 }

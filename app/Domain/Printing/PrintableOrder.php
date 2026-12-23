@@ -7,6 +7,7 @@ use App\Domain\Orders\Models\Order;
 use App\Domain\Orders\Models\OrderItem;
 use App\Domain\Shipping\Models\Shipment;
 use App\Domain\Support\Phone;
+use App\Domain\Warranty\Warranty;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 
@@ -49,12 +50,12 @@ final class PrintableOrder
         public readonly ?string $giftMessage = null,
     ) {}
 
-    public static function fromOrder(Order $order, bool $showPhone, ?string $skuPrefix = null): self
+    public static function fromOrder(Order $order, bool $showPhone, ?string $skuPrefix = null, bool $warranty = false): self
     {
         /** @var Shipment|null $parcel */
         $parcel = $order->relationLoaded('shipments') ? $order->shipments->first() : null;
 
-        $items = $order->items->map(function (OrderItem $i) use ($skuPrefix) {
+        $items = $order->items->map(function (OrderItem $i) use ($skuPrefix, $warranty) {
             $variant = $i->relationLoaded('variant') ? $i->variant : null;
             $product = $i->relationLoaded('product') ? $i->product : null;
             $compare = $variant->compare_at_price ?? $product?->compare_at_price;
@@ -63,7 +64,7 @@ final class PrintableOrder
             return [
                 'name' => (string) $i->name,
                 // Answers ("Name to print: Rahim") print beside the variation on every design and packing list.
-                'variant' => implode(' · ', array_filter([(string) $i->variant_title, OrderQuestions::text($i->answers)])) ?: null,
+                'variant' => implode(' · ', array_filter([(string) $i->variant_title, OrderQuestions::text($i->answers), ...($warranty ? self::warranty($i) : [])])) ?: null,
                 'sku' => $sku === '' ? null : ($skuPrefix ? $skuPrefix.$sku : $sku),
                 'qty' => (int) $i->quantity,
                 'unit' => (int) $i->unit_price,
@@ -104,6 +105,14 @@ final class PrintableOrder
             isGift: $order->is_gift,
             giftMessage: $order->gift_message,
         );
+    }
+
+    /** @return list<string> for papers the customer keeps (invoice, gift slip), never the picking list, which adds products up */
+    private static function warranty(OrderItem $item): array
+    {
+        $serials = $item->serials->whereNull('returned_at')->pluck('serial')->implode(', ');
+
+        return array_values(array_filter([$serials !== '' ? 'S/N '.$serials : '', ($length = Warranty::length($item->warranty_months, 'en')) ? $length.' warranty' : '']));
     }
 
     /** A made-up order for design previews in Settings → Printing (nothing is saved). */

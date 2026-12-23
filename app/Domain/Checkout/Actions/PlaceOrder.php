@@ -367,6 +367,7 @@ class PlaceOrder
             'line_total' => $line->total(),
             'bundle_components' => $components,
             'answers' => $line->answers,
+            'warranty_months' => $line->product->warranty_months,
         ];
     }
 

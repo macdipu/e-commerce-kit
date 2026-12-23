@@ -15,8 +15,8 @@
 > accountant for the rules first). Ideas: monthly expenses that repeat, CSV export.
 > **Step 8 part 1 is built** (customers cancel, return, exchange; items that came back). **Part 2 is built** (order e-mails,
 > order again). Before release: one real e-mail through SMTP. **Part 3 is built** (gift wrap,
-> message, slip without prices). Left in step 8: serial numbers and
-> warranty. Then 10–12.
+> message, slip without prices). **Part 4 is built** (warranty, serial numbers), so step 8 is done.
+> Owner's decision 2026-12-23: build all planned features first, release after. Next: 10 (restaurant), 11, 12, then VAT.
 
 State: shop plan steps 1–5 and 4b are committed on `main`, **not released**. Check `git status` for what is not pushed yet. 1,385 Pest tests pass.
 

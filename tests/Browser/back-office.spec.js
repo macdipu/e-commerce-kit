@@ -348,3 +348,35 @@ test('gift wrap is added to the total at checkout, and the slip has no prices', 
         await setting(false);
     }
 });
+
+test('a serial number saved on an order is found in the warranty check', async () => {
+    const product = async (months, serials) => {
+        await page.goto(`${ADMIN}/products?search=SED-OAT-500`);
+        await page.locator('a[href*="/products/"][href$="/edit"]').first().click();
+        await page.locator('#warrantyMonths').fill(months);
+        await page.getByLabel(/^Has serial numbers/).setChecked(serials);
+        await page.getByRole('button', { name: 'Save changes' }).first().click();
+        await expect(page.getByText(/^Product (saved|updated)/i).first()).toBeVisible();
+    };
+    const serial = 'SN' + Date.now();
+    await product('12', true);
+    try {
+        await page.goto(`${ADMIN}/orders/create`);
+        await pick('SED-OAT-500');
+        await page.getByLabel('Phone number').fill('019' + String(Date.now()).slice(-7) + '7');
+        await page.getByLabel('Full name').fill('Warranty Buyer');
+        await page.getByLabel('District').selectOption({ label: 'Dhaka' });
+        await page.getByLabel('Address', { exact: true }).fill('House 8, Road 8');
+        await page.getByRole('button', { name: 'Create order' }).click();
+        await page.waitForURL(/\/orders\/HS-\w+$/);
+        await page.getByLabel(/^Serial numbers of/).fill(serial);
+        await page.getByRole('button', { name: 'Save serial numbers' }).click();
+        await expect(page.getByText('Serial numbers saved.')).toBeVisible();
+
+        await page.goto(`${ADMIN}/warranty`);
+        await page.locator('#warranty-search').fill(serial.toLowerCase());
+        await expect(page.getByRole('row').filter({ hasText: serial })).toContainText('Starts when delivered');
+    } finally {
+        await product('', false);
+    }
+});

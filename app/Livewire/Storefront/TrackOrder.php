@@ -138,7 +138,7 @@ class TrackOrder extends Component
     public function render(): View
     {
         $order = $this->stage === 'result' && $this->orderId
-            ? Order::query()->with(['items', 'history' => fn ($q) => $q->oldest('id'), 'shipments' => fn ($q) => $q->latest('id')])->find($this->orderId)
+            ? Order::query()->with(['items.serials', 'history' => fn ($q) => $q->oldest('id'), 'shipments' => fn ($q) => $q->latest('id')])->find($this->orderId)
             : null;
 
         return view('livewire.storefront.track-order', ['order' => $order]);

@@ -2,6 +2,21 @@
 
 Newest entries at the top.
 
+## 2026-12-23 — Step 8, part 4: warranty and serial numbers (step 8 done)
+- Migration `2027_01_07_000100_add_warranty_and_serial_numbers`: `products.warranty_months`, `products.has_serials`,
+  `order_items.warranty_months` (copied when sold, so a later change does not alter old sales), table `serial_numbers`.
+- `Warranty\Warranty` (length and last day, counted from delivery) and `Warranty\SerialNumbers` (the only writer). One number of a
+  product cannot be with two customers; after a cancel, a return or "It came back" it may be sold again.
+- Order page card (also for counter sales), Admin → Warranty check, product form, product page, Track order, invoice, gift slip,
+  counter receipt. An order cannot be edited to fewer units than it has serial numbers.
+- Numbers are written on the order page, also for counter sales; the Counter page does not ask for them. No warranty in CSV import.
+- Orders placed before this have no warranty length.
+- `hellosquare:prune` now also clears the customer e-mail log after the same number of days as the SMS log.
+- Also fixed: a storefront preview closed while still loading could come back for that staff member (`StorefrontPreview`: the late
+  request saved the old session). The menu browser test now allows for the counter being switched off by another journey.
+- 1,596 Pest tests pass. Playwright: counter on 45 passed, 11 skipped by design; off 44 passed and the menu test failed for
+  the reason above. After the fix that test and the back-office journeys passed together (11 of 11).
+
 ## 2026-12-23 — Step 8, part 3: gift wrap, message and gift slip
 - Migration `2027_01_06_000100_add_gift_to_orders_table`: `orders.is_gift`, `gift_charge` (poisha, part of `total`), `gift_message`.
 - `Checkout\GiftWrap` (switch and price: `checkout.gift_wrap`, off; `checkout.gift_price`). `PricingEngine::quote(gift:)` adds

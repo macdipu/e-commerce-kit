@@ -54,6 +54,8 @@ use Illuminate\Support\Collection;
  * @property string $delivery_charge_mode default | free | fixed
  * @property int|null $delivery_charge fixed charge in poisha (mode "fixed")
  * @property string|null $brand
+ * @property int|null $warranty_months
+ * @property bool $has_serials staff write down the serial number of each unit sold
  * @property string|null $unit_label
  * @property string|null $video_url
  * @property string|null $seo_title
@@ -96,7 +98,7 @@ class Product extends Model
         'price', 'compare_at_price', 'cost_price', 'track_stock', 'low_stock_threshold',
         'allow_backorder', 'preorder_mode', 'preorder_advance_percent', 'preorder_note', 'bundle_stock_mode', 'status', 'is_featured', 'weight_grams',
         'delivery_charge_mode', 'delivery_charge',
-        'unit_label', 'video_url', 'seo_title', 'seo_description', 'position', 'published_at',
+        'unit_label', 'warranty_months', 'has_serials', 'video_url', 'seo_title', 'seo_description', 'position', 'published_at',
         'custom_path',
     ];
 
@@ -122,6 +124,8 @@ class Product extends Model
             'compare_at_price' => 'integer',
             'cost_price' => 'integer',
             'delivery_charge' => 'integer',
+            'warranty_months' => 'integer',
+            'has_serials' => 'boolean',
             'stock' => 'integer',
             'track_stock' => 'boolean',
             'allow_backorder' => 'boolean',

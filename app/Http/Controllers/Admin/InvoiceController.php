@@ -40,7 +40,7 @@ class InvoiceController extends Controller
         $orders = $this->orders($request, $type);
         $showPhone = $request->user()->can(P::ViewCustomerPhone->value);
         $prefix = PrintSettings::skuPrefix();
-        $printable = $orders->map(fn (Order $o) => PrintableOrder::fromOrder($o, $showPhone, $prefix !== '' ? $prefix : null));
+        $printable = $orders->map(fn (Order $o) => PrintableOrder::fromOrder($o, $showPhone, $prefix !== '' ? $prefix : null, in_array($type, ['invoice', 'gift'], true)));
 
         $chosen = (string) $request->query('design', '');
         $chosen = in_array($type, ['invoice', 'sticker'], true) && PrintDesigns::exists($chosen, $type) ? $chosen : null;
@@ -108,6 +108,10 @@ class InvoiceController extends Controller
         $with = ['items', 'shipments' => fn ($q) => $q->where('is_active', true)->latest('id')];
         if ($type === 'invoice' || $type === 'sticker') {
             $with = ['items.product.primaryImage', 'items.variant.image', 'shipments' => fn ($q) => $q->where('is_active', true)->latest('id')];
+        }
+
+        if ($type === 'invoice' || $type === 'gift') {
+            $with[] = 'items.serials';
         }
 
         $orders = Order::query()->with($with)->whereIn('id', $ids)->orderBy('placed_at')->get();

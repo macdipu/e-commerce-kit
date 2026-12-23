@@ -8,6 +8,7 @@ use App\Domain\Fraud\CourierHistoryService;
 use App\Domain\Fraud\Models\CourierHistory;
 use App\Domain\Fraud\Models\OtpCode;
 use App\Domain\Fraud\Models\RiskAssessment;
+use App\Domain\Messaging\Models\EmailMessage;
 use App\Domain\Messaging\Models\SmsMessage;
 use App\Domain\OrderSync\Models\OrderSyncDelivery;
 use App\Domain\OrderSync\Models\OrderSyncRecord;
@@ -41,6 +42,7 @@ class Prune extends Command
         $risk = RiskAssessment::query()->where('created_at', '<', now()->subDays($days('risk_assessments_days', 365)))->delete();
         $courier = CourierHistory::query()->where('fetched_at', '<', now()->subDays(CourierHistoryService::cacheDays()))->delete();
         $sms = SmsMessage::query()->where('created_at', '<', now()->subDays($days('sms_log_days', 180)))->delete();
+        EmailMessage::query()->where('created_at', '<', now()->subDays($days('sms_log_days', 180)))->delete();
 
         // EcomDrive webhook receipts (only needed to spot repeats; EcomDrive retries for a day)
         // and the send log of incomplete checkouts that are themselves gone.

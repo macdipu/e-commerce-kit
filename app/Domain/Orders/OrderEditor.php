@@ -205,6 +205,9 @@ class OrderEditor
             /** @var OrderItem|null $item */
             $item = $row['item_id'] ? $existing->get($row['item_id']) : null;
             if ($item) {
+                if ($qty < $item->serials()->count()) {
+                    throw new InvalidArgumentException('“'.$item->name.'” has more serial numbers than '.$qty.'. Remove one on the order page first.');
+                }
                 // Same product; the price it was sold at unless staff changed it.
                 $price = $priceFor($row, (int) $item->unit_price);
                 $item->forceFill(['unit_price' => $price, 'quantity' => $qty, 'line_total' => max(0, $price * $qty - $item->discount_amount),

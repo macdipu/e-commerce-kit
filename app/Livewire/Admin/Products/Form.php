@@ -26,6 +26,7 @@ use App\Domain\Payments\PaymentManager;
 use App\Domain\Recommendations\FrequentlyBoughtTogether;
 use App\Domain\Shipping\Models\DeliveryZone;
 use App\Domain\Support\Money;
+use App\Domain\Warranty\Warranty;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
@@ -96,6 +97,10 @@ class Form extends Component
     public string $weightGrams = '';
 
     public string $unitLabel = '';
+
+    public string $warrantyMonths = '';
+
+    public bool $hasSerials = false;
 
     public string $videoUrl = '';
 
@@ -262,6 +267,8 @@ class Form extends Component
         $this->isFeatured = $p->is_featured;
         $this->weightGrams = (string) $p->weight_grams;
         $this->unitLabel = (string) $p->unit_label;
+        $this->warrantyMonths = (string) $p->warranty_months;
+        $this->hasSerials = $p->has_serials;
         $this->videoUrl = (string) $p->video_url;
         $this->deliveryChargeMode = $p->delivery_charge_mode ?: Product::DELIVERY_DEFAULT;
         $this->deliveryCharge = Money::toInput($p->delivery_charge);
@@ -584,6 +591,8 @@ class Form extends Component
             'isFeatured' => ['boolean'],
             'weightGrams' => ['nullable', 'integer', 'min:0', 'max:1000000'],
             'unitLabel' => ['nullable', 'string', 'max:40'],
+            'warrantyMonths' => ['nullable', 'integer', 'min:0', 'max:'.Warranty::MAX_MONTHS],
+            'hasSerials' => ['boolean'],
             'videoUrl' => ['nullable', 'string', 'max:255', function ($attr, $value, $fail) {
                 if (filled($value) && Product::youtubeIdFrom($value) === null) {
                     $fail('Paste a YouTube video link, for example https://www.youtube.com/watch?v=… or https://youtu.be/…');
@@ -847,6 +856,8 @@ class Form extends Component
                 'is_featured' => $this->isFeatured,
                 'weight_grams' => $this->weightGrams === '' ? null : (int) $this->weightGrams,
                 'unit_label' => trim($this->unitLabel) ?: null,
+                'warranty_months' => (int) $this->warrantyMonths ?: null,
+                'has_serials' => $this->hasSerials,
                 'video_url' => trim($this->videoUrl) ?: null,
                 'delivery_charge_mode' => $this->deliveryChargeMode,
                 'delivery_charge' => $this->deliveryChargeMode === Product::DELIVERY_FIXED ? $poisha($this->deliveryCharge) : null,

@@ -212,7 +212,13 @@
                 <div x-show="tab === 'description'" class="mt-6"><x-product-design :design="$design" :product="$product" /></div>
             @endif
 
-            @if ($detailGroups = $product->detailGroups())
+            @php
+                $detailGroups = $product->detailGroups();
+                if ($warranty = \App\Domain\Warranty\Warranty::length($product->warranty_months)) {
+                    $detailGroups = ['' => ($detailGroups[''] ?? []) + [__('Warranty') => $warranty]] + $detailGroups;
+                }
+            @endphp
+            @if ($detailGroups)
                 <section x-show="tab === 'description'" class="mt-6 rounded-md bg-white p-6 shadow-[0_2px_4px_rgba(0,0,0,.08)]" aria-labelledby="facts-heading" data-product-details>
                     <h2 id="facts-heading" class="relative inline-block pb-2 text-[16px] font-bold text-[#232930] after:absolute after:bottom-0 after:left-0 after:h-[3px] after:w-[60px] after:bg-accent">{{ __('Product information') }}</h2>
                     {{-- Brand first, then the shop's specifications; a group the owner named gets its own heading. --}}

@@ -286,6 +286,8 @@
                         {{-- Extras --}}
                         <label class="field"><span>Unit label</span><input id="unitLabel" class="input" type="text" wire:model="unitLabel" placeholder="e.g. 1 piece, 500 g"></label>
                         <label class="field"><span>Weight (g)</span><input id="weightGrams" class="input" type="number" min="0" wire:model="weightGrams">@error('weightGrams')<span class="err">{{ $message }}</span>@enderror</label>
+                        <label class="field"><span>Warranty (months)</span><input id="warrantyMonths" class="input" type="number" min="0" max="240" wire:model="warrantyMonths" placeholder="None">@error('warrantyMonths')<span class="err">{{ $message }}</span>@enderror</label>
+                        <label style="display:flex;gap:10px;align-items:center;cursor:pointer"><input type="checkbox" class="cb" wire:model="hasSerials"><span><span class="v" style="display:block">Has serial numbers</span><span class="help">Write them down on each order (IMEI too).</span></span></label>
                         <div style="grid-column:1/-1;display:flex;flex-direction:column;gap:14px;border-top:1px solid var(--line);padding-top:16px">
                             <label style="display:flex;align-items:center;justify-content:space-between;gap:16px;cursor:pointer">
                                 <span><span class="v" style="display:block">Track stock</span><span class="help">Count units and stop selling at zero.</span></span>

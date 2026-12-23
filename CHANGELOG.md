@@ -10,6 +10,7 @@ All notable changes are documented here. Format: [Keep a Changelog](https://keep
 - Size charts are now Table specifications. Each old chart is copied for the same categories and products, with the "Size chart" button kept. The separate Size charts page, its menu item and the size chart pickers in Categories and the product form are gone. The old `size_charts` table is kept, unused.
 
 ### Added
+- Warranty and serial numbers: set a warranty in months on a product, and tick "Has serial numbers" to write down the serial number or IMEI of each unit on the order. The warranty starts on the day of delivery. Customers see it on the product and Track order pages, and it prints on invoices and counter receipts. The new Warranty check page finds a sale by serial number, order number, mobile number or name.
 - Gift wrap: customers can add wrapping, at a price you set or free, and a message at checkout. Print a gift slip with the message and items but no prices. Off until you switch it on in Settings → Delivery & checkout.
 - Emails to customers about their order: received, sent, delivered, cancelled, and your answer to a request. All off until you switch them on in Settings → Email, which also needs "Send with SMTP". Only customers who give an email address get them.
 - "Order again" on the Track order page and in My account puts the items of an earlier order in the cart, at today's prices.
@@ -26,6 +27,9 @@ All notable changes are documented here. Format: [Keep a Changelog](https://keep
 - Specifications: one or several answers per list, a whole list pasted at once, Date answers, a note for staff, "Must be filled in", and groups that become headings on the product page (Display, Battery…).
 - Table answers for size charts, nutrition facts and similar: a standard table for its categories, which a product can change for itself. Size charts open from the "Size chart" button; other tables show under the description. Food examples include "Nutrition facts".
 - Product import reads dates (2027-03-12 or 12/03/2027) and refuses two answers for a one-answer list.
+
+### Fixed
+- Closing the storefront preview while it was still loading could leave the preview on for the staff member who opened it. Customers never saw it.
 
 ## [1.3.0] - 2026-12-22
 

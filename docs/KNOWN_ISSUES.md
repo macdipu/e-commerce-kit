@@ -79,7 +79,7 @@ to 3 options and 100 combinations, each with its own price, stock and SKU (Produ
 | Clothing, shoes | Yes | – |
 | Toys | Mostly | No gift wrap |
 | Cosmetics, gifts | Mostly | No brand pages |
-| Electronics | Partly | No warranty or serial numbers |
+| Electronics | Yes | – (warranty and serial numbers since 2026-12-23) |
 | Restaurant | No | No add-ons, opening hours or pickup |
 | Digital products, bookings | No | Every order needs a delivery address |
 

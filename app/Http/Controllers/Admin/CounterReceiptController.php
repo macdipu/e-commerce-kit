@@ -16,7 +16,7 @@ class CounterReceiptController extends Controller
     {
         abort_unless($request->user()->canAny([P::SellAtCounter->value, P::ManageOrders->value]), 403);
         $sale = Order::query()->where('order_number', $order)->where('source', Order::COUNTER)
-            ->with(['items', 'creator:id,name', 'payments' => fn ($q) => $q->where('status', 'paid')])->firstOrFail();
+            ->with(['items.serials', 'creator:id,name', 'payments' => fn ($q) => $q->where('status', 'paid')])->firstOrFail();
 
         return view('admin.counter-receipt', [
             'order' => $sale,

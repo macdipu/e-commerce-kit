@@ -51,6 +51,8 @@
             @foreach ($order->items as $item)
                 <tr><td colspan="2">{{ $item->name }}@if ($item->variant_title) ({{ $item->variant_title }})@endif</td></tr>
                 <tr><td>&nbsp;&nbsp;{{ $item->quantity }} × {{ Money::format($item->unit_price) }}</td><td class="n">{{ Money::format($item->line_total) }}</td></tr>
+                @if ($item->serials->isNotEmpty())<tr><td colspan="2" style="overflow-wrap:anywhere">&nbsp;&nbsp;S/N {{ $item->serials->whereNull('returned_at')->pluck('serial')->implode(', ') }}</td></tr>@endif
+                @if ($until = \App\Domain\Warranty\Warranty::until($order, $item))<tr><td colspan="2">&nbsp;&nbsp;Warranty until {{ $until->format('d M Y') }}</td></tr>@endif
             @endforeach
         </table>
         <hr>
