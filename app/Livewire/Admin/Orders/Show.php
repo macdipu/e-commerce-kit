@@ -7,6 +7,7 @@ use App\Domain\Access\Permission as P;
 use App\Domain\Catalog\Exceptions\InsufficientStock;
 use App\Domain\Fraud\CourierSummary;
 use App\Domain\Fraud\Models\RiskAssessment;
+use App\Domain\Handover\GiveToCustomer;
 use App\Domain\Orders\Enums\OrderStatus;
 use App\Domain\Orders\Models\Order;
 use App\Domain\Orders\Models\OrderNote;
@@ -20,12 +21,14 @@ use App\Domain\Payments\Models\Payment;
 use App\Domain\Payments\Models\Refund;
 use App\Domain\Payments\PaymentService;
 use App\Domain\Reports\DashboardStats;
+use App\Domain\Riders\Deliveries;
 use App\Domain\Settings\AppMode;
 use App\Domain\Shipping\CourierManager;
 use App\Domain\Shipping\Couriers\CourierException;
 use App\Domain\Shipping\Enums\ShipmentStatus;
 use App\Domain\Shipping\Models\Shipment;
 use App\Domain\Shipping\ShipmentService;
+use App\Domain\ShopTypes\Modules;
 use App\Domain\Support\Money;
 use App\Models\User;
 use Carbon\Carbon;
@@ -217,26 +220,29 @@ class Show extends Component
     }
 
     /** The customer is at the shop: take what is left to pay and hand the order over, in one step. */
-    public function handOver(PaymentService $payments, OrderStatusService $service): void
+    public function handOver(GiveToCustomer $give): void
     {
         $this->authorize(P::UpdateOrderStatus->value);
-        $order = $this->order();
-        if ($order->isDelivery() || ! $order->canMoveTo(OrderStatus::Delivered)) {
-            $this->addError('status', 'Confirm the order first.');
-
-            return;
-        }
         try {
-            DB::transaction(function () use ($order, $payments, $service) {
-                $payments->recordCash($order, auth()->user());
-                $service->transition($order, OrderStatus::Delivered, auth()->user());
-            });
+            $give->handle($this->order(), auth()->user());
+            $this->dispatch('hs-toast', message: 'Order handed over.');
         } catch (InvalidArgumentException|InsufficientStock $e) {
             $this->addError('status', $e->getMessage());
-
-            return;
         }
-        $this->dispatch('hs-toast', message: 'Order handed over.');
+    }
+
+    /** Give the order to one of the shop's own delivery staff; '' takes it back. */
+    public function giveTo(string $riderId, Deliveries $deliveries): void
+    {
+        $this->authorize(P::ManageRiders->value);
+        abort_unless(Modules::on('riders'), 404);
+        $rider = $riderId !== '' ? User::query()->findOrFail((int) $riderId) : null;
+        try {
+            $deliveries->assign($this->order(), $rider);
+            $this->dispatch('hs-toast', message: $rider ? 'Given to '.$rider->name.'.' : 'Taken back.');
+        } catch (InvalidArgumentException $e) {
+            $this->addError('courier', $e->getMessage());
+        }
     }
 
     public string $courier = '';
@@ -554,6 +560,7 @@ class Show extends Component
             'editBlocked' => $editBlocked,
             'canUpdate' => $user->can(P::UpdateOrderStatus->value) && ! $managed,
             'managed' => $managed,
+            'riders' => Modules::on('riders') && $user->can(P::ManageRiders->value) && $order->isDelivery() && in_array($order->status, Deliveries::OPEN, true) ? Deliveries::riders() : null,
             'syncRecord' => OrderSyncRecord::forOrder($order->id),
             'syncLabel' => $sync->driver(OrderSyncRecord::forOrder($order->id)?->provider)?->label() ?? 'EcomDrive',
             'canRetrySync' => $user->can(P::ManageOrders->value) && $sync->active(),

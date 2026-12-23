@@ -58,6 +58,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $wanted_from the time the customer chose; null = as soon as possible
  * @property Carbon|null $wanted_until
  * @property int|null $assigned_to
+ * @property int|null $rider_id who of the shop's own people brings it (App\Domain\Riders)
  * @property int $confirmation_attempts
  * @property array<string, mixed>|null $tracking_context
  * @property bool $stock_restored
@@ -226,6 +227,12 @@ class Order extends Model
     public function customer(): BelongsTo
     {
         return $this->belongsTo(Customer::class);
+    }
+
+    /** @return BelongsTo<User, $this> */
+    public function rider(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'rider_id');
     }
 
     /** @return HasMany<OrderItem, $this> */

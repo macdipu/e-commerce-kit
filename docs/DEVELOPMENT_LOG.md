@@ -2,6 +2,21 @@
 
 Newest entries at the top.
 
+## 2026-12-23 — Step 10, part 3: kitchen screen and own delivery staff (step 10 done)
+- Migration `2027_01_11_000100`: `orders.rider_id`, `rider_cash` (taken / handed in, rows never changed; what someone holds is the
+  difference). New permissions `kitchen.use`, `deliveries.own`, `riders.manage`; module `riders`. Admin and Manager get the kitchen and
+  delivery staff pages, Sales the kitchen. Nobody but Super Admin can deliver until the owner makes a role for it.
+- `Riders\Deliveries` is the only writer of the rider and their cash. An order is with a rider or a courier, never both
+  (`ShipmentService::book()` refuses). Delivered = cash payment on the order + a `rider_cash` row + the status, in one transaction.
+- Kitchen: Pending → Confirmed → Ready to ship, last 24 hours only, looks for new orders every 10 seconds. A cook without
+  `orders.update-status` can hand over paid orders only. No phone numbers on the board.
+- A delivery person sees the full phone number of their own orders, without `customers.view-phone`: they need it to deliver.
+- `StaffHome`: people without the dashboard land on the kitchen or My deliveries after signing in.
+- Profit does not ask for a courier charge on these orders; what the shop pays its delivery staff goes in Expenses.
+- `Handover\GiveToCustomer` is the "take the money and hand over" step, shared by the order page and the kitchen.
+- Tests: 1,651 Pest tests passed and 1 failed (the permission grid test did not switch on the new modules); that file passes after the
+  fix. Playwright, counter on and off: 48 passed, 14 skipped by design, each.
+
 ## 2026-12-23 — Step 10, part 2: pickup, opening hours, sold out today, tables and times
 - Modules `pickup`, `slots`, `restaurant`, all off by default. `app/Domain/Handover`: `Handover` (delivery, pickup, table), `OpeningHours`,
   `TimeSlots` (locks the time, so its limit holds), `AtTable` (the scanned table, kept in the session for 4 hours). Migrations

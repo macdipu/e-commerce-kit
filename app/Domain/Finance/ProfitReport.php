@@ -126,7 +126,7 @@ class ProfitReport
             ->where(fn ($q) => $q->whereIn('orders.status', ['delivered', 'partial_delivered', 'returned'])
                 ->orWhere(fn ($q) => $q->where('orders.status', 'cancelled')->whereNotNull('orders.shipped_at')))
             ->whereRaw('('.self::ENDED.') between ? and ?', [$from->toDateTimeString(), $to->toDateTimeString()])
-            ->select(['orders.id', 'orders.order_number', 'orders.status', 'orders.total', 'orders.paid_amount', 'orders.return_condition', 'orders.source', 'orders.handover', 'orders.shipped_at'])
+            ->select(['orders.id', 'orders.order_number', 'orders.status', 'orders.total', 'orders.paid_amount', 'orders.return_condition', 'orders.source', 'orders.handover', 'orders.rider_id', 'orders.shipped_at'])
             ->selectRaw('('.self::ENDED.') as ended')
             ->selectRaw($items('coalesce(sum(i.quantity * i.cost_price), 0)').' as goods')
             ->selectRaw($items('coalesce(sum(i.cost_price is null), 0)').' as no_cost')
@@ -164,7 +164,7 @@ class ProfitReport
             'profit' => $sales - $goods - (int) $r->courier - $lost,
             'partly' => $r->status === 'partial_delivered' && (int) $r->returns === 0,
             'no_cost' => ($sold || $damaged) && $r->no_cost > 0,
-            'no_courier' => $r->source !== Order::COUNTER && $r->handover === Handover::DELIVERY && $r->shipped_at !== null && (int) $r->charged_parcels === 0,
+            'no_courier' => $r->source !== Order::COUNTER && $r->handover === Handover::DELIVERY && $r->rider_id === null && $r->shipped_at !== null && (int) $r->charged_parcels === 0,
         ];
     }
 

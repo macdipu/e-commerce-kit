@@ -478,3 +478,52 @@ test('a guest scans a table code, and an order is collected and paid in the shop
         await switchModules(parts.filter((p) => !were.includes(p)), false);
     }
 });
+
+test('an order goes from the kitchen to a delivery person, and the cash comes back to the shop', async () => {
+    const parts = ['Restaurant', 'Own delivery staff'];
+    const were = await switchModules(parts, true);
+    try {
+        await page.goto(`${ADMIN}/orders/create`);
+        await pick('SED-OAT-500');
+        await page.getByLabel('Phone number').fill('019' + String(Date.now()).slice(-7) + '7');
+        await page.getByLabel('Full name').fill('Rider Buyer');
+        await page.getByLabel('Address').fill('House 7, Road 2');
+        await page.getByLabel('District').selectOption({ label: 'Dhaka' });
+        await page.getByLabel('Mark as confirmed').check();
+        await page.getByRole('button', { name: 'Create order' }).click();
+        await page.waitForURL(/\/orders\/HS-\w+$/);
+        const order = page.url().split('/').pop();
+
+        await page.goto(`${ADMIN}/kitchen`);
+        await page.locator('[data-kitchen=cooking] article').filter({ hasText: order }).getByRole('button', { name: 'Ready' }).click();
+        await expect(page.locator('[data-kitchen=ready] article').filter({ hasText: order })).toContainText('No delivery person chosen yet');
+
+        await page.goto(`${ADMIN}/delivery-staff`);
+        const me = page.getByRole('region', { name: 'Demo Super Admin' });
+        const held = async () => poisha(await me.locator('b').first().innerText());
+        const before = await held();
+        await page.getByLabel(`Who brings ${order}`).selectOption({ label: 'Demo Super Admin' });
+        await expect(me).toContainText(order);
+
+        await page.setViewportSize({ width: 390, height: 844 });
+        await page.goto(`${ADMIN}/my-deliveries`);
+        const job = page.locator(`[data-delivery=${order}]`);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
+        await job.getByRole('button', { name: 'Picked up' }).click();
+        const done = job.getByRole('button', { name: /^Delivered, took/ });
+        const due = poisha((await done.innerText()).split('took')[1]);
+        await done.click();
+        await expect(job).toHaveCount(0);
+        await page.setViewportSize({ width: 1280, height: 720 });
+
+        await page.goto(`${ADMIN}/delivery-staff`);
+        expect(await held()).toBe(before + due);
+        await me.getByRole('textbox').fill(String((before + due) / 100));
+        await me.getByRole('button', { name: 'Cash received' }).click();
+        await expect(me.getByRole('button', { name: 'Cash received' })).toHaveCount(0);
+        expect(await held()).toBe(0);
+    } finally {
+        await page.setViewportSize({ width: 1280, height: 720 });
+        await switchModules(parts.filter((p) => !were.includes(p)), false);
+    }
+});

@@ -52,19 +52,19 @@ enum Role: string
             self::SuperAdmin => P::cases(),
             self::Admin => array_values(array_filter(
                 P::cases(),
-                fn (P $p) => ! in_array($p, [P::ManagePermissions, P::ManageUpdates], true),
+                fn (P $p) => ! in_array($p, [P::ManagePermissions, P::ManageUpdates, P::DeliverOrders], true),
             )),
             self::Manager => [
                 P::ViewDashboard, P::ViewReports,
                 P::ManageProducts, P::CreateProducts, P::EditProducts, P::DesignProductPages, P::ManageCategories, P::ManageInventory, P::ManagePurchases,
-                P::ManageOrders, P::UpdateOrderStatus, P::CreateOrders, P::EditOrders, P::GiveDiscounts, P::ManageIncompleteCheckouts, P::SellAtCounter,
+                P::ManageOrders, P::UpdateOrderStatus, P::CreateOrders, P::EditOrders, P::GiveDiscounts, P::ManageIncompleteCheckouts, P::SellAtCounter, P::UseKitchen, P::ManageRiders,
                 P::ManageCustomers, P::ViewCustomerPhone, P::CheckCourierRecords,
                 P::ManageCoupons, P::ManageLandingPages, P::ManageReviews, P::ManageQuestions, P::ManageContent,
                 P::ExportOrders, P::ExportProducts, P::ExportCustomers, P::ExportMarketing,
             ],
             self::Sales => [
                 P::ViewDashboard, P::ManageOrders, P::UpdateOrderStatus, P::CreateOrders, P::EditOrders, P::GiveDiscounts,
-                P::ManageIncompleteCheckouts, P::SellAtCounter, P::ManageCustomers, P::ViewCustomerPhone, P::CheckCourierRecords,
+                P::ManageIncompleteCheckouts, P::SellAtCounter, P::UseKitchen, P::ManageCustomers, P::ViewCustomerPhone, P::CheckCourierRecords,
             ],
             self::Support => [
                 P::ViewDashboard, P::ManageOrders, P::UpdateOrderStatus,

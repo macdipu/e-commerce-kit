@@ -80,7 +80,7 @@ to 3 options and 100 combinations, each with its own price, stock and SKU (Produ
 | Toys | Mostly | No gift wrap |
 | Cosmetics, gifts | Mostly | No brand pages |
 | Electronics | Yes | – (warranty and serial numbers since 2026-12-23) |
-| Restaurant | Partly | No kitchen screen or own delivery staff |
+| Restaurant | Yes | No shared bill per table; counter sales do not show in the kitchen |
 | Digital products, bookings | No | Every order needs a delivery address |
 
 ### Every shop
@@ -102,7 +102,7 @@ to 3 options and 100 combinations, each with its own price, stock and SKU (Produ
 ### Restaurant
 - Add-ons and choices with a price, and a note per item: built 2026-12-23 (Settings → Order questions).
 - Pickup, tables, opening hours and delivery times: built 2026-12-23. At a table, guests still give a name and phone number, and each order is paid on its own (no shared bill).
-- A short order flow (accepted → cooking → on the way) and a kitchen screen. Today's flow is confirmation call → courier.
+- Kitchen screen and own delivery staff: built 2026-12-23. A sale at the Counter is finished at once, so it does not show in the kitchen: use Create order for food that must be cooked.
 
 ### Outside Bangladesh
 Phone numbers, districts, couriers, SMS and payment gateways are all Bangladeshi, and the money code assumes taka. This

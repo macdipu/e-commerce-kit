@@ -57,6 +57,9 @@ class ShipmentService
                 if (! $locked->isDelivery()) {
                     throw new CourierException('The customer collects this order from the shop, so it needs no courier.');
                 }
+                if ($locked->rider_id !== null) {
+                    throw new CourierException('Your own delivery staff bring this order. Take it back from them first.');
+                }
                 if (! in_array($locked->status, self::BOOKABLE, true)) {
                     throw new CourierException('Only confirmed orders can be sent to a courier (this order is “'.$locked->status->label().'”).');
                 }

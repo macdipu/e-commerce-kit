@@ -20,6 +20,7 @@ use App\Http\Controllers\Admin\LandingVideoController;
 use App\Http\Controllers\Admin\OrderSearchController;
 use App\Http\Controllers\Admin\ProductLabelsController;
 use App\Http\Controllers\Admin\TableCodesController;
+use App\Http\Middleware\StaffHome;
 use App\Livewire\Admin;
 use Illuminate\Support\Facades\Route;
 
@@ -33,7 +34,7 @@ Route::middleware('throttle:60,1,admin.r1')->controller(AttentionController::cla
 });
 
 Route::livewire('/', Admin\Dashboard::class)
-    ->middleware('can:'.P::ViewDashboard->value)
+    ->middleware(StaffHome::class) // checks the dashboard permission too
     ->name('dashboard');
 
 // Catalog
@@ -95,6 +96,15 @@ Route::middleware(['can:'.P::ManageSettings->value, 'module:restaurant'])->group
     Route::livewire('/tables', Admin\Tables\Index::class)->name('tables');
     Route::get('/tables/print', TableCodesController::class)->name('tables.print');
 });
+Route::livewire('/kitchen', Admin\Kitchen\Board::class)
+    ->middleware(['can:'.P::UseKitchen->value, 'module:restaurant'])
+    ->name('kitchen');
+Route::livewire('/my-deliveries', Admin\Riders\MyDeliveries::class)
+    ->middleware(['can:'.P::DeliverOrders->value, 'module:riders'])
+    ->name('my-deliveries');
+Route::livewire('/delivery-staff', Admin\Riders\Index::class)
+    ->middleware(['can:'.P::ManageRiders->value, 'module:riders'])
+    ->name('riders');
 Route::livewire('/settings/times', Admin\Settings\Times::class)
     ->middleware('can:'.P::ManageSettings->value)
     ->name('settings.times');

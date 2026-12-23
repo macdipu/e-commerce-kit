@@ -33,6 +33,9 @@ enum Permission: string
     case GiveDiscounts = 'orders.discount';
     case ManageIncompleteCheckouts = 'checkouts.manage';
     case SellAtCounter = 'counter.sell';
+    case UseKitchen = 'kitchen.use';
+    case DeliverOrders = 'deliveries.own';
+    case ManageRiders = 'riders.manage';
 
     case ManageCourierPayouts = 'courier-payouts.manage';
 
@@ -89,6 +92,9 @@ enum Permission: string
             self::GiveDiscounts => 'Give a staff discount or change product prices when creating or editing an order',
             self::ManageIncompleteCheckouts => 'View incomplete checkouts',
             self::SellAtCounter => 'Sell at the counter (when counter sales is on)',
+            self::UseKitchen => 'Use the kitchen screen',
+            self::DeliverOrders => 'Deliver orders (sees only the orders given to them, with the phone number)',
+            self::ManageRiders => 'Give orders to delivery staff and take in their cash',
             self::ManageCourierPayouts => 'Match the cash couriers pay out (courier cash)',
             self::ManageCustomers => 'Manage customers',
             self::ViewCustomerPhone => 'View full customer phone numbers',
@@ -125,7 +131,7 @@ enum Permission: string
             self::ManageProducts, self::CreateProducts, self::EditProducts,
             self::DeleteProducts, self::DesignProductPages, self::ManageCategories, self::ManageInventory, self::ManagePurchases, self::ExportProducts => 'Catalog',
             self::ManageOrders, self::UpdateOrderStatus, self::CreateOrders, self::EditOrders, self::GiveDiscounts,
-            self::ManageIncompleteCheckouts, self::SellAtCounter, self::ManageCourierPayouts, self::ExportOrders => 'Orders',
+            self::ManageIncompleteCheckouts, self::SellAtCounter, self::UseKitchen, self::DeliverOrders, self::ManageRiders, self::ManageCourierPayouts, self::ExportOrders => 'Orders',
             self::ManageCustomers, self::ViewCustomerPhone, self::CheckCourierRecords, self::ExportCustomers => 'Customers',
             self::ManageCoupons, self::ManageLandingPages, self::ExportMarketing => 'Marketing',
             self::ManageReviews, self::ManageQuestions, self::ManageContent => 'Content',
@@ -141,6 +147,8 @@ enum Permission: string
     {
         return match ($this) {
             self::SellAtCounter => 'counter',
+            self::UseKitchen => 'restaurant',
+            self::DeliverOrders, self::ManageRiders => 'riders',
             default => null,
         };
     }

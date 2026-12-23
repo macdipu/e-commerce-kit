@@ -34,6 +34,8 @@ final class PermissionGrid
                 'Staff discounts & order prices' => ['edit' => P::GiveDiscounts],
                 'Incomplete checkouts' => ['view' => P::ManageIncompleteCheckouts],
                 ...(Modules::on('counter') ? ['Counter sales' => ['create' => P::SellAtCounter]] : []),
+                ...(Modules::on('restaurant') ? ['Kitchen screen' => ['edit' => P::UseKitchen]] : []),
+                ...(Modules::on('riders') ? ['Own deliveries' => ['edit' => P::DeliverOrders], 'Delivery staff & their cash' => ['edit' => P::ManageRiders]] : []),
             ],
             'Catalog' => [
                 'Products' => ['view' => P::ManageProducts, 'create' => P::CreateProducts, 'edit' => P::EditProducts, 'delete' => P::DeleteProducts, 'export' => P::ExportProducts],

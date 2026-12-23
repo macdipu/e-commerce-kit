@@ -10,6 +10,9 @@ use Livewire\Livewire;
 use Spatie\Permission\Models\Role as RoleModel;
 
 it('places every permission exactly once in the grid or under Other', function () {
+    foreach (['restaurant', 'riders'] as $module) {
+        settings()->set('modules.'.$module, true);
+    }
     settings()->set('modules.counter', true);
     $placed = [];
     foreach (PermissionGrid::sections() as $rows) {

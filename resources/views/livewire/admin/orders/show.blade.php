@@ -308,6 +308,8 @@
                             @endif
                         @elseif ($managed)
                             <p class="sub">The courier is booked in {{ $syncLabel }}. The courier and tracking number show here once it is booked.</p>
+                        @elseif ($order->rider_id !== null)
+                            <p class="sub">{{ $order->rider->name ?? 'Your own delivery staff' }} {{ $order->status === OrderStatus::Delivered ? 'delivered this order.' : 'brings this order. No courier is needed.' }}</p>
                         @elseif (($bookable || $confirmable) && $canUpdate)
                             @php
                                 $picked = $courier !== '' ? $courier : $defaultCourier;
@@ -348,6 +350,9 @@
                             @endif
                         @else
                             <p class="sub">{{ $order->stepLabel() }} orders cannot be sent to a courier.</p>
+                        @endif
+                        @if ($riders?->isNotEmpty() && ! $active && ! $managed)
+                            <label class="field" style="max-width:320px"><span>Own delivery staff</span><select class="input" x-on:change="$wire.giveTo($event.target.value)"><option value="">{{ $order->rider_id === null ? 'Choose who brings it…' : 'Nobody (take it back)' }}</option>@foreach ($riders as $r)<option value="{{ $r->id }}" @selected($order->rider_id === $r->id)>{{ $r->name }}</option>@endforeach</select></label>
                         @endif
                         @error('courier')<p class="err">{{ $message }}</p>@enderror
                     </div>

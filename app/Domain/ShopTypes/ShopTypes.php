@@ -27,7 +27,7 @@ use InvalidArgumentException;
 class ShopTypes
 {
     /** In the order they are offered. */
-    public const KEYS = ['toys', 'clothing', 'electronics', 'cosmetics', 'food', 'books'];
+    public const KEYS = ['toys', 'clothing', 'electronics', 'cosmetics', 'food', 'restaurant', 'books'];
 
     public function __construct(private SettingsRepository $settings) {}
 

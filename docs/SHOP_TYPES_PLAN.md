@@ -24,7 +24,7 @@ Written 2026-12-22 from reading the code. **Built so far: steps 1 and 2.** It co
 | **Finding products** | Categories, search, filters for price, brand, size, colour, age and other details, in stock | – |
 | **Selling** | Website, landing pages, phone orders, AI agents | 🧩 Counter sales (9) · restaurant (10) · wholesale (12) |
 | **Orders** | Confirmation calls, editing, holds, printing, fraud checks | 🔨 Customer cancels, returns, exchanges (8) |
-| **Delivery** | Steadfast, Pathao, Carrybee, tracking, charges by area | Pickup and delivery times (built); 🧩 own delivery staff (10) |
+| **Delivery** | Steadfast, Pathao, Carrybee, tracking, charges by area | Pickup, delivery times and own delivery staff (built) |
 | **Taking money** | Cash on delivery, bKash, SSLCommerz, aamarPay, Send Money, refunds, courier cash matching | 🧩 cash drawer (9) · due payments (12) |
 | **Stock** | Counts, low-stock warning, back-in-stock SMS | 🔨 Stock history (3) · suppliers, purchases, stock count (6) · 🧩 barcode labels and scanning (9) · 🧩 branches (11) |
 | **Costs and profit** | Cost price is saved | 🔨 Expenses, profit, VAT (7) · ➡️ full accounting |
@@ -113,7 +113,7 @@ serial number and warranty end date; order e-mails; gift wrap (price added by th
 without prices.
 
 ### Release F: modules for other ways of selling
-**10. Restaurant** (parts 1 and 2 built 2026-12-23: all but the kitchen screen and own delivery staff) — choices and add-ons per item, notes, opening hours, "sold out today", pickup, tables, delivery slots,
+**10. Restaurant** (built 2026-12-23) — choices and add-ons per item, notes, opening hours, "sold out today", pickup, tables, delivery slots,
 own delivery staff, a short order flow, a kitchen screen.
 
 **11. Branches and warehouses** — stock per place, transfers, staff limited to their branch, reports per branch.

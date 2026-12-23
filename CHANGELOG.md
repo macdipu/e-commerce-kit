@@ -10,6 +10,9 @@ All notable changes are documented here. Format: [Keep a Changelog](https://keep
 - Size charts are now Table specifications. Each old chart is copied for the same categories and products, with the "Size chart" button kept. The separate Size charts page, its menu item and the size chart pickers in Categories and the product form are gone. The old `size_charts` table is kept, unused.
 
 ### Added
+- Kitchen screen (part of Restaurant): new, cooking and ready orders with their add-ons and notes, a sound for new orders, and orders for later kept apart.
+- Own delivery staff (Settings → Shop setup, off by default): give orders to your own people. They see only their orders on their phone, with the address, a call button and the money to take. You see the cash each of them holds and record what they hand in.
+- "Restaurant & fast food" in the example lists of Settings → Shop setup.
 - Restaurant (Settings → Shop setup, off by default): opening hours with a "Stop taking orders" button, "Sold out today" in the Products list, which ends by itself the next morning, and tables with a printed QR code. Guests scan it and order, and the table shows on the order.
 - Delivery and pickup times (Settings → Shop setup, off by default): customers choose a day and time from the ones you set, each with a limit on orders if you like. Staff can choose or change the time too.
 - Collect from the shop (Settings → Shop setup, off by default): customers and staff can choose to collect an order, with no address, delivery charge or courier. Mark it ready, then take the money and hand it over in one step.
