@@ -420,11 +420,10 @@ class AgentShop
     private function product(Product $p, bool $full): array
     {
         [$min, $max] = $p->priceRange();
-        $tracked = ! $p->sellsWithoutStock();
         $variants = $p->isVariable() ? $p->variants->map(fn (ProductVariant $v) => [
             'variant_id' => $v->id, 'title' => $v->title, 'price' => self::taka((int) $v->price),
             'compare_at_price' => $v->compare_at_price > $v->price ? self::taka((int) $v->compare_at_price) : null,
-            'in_stock' => ! $tracked || $v->stock > 0,
+            'in_stock' => $p->hasVariantInStock($v),
         ])->values()->all() : [];
 
         $text = fn (?string $html, int $limit) => Str::limit(trim((string) preg_replace('/\s+/u', ' ', strip_tags((string) $html))), $limit);

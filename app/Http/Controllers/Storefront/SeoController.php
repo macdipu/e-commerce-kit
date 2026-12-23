@@ -154,13 +154,12 @@ class SeoController extends Controller
         $out[] = '';
 
         if ($product->isVariable() && $product->variants->isNotEmpty()) {
-            $tracked = ! $product->sellsWithoutStock();
             $out[] = '## Options';
             $out[] = '';
             $out[] = '| Option | Price (BDT) | Availability |';
             $out[] = '|---|---|---|';
             foreach ($product->variants as $v) {
-                $out[] = '| '.str_replace('|', '/', self::md((string) $v->title)).' | '.self::taka((int) $v->price).' | '.(! $tracked || $v->stock > 0 ? 'in stock' : 'out of stock').' |';
+                $out[] = '| '.str_replace('|', '/', self::md((string) $v->title)).' | '.self::taka((int) $v->price).' | '.($product->hasVariantInStock($v) ? 'in stock' : 'out of stock').' |';
             }
             $out[] = '';
         }
@@ -265,13 +264,12 @@ class SeoController extends Controller
         $rows = [];
         if ($product->isVariable() && $product->variants->isNotEmpty()) {
             foreach ($product->variants as $v) {
-                $tracked = ! $product->sellsWithoutStock();
                 $rows[] = [
                     'id' => Tracking::itemIdFor($product, $v),
                     'title' => $product->name.' — '.$v->title,
                     'price' => $v->price,
                     'compare' => $v->compare_at_price,
-                    'in_stock' => ! $tracked || $v->stock > 0,
+                    'in_stock' => $product->hasVariantInStock($v),
                     'group' => Tracking::itemId($product->id, null, $product->sku),
                     'image' => $v->image_id ? ($product->images->firstWhere('id', $v->image_id)?->url('large') ?? $images->first()) : $images->first(),
                     'link' => $product->url().'?variant='.$v->id,

@@ -10,6 +10,7 @@
         <tr><td style="padding:12px 24px">
             <h1 style="margin:0 0 4px;font-size:22px;line-height:1.35">{{ $title }}</h1>
             <p style="margin:0 0 16px;color:#57534e">{{ __('Order number') }}: <strong>{{ $order->order_number }}</strong></p>
+            @if ($wanted = $order->wantedText())<p style="margin:0 0 12px"><strong>{{ $wanted }}</strong></p>@endif
             @foreach ($lines as $line)<p style="margin:0 0 12px">{{ $line }}</p>@endforeach
             @if ($reply)<p style="margin:0 0 12px;padding:12px;background:#f5f5f4;border-radius:8px"><strong>{{ __('Shop') }}:</strong> {!! nl2br(e($reply)) !!}</p>@endif
             @if ($courier)<p style="margin:0 0 12px">{{ __('Courier') }}: <strong>{{ $courier }}</strong>@if ($tracking)<br>{{ __('Tracking number') }}: <strong>{{ $tracking }}</strong>@endif</p>@endif
@@ -23,7 +24,7 @@
                 @if ($order->gift_charge > 0)<tr><td style="padding:2px 8px 2px 0">{{ __('Gift wrap') }}</td><td align="right">{{ Money::format($order->gift_charge) }}</td></tr>@endif
                 @if ($order->discount_amount > 0)<tr><td style="padding:2px 8px 2px 0">{{ __('Discount') }}</td><td align="right">−{{ Money::format($order->discount_amount) }}</td></tr>@endif
                 <tr><td style="padding:2px 8px 2px 0"><strong>{{ __('Total') }}</strong></td><td align="right"><strong>{{ Money::format($order->total) }}</strong></td></tr>
-                @if (in_array($event, ['order_placed', 'order_ready', 'order_shipped'], true))<tr><td style="padding:2px 8px 2px 0"><strong>{{ $order->isDelivery() ? __('To pay on delivery') : __('To pay when you collect') }}</strong></td><td align="right"><strong>{{ Money::format($order->amountDue()) }}</strong></td></tr>@endif
+                @if (in_array($event, ['order_placed', 'order_ready', 'order_shipped'], true))<tr><td style="padding:2px 8px 2px 0"><strong>{{ \App\Domain\Handover\Handover::payLabel($order->handover) }}</strong></td><td align="right"><strong>{{ Money::format($order->amountDue()) }}</strong></td></tr>@endif
             </table></td></tr>
         @endif
         <tr><td style="padding:20px 24px 24px">

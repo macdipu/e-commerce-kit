@@ -236,7 +236,7 @@ class Show extends Component
 
             return;
         }
-        session()->flash('status', 'Order handed over.');
+        $this->dispatch('hs-toast', message: 'Order handed over.');
     }
 
     public string $courier = '';

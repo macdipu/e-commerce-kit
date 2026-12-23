@@ -9,10 +9,13 @@ use App\Domain\Catalog\Exceptions\InsufficientStock;
 use App\Domain\Catalog\Models\Product;
 use App\Domain\Catalog\Models\ProductVariant;
 use App\Domain\Checkout\Actions\PlaceOrder;
+use App\Domain\Checkout\CheckoutException;
 use App\Domain\Checkout\GiftWrap;
 use App\Domain\Checkout\OrderQuestions;
 use App\Domain\Customers\Models\Customer;
 use App\Domain\Handover\Handover;
+use App\Domain\Handover\Models\DiningTable;
+use App\Domain\Handover\TimeSlots;
 use App\Domain\Orders\Enums\OrderStatus;
 use App\Domain\Orders\Models\Order;
 use App\Domain\Orders\Models\OrderItem;
@@ -59,7 +62,7 @@ class OrderEditor
 
     /**
      * @param  list<array{item_id: int|null, product_id: int, variant_id: int|null, quantity: int, unit_price?: int|null, answers?: array<int|string, mixed>}>  $items  unit_price null = keep the sold price (new products: today's price)
-     * @param  array{name: string, phone: string, address: string, district_id: int|null, thana_id: int|null, note: string|null, handover?: string, answers?: array<int|string, mixed>, gift?: bool, gift_message?: string|null}  $customer  without "gift" or "handover" that stays as it is
+     * @param  array{name: string, phone: string, address: string, district_id: int|null, thana_id: int|null, note: string|null, handover?: string, slot?: string|null, table_id?: int|null, answers?: array<int|string, mixed>, gift?: bool, gift_message?: string|null}  $customer  without "gift", "handover", "slot" or "table_id" that stays as it is; slot '' = as soon as possible
      *
      * @throws InvalidArgumentException|InsufficientStock
      */
@@ -109,6 +112,22 @@ class OrderEditor
             }
             $delivers = $handover === Handover::DELIVERY;
             $deliveryCharge = $delivers ? $deliveryCharge : 0;
+            $table = null;
+            if ($handover === Handover::TABLE) {
+                $tableId = $customer['table_id'] ?? $locked->dining_table_id;
+                $table = DiningTable::query()->find($tableId);
+                if (! $table && $handover !== $locked->handover) {
+                    throw new InvalidArgumentException('Choose the table.');
+                }
+            }
+            $time = ['time_slot_id' => $locked->time_slot_id, 'wanted_from' => $locked->wanted_from, 'wanted_until' => $locked->wanted_until];
+            if (isset($customer['slot']) || $handover === Handover::TABLE) {
+                try {
+                    $time = ($customer['slot'] ?? '') === '' ? array_fill_keys(array_keys($time), null) : TimeSlots::take((string) $customer['slot'], $handover, $locked);
+                } catch (CheckoutException $e) {
+                    throw new InvalidArgumentException($e->getMessage());
+                }
+            }
             $district = $delivers ? District::query()->findOrFail($customer['district_id']) : null;
             $thana = $district && $customer['thana_id'] ? Thana::query()->where('district_id', $district->id)->find($customer['thana_id']) : null;
             if ($phone !== $locked->shipping_phone) {
@@ -134,7 +153,9 @@ class OrderEditor
                 default => $locked->staff_discount_by,
             };
 
-            $locked->forceFill([
+            $locked->forceFill($time + [
+                'dining_table_id' => $table?->id,
+                'table_name' => $handover === Handover::TABLE ? ($table->name ?? $locked->table_name) : null,
                 'shipping_name' => trim($customer['name']),
                 'shipping_phone' => $phone,
                 'handover' => $handover,
@@ -273,7 +294,8 @@ class OrderEditor
             'items' => $order->items->map(fn (OrderItem $i) => $i->name.($i->variant_title ? ' ('.$i->variant_title.')' : '').($i->answers ? ' ['.OrderQuestions::text($i->answers).']' : '').' × '.$i->quantity.' @ '.Money::format((int) $i->unit_price))->sort()->values()->all(),
             'name' => $order->shipping_name,
             'phone' => $order->shipping_phone,
-            'handover' => Handover::label($order->handover),
+            'handover' => $order->handoverText(),
+            'time' => $order->wanted_from?->format('j M Y, g:i a') ?? 'as soon as possible',
             'address' => $order->shipping_address,
             'area' => trim($order->district_name.', '.$order->thana_name, ', '),
             'note' => $order->customer_note,
@@ -297,7 +319,7 @@ class OrderEditor
         if ($a['items'] !== $b['items']) {
             $out[] = 'products now '.implode(', ', $b['items']);
         }
-        foreach (['name' => 'name', 'phone' => 'phone', 'handover' => 'how the customer gets it', 'address' => 'address', 'area' => 'area', 'note' => 'note', 'answers' => 'answers', 'gift' => 'gift wrap'] as $key => $label) {
+        foreach (['name' => 'name', 'phone' => 'phone', 'handover' => 'how the customer gets it', 'time' => 'time', 'address' => 'address', 'area' => 'area', 'note' => 'note', 'answers' => 'answers', 'gift' => 'gift wrap'] as $key => $label) {
             if ($a[$key] !== $b[$key]) {
                 $out[] = $label.' changed';
             }

@@ -2,7 +2,6 @@
 
 namespace App\Livewire\Admin\Orders;
 
-use App\Domain\Handover\Handover;
 use App\Domain\Orders\Enums\OrderStatus;
 use App\Domain\Orders\Models\Order;
 use App\Domain\Orders\OrderSource;
@@ -65,7 +64,7 @@ class OrderRows
                     ? $items[0]['name'].($items[0]['variant'] ? ' · '.$items[0]['variant'] : '').' · Qty '.$items[0]['qty']
                     : (count($items) === 0 ? 'No items' : count($items).' products · '.$pcs.' pcs'),
                 'pcs' => $pcs,
-                'address' => $o->isDelivery() ? $o->shipping_address : Handover::label($o->handover),
+                'address' => $o->isDelivery() ? $o->shipping_address : $o->handoverText(),
                 'area' => collect([$o->thana_name, $o->district_name])->filter()->implode(', '),
                 'zone' => $area['zone'],
                 'zoneOk' => $area['ok'],
@@ -210,6 +209,7 @@ class OrderRows
         $packing = [OrderStatus::Confirmed, OrderStatus::Processing, OrderStatus::ReadyToShip];
 
         return array_values(array_filter([
+            $o->wanted_from ? ['For '.$o->wantedText(), 'ol-tag'] : null,
             ...array_map(fn (string $label) => [$label, 'ol-tag'], $o->labels ?? []),
             $o->has_parcel && ! in_array($o->status, [OrderStatus::Shipped, OrderStatus::FailedDelivery, ...$packing], true) ? ['Parcel booked', 'good'] : null,
             $managed && ! in_array($o->status, $packing, true) ? ['In EcomDrive', 'link'] : null,

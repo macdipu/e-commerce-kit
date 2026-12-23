@@ -18,6 +18,9 @@ use App\Domain\Customers\Models\Customer;
 use App\Domain\Fraud\Models\RiskAssessment;
 use App\Domain\Fraud\RiskDecision;
 use App\Domain\Handover\Handover;
+use App\Domain\Handover\Models\DiningTable;
+use App\Domain\Handover\OpeningHours;
+use App\Domain\Handover\TimeSlots;
 use App\Domain\Landing\Models\LandingPage;
 use App\Domain\Orders\Enums\OrderStatus;
 use App\Domain\Orders\Events\OrderPlaced;
@@ -120,6 +123,9 @@ class PlaceOrder
                 throw new CheckoutException(__('One of the products in your cart is no longer available.'));
             }
             $line = CartService::price($product, $variant, $quantity, null, $item['landing_page_id'] ?? $request->landingPageId, $item['answers'] ?? []);
+            if ($product->isSoldOutToday()) {
+                throw new CheckoutException(__('Sorry, “:name” is sold out today.', ['name' => $product->name]));
+            }
             if (! $line->purchasable) {
                 throw new CheckoutException(__('“:name” is no longer available. Please remove it from your cart.', ['name' => $product->name]));
             }
@@ -149,6 +155,19 @@ class PlaceOrder
             throw new CheckoutException(__('Collecting from the shop is not possible right now. Please choose delivery.'));
         }
         $delivers = $request->handover === Handover::DELIVERY;
+        $table = $request->handover === Handover::TABLE ? DiningTable::query()->where('is_active', true)->find($request->tableId) : null;
+        if ($request->handover === Handover::TABLE && ! $table) {
+            throw new CheckoutException(__('Please scan the code on your table again.'));
+        }
+        $time = $request->slot !== null ? TimeSlots::take($request->slot, $request->handover) : [];
+        if ($time === [] && $request->createdBy === null) {
+            if (! TimeSlots::asapAllowed() && TimeSlots::enabled($request->handover)) {
+                throw new CheckoutException(__('Please choose a time.'));
+            }
+            if (! OpeningHours::isOpen()) {
+                throw new CheckoutException(OpeningHours::closedMessage());
+            }
+        }
         $district = $delivers && $request->districtId ? District::query()->find($request->districtId) : null;
         $thana = $district && $request->thanaId ? Thana::query()->where('district_id', $district->id)->find($request->thanaId) : null;
         $zone = $delivers ? $this->delivery->zoneFor($district?->id, $thana?->id) : null;
@@ -235,11 +254,13 @@ class PlaceOrder
             'answers' => OrderQuestions::copy($orderQuestions, $request->answers),
             'source' => $request->source,
             'handover' => $request->handover,
+            'dining_table_id' => $table?->id,
+            'table_name' => $table?->name,
             'landing_page_id' => $request->landingPageId,
             'tracking_context' => $request->trackingContext ?: null,
             'created_by' => $request->createdBy,
             'placed_at' => now(),
-        ])->save();
+        ] + $time)->save();
 
         foreach ($lines as $line) {
             (new OrderItem)->forceFill(['order_id' => $order->id] + self::itemAttributes($line))->save();

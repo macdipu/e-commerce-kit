@@ -55,7 +55,9 @@
                     <p class="text-sm text-stone-500">{{ __('Placed :date', ['date' => $order->placed_at->translatedFormat('j M Y, g:i a')]) }}</p>
                 </div>
                 <p class="mt-2 text-lg font-semibold text-brand-700" role="status">{{ $order->customerStepLabel() }}</p>
-                @if (! $order->isDelivery())<p class="mt-1 text-sm text-stone-600">{{ __('Collect from the shop') }}@if ($where = \App\Domain\Handover\Handover::pickupAddress()): {{ $where }}@endif</p>@endif
+                @if ($order->table_name !== null)<p class="mt-1 text-sm text-stone-600">{{ __('At table :name', ['name' => $order->table_name]) }}</p>
+                @elseif (! $order->isDelivery())<p class="mt-1 text-sm text-stone-600">{{ __('Collect from the shop') }}@if ($where = \App\Domain\Handover\Handover::pickupAddress()): {{ $where }}@endif</p>@endif
+                @if ($wanted = $order->wantedText())<p class="mt-1 text-sm font-medium text-stone-900">{{ $wanted }}</p>@endif
 
                 @if ($current !== null)
                     <ol class="mt-5 grid grid-cols-4 gap-1 text-center text-xs sm:text-sm" aria-label="{{ __('Order progress') }}">
@@ -96,7 +98,7 @@
                     @if ($order->discount_amount > 0)<div class="flex justify-between"><dt class="text-stone-500">{{ __('Discount') }}</dt><dd>−{{ Money::format($order->discount_amount) }}</dd></div>@endif
                     <div class="flex justify-between font-semibold"><dt>{{ __('Total') }}</dt><dd>{{ Money::format($order->total) }}</dd></div>
                     @if ($order->paid_amount > 0)<div class="flex justify-between text-brand-700"><dt>{{ __('Paid') }}</dt><dd>{{ Money::format($order->paid_amount) }}</dd></div>@endif
-                    <div class="flex justify-between font-semibold"><dt>{{ $order->isDelivery() ? __('To pay on delivery') : __('To pay when you collect') }}</dt><dd>{{ Money::format($order->amountDue()) }}</dd></div>
+                    <div class="flex justify-between font-semibold"><dt>{{ \App\Domain\Handover\Handover::payLabel($order->handover) }}</dt><dd>{{ Money::format($order->amountDue()) }}</dd></div>
                 </dl>
                 <button type="button" wire:click="orderAgain" wire:loading.attr="disabled" wire:target="orderAgain" class="hs-btn-secondary mt-4">{{ __('Order again') }}</button>
                 @error('again')<p class="hs-error" role="alert">{{ $message }}</p>@enderror

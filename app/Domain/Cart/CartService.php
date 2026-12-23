@@ -192,7 +192,7 @@ class CartService
             && ! $product->isWaitlist();
 
         if ($variant) {
-            $available = $product->sellsWithoutStock() ? null : max(0, $variant->stock);
+            $available = $product->isSoldOutToday() ? 0 : ($product->sellsWithoutStock() ? null : max(0, $variant->stock));
         } else {
             $available = $product->availableStock();
         }

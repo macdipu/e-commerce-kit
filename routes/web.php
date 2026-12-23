@@ -15,6 +15,7 @@ use App\Http\Controllers\Storefront\ProductController;
 use App\Http\Controllers\Storefront\QuickAddController;
 use App\Http\Controllers\Storefront\SearchController;
 use App\Http\Controllers\Storefront\SeoController;
+use App\Http\Controllers\Storefront\TableController;
 use App\Http\Controllers\Storefront\TrackEventController;
 use App\Http\Controllers\Storefront\VisitBeatController;
 use App\Http\Controllers\Storefront\WishlistController;
@@ -52,6 +53,9 @@ Route::get('/search', SearchController::class)->middleware('throttle:60,1,web.se
 Route::get('/search/suggest', [SearchController::class, 'suggest'])->middleware('throttle:120,1,web.search.suggest')->name('search.suggest');
 
 // Cart & checkout (Livewire components inside Blade pages)
+// The QR code on a table: remembers the table for the checkout.
+Route::get('/table/{token}', [TableController::class, 'sit'])->middleware(['module:restaurant', 'throttle:30,1,web.table'])->name('table');
+Route::post('/table/leave', [TableController::class, 'leave'])->name('table.leave');
 Route::view('/cart', 'storefront.cart')->name('cart');
 Route::post('/cart/quick-add', QuickAddController::class)->middleware('throttle:30,1,web.cart.quick-add')->name('cart.quick-add');
 // Ends a staff member's storefront preview (Settings → Storefront → Preview); only touches their own session.

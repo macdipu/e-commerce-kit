@@ -48,5 +48,9 @@ final class OrderRequest
         public readonly ?string $giftMessage = null,
         /** Handover::DELIVERY or another way the customer gets it; checked again in PlaceOrder. */
         public readonly string $handover = Handover::DELIVERY,
+        /** The time the customer chose (a TimeSlots key), or null for as soon as possible. */
+        public readonly ?string $slot = null,
+        /** Table orders: from the server's own session or a staff member, never from the browser. */
+        public readonly ?int $tableId = null,
     ) {}
 }

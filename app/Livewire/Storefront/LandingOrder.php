@@ -85,7 +85,12 @@ class LandingOrder extends Component
         $this->pageId = $pageId;
         $this->buttonText = $buttonText;
         $this->checkoutToken = (string) Str::uuid();
+        $questions = app(OrderQuestions::class);
+        $this->orderAnswers = OrderQuestions::blank($questions->forOrder());
         foreach ($this->offers() as $offer) {
+            if ($offer->product && $blank = OrderQuestions::blank($questions->forProduct($offer->product))) {
+                $this->itemAnswers[$offer->id] = $blank;
+            }
             $this->quantities[$offer->id] = $offer->is_preselected ? max(1, $offer->default_quantity) : 0;
         }
     }

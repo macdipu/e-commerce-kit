@@ -79,6 +79,12 @@
                     @if (count($handovers) > 1)
                         <label class="field"><span>How does the customer get it?</span><select class="input" wire:model.live="handover">@foreach ($handovers as $k => $name)<option value="{{ $k }}">{{ $name }}</option>@endforeach</select>@error('handover')<span class="err">{{ $message }}</span>@enderror</label>
                     @endif
+                    @if ($handover === 'table')
+                        <label class="field"><span>Table</span><select class="input" wire:model="tableId"><option value="">Select…</option>@foreach ($tables as $id => $name)<option value="{{ $id }}">{{ $name }}</option>@endforeach</select>@error('tableId')<span class="err">{{ $message }}</span>@enderror</label>
+                    @endif
+                    @if ($times || $wanted)
+                        <label class="field"><span>Time</span><select class="input" wire:model="timeKey"><option value="">As soon as possible</option>@if ($wanted)<option value="keep">{{ $wanted }}</option>@endif @foreach ($times as $day => $options)<optgroup label="{{ $day }}">@foreach ($options as $key => $time)<option value="{{ $key }}" @disabled($time['full'])>{{ $time['label'] }}@if ($time['full']) (full)@endif</option>@endforeach</optgroup>@endforeach</select>@error('timeKey')<span class="err">{{ $message }}</span>@enderror</label>
+                    @endif
                     @if ($handover === 'delivery')
                     <label class="field"><span>Address</span><input class="input" type="text" wire:model="address" @error('address') aria-invalid="true" @enderror>@error('address')<span class="err">{{ $message }}</span>@enderror</label>
                     @endif

@@ -19,6 +19,7 @@ use App\Http\Controllers\Admin\LandingPreviewController;
 use App\Http\Controllers\Admin\LandingVideoController;
 use App\Http\Controllers\Admin\OrderSearchController;
 use App\Http\Controllers\Admin\ProductLabelsController;
+use App\Http\Controllers\Admin\TableCodesController;
 use App\Livewire\Admin;
 use Illuminate\Support\Facades\Route;
 
@@ -90,6 +91,13 @@ Route::livewire('/expenses', Admin\Finance\Expenses::class)
     ->name('expenses');
 
 // Cash the couriers collected and paid out
+Route::middleware(['can:'.P::ManageSettings->value, 'module:restaurant'])->group(function () {
+    Route::livewire('/tables', Admin\Tables\Index::class)->name('tables');
+    Route::get('/tables/print', TableCodesController::class)->name('tables.print');
+});
+Route::livewire('/settings/times', Admin\Settings\Times::class)
+    ->middleware('can:'.P::ManageSettings->value)
+    ->name('settings.times');
 Route::livewire('/counter', Admin\Counter\Sell::class)
     ->middleware(['can:'.P::SellAtCounter->value, 'module:counter'])
     ->name('counter');

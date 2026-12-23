@@ -18,6 +18,8 @@ use App\Domain\Customers\Models\Customer;
 use App\Domain\Fraud\CourierHistoryService;
 use App\Domain\Fraud\CourierSummary;
 use App\Domain\Handover\Handover;
+use App\Domain\Handover\Models\DiningTable;
+use App\Domain\Handover\TimeSlots;
 use App\Domain\Orders\Enums\OrderStatus;
 use App\Domain\Orders\OrderStatusService;
 use App\Domain\Promotions\PricingEngine;
@@ -70,6 +72,11 @@ class Create extends Component
     /** Delivery, or how else the customer gets it (Handover). */
     public string $handover = Handover::DELIVERY;
 
+    public ?int $tableId = null;
+
+    /** A TimeSlots key; '' = as soon as possible. */
+    public string $timeKey = '';
+
     public string $address = '';
 
     public ?int $districtId = null;
@@ -113,6 +120,7 @@ class Create extends Component
     {
         $this->authorize(P::CreateOrders->value);
         $this->checkoutToken = (string) Str::uuid();
+        $this->orderAnswers = OrderQuestions::blank(app(OrderQuestions::class)->forOrder());
 
         // Prefill from an incomplete checkout: /admin/orders/create?checkout={uuid}
         $uuid = request()->query('checkout');
@@ -135,7 +143,8 @@ class Create extends Component
                 $this->address = (string) $session->address;
                 $this->districtId = $session->district_id;
                 $this->thanaId = $session->thana_id;
-                $this->items = collect((array) $session->items)->map(fn ($i) => ['product_id' => (int) $i['product_id'], 'variant_id' => $i['variant_id'] ?? null, 'quantity' => (int) $i['quantity']])->all();
+                $this->items = collect((array) $session->items)->map(fn ($i) => ['product_id' => (int) $i['product_id'], 'variant_id' => $i['variant_id'] ?? null, 'quantity' => (int) $i['quantity'],
+                    'answers' => ($p = Product::query()->find((int) $i['product_id'])) ? OrderQuestions::blank(app(OrderQuestions::class)->forProduct($p)) : []])->all();
             }
         }
     }
@@ -225,7 +234,7 @@ class Create extends Component
                 return;
             }
         }
-        $this->items[] = ['product_id' => $productId, 'variant_id' => $variantId, 'quantity' => 1, 'answers' => []];
+        $this->items[] = ['product_id' => $productId, 'variant_id' => $variantId, 'quantity' => 1, 'answers' => $product ? OrderQuestions::blank(app(OrderQuestions::class)->forProduct($product)) : []];
     }
 
     public function removeItem(int $index): void
@@ -253,6 +262,8 @@ class Create extends Component
             'name' => ['required', 'string', 'max:120'],
             'phone' => [$usePrefilled ? 'nullable' : 'required', fn ($a, $v, $fail) => Phone::isValid($v) ? null : $fail('Enter a valid Bangladeshi mobile number.')],
             'handover' => ['required', Rule::in([...array_keys(Handover::options())])],
+            'tableId' => [$this->handover === Handover::TABLE ? 'required' : 'nullable', 'integer', Rule::exists('dining_tables', 'id')],
+            'timeKey' => ['nullable', 'string', 'max:30'],
             'address' => [$delivers ? 'required' : 'nullable', 'string', 'max:500'],
             'districtId' => [$delivers ? 'required' : 'nullable', 'integer', Rule::exists('districts', 'id')],
             'thanaId' => ['nullable', 'integer', Rule::exists('thanas', 'id')->where('district_id', $this->districtId)],
@@ -292,6 +303,8 @@ class Create extends Component
                 gift: $this->gift,
                 giftMessage: $this->giftMessage,
                 handover: $this->handover,
+                slot: $this->timeKey !== '' ? $this->timeKey : null,
+                tableId: $this->tableId,
             ));
         } catch (CheckoutException $e) {
             $this->error = $e->getMessage();
@@ -354,6 +367,9 @@ class Create extends Component
 
         return view('livewire.admin.orders.create', [
             'handovers' => Handover::options(),
+            'tables' => $this->handover === Handover::TABLE ? DiningTable::query()->where('is_active', true)->orderBy('id')->pluck('name', 'id') : [],
+            'times' => TimeSlots::choices($this->handover),
+            'wanted' => null,
             'questions' => app(OrderQuestions::class),
             'discount' => $discount,
             'giftCharge' => $this->gift && GiftWrap::enabled() ? GiftWrap::price() : 0,

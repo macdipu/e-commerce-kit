@@ -110,6 +110,20 @@ it('works on staff orders, when editing and at the counter', function () {
     expect(Order::query()->where('source', Order::COUNTER)->sole()->paid_amount)->toBe(105000);
 });
 
+it('starts every box unticked, so a second quick tick is not lost', function () {
+    $blank = [$this->tops->id => [false, false, false]];
+    Livewire::test(ProductPurchase::class, ['productId' => $this->pizza->id])->assertSet('answers', $blank)
+        ->call('addToCart')->assertHasNoErrors();
+    expect(app(CartService::class)->lines()->sole()->unitPrice)->toBe(50000);
+
+    Livewire::actingAs($this->admin)->test(Create::class)->call('addItem', $this->pizza->id)->assertSet('items.0.answers', $blank);
+    // At the counter, nothing ticked is still "nothing chosen": scanning it again adds one to the line.
+    app(SettingsRepository::class)->set('modules.counter', true);
+    app(CashDrawer::class)->open($this->admin, 0);
+    Livewire::test(Sell::class)->call('addItem', $this->pizza->id)->assertSet('items.0.answers', $blank)
+        ->call('addItem', $this->pizza->id)->assertCount('items', 1)->assertSet('items.0.quantity', 2);
+});
+
 it('reads prices written after the choices in the admin, only on products', function () {
     $page = Livewire::actingAs($this->admin)->test(Index::class)->call('create')->set('label', 'Extras')->set('kind', 'multi')->set('place', 'product')
         ->set('choices', "Egg = 20.50\nSauce=৳১৫\nNo onion\nEgg = 30")->set('maxChoices', '2')->call('save')->assertHasNoErrors();

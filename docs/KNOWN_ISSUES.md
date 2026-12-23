@@ -80,7 +80,7 @@ to 3 options and 100 combinations, each with its own price, stock and SKU (Produ
 | Toys | Mostly | No gift wrap |
 | Cosmetics, gifts | Mostly | No brand pages |
 | Electronics | Yes | – (warranty and serial numbers since 2026-12-23) |
-| Restaurant | No | No add-ons, opening hours or pickup |
+| Restaurant | Partly | No kitchen screen or own delivery staff |
 | Digital products, bookings | No | Every order needs a delivery address |
 
 ### Every shop
@@ -101,8 +101,7 @@ to 3 options and 100 combinations, each with its own price, stock and SKU (Produ
 
 ### Restaurant
 - Add-ons and choices with a price, and a note per item: built 2026-12-23 (Settings → Order questions).
-- Opening hours and a daily "sold out" switch.
-- Pickup or dine-in (no address), and delivery time slots.
+- Pickup, tables, opening hours and delivery times: built 2026-12-23. At a table, guests still give a name and phone number, and each order is paid on its own (no shared bill).
 - A short order flow (accepted → cooking → on the way) and a kitchen screen. Today's flow is confirmation call → courier.
 
 ### Outside Bangladesh

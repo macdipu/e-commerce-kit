@@ -98,7 +98,9 @@
                                 @endif
                             </td>
                             <td style="white-space:nowrap">
-                                @if ($available === null)
+                                @if ($product->isSoldOutToday())
+                                    <span class="risk high">Sold out today</span>
+                                @elseif ($available === null)
                                     <span class="risk none">
                                         @if ($product->isPreorder()) Pre-order
                                         @elseif ($product->isWaitlist()) Coming soon
@@ -159,6 +161,9 @@
                                             @endif
                                             @if ($product->isVisible())
                                                 <a href="{{ $product->url() }}" target="_blank" rel="noopener" class="pop-i"><x-icon name="external" class="i" /> View in shop</a>
+                                            @endif
+                                            @if ($canStock && \App\Domain\ShopTypes\Modules::on('restaurant'))
+                                                <button type="button" wire:click="toggleSoldOut({{ $product->id }})" x-on:click="open = false" class="pop-i"><x-icon name="clock" class="i" /> {{ $product->isSoldOutToday() ? 'Back on sale' : 'Sold out today' }}</button>
                                             @endif
                                             @if ($canStock && $product->track_stock && ! ($product->isBundle() && $product->bundle_stock_mode === 'components'))
                                                 <button type="button" wire:click="openStock({{ $product->id }})" x-on:click="open = false" class="pop-i"><x-icon name="cube" class="i" /> Adjust stock</button>

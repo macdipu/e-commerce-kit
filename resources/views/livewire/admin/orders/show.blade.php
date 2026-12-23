@@ -124,6 +124,9 @@
         <div class="banner-note"><span>Editing this order. Save or cancel when done.</span></div>
         <livewire:admin.orders.edit :order="$order" :inline="true" :key="'inline-edit-'.$order->id" />
     @else
+        @if ($wanted = $order->wantedText())
+            <div class="banner-note" role="note"><span><b>{{ $order->isDelivery() ? 'Deliver' : 'Collect' }}: {{ $wanted }}</b></span></div>
+        @endif
         @if ($order->is_gift)
             <div class="banner-note" role="note"><span style="flex:1;min-width:0"><b>This is a gift: wrap it.</b> Put the gift slip inside, not the invoice.@if ($order->gift_message)<br><span style="white-space:pre-line;overflow-wrap:anywhere">Message: {{ $order->gift_message }}</span>@endif</span><a href="{{ route('admin.orders.invoices', ['ids' => $order->id, 'type' => 'gift']) }}" target="_blank" class="btn btn-ghost btn-sm">Print gift slip</a></div>
         @endif
@@ -299,7 +302,7 @@
                             </div>
                             <p class="k">Every update from {{ Str::headline($active->courier) }} shows in Activity above.</p>
                         @elseif (! $order->isDelivery())
-                            <p class="sub">{{ $order->status === OrderStatus::Delivered ? 'The customer has it.' : 'The customer collects this order from the shop. No courier is needed.' }}</p>
+                            <p class="sub">{{ $order->status === OrderStatus::Delivered ? 'The customer has it.' : ($order->table_name !== null ? 'The customer is at table '.$order->table_name.'. No courier is needed.' : 'The customer collects this order from the shop. No courier is needed.') }}</p>
                             @if ($canUpdate && $order->canMoveTo(OrderStatus::Delivered))
                                 <button type="button" wire:click="handOver" wire:loading.attr="disabled" wire:target="handOver" wire:confirm="{{ $due > 0 ? 'Did you take '.Money::format($due).' from the customer?' : 'Give the order to the customer now?' }}" class="btn btn-primary" style="align-self:flex-start">{{ $due > 0 ? 'Take '.Money::format($due).' and hand over' : 'Hand over' }}</button>
                             @endif
@@ -424,7 +427,7 @@
                         @if ($order->customer_email)
                             <div style="display:flex;gap:12px"><span class="tile t-soft" style="width:36px;height:36px"><svg class="i i-sm" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"></rect><path d="m22 7-10 6L2 7"></path></svg></span><div style="min-width:0"><p class="k">Email</p><p class="v" style="overflow-wrap:anywhere">{{ $order->customer_email }}</p></div></div>
                         @endif
-                        <div style="display:flex;gap:12px"><span class="tile t-soft" style="width:36px;height:36px"><svg class="i i-sm" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path><circle cx="12" cy="10" r="3"></circle></svg></span><div style="min-width:0"><p class="k">{{ $order->isDelivery() ? 'Shipping address' : 'How they get it' }}</p><p class="v">{{ $order->isDelivery() ? $order->shipping_address : \App\Domain\Handover\Handover::label($order->handover) }}@if ($area = collect([$order->thana_name, $order->district_name])->filter()->implode(', ')), {{ $area }}@endif</p></div></div>
+                        <div style="display:flex;gap:12px"><span class="tile t-soft" style="width:36px;height:36px"><svg class="i i-sm" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path><circle cx="12" cy="10" r="3"></circle></svg></span><div style="min-width:0"><p class="k">{{ $order->isDelivery() ? 'Shipping address' : 'How they get it' }}</p><p class="v">{{ $order->isDelivery() ? $order->shipping_address : $order->handoverText() }}@if ($area = collect([$order->thana_name, $order->district_name])->filter()->implode(', ')), {{ $area }}@endif</p></div></div>
                         <div style="display:flex;gap:12px"><span class="tile t-soft" style="width:36px;height:36px"><svg class="i i-sm" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"></path><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"></path></svg></span><div><p class="k">Payment</p><p class="v">{{ $method }}</p></div></div>
                         @if ($order->billing_address)<p class="help">Billing: {{ $order->billing_address['name'] ?? '' }}, {{ $order->billing_address['address'] ?? '' }}</p>@endif
 

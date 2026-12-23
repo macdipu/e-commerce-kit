@@ -11,6 +11,8 @@ use App\Domain\Checkout\GiftWrap;
 use App\Domain\Checkout\OrderQuestions;
 use App\Domain\Fraud\CourierSummary;
 use App\Domain\Handover\Handover;
+use App\Domain\Handover\Models\DiningTable;
+use App\Domain\Handover\TimeSlots;
 use App\Domain\Orders\Models\Order;
 use App\Domain\Orders\Models\OrderItem;
 use App\Domain\Orders\OrderEditor;
@@ -43,6 +45,11 @@ class Edit extends Component
 
     /** Delivery, or how else the customer gets it (Handover). */
     public string $handover = Handover::DELIVERY;
+
+    public ?int $tableId = null;
+
+    /** A TimeSlots key; '' = as soon as possible; 'keep' = the time the order has. */
+    public string $timeKey = '';
 
     public string $address = '';
 
@@ -90,6 +97,8 @@ class Edit extends Component
         // Everyone else gets an empty box (empty = keep the saved number).
         $this->phone = $this->canSeePhone() ? $order->shipping_phone : '';
         $this->handover = $order->handover;
+        $this->tableId = $order->dining_table_id;
+        $this->timeKey = $order->wanted_from ? 'keep' : '';
         $this->address = $order->shipping_address;
         $this->districtId = $order->district_id;
         $this->thanaId = $order->thana_id;
@@ -140,7 +149,7 @@ class Edit extends Component
     {
         $this->authorize(P::EditOrders->value);
         foreach ($this->items as $i => $item) {
-            if ($item['item_id'] === null && ($item['answers'] ?? []) === [] && $item['product_id'] === $productId && $item['variant_id'] === $variantId) {
+            if ($item['item_id'] === null && ! OrderQuestions::answered($item['answers'] ?? []) && $item['product_id'] === $productId && $item['variant_id'] === $variantId) {
                 $this->items[$i]['quantity']++;
 
                 return;
@@ -155,7 +164,7 @@ class Edit extends Component
         $this->items[] = [
             'item_id' => null, 'product_id' => $productId, 'variant_id' => $variant?->id, 'quantity' => 1,
             'name' => $product->name.($variant ? ' — '.$variant->title : ''), 'unit_price' => $line->unitPrice,
-            'price' => Money::toInput($line->unitPrice), 'answers' => [], 'asked' => [],
+            'price' => Money::toInput($line->unitPrice), 'answers' => OrderQuestions::blank(app(OrderQuestions::class)->forProduct($product)), 'asked' => [],
         ];
     }
 
@@ -202,6 +211,8 @@ class Edit extends Component
             'name' => ['required', 'string', 'max:120'],
             'phone' => [$keepSavedPhone ? 'nullable' : 'required', fn ($a, $v, $fail) => Phone::isValid($v) ? null : $fail('Enter a valid Bangladeshi mobile number.')],
             'handover' => ['required', Rule::in([$this->savedHandover(), ...array_keys(Handover::options())])],
+            'tableId' => [$this->handover === Handover::TABLE && $this->savedHandover() !== Handover::TABLE ? 'required' : 'nullable', 'integer', Rule::exists('dining_tables', 'id')],
+            'timeKey' => ['nullable', 'string', 'max:30'],
             'address' => [$delivers ? 'required' : 'nullable', 'string', 'max:500'],
             'districtId' => [$delivers ? 'required' : 'nullable', 'integer', Rule::exists('districts', 'id')],
             'thanaId' => ['nullable', 'integer', Rule::exists('thanas', 'id')->where('district_id', $this->districtId)],
@@ -225,7 +236,7 @@ class Edit extends Component
                     'unit_price' => $this->canChangePrice() ? Money::toPoisha($i['price']) : null,
                     'answers' => (array) ($i['answers'] ?? []),
                 ], $this->items),
-                ['name' => $this->name, 'phone' => $keepSavedPhone ? $order->shipping_phone : $this->phone, 'handover' => $this->handover, 'address' => $this->address, 'district_id' => $this->districtId, 'thana_id' => $this->thanaId, 'note' => $this->note, 'answers' => $this->orderAnswers, 'gift' => $this->gift, 'gift_message' => $this->giftMessage],
+                ['name' => $this->name, 'phone' => $keepSavedPhone ? $order->shipping_phone : $this->phone, 'handover' => $this->handover, 'table_id' => $this->tableId, 'slot' => $this->timeKey === 'keep' ? null : $this->timeKey, 'address' => $this->address, 'district_id' => $this->districtId, 'thana_id' => $this->thanaId, 'note' => $this->note, 'answers' => $this->orderAnswers, 'gift' => $this->gift, 'gift_message' => $this->giftMessage],
                 Money::toPoisha($this->deliveryCharge),
                 // Only staff allowed to give discounts can change it; others keep the order's discount.
                 auth()->user()->can(P::GiveDiscounts->value) ? Money::toPoisha($this->discount) : $order->discount_amount,
@@ -270,7 +281,10 @@ class Edit extends Component
             'giftPrice' => $giftPrice,
             'giftCharge' => $this->gift ? $giftPrice : 0,
             'order' => $order,
-            'handovers' => Handover::options() + [$order->handover => Handover::label($order->handover)],
+            'tables' => $this->handover === Handover::TABLE ? DiningTable::query()->where('is_active', true)->orWhere('id', $order->dining_table_id)->orderBy('id')->pluck('name', 'id') : [],
+            'times' => TimeSlots::choices($this->handover),
+            'wanted' => $order->wantedText(),
+            'handovers' => Handover::options() + [$order->handover => $order->handoverText()],
             'questions' => app(OrderQuestions::class),
             'editable' => OrderEditor::isEditable($order),
             'canSeePhone' => $this->canSeePhone(),

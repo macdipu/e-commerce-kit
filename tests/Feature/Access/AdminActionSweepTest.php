@@ -39,6 +39,9 @@ beforeEach(function () {
     Mail::fake();
     Storage::fake('public');
     $this->seed(LocationSeeder::class);
+    foreach (['pickup', 'slots', 'restaurant'] as $module) {
+        settings()->set('modules.'.$module, true);
+    }
     settings()->set('modules.counter', true); // so its screens open; staff without the permission still get 403
 });
 
@@ -152,6 +155,7 @@ const SCREEN_ONLY = [
     'Settings\Fraud' => ['addBand', 'removeBand'],
     'Settings\ShopSetup' => ['cancel'],
     'Settings\Storefront' => ['endPreview', 'closeBlock', 'addBlockProduct', 'removeBlockProduct'],
+    'Settings\Times' => ['addSlot', 'removeSlot'],
     'Settings\Words' => ['cancel'],
 ];
 

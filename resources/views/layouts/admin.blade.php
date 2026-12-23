@@ -13,6 +13,7 @@
             ['label' => 'Customer requests', 'icon' => 'undo', 'route' => 'admin.requests', 'can' => P::ManageOrders, 'badge' => 'requests'],
             ['label' => 'Warranty check', 'icon' => 'shield-check', 'route' => 'admin.warranty', 'can' => P::ManageOrders],
             ['label' => 'Counter', 'icon' => 'bag', 'route' => 'admin.counter', 'match' => 'admin.counter*', 'can' => P::SellAtCounter, 'module' => 'counter'],
+            ['label' => 'Tables', 'icon' => 'layout', 'route' => 'admin.tables', 'can' => P::ManageSettings, 'module' => 'restaurant'],
             ['label' => 'Courier cash', 'icon' => 'wallet', 'route' => 'admin.courier-cash.index', 'match' => 'admin.courier-cash.*', 'can' => P::ManageCourierPayouts],
             ['label' => 'Profit', 'icon' => 'chart', 'route' => 'admin.profit', 'can' => P::ViewProfit],
             ['label' => 'Expenses', 'icon' => 'banknote', 'route' => 'admin.expenses', 'can' => P::ManageExpenses],
@@ -54,6 +55,7 @@
             ['label' => 'Storefront', 'route' => 'admin.settings.storefront', 'can' => P::ManageContent],
             ['label' => 'Top menu', 'route' => 'admin.settings.menu', 'can' => P::ManageContent],
             ['label' => 'Delivery & checkout', 'route' => 'admin.settings.delivery', 'can' => P::ManageSettings],
+            ['label' => 'Opening & times', 'route' => 'admin.settings.times', 'can' => P::ManageSettings, 'module' => ['restaurant', 'slots']],
             ['label' => 'Order questions', 'route' => 'admin.settings.order-questions', 'can' => P::ManageSettings],
             ['label' => 'Shop words', 'route' => 'admin.settings.words', 'can' => P::ManageContent],
             ['label' => 'Printing', 'route' => 'admin.settings.printing', 'can' => P::ManageSettings],
@@ -80,7 +82,7 @@
     $unreadBadges = $attention->unread();
     $nav = [];
     foreach ($groups as $g) {
-        $items = array_values(array_filter($g['items'], fn ($i) => Route::has($i['route']) && (! isset($i['module']) || \App\Domain\ShopTypes\Modules::on($i['module'])) && (array_key_exists('show', $i) ? $i['show'] : $user->can($i['can'] instanceof \BackedEnum ? $i['can']->value : $i['can']))));
+        $items = array_values(array_filter($g['items'], fn ($i) => Route::has($i['route']) && (! isset($i['module']) || collect((array) $i['module'])->contains(fn ($m) => \App\Domain\ShopTypes\Modules::on($m))) && (array_key_exists('show', $i) ? $i['show'] : $user->can($i['can'] instanceof \BackedEnum ? $i['can']->value : $i['can']))));
         if (! $items) { continue; }
         foreach ($items as &$i) {
             $i['active'] = request()->routeIs($i['match'] ?? $i['route']);

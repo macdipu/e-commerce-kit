@@ -8,6 +8,7 @@ use App\Domain\Orders\Enums\OrderStatus;
 use App\Domain\Payments\Models\Payment;
 use App\Domain\Shipping\Models\DeliveryZone;
 use App\Domain\Shipping\Models\Shipment;
+use App\Domain\Support\Clock;
 use App\Domain\Support\Phone;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
@@ -50,7 +51,12 @@ use Illuminate\Support\Carbon;
  * @property string|null $customer_note
  * @property list<array{id: int, question: string, answer: string}>|null $answers the owner's own questions, copied
  * @property string $source
- * @property string $handover delivery | pickup (App\Domain\Handover\Handover)
+ * @property string $handover delivery | pickup | table (App\Domain\Handover\Handover)
+ * @property int|null $dining_table_id
+ * @property string|null $table_name
+ * @property int|null $time_slot_id
+ * @property Carbon|null $wanted_from the time the customer chose; null = as soon as possible
+ * @property Carbon|null $wanted_until
  * @property int|null $assigned_to
  * @property int $confirmation_attempts
  * @property array<string, mixed>|null $tracking_context
@@ -104,6 +110,8 @@ class Order extends Model
             'advance_percent' => 'integer',
             'confirmation_attempts' => 'integer',
             'placed_at' => 'datetime',
+            'wanted_from' => 'datetime',
+            'wanted_until' => 'datetime',
             'confirmed_at' => 'datetime',
             'shipped_at' => 'datetime',
             'delivered_at' => 'datetime',
@@ -147,7 +155,7 @@ class Order extends Model
     /** Orders built in memory know it too, not only those read from the database. */
     protected $attributes = ['handover' => Handover::DELIVERY];
 
-    /** False when the customer collects it: no address, delivery charge or courier. Counter sales count as delivery here. */
+    /** False when the customer collects it or sits at a table: no address, delivery charge or courier. Counter sales count as delivery here. */
     public function isDelivery(): bool
     {
         return $this->handover === Handover::DELIVERY;
@@ -178,13 +186,25 @@ class Order extends Model
         return in_array($to, $this->nextSteps(), true);
     }
 
+    /** How the customer gets it, for staff: "Delivery", "Collect from the shop", "Table 4". */
+    public function handoverText(): string
+    {
+        return $this->handover === Handover::TABLE && $this->table_name !== null ? 'Table '.$this->table_name : Handover::label($this->handover);
+    }
+
+    /** The chosen time: "Tomorrow, 4:00 pm – 6:00 pm", or null for as soon as possible. */
+    public function wantedText(): ?string
+    {
+        return $this->wanted_from && $this->wanted_until ? Clock::day($this->wanted_from).', '.Clock::range($this->wanted_from, $this->wanted_until) : null;
+    }
+
     /** A status in words that fit this order (staff). */
     public function stepLabel(?OrderStatus $status = null): string
     {
         $status ??= $this->status;
 
         return $this->isDelivery() ? $status->label() : match ($status) {
-            OrderStatus::ReadyToShip => 'Ready to collect',
+            OrderStatus::ReadyToShip => $this->handover === Handover::TABLE ? 'Ready to serve' : 'Ready to collect',
             OrderStatus::Delivered => 'Handed over',
             default => $status->label(),
         };
@@ -196,8 +216,8 @@ class Order extends Model
         $status ??= $this->status;
 
         return $this->isDelivery() ? $status->customerLabel() : match ($status) {
-            OrderStatus::ReadyToShip => __('Ready to collect'),
-            OrderStatus::Delivered => __('Collected'),
+            OrderStatus::ReadyToShip => $this->handover === Handover::TABLE ? __('Ready') : __('Ready to collect'),
+            OrderStatus::Delivered => $this->handover === Handover::TABLE ? __('Served') : __('Collected'),
             default => $status->customerLabel(),
         };
     }

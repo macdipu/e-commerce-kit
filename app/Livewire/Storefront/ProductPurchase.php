@@ -59,6 +59,7 @@ class ProductPurchase extends Component
         $this->sizeChart = $sizeChart;
         $this->productId = $productId;
         $product = $this->product();
+        $this->answers = OrderQuestions::blank($this->questions());
         $customer = app(CustomerAccounts::class)->current();
         $this->alertPhone = (string) $customer?->phone;
         $this->alertName = (string) $customer?->name;
@@ -146,6 +147,9 @@ class ProductPurchase extends Component
     private function available(): ?int
     {
         $product = $this->product();
+        if ($product->isSoldOutToday()) {
+            return 0;
+        }
         if ($product->sellsWithoutStock()) {
             return null;
         }

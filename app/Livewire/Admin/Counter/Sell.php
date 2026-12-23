@@ -106,14 +106,16 @@ class Sell extends Component
         $this->error = null;
         foreach ($this->items as $i => $item) {
             // With add-ons chosen, the next one is a line of its own.
-            if ($item['product_id'] === $productId && $item['variant_id'] === $variantId && ! array_filter($item['answers'] ?? [])) {
+            if ($item['product_id'] === $productId && $item['variant_id'] === $variantId && ! OrderQuestions::answered((array) ($item['answers'] ?? []))) {
                 $this->items[$i]['quantity'] = min(CartService::MAX_QUANTITY, (int) $item['quantity'] + 1);
 
                 return;
             }
         }
         if (count($this->items) < SellAtCounter::MAX_LINES) {
-            $this->items[] = ['product_id' => $productId, 'variant_id' => $variantId, 'quantity' => 1, 'answers' => []];
+            $product = Product::query()->find($productId);
+            $this->items[] = ['product_id' => $productId, 'variant_id' => $variantId, 'quantity' => 1,
+                'answers' => $product ? OrderQuestions::blank(app(OrderQuestions::class)->forProduct($product)) : []];
         }
     }
 

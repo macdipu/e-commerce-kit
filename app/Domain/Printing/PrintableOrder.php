@@ -3,7 +3,6 @@
 namespace App\Domain\Printing;
 
 use App\Domain\Checkout\OrderQuestions;
-use App\Domain\Handover\Handover;
 use App\Domain\Orders\Models\Order;
 use App\Domain\Orders\Models\OrderItem;
 use App\Domain\Shipping\Models\Shipment;
@@ -85,7 +84,7 @@ final class PrintableOrder
             date: $order->placed_at,
             name: $order->shipping_name,
             phone: $showPhone ? $order->shipping_phone : Phone::mask($order->shipping_phone),
-            address: $order->isDelivery() ? trim($order->shipping_address) : Handover::label($order->handover),
+            address: $order->isDelivery() ? trim($order->shipping_address) : $order->handoverText(),
             area: collect([$order->thana_name, $order->district_name])->filter()->implode(', '),
             items: $items,
             subtotal: $order->subtotal,
@@ -100,7 +99,7 @@ final class PrintableOrder
             courierKey: $parcel?->courier,
             consignment: $parcel?->consignment_id,
             trackingCode: $parcel?->tracking_code,
-            note: implode(' · ', array_filter([$order->is_gift ? 'GIFT WRAP' : '', trim((string) $order->customer_note), OrderQuestions::text($order->answers)])) ?: null,
+            note: implode(' · ', array_filter([$order->wantedText() ? 'FOR '.$order->wantedText() : '', $order->is_gift ? 'GIFT WRAP' : '', trim((string) $order->customer_note), OrderQuestions::text($order->answers)])) ?: null,
             trackUrl: route('orders.track', ['order' => $order->order_number]),
             gift: $order->gift_charge,
             isGift: $order->is_gift,

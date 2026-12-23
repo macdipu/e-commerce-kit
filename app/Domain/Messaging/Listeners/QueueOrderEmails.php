@@ -2,6 +2,7 @@
 
 namespace App\Domain\Messaging\Listeners;
 
+use App\Domain\Handover\Handover;
 use App\Domain\Messaging\Jobs\SendOrderEmail;
 use App\Domain\Messaging\OrderEmails;
 use App\Domain\Orders\Enums\OrderStatus;
@@ -26,7 +27,7 @@ class QueueOrderEmails
         }
         $mail = $event instanceof OrderPlaced ? 'order_placed' : match ($event->to) {
             OrderStatus::Shipped => 'order_shipped',
-            OrderStatus::ReadyToShip => $event->order->isDelivery() ? null : 'order_ready',
+            OrderStatus::ReadyToShip => $event->order->handover === Handover::PICKUP ? 'order_ready' : null,
             OrderStatus::Delivered => $event->order->isDelivery() ? 'order_delivered' : null, // the customer was at the shop
             OrderStatus::Cancelled => 'order_cancelled',
             default => null,

@@ -105,6 +105,17 @@
     </div>
 @endif
 
+{{-- Restaurant: outside opening hours, and the table whose code was scanned. --}}
+@if (! \App\Domain\Handover\OpeningHours::isOpen())
+    <div class="bg-[#fef3c7] px-3 py-2 text-center text-[13px] font-medium text-[#78350f]" role="status" data-closed-bar>{{ \App\Domain\Handover\OpeningHours::closedMessage() }}</div>
+@endif
+@if ($atTable = \App\Domain\Handover\AtTable::current())
+    <div class="flex flex-wrap items-center justify-center gap-x-3 bg-[#ecfdf5] px-3 py-2 text-center text-[13px] font-medium text-[#065f46]" role="status" data-table-bar>
+        <span>{{ __('You are ordering at table :name.', ['name' => $atTable->name]) }}</span>
+        <form method="POST" action="{{ route('table.leave') }}">@csrf<button type="submit" class="underline">{{ __('Not at the table?') }}</button></form>
+    </div>
+@endif
+
 {{-- Announcement bar (Admin → Banners → Announcement bar). The link was checked when saved: /path or http(s) only. --}}
 @if (settings('storefront.announcement_enabled', true) && ($announcement = settings('storefront.announcement')))
     @php $announcementLink = settings('storefront.announcement_link'); @endphp

@@ -9,6 +9,7 @@ use App\Domain\Catalog\ProductLinks;
 use App\Domain\Catalog\SkuGenerator;
 use App\Domain\Orders\Enums\OrderStatus;
 use App\Domain\Orders\Models\OrderItem;
+use App\Domain\ShopTypes\Modules;
 use App\Domain\Support\Money;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -41,6 +42,7 @@ use Illuminate\Support\Collection;
  * @property int|null $compare_at_price
  * @property int|null $cost_price
  * @property bool $track_stock
+ * @property Carbon|null $sold_out_until "Sold out today" (Restaurant)
  * @property int $stock
  * @property int $low_stock_threshold
  * @property bool $allow_backorder
@@ -128,6 +130,7 @@ class Product extends Model
             'has_serials' => 'boolean',
             'stock' => 'integer',
             'track_stock' => 'boolean',
+            'sold_out_until' => 'datetime',
             'allow_backorder' => 'boolean',
             'preorder_advance_percent' => 'integer',
             'is_featured' => 'boolean',
@@ -359,6 +362,7 @@ class Product extends Model
     public function scopeAvailable(Builder $query): void
     {
         $query->whereNot(fn (Builder $q) => $q->outOfStock())
+            ->when(Modules::on('restaurant'), fn (Builder $q) => $q->where(fn (Builder $q) => $q->whereNull('sold_out_until')->orWhere('sold_out_until', '<=', now())))
             ->whereNot(fn (Builder $q) => $q->where('type', ProductType::Bundle->value)->where('bundle_stock_mode', 'components')
                 ->whereHas('bundleItems', fn (Builder $item) => $item
                     ->whereHas('component', fn (Builder $c) => $c->stockCounted())
@@ -440,6 +444,9 @@ class Product extends Model
      */
     public function availableStock(): ?int
     {
+        if ($this->isSoldOutToday()) {
+            return 0;
+        }
         if ($this->sellsWithoutStock()) {
             return null;
         }
@@ -459,6 +466,18 @@ class Product extends Model
         }
 
         return max(0, $this->stock);
+    }
+
+    /** Marked "sold out today" by staff: back by itself the next morning. Its stock number does not change. */
+    public function isSoldOutToday(): bool
+    {
+        return $this->sold_out_until !== null && $this->sold_out_until->isFuture() && Modules::on('restaurant');
+    }
+
+    /** Can this variation be bought now? */
+    public function hasVariantInStock(ProductVariant $variant): bool
+    {
+        return ! $this->isSoldOutToday() && ($this->sellsWithoutStock() || $variant->stock > 0);
     }
 
     /** Orders are taken even with no stock: stock not tracked, "keep selling", or pre-order open. */

@@ -414,3 +414,67 @@ test('add-ons with a price change the price on a phone and reach the cart', asyn
         await expect(questions).toHaveCount(0);
     }
 });
+
+/** Turns parts of the shop on or off in Settings → Shop setup; answers which were on. */
+async function switchModules(names, on) {
+    await page.goto(`${ADMIN}/settings/shop-setup`);
+    const were = [];
+    let changed = false;
+    for (const name of names) {
+        const box = page.getByLabel(name, { exact: true });
+        if (await box.isChecked()) were.push(name);
+        if ((await box.isChecked()) !== on) {
+            await box.locator('xpath=..').click();
+            changed = true;
+        }
+    }
+    if (changed) {
+        await page.getByRole('button', { name: 'Save changes' }).click();
+        await expect(page.getByText('Settings saved.').first()).toBeVisible();
+    }
+    return were;
+}
+
+test('a guest scans a table code, and an order is collected and paid in the shop', async ({ browser }) => {
+    const parts = ['Collect from the shop', 'Restaurant', 'Delivery and pickup times'];
+    const were = await switchModules(parts, true);
+    const table = 'T' + String(Date.now()).slice(-6);
+    try {
+        await page.goto(`${ADMIN}/tables`);
+        await page.getByLabel('Table number or name').fill(table);
+        await page.getByRole('button', { name: 'Add table' }).click();
+        const row = page.getByRole('row').filter({ hasText: table });
+        await expect(row).toBeVisible();
+        const code = await row.getByRole('link', { name: 'Try it' }).getAttribute('href');
+
+        const guest = await browser.newPage({ viewport: { width: 390, height: 844 } });
+        await guest.goto(new URL(code).pathname);
+        await expect(guest.locator('[data-table-bar]')).toContainText(table);
+        await guest.goto('/products/rolled-oats');
+        await guest.locator('#purchase').getByRole('button', { name: 'এখনই কিনুন' }).click();
+        await guest.waitForURL('**/checkout');
+        await expect(guest.locator('#address')).toHaveCount(0); // at a table: no address asked
+        await guest.getByText('ডেলিভারি', { exact: true }).first().click();
+        await expect(guest.locator('#address')).toBeVisible();
+        await guest.getByText('দোকান থেকে নেব', { exact: true }).first().click();
+        await expect(guest.locator('#address')).toHaveCount(0);
+        expect(await guest.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
+        await guest.close();
+        await row.getByRole('switch').click();
+
+        await page.goto(`${ADMIN}/orders/create`);
+        await pick('SED-OAT-500');
+        await page.getByLabel('Phone number').fill('019' + String(Date.now()).slice(-7) + '8');
+        await page.getByLabel('Full name').fill('Pickup Buyer');
+        await page.getByLabel('How does the customer get it?').selectOption('pickup');
+        await expect(page.getByLabel('District')).toHaveCount(0);
+        await page.getByLabel('Mark as confirmed').check();
+        await page.getByRole('button', { name: 'Create order' }).click();
+        await page.waitForURL(/\/orders\/HS-\w+$/);
+        await page.getByRole('button', { name: /^Take ৳.* and hand over$/ }).click();
+        await expect(page.getByText('Order handed over.')).toBeVisible();
+        await expect(page.getByText('The customer has it.')).toBeVisible();
+    } finally {
+        await switchModules(parts.filter((p) => !were.includes(p)), false);
+    }
+});

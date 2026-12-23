@@ -11,6 +11,8 @@ use App\Domain\Catalog\Models\Category;
 use App\Domain\Catalog\Models\Product;
 use App\Domain\Catalog\Models\ProductVariant;
 use App\Domain\Catalog\Services\InventoryService;
+use App\Domain\ShopTypes\Modules;
+use App\Domain\Support\Clock;
 use App\Support\Export\CsvDownload;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
@@ -190,6 +192,18 @@ class Index extends Component
         $audit->log('inventory.adjusted', $product, [], ['variant' => $variant?->title, 'change' => $this->stockChange, 'balance' => $movement->balance_after, 'reason' => $this->stockReason]);
         $this->stockProductId = null;
         $this->dispatch('hs-toast', message: 'Stock updated.');
+    }
+
+    /** "Sold out today", or back on sale. The stock number stays as it is. */
+    public function toggleSoldOut(int $productId, AuditLogger $audit): void
+    {
+        $this->authorize(P::ManageInventory->value);
+        abort_unless(Modules::on('restaurant'), 404);
+        $product = Product::query()->findOrFail($productId);
+        $off = ! $product->isSoldOutToday();
+        $product->forceFill(['sold_out_until' => $off ? Clock::endOfShopDay() : null])->save();
+        $audit->log($off ? 'product.sold_out_today' : 'product.back_on_sale', $product);
+        $this->dispatch('hs-toast', message: $product->name.($off ? ' is sold out until tomorrow morning.' : ' is on sale again.'));
     }
 
     public function closeStock(): void

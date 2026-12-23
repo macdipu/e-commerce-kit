@@ -12,7 +12,9 @@ use App\Domain\Checkout\IncompleteCheckoutRecorder;
 use App\Domain\Checkout\OrderLimits;
 use App\Domain\Checkout\OrderQuestions;
 use App\Domain\Customers\CustomerAccounts;
+use App\Domain\Handover\AtTable;
 use App\Domain\Handover\Handover;
+use App\Domain\Handover\TimeSlots;
 use App\Domain\Orders\Enums\OrderStatus;
 use App\Domain\Orders\Models\Order;
 use App\Domain\Payments\Gateways\PaymentException;
@@ -55,6 +57,9 @@ class Checkout extends Component
 
     /** Delivery, or collect from the shop (Handover). PlaceOrder checks it again. */
     public string $handover = Handover::DELIVERY;
+
+    /** A TimeSlots key; '' = as soon as possible. */
+    public string $timeKey = '';
 
     public string $address = '';
 
@@ -100,6 +105,10 @@ class Checkout extends Component
     public function mount(): void
     {
         $this->checkoutToken = (string) Str::uuid();
+        $this->orderAnswers = OrderQuestions::blank(app(OrderQuestions::class)->forOrder());
+        if (AtTable::current()) {
+            $this->handover = Handover::TABLE;
+        }
         // Signed-in shoppers get their name and number filled in.
         if ($me = app(CustomerAccounts::class)->current()) {
             $this->phone = $this->phone !== '' ? $this->phone : (string) $me->phone;
@@ -108,6 +117,13 @@ class Checkout extends Component
         if (! app(PaymentManager::class)->codEnabled()) {
             $this->paymentMethod = (string) array_key_first(app(PaymentManager::class)->enabled());
         }
+    }
+
+    /** Times differ for delivery and pickup. */
+    public function updatedHandover(): void
+    {
+        $this->timeKey = '';
+        $this->resetErrorBag();
     }
 
     public function updatedDistrictId(): void
@@ -192,7 +208,8 @@ class Checkout extends Component
                 }
             }],
             'email' => ['nullable', 'email:rfc', 'max:190'],
-            'handover' => ['required', Rule::in(array_keys(Handover::options()))],
+            'handover' => ['required', Rule::in(array_keys(Handover::shopperOptions()))],
+            'timeKey' => [! TimeSlots::asapAllowed() && TimeSlots::enabled($this->handover) ? 'required' : 'nullable', 'string', 'max:30'],
             'address' => $delivers ? ['required', 'string', 'min:5', 'max:500'] : ['nullable', 'string', 'max:500'],
             'districtId' => [$requireDistrict ? 'required' : 'nullable', 'integer', Rule::exists('districts', 'id')->where('is_active', true)],
             'thanaId' => [$requireThana ? 'required' : 'nullable', 'integer', Rule::exists('thanas', 'id')->where('district_id', $this->districtId)->where('is_active', true)],
@@ -211,7 +228,7 @@ class Checkout extends Component
     {
         return [
             'name' => __('full name'), 'phone' => __('mobile number'), 'address' => __('address'),
-            'districtId' => __('district'), 'thanaId' => __('thana / upazila'), 'giftMessage' => __('gift message'),
+            'districtId' => __('district'), 'timeKey' => __('time'), 'thanaId' => __('thana / upazila'), 'giftMessage' => __('gift message'),
         ] + OrderQuestions::attributes(app(OrderQuestions::class)->forOrder(), 'orderAnswers');
     }
 
@@ -379,6 +396,8 @@ class Checkout extends Component
                 gift: $this->gift,
                 giftMessage: $this->giftMessage,
                 handover: $this->handover,
+                slot: $this->timeKey !== '' ? $this->timeKey : null,
+                tableId: AtTable::current()?->id,
             ));
         } catch (CheckoutException $e) {
             OrderLimits::releaseForIp($ip); // no order was made, so it does not count
@@ -443,7 +462,7 @@ class Checkout extends Component
         $cart = app(CartService::class);
         $lines = $cart->lines();
         $calculator = app(DeliveryCalculator::class);
-        if (! Handover::allowed($this->handover)) {
+        if (! isset(Handover::shopperOptions()[$this->handover])) {
             $this->handover = Handover::DELIVERY; // the owner may switch it off meanwhile
         }
         $delivers = $this->handover === Handover::DELIVERY;
@@ -464,6 +483,8 @@ class Checkout extends Component
             'codEnabled' => app(PaymentManager::class)->codEnabled(),
             'zone' => $zone,
             'delivers' => $delivers,
+            'ways' => Handover::shopperOptions(),
+            'times' => TimeSlots::choices($this->handover),
             'districts' => District::query()->where('is_active', true)->orderBy('name')->get(['id', 'name', 'name_bn']),
             'thanas' => $this->districtId
                 ? Thana::query()->where('district_id', $this->districtId)->where('is_active', true)->orderByDesc('is_metro')->orderBy('name')->get(['id', 'name', 'name_bn'])

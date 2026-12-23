@@ -111,6 +111,24 @@ class OrderQuestions
     }
 
     /**
+     * What a form starts with: every box of a "choose several" question unticked. Without them, a box ticked
+     * while the browser waits for the answer to the one before is lost.
+     *
+     * @param  Collection<int, OrderQuestion>  $questions
+     * @return array<int, list<bool>>
+     */
+    public static function blank(Collection $questions): array
+    {
+        return $questions->where('kind', 'multi')->mapWithKeys(fn (OrderQuestion $q) => [$q->id => array_fill(0, count($q->choices ?? []), false)])->all();
+    }
+
+    /** @param  array<int|string, mixed>  $input  is anything filled in or ticked? */
+    public static function answered(array $input): bool
+    {
+        return collect($input)->flatten()->contains(fn (mixed $v) => $v !== false && trim((string) $v) !== '');
+    }
+
+    /**
      * The copy saved with the order, or null when nothing was answered.
      *
      * @param  Collection<int, OrderQuestion>  $questions

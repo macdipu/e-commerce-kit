@@ -10,7 +10,6 @@ use App\Domain\Checkout\Models\CheckoutSession;
 use App\Domain\Fraud\CourierHistoryService;
 use App\Domain\Fraud\CourierSummary;
 use App\Domain\Fraud\RiskEngine;
-use App\Domain\Handover\Handover;
 use App\Domain\Orders\Enums\OrderStatus;
 use App\Domain\Orders\Models\Order;
 use App\Domain\Orders\OrderStatusService;
@@ -498,7 +497,7 @@ class Index extends Component
             $o->items->map(fn ($i) => $i->name.($i->variant_title ? ' ('.$i->variant_title.')' : '').' x'.$i->quantity)->implode('; '),
             CsvDownload::taka($o->subtotal), CsvDownload::taka($o->discount_amount), CsvDownload::taka($o->delivery_charge),
             CsvDownload::taka($o->total), CsvDownload::taka($o->paid_amount), $o->payment_method, $o->payment_status, $o->source,
-            $o->shipments->first()?->courier, $o->shipments->first()?->consignment_id, $o->risk_score, $o->is_gift ? CsvDownload::taka($o->gift_charge) : '', Handover::label($o->handover),
+            $o->shipments->first()?->courier, $o->shipments->first()?->consignment_id, $o->risk_score, $o->is_gift ? CsvDownload::taka($o->gift_charge) : '', $o->handoverText(),
         ]);
     }
 

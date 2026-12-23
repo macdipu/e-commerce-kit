@@ -2,6 +2,21 @@
 
 Newest entries at the top.
 
+## 2026-12-23 — Step 10, part 2: pickup, opening hours, sold out today, tables and times
+- Modules `pickup`, `slots`, `restaurant`, all off by default. `app/Domain/Handover`: `Handover` (delivery, pickup, table), `OpeningHours`,
+  `TimeSlots` (locks the time, so its limit holds), `AtTable` (the scanned table, kept in the session for 4 hours). Migrations
+  `2027_01_09_000100` (`orders.handover`) and `2027_01_10_000100` (`dining_tables`, `time_slots`, columns on orders and products).
+- An order keeps the table's name and the chosen time, so changing or deleting a table or time does not alter it.
+- Opening hours stop customers only: staff can always add an order, and a chosen later time is accepted while closed. No hours saved = always open.
+- "Sold out today" (`products.sold_out_until`, next 5 am) never changes the stock number. `Product::isSoldOutToday()` is checked in the
+  cart, checkout, product feed, agents and lists.
+- A table order asks for name and phone like any other, sends no SMS and has no courier. A guest can only choose a table after scanning.
+- `PaymentService::recordCash()` and "Take ৳… and hand over" on the order page: the money and the last status in one step.
+- Fixed, from part 1: a box ticked while the page was still answering the one before was lost at "Buy now". Livewire had no value to
+  compare with, so forms now start with every box unticked (`OrderQuestions::blank()`). The add-ons browser journey found it.
+- 1,641 Pest tests pass. Playwright, counter on and off: 46 passed, 13 skipped by design, and the new table and pickup journey failed on
+  a message that never showed ("Order handed over."). After the fix the back-office journeys passed (10 of 10, counter on).
+
 ## 2026-12-23 — Step 10, part 1: add-ons with a price
 - Built on the order questions (step 4b), for every shop, not behind a module switch: they already travel through cart, checkout and
   orders. Migration `2027_01_08_000100_add_prices_to_order_questions`: `prices` (choice => poisha), `max_choices`; new kind `multi`.

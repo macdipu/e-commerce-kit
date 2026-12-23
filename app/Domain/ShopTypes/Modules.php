@@ -3,6 +3,8 @@
 namespace App\Domain\ShopTypes;
 
 use App\Domain\Handover\Handover;
+use App\Domain\Handover\Models\DiningTable;
+use App\Domain\Handover\Models\TimeSlot;
 use App\Domain\Orders\Models\Order;
 
 /**
@@ -17,6 +19,8 @@ class Modules
     public const LIST = [
         'counter' => ['name' => 'Counter sales', 'about' => 'Sell to people who walk into your shop: scan or search, take cash, bKash or card, print a receipt. Uses the same stock as the website.', 'default' => false],
         'pickup' => ['name' => 'Collect from the shop', 'about' => 'Customers can choose to collect their order from your shop, without a delivery charge. You mark it ready, then handed over.', 'default' => false],
+        'slots' => ['name' => 'Delivery and pickup times', 'about' => 'Customers choose a day and time from the times you set, each with a limit on orders if you like.', 'default' => false],
+        'restaurant' => ['name' => 'Restaurant', 'about' => 'Opening hours, “sold out today”, and tables with a QR code to order from.', 'default' => false],
     ];
 
     /** @return array<string, array{name: string, about: string, default: bool}> */
@@ -38,6 +42,8 @@ class Modules
         return match ($key) {
             'counter' => Order::query()->where('source', Order::COUNTER)->exists(),
             'pickup' => Order::query()->where('handover', Handover::PICKUP)->exists(),
+            'slots' => TimeSlot::query()->exists(),
+            'restaurant' => DiningTable::query()->exists(),
             default => false,
         };
     }
