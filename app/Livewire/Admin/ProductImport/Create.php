@@ -47,11 +47,11 @@ class Create extends Component
 
         return CsvDownload::make('product-sample', [
             'Name', 'SKU', 'Price', 'Compare-at price', 'Cost price', 'Stock', 'Categories', 'Brand', 'Status', 'Short description', 'Description',
-            'Weight (g)', 'Unit', 'Tags', 'Photos', 'Option 1', 'Value 1', 'Option 2', 'Value 2', ...$details,
+            'Weight (g)', 'Unit', 'Tags', 'Photos', 'Option 1', 'Value 1', 'Option 2', 'Value 2', 'Warranty (months)', ...$details,
         ], [
-            ['Example: wooden train', 'TRAIN-01', '1250', '1450', '800', '20', 'Toys > Trains', 'My brand', 'draft', 'One line about it', 'More about it', '600', '1 pc', 'gift; wood', '', '', '', '', ''],
-            ['Example: T-shirt', 'TS-RED-M', '450', '', '250', '10', 'Clothing', '', 'draft', '', '', '200', '', '', '', 'Colour', 'Red', 'Size', 'M'],
-            ['Example: T-shirt', 'TS-RED-L', '480', '', '260', '5', '', '', '', '', '', '', '', '', '', 'Colour', 'Red', 'Size', 'L'],
+            ['Example: wooden train', 'TRAIN-01', '1250', '1450', '800', '20', 'Toys > Trains', 'My brand', 'draft', 'One line about it', 'More about it', '600', '1 pc', 'gift; wood', '', '', '', '', '', ''],
+            ['Example: T-shirt', 'TS-RED-M', '450', '', '250', '10', 'Clothing', '', 'draft', '', '', '200', '', '', '', 'Colour', 'Red', 'Size', 'M', ''],
+            ['Example: T-shirt', 'TS-RED-L', '480', '', '260', '5', '', '', '', '', '', '', '', '', '', 'Colour', 'Red', 'Size', 'L', ''],
         ], fn (array $row) => [...$row, ...$blank]);
     }
 

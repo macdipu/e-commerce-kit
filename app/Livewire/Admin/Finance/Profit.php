@@ -2,8 +2,11 @@
 
 namespace App\Livewire\Admin\Finance;
 
+use App\Domain\Access\AuditLogger;
 use App\Domain\Access\Permission as P;
 use App\Domain\Finance\ProfitReport;
+use App\Domain\Orders\Enums\OrderStatus;
+use App\Support\Export\CsvDownload;
 use Illuminate\Contracts\View\View;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Livewire\Attributes\Layout;
@@ -11,6 +14,7 @@ use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithPagination;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /** What the shop earned in a month, by product and by order. Read only. */
 #[Layout('layouts::admin')]
@@ -37,6 +41,18 @@ class Profit extends Component
     {
         $this->tab = array_key_exists($tab, self::TABS) ? $tab : 'products';
         $this->resetPage();
+    }
+
+    /** The month's orders, one row each. */
+    public function export(ProfitReport $report, AuditLogger $audit): StreamedResponse
+    {
+        $this->authorize(P::ViewProfit->value);
+        $month = $this->chosenMonth();
+        $audit->log('profit.exported', null, [], ['month' => $month->format('Y-m')]);
+
+        return CsvDownload::make('profit-'.$month->format('Y-m'), ['Order', 'Result', 'Ended', 'Sales (BDT)', 'VAT in it (BDT)', 'Goods (BDT)', 'Courier (BDT)', 'Damaged (BDT)', 'Left over (BDT)', 'Missing'],
+            $report->orders($month), fn (array $o) => [$o['number'], OrderStatus::from($o['status'])->label(), substr($o['ended'], 0, 10), ...array_map(fn (string $k) => CsvDownload::taka($o[$k]), ['sales', 'vat', 'goods', 'courier', 'lost', 'profit']),
+                implode(', ', array_keys(array_filter(['cost price' => $o['no_cost'], 'courier charge' => $o['no_courier'], 'what came back' => $o['partly']])))]);
     }
 
     public function render(ProfitReport $report): View

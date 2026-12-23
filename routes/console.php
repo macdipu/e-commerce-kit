@@ -12,6 +12,7 @@ Schedule::command('hellosquare:prune')->hourly()->withoutOverlapping();
 Schedule::command('hellosquare:sync-shipments')->everyThirtyMinutes()->withoutOverlapping();
 Schedule::command('hellosquare:reconcile-payments')->everyTenMinutes()->withoutOverlapping();
 Schedule::command('hellosquare:resource-sample')->everyFiveMinutes()->withoutOverlapping(30);
+Schedule::command('hellosquare:ask-for-reviews')->hourly()->between('9:00', '21:00')->withoutOverlapping();
 Schedule::command('hellosquare:due-follow-ups')->everyFiveMinutes()->withoutOverlapping();
 // EcomDrive (if connected): pick up any order status change the webhook missed.
 Schedule::command('hellosquare:order-sync-catch-up')->hourly()->withoutOverlapping();

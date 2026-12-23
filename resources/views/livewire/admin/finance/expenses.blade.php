@@ -4,6 +4,7 @@
         <h1 class="h1">Expenses</h1>
         <div style="display:flex;gap:10px;flex-wrap:wrap">
             @if ($canProfit)<a href="{{ route('admin.profit', ['month' => $chosen->format('Y-m')]) }}" wire:navigate class="btn btn-ghost">Profit</a>@endif
+            <button type="button" class="btn btn-ghost" wire:click="export">Download CSV</button>
             <button type="button" class="btn btn-primary" wire:click="startEdit"><x-admin.lucide name="plus" class="i" width="18" height="18" /> Add expense</button>
         </div>
     </div>
@@ -13,6 +14,9 @@
         <span class="v">{{ $chosen->format('F Y') }}: {{ Money::format($total) }}</span>
     </div>
     <p class="help">Do not add goods you buy (use Purchases) or courier charges: Profit takes those from your orders.</p>
+    @if ($missing->n > 0)
+        <div class="banner-note" role="note"><span>{{ $missing->n }} monthly {{ $missing->n == 1 ? 'expense' : 'expenses' }} from {{ $chosen->subMonth()->format('F') }} ({{ Money::format((int) $missing->t) }}) {{ $missing->n == 1 ? 'is' : 'are' }} not in {{ $chosen->format('F') }} yet.</span> <button type="button" class="btn btn-outline btn-sm" wire:click="addMonthly" wire:loading.attr="disabled">Add them</button></div>
+    @endif
     <section class="card" style="overflow:hidden">
         @if ($expenses->isEmpty())
             <div class="empty"><p>No expenses in {{ $chosen->format('F Y') }}.</p></div>
@@ -23,7 +27,7 @@
                     @foreach ($expenses as $e)
                         <tr wire:key="exp-{{ $e->id }}">
                             <td style="white-space:nowrap">{{ $e->spent_on->format('d M Y') }}</td>
-                            <td>{{ $e->kindLabel() }}</td>
+                            <td>{{ $e->kindLabel() }}@if ($e->monthly)<span class="help" style="display:block">Every month</span>@endif</td>
                             <td class="v">{{ Money::format($e->amount) }}</td>
                             <td>{{ $e->note ?: '—' }}<span class="help" style="display:block">{{ $e->user?->name }}</span></td>
                             <td style="white-space:nowrap;text-align:right"><button type="button" class="link" wire:click="startEdit({{ $e->id }})">Edit</button> · <button type="button" class="link" wire:click="delete({{ $e->id }})" wire:confirm="Delete this expense of {{ Money::format($e->amount) }}?">Delete</button></td>
@@ -58,6 +62,7 @@
                     <label class="field"><span>Note <span class="help">(optional)</span></span>
                         <input id="ex-note" class="input" type="text" maxlength="255" wire:model="note" placeholder="e.g. Facebook ads, Eid campaign">
                     </label>
+                    <label style="display:flex;gap:10px;align-items:center;cursor:pointer"><input id="ex-monthly" type="checkbox" class="cb" wire:model="monthly"><span><span class="v" style="display:block">Every month</span><span class="help">Next month, one click adds it again.</span></span></label>
                 </div>
                 <div style="display:flex;gap:12px;justify-content:flex-end;padding:16px 20px;border-top:1px solid var(--line)">
                     <button type="button" class="btn btn-ghost" wire:click="cancelEdit">Cancel</button>

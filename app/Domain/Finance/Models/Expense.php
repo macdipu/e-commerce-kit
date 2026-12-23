@@ -17,6 +17,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property Carbon $spent_on
  * @property string|null $note
  * @property int|null $user_id
+ * @property bool $monthly comes back every month
+ * @property int|null $copied_from
  */
 class Expense extends Model
 {
@@ -25,11 +27,13 @@ class Expense extends Model
         'bills' => 'Electricity, internet & phone', 'software' => 'Website & software', 'fees' => 'Bank & payment fees', 'other' => 'Other',
     ];
 
-    protected $fillable = ['kind', 'amount', 'spent_on', 'note', 'user_id'];
+    protected $fillable = ['kind', 'amount', 'spent_on', 'note', 'user_id', 'monthly', 'copied_from'];
+
+    protected $attributes = ['monthly' => false];
 
     protected function casts(): array
     {
-        return ['amount' => 'integer', 'spent_on' => 'date'];
+        return ['amount' => 'integer', 'spent_on' => 'date', 'monthly' => 'boolean'];
     }
 
     /** @return BelongsTo<User, $this> */

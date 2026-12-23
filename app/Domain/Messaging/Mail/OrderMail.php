@@ -3,6 +3,7 @@
 namespace App\Domain\Messaging\Mail;
 
 use App\Domain\Handover\Handover;
+use App\Domain\Messaging\OrderEmails;
 use App\Domain\Orders\Models\Order;
 use App\Domain\Returns\Models\CustomerRequest;
 use App\Domain\Shipping\Models\Shipment;
@@ -32,7 +33,7 @@ class OrderMail extends Mailable
             'shop' => (string) settings('business.name', config('app.name')),
             'phone' => (string) settings('business.phone', ''),
             'title' => $this->title(),
-            'lines' => $this->lines(),
+            'lines' => $this->ownLines(),
             'reply' => $this->request?->reply,
             'courier' => $shipment ? ucfirst($shipment->courier) : null,
             'tracking' => $shipment ? ($shipment->tracking_code ?: $shipment->consignment_id) : null,
@@ -48,8 +49,17 @@ class OrderMail extends Mailable
             'order_shipped' => __('Your order is on the way'),
             'order_delivered' => __('Your order was delivered'),
             'order_cancelled' => __('Your order was cancelled'),
+            'review_request' => __('How was your order?'),
             default => __('The shop answered your request'),
         };
+    }
+
+    /** @return list<string> the owner's sentence takes the place of our first one; facts such as the address stay */
+    private function ownLines(): array
+    {
+        $own = OrderEmails::ownText($this->event);
+
+        return $own === null || $this->event === 'request_answered' ? $this->lines() : [$own, ...array_slice($this->lines(), 1)];
     }
 
     /** @return list<string> */
@@ -60,6 +70,7 @@ class OrderMail extends Mailable
             'order_ready' => array_values(array_filter([__('Please collect it from our shop.'), Handover::pickupAddress(), Handover::pickupNote()])),
             'order_shipped' => [__('We gave your parcel to the courier.')],
             'order_delivered' => [__('Thank you for shopping with us!')],
+            'review_request' => [__('Your review helps other customers. Choose a product below to write one.')],
             'order_cancelled' => [__('If you did not expect this, please call us.')],
             default => [$this->request ? $this->request->customerTitle().': '.$this->request->customerStatus() : ''],
         };

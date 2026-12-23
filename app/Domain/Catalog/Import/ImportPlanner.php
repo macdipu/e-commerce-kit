@@ -10,6 +10,7 @@ use App\Domain\Catalog\Models\ProductDetail;
 use App\Domain\Catalog\Models\ProductVariant;
 use App\Domain\Support\HtmlSanitizer;
 use App\Domain\Support\Money;
+use App\Domain\Warranty\Warranty;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 
@@ -353,7 +354,7 @@ class ImportPlanner
             return;
         }
         $new = $this->money($row, $fail) + $this->sizes($row, $fail);
-        unset($new['unit_label']);
+        unset($new['unit_label'], $new['warranty_months']);
         $this->checkSale($new['price'] ?? $variant->price, array_key_exists('compare_at_price', $new) ? $new['compare_at_price'] : $variant->compare_at_price, $fail);
         $new = array_filter($new, fn ($value, $field) => $value !== $variant->{$field}, ARRAY_FILTER_USE_BOTH);
         if ($new !== []) {
@@ -374,7 +375,7 @@ class ImportPlanner
     private function describe(Product|ProductVariant $old, array $new): array
     {
         $labels = ['name' => 'Name', 'brand' => 'Brand', 'status' => 'Status', 'short_description' => 'Short description', 'description' => 'Description',
-            'price' => 'Price', 'compare_at_price' => 'Compare-at price', 'cost_price' => 'Cost price', 'weight_grams' => 'Weight', 'low_stock_threshold' => 'Low-stock alert', 'unit_label' => 'Unit'];
+            'price' => 'Price', 'compare_at_price' => 'Compare-at price', 'cost_price' => 'Cost price', 'weight_grams' => 'Weight', 'low_stock_threshold' => 'Low-stock alert', 'unit_label' => 'Unit', 'warranty_months' => 'Warranty'];
         $notes = [];
         foreach ($new as $field => $value) {
             $notes[] = $labels[$field].match ($field) {
@@ -461,6 +462,9 @@ class ImportPlanner
             }
             $out['unit_label'] = (string) $row['unit'];
         }
+        if (($months = $this->number($row, 'warranty', $fail)) !== null) {
+            $out['warranty_months'] = $months ?: null; // 0 takes it off
+        }
 
         return $out;
     }
@@ -472,10 +476,10 @@ class ImportPlanner
             return null;
         }
         $text = (string) preg_replace('/[\s,]|\.0+$/', '', Money::normaliseDigits((string) $row[$key]));
-        $max = $key === 'low' ? 100_000 : 1_000_000;
+        $max = ['low' => 100_000, 'warranty' => Warranty::MAX_MONTHS][$key] ?? 1_000_000;
         // Below zero = pre-ordered units still owed to customers; only the stock column can hold that.
         if (preg_match($key === 'stock' ? '/^-?\d{1,7}$/' : '/^\d{1,7}$/', $text) !== 1 || abs((int) $text) > $max) {
-            $fail('“'.mb_substr((string) $row[$key], 0, 30).'” is not a whole number for '.['stock' => 'the stock', 'low' => 'the low-stock alert', 'weight' => 'the weight in grams'][$key].'.');
+            $fail('“'.mb_substr((string) $row[$key], 0, 30).'” is not a whole number for '.['stock' => 'the stock', 'low' => 'the low-stock alert', 'weight' => 'the weight in grams', 'warranty' => 'the warranty in months (up to '.Warranty::MAX_MONTHS.')'][$key].'.');
 
             return null;
         }

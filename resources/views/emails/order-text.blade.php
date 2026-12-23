@@ -17,6 +17,9 @@
 @if ($event !== 'request_answered')
 @foreach ($order->items as $item)
 {!! $item->quantity !!} x {!! $item->name !!}{!! $item->variant_title ? ' ('.$item->variant_title.')' : '' !!}: {!! Money::format($item->unit_price * $item->quantity) !!}
+@if ($event === 'review_request' && $item->product?->isVisible())
+{!! $item->product->url() !!}
+@endif
 @endforeach
 {!! __('Total') !!}: {!! Money::format($order->total) !!}
 

@@ -14,6 +14,7 @@
         </div>
         @if ($open)
             <div style="display:flex;gap:10px;flex-wrap:wrap">
+                <a class="btn btn-ghost" href="{{ route('admin.stock-counts.sheet', $count) }}" target="_blank" rel="noopener"><x-admin.lucide name="printer" class="i" width="18" height="18" /> Print sheet</a>
                 <button type="button" class="btn btn-ghost" wire:click="cancel" wire:confirm="Cancel this count? No stock changes and the count cannot be opened again.">Cancel count</button>
                 @if ($left > 0 && $totals->counted > 0)<button type="button" class="btn btn-ghost" wire:click="zeroRest" wire:loading.attr="disabled" wire:confirm="Set the {{ number_format($left) }} not counted to 0? Do this only if you looked and they are not there.">Set the rest to 0</button>@endif
                 <button type="button" class="btn btn-primary" wire:click="apply" wire:loading.attr="disabled" @disabled((int) $totals->counted === 0)

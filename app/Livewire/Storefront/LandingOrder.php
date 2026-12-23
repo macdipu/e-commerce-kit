@@ -10,6 +10,7 @@ use App\Domain\Catalog\Services\ProductAlerts;
 use App\Domain\Checkout\Actions\PlaceOrder;
 use App\Domain\Checkout\CheckoutException;
 use App\Domain\Checkout\Data\OrderRequest;
+use App\Domain\Checkout\GiftWrap;
 use App\Domain\Checkout\IncompleteCheckoutRecorder;
 use App\Domain\Checkout\OrderLimits;
 use App\Domain\Checkout\OrderQuestions;
@@ -99,6 +100,10 @@ class LandingOrder extends Component
 
     /** Asked only for a product with an age limit. */
     public bool $ageConfirmed = false;
+
+    public bool $gift = false;
+
+    public string $giftMessage = '';
 
     private function page(): LandingPage
     {
@@ -216,6 +221,12 @@ class LandingOrder extends Component
         return [$rules, $labels];
     }
 
+    /** Nothing to wrap when it is sent online or done at a set time. */
+    private function giftWrap(): bool
+    {
+        return $this->gift && GiftWrap::enabled() && ! Handover::forLines($this->lines());
+    }
+
     private function minAge(): ?int
     {
         return $this->lines()->max(fn (CartLine $l) => $l->product->minAge());
@@ -285,6 +296,8 @@ class LandingOrder extends Component
             'districtId' => [! $fixed && settings('checkout.require_district', true) ? 'required' : 'nullable', 'integer', Rule::exists('districts', 'id')->where('is_active', true)],
             'thanaId' => [! $fixed && settings('checkout.require_thana', false) ? 'required' : 'nullable', 'integer', Rule::exists('thanas', 'id')->where('district_id', $this->districtId)],
             'note' => ['nullable', 'string', 'max:500'],
+            'gift' => ['boolean'],
+            'giftMessage' => ['nullable', 'string', 'max:'.GiftWrap::MAX_MESSAGE],
             ...$rules,
         ], [], [...$labels, 'name' => __('full name'), 'phone' => __('mobile number'), 'address' => __('address'), 'districtId' => __('district'), 'thanaId' => __('thana / upazila')]);
 
@@ -350,6 +363,8 @@ class LandingOrder extends Component
                 source: 'landing',
                 landingPageId: $this->pageId,
                 ageConfirmed: $this->ageConfirmed,
+                gift: $this->giftWrap(),
+                giftMessage: $this->giftMessage,
                 trackingContext: [
                     ...Tracking::context(),
                     // Kept even when false (array_filter would drop it): the server-side tracker skips
@@ -445,7 +460,7 @@ class LandingOrder extends Component
         $zone = $this->districtId ? $calculator->zoneFor($this->districtId, $this->thanaId) : null;
         $lines = $this->lines();
         $fixed = Handover::forLines($lines);
-        $quote = app(PricingEngine::class)->quote($lines, null, Phone::normalize($this->phone), $zone, $page->isLive() ? $page : null, delivers: ! $fixed);
+        $quote = app(PricingEngine::class)->quote($lines, null, Phone::normalize($this->phone), $zone, $page->isLive() ? $page : null, gift: $this->giftWrap(), delivers: ! $fixed);
 
         return view('livewire.storefront.landing-order', [
             'offers' => $this->offers(),

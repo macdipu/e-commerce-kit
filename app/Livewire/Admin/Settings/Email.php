@@ -45,6 +45,9 @@ class Email extends Component
     /** @var array<string, bool> customer e-mail => on */
     public array $notify = [];
 
+    /** @var array<string, string|null> customer e-mail => the owner's own sentence */
+    public array $texts = [];
+
     public ?string $testResult = null;
 
     public bool $testOk = false;
@@ -62,6 +65,7 @@ class Email extends Component
         $this->replyTo = (string) $s->get('mail.reply_to', '');
         foreach (array_keys(OrderEmails::EVENTS) as $event) {
             $this->notify[$event] = OrderEmails::isEnabled($event);
+            $this->texts[$event] = (string) OrderEmails::ownText($event);
         }
     }
 
@@ -81,7 +85,9 @@ class Email extends Component
             'replyTo' => ['nullable', 'email', 'max:190'],
             'notify' => ['array'],
             'notify.*' => ['boolean'],
-        ], ['host.regex' => 'Write only the server name, e.g. smtp.gmail.com']);
+            'texts' => ['array'],
+            'texts.*' => ['nullable', 'string', 'max:500'],
+        ], ['texts.*' => 'Use up to 500 letters.', 'host.regex' => 'Write only the server name, e.g. smtp.gmail.com']);
 
         // The saved password is only ever sent to the server it was saved for.
         $oldHost = (string) $s->get('mail.host', '');
@@ -100,7 +106,8 @@ class Email extends Component
             'from_address' => trim($this->fromAddress) ?: null,
             'from_name' => trim($this->fromName) ?: null,
             'reply_to' => trim($this->replyTo) ?: null,
-        ] + collect(OrderEmails::EVENTS)->mapWithKeys(fn ($texts, $event) => ['notify_'.$event => (bool) ($this->notify[$event] ?? false)])->all());
+        ] + collect(OrderEmails::EVENTS)->mapWithKeys(fn ($texts, $event) => ['notify_'.$event => (bool) ($this->notify[$event] ?? false)])->all()
+            + collect(OrderEmails::EVENTS)->mapWithKeys(fn ($texts, $event) => ['text_'.$event => trim((string) ($this->texts[$event] ?? '')) ?: null])->all());
         if ($this->password !== '') {
             $s->set('mail.password', $this->password, secret: true);
             $this->password = '';

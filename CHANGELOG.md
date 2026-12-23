@@ -10,6 +10,10 @@ All notable changes are documented here. Format: [Keep a Changelog](https://keep
 - Size charts are now Table specifications. Each old chart is copied for the same categories and products, with the "Size chart" button kept. The separate Size charts page, its menu item and the size chart pickers in Categories and the product form are gone. The old `size_charts` table is kept, unused.
 
 ### Added
+- Stock counts: print a count sheet on paper, without the stock in the system on it.
+- Expenses: tick "Every month" for costs such as rent, and add them again next month with one click. Expenses and Profit can be downloaded as a CSV file.
+- Emails: ask customers for a review three days after delivery (off by default), and write your own words for each customer email.
+- Landing pages offer gift wrap when it is switched on. The brand on a product page opens all products of that brand. The product import has a "Warranty (months)" column.
 - VAT (Settings → Shop setup, off by default): enter your VAT rate in Settings → Business, or another one on a product. Prices and totals stay the same: invoices and receipts say how much of the total is VAT, and the Profit page takes it off and lists it by rate. Ask your accountant which rates apply.
 - Products sent online (Settings → Shop setup, off by default): e-books, courses, software or designs. On the product, choose "How it is sold", add files (up to 200 MB each) or a text with a link. Customers pay online, give no address, and find everything on their order page as soon as they paid; the order is then delivered by itself.
 - Bookings (Settings → Shop setup, off by default): services with a time. Set the days, times and places on the product; customers choose a free time. The Bookings page shows who comes when, and staff can change a time. The customer comes to you, or you go to them.

@@ -2,6 +2,15 @@
 
 Newest entries at the top.
 
+## 2026-12-23 — The small leftovers (all planned features are now built)
+- Count sheet on paper (`stock-counts.sheet`); it leaves the expected stock out on purpose.
+- Expenses: `monthly` and `copied_from` (migration `2027_01_17_000100`). Nothing is added by itself: the next month offers it and staff click.
+  CSV of a month on Expenses and Profit.
+- `review_request` e-mail (off): `hellosquare:ask-for-reviews`, hourly from 9:00 to 21:00, only orders delivered 3 to 6 days ago
+  ("mail.review_days"), once, not after a return or request; at most half of the day's e-mails. Own texts: "mail.text_<event>", plain text.
+- Gift wrap on landing pages, brand link on the product page (also shown when a product has no other specifications), warranty in the import.
+- Tests: `tests/Feature/SmallFeaturesTest.php`.
+
 ## 2026-12-23 — Step 7, part 2: VAT
 - Module `vat`, off by default. **Prices include VAT; no total ever changes.** `Finance\Vat` works out the part that is VAT. Migration
   `2027_01_16_000100`: a rate on products (empty = the shop's rate), copied to `order_items.vat_rate` and `orders.charges_vat_rate`

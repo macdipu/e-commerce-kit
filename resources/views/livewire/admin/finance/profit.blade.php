@@ -12,6 +12,7 @@
         <h1 class="h1">Profit</h1>
         <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center">
             <label style="display:inline-flex;gap:8px;align-items:center"><span class="sub">Month</span><input id="pr-month" type="month" class="input input-sm" style="width:180px" value="{{ $chosen->format('Y-m') }}" max="{{ now()->format('Y-m') }}" wire:model.live="month"></label>
+            <button type="button" class="btn btn-ghost" wire:click="export">Download CSV</button>
             @if ($canExpenses)<a href="{{ route('admin.expenses', ['month' => $chosen->format('Y-m')]) }}" wire:navigate class="btn btn-ghost">Expenses</a>@endif
         </div>
     </div>

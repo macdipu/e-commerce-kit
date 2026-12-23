@@ -30,6 +30,7 @@ class ImportFile
         'description' => ['description', 'বিবরণ'],
         'weight' => ['weight g', 'weight grams', 'weight'],
         'unit' => ['unit'],
+        'warranty' => ['warranty months', 'warranty'],
         'tags' => ['tags'],
         'photos' => ['photos', 'photo', 'images', 'image'],
         'option1' => ['option 1', 'option1 name'], 'value1' => ['value 1', 'option1 value'],

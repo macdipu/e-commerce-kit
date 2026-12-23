@@ -14,6 +14,7 @@ use App\Domain\Reports\Attention;
 use App\Http\Controllers\Admin\AttentionController;
 use App\Http\Controllers\Admin\CounterDrawerReportController;
 use App\Http\Controllers\Admin\CounterReceiptController;
+use App\Http\Controllers\Admin\CountSheetController;
 use App\Http\Controllers\Admin\InvoiceController;
 use App\Http\Controllers\Admin\LandingPreviewController;
 use App\Http\Controllers\Admin\LandingVideoController;
@@ -79,6 +80,7 @@ Route::livewire('/stock-history', Admin\Products\StockHistory::class)
 Route::middleware('can:'.P::ManageInventory->value)->group(function () {
     Route::livewire('/stock-counts', Admin\StockCounts\Index::class)->name('stock-counts');
     Route::livewire('/stock-counts/{stockCount}', Admin\StockCounts\Show::class)->name('stock-counts.show');
+    Route::get('/stock-counts/{stockCount}/sheet', CountSheetController::class)->name('stock-counts.sheet');
 });
 
 Route::livewire('/expiry', Admin\Expiry\Index::class)->middleware(['can:'.P::ManageInventory->value, 'module:expiry'])->name('expiry');

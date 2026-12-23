@@ -62,8 +62,8 @@
                 <x-admin.settings-card title="Customer emails" pad="16px">
                     @foreach (\App\Domain\Messaging\OrderEmails::EVENTS as $event => [$label, $when])
                         <div class="row"><div style="min-width:0"><p class="v">{{ $label }}</p><p class="help">{{ $when }}</p></div><label class="swl"><input type="checkbox" wire:model="notify.{{ $event }}" aria-label="{{ $label }}"><span class="sw"></span></label></div>
+                        @if ($event !== 'request_answered')<details><summary class="help" style="cursor:pointer">{{ ($texts[$event] ?? '') !== '' ? 'Your own words are used' : 'Use your own words' }}</summary><textarea class="input" rows="3" maxlength="500" wire:model="texts.{{ $event }}" aria-label="Your own words: {{ $label }}" placeholder="Empty = our text. The order number, products and button are added for you." style="margin-top:8px"></textarea>@error('texts.'.$event)<span class="err">{{ $message }}</span>@enderror</details>@endif
                     @endforeach
-                    <div class="row"><div style="min-width:0"><p class="v">Review request after delivery</p><p class="help">Coming soon</p></div><label class="swl"><input type="checkbox" disabled aria-label="Review request after delivery"><span class="sw"></span></label></div>
                     <p class="help">Only customers who give an email address get these. They need "Send with SMTP" to be on.</p>
                     @if ($lastFailed)<div class="banner-note bad" role="status"><span>An email could not be sent on {{ $lastFailed->created_at->format('d M, g:i a') }}: {{ $lastFailed->error }}</span></div>@endif
                 </x-admin.settings-card>

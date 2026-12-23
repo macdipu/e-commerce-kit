@@ -18,7 +18,7 @@
         @if ($event !== 'request_answered')
             <tr><td style="padding:0 24px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:1px solid #e7e5e4;font-size:15px">
                 @foreach ($order->items as $item)
-                    <tr><td style="padding:8px 8px 8px 0">{{ $item->quantity }} × {{ $item->name }}@if ($item->variant_title) ({{ $item->variant_title }})@endif</td><td align="right" style="padding:8px 0;white-space:nowrap">{{ Money::format($item->unit_price * $item->quantity) }}</td></tr>
+                    <tr><td style="padding:8px 8px 8px 0">{{ $item->quantity }} × @if ($event === 'review_request' && $item->product?->isVisible())<a href="{{ $item->product->url() }}#product-tabs" style="color:#0f5c4d">{{ $item->name }}</a>@else{{ $item->name }}@endif @if ($item->variant_title) ({{ $item->variant_title }})@endif</td><td align="right" style="padding:8px 0;white-space:nowrap">{{ Money::format($item->unit_price * $item->quantity) }}</td></tr>
                 @endforeach
                 @if ($order->isDelivery())<tr><td style="padding:8px 8px 2px 0;border-top:1px solid #e7e5e4">{{ __('Delivery charge') }}</td><td align="right" style="padding:8px 0 2px;border-top:1px solid #e7e5e4">{{ Money::format($order->delivery_charge) }}</td></tr>@endif
                 @if ($order->gift_charge > 0)<tr><td style="padding:2px 8px 2px 0">{{ __('Gift wrap') }}</td><td align="right">{{ Money::format($order->gift_charge) }}</td></tr>@endif

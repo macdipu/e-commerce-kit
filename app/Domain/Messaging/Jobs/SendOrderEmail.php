@@ -43,7 +43,7 @@ class SendOrderEmail implements ShouldQueue
         if (! OrderEmails::isEnabled($this->event) || ! OrderEmails::canSend()) {
             return;
         }
-        $order = Order::query()->with(['items', 'shipments'])->find($this->orderId);
+        $order = Order::query()->with(['items.product', 'shipments'])->find($this->orderId);
         $address = trim((string) $order?->customer_email);
         if (! $order || filter_var($address, FILTER_VALIDATE_EMAIL) === false) {
             return;
@@ -90,6 +90,10 @@ class SendOrderEmail implements ShouldQueue
             return $won === 1 ? $existing->refresh() : null;
         }
         if ($this->event === 'order_placed' && $order->created_by === null && OrderEmails::placedTodayTo($address) >= OrderEmails::PLACED_PER_ADDRESS_DAY) {
+            return null;
+        }
+        // Asking for reviews may use half of the day's e-mails: news about an order goes first.
+        if ($this->event === 'review_request' && EmailMessage::query()->where('created_at', '>=', now()->startOfDay())->count() * 2 >= OrderEmails::dailyLimit()) {
             return null;
         }
         if (OrderEmails::dailyLimitReached()) {

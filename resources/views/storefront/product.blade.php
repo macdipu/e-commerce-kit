@@ -218,7 +218,7 @@
                     $detailGroups = ['' => ($detailGroups[''] ?? []) + [__('Warranty') => $warranty]] + $detailGroups;
                 }
             @endphp
-            @if ($detailGroups)
+            @if ($detailGroups || $product->brand)
                 <section x-show="tab === 'description'" class="mt-6 rounded-md bg-white p-6 shadow-[0_2px_4px_rgba(0,0,0,.08)]" aria-labelledby="facts-heading" data-product-details>
                     <h2 id="facts-heading" class="relative inline-block pb-2 text-[16px] font-bold text-[#232930] after:absolute after:bottom-0 after:left-0 after:h-[3px] after:w-[60px] after:bg-accent">{{ __('Product information') }}</h2>
                     {{-- Brand first, then the shop's specifications; a group the owner named gets its own heading. --}}
@@ -229,7 +229,7 @@
                             @foreach (($groupName === '' ? array_filter([__('Brand') => $product->brand]) : []) + $rows as $name => $value)
                                 <div class="flex gap-4 border-b border-stone-200 py-2.5">
                                     <dt class="w-2/5 shrink-0 text-[#646464] sm:w-1/3">{{ $name }}</dt>
-                                    <dd class="min-w-0 break-words">{{ $value }}</dd>
+                                    <dd class="min-w-0 break-words">@if ($groupName === '' && $loop->first && $product->brand && $value === $product->brand)<a class="text-accent hover:underline" href="{{ route('shop', ['brand' => [$product->brand]]) }}">{{ $value }}</a>@else{{ $value }}@endif</dd>
                                 </div>
                             @endforeach
                         </dl>

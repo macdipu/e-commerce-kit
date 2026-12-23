@@ -108,6 +108,17 @@
         @if (($asks = $questions->forOrder())->isNotEmpty())
             <div class="grid gap-4 sm:col-span-2"><x-question-fields :questions="$asks" model="orderAnswers" id="loq" /></div>
         @endif
+        @if (! $fixed && \App\Domain\Checkout\GiftWrap::enabled())
+            @php $giftPrice = \App\Domain\Checkout\GiftWrap::price(); @endphp
+            <div class="sm:col-span-2">
+                <label class="flex cursor-pointer items-center gap-2.5"><input id="lo-gift" type="checkbox" wire:model.live="gift" class="size-[18px] shrink-0"><span>{{ __('This is a gift, please wrap it') }} ({{ $giftPrice ? '+'.Money::format($giftPrice) : __('Free') }})</span></label>
+                @if ($gift)
+                    <label for="lo-gift-message" class="hs-label mt-3">{{ __('Message on the card (optional)') }}</label>
+                    <textarea id="lo-gift-message" rows="2" wire:model.blur="giftMessage" maxlength="{{ \App\Domain\Checkout\GiftWrap::MAX_MESSAGE }}" class="hs-input py-3"></textarea>
+                    @error('giftMessage')<p class="hs-error">{{ $message }}</p>@enderror
+                @endif
+            </div>
+        @endif
         @if (settings('checkout.show_note', true))
         <div class="sm:col-span-2">
             <label for="lo-note" class="hs-label">{{ __('Special notes') }} <span class="font-normal text-stone-500">({{ __('Optional') }})</span></label>
@@ -127,6 +138,7 @@
                 <dt class="text-stone-600">{{ __('Delivery') }} @if ($zone)<span class="text-stone-400">({{ $zone->label() }})</span>@endif</dt>
                 <dd>{{ $fixed || $quote->freeDelivery ? __('Free') : ($quote->deliveryCharge === null ? __('Select district') : ($quote->deliveryCharge === 0 ? __('Free') : Money::format($quote->deliveryCharge))) }}</dd>
             </div>
+            @if ($quote->giftCharge)<div class="flex justify-between"><dt class="text-stone-600">{{ __('Gift wrap') }}</dt><dd>{{ Money::format($quote->giftCharge) }}</dd></div>@endif
             <div class="flex justify-between border-t border-stone-200 pt-2 text-lg font-bold"><dt>{{ __('Total') }}</dt><dd class="text-brand-700">{{ Money::format($quote->total()) }}</dd></div>
         </dl>
         @if ($advance)

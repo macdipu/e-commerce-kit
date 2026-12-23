@@ -22,8 +22,21 @@ final class OrderEmails
         'order_shipped' => ['Shipping update', 'When the parcel is sent, with its tracking number'],
         'order_delivered' => ['Order delivered', 'When the parcel is delivered'],
         'order_cancelled' => ['Order cancelled', 'When the order is cancelled'],
+        'review_request' => ['Review request after delivery', 'Three days after delivery, once, unless something was sent back'],
         'request_answered' => ['Answer to a request', 'When you accept or refuse a cancel, return or exchange request'],
     ];
+
+    /** Days after delivery; "mail.review_days" changes it. */
+    public static function reviewDays(): int
+    {
+        return max(1, min(60, (int) settings('mail.review_days', 3)));
+    }
+
+    /** The owner's own sentence for this e-mail, instead of ours. */
+    public static function ownText(string $event): ?string
+    {
+        return trim((string) settings('mail.text_'.$event, '')) ?: null;
+    }
 
     public static function isEnabled(string $event): bool
     {
