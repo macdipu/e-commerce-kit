@@ -67,6 +67,16 @@ Route::livewire('/stock-history', Admin\Products\StockHistory::class)
     ->middleware('can:'.P::ManageInventory->value)
     ->name('stock-history');
 
+// Buying stock from suppliers.
+Route::middleware('can:'.P::ManagePurchases->value)->group(function () {
+    Route::livewire('/suppliers', Admin\Suppliers\Index::class)->name('suppliers');
+    Route::livewire('/suppliers/{supplier}', Admin\Suppliers\Show::class)->name('suppliers.show');
+    Route::livewire('/purchases', Admin\Purchases\Index::class)->name('purchases');
+    Route::livewire('/purchases/create', Admin\Purchases\Form::class)->name('purchases.create');
+    Route::livewire('/purchases/{purchase}', Admin\Purchases\Show::class)->name('purchases.show');
+    Route::livewire('/purchases/{purchase}/edit', Admin\Purchases\Form::class)->name('purchases.edit');
+});
+
 // Cash the couriers collected and paid out
 Route::livewire('/counter', Admin\Counter\Sell::class)
     ->middleware(['can:'.P::SellAtCounter->value, 'module:counter'])

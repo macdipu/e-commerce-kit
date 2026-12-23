@@ -9,6 +9,8 @@ use App\Domain\Content\Models\Page;
 use App\Domain\Customers\Models\Customer;
 use App\Domain\Landing\Models\LandingPage;
 use App\Domain\Orders\Models\Order;
+use App\Domain\Purchasing\Models\Purchase;
+use App\Domain\Purchasing\Models\Supplier;
 use App\Domain\Shipping\Models\CourierPayout;
 use App\Domain\Shipping\Models\District;
 use App\Models\User;
@@ -57,10 +59,13 @@ function sweepRecords(): array
     $payout->save();
     $import = (new ProductImport)->forceFill(['file_name' => 'list.csv', 'items' => []]);
     $import->save();
+    $supplier = Supplier::query()->create(['name' => 'Sweep Traders']);
+    $purchase = Purchase::query()->create(['number' => 'PO-SWEEP', 'supplier_id' => $supplier->id, 'ordered_on' => now()->toDateString()]);
 
     return [
         Product::class => $product->refresh(), Order::class => $order, Customer::class => Customer::query()->findOrFail($order->customer_id),
         LandingPage::class => $landing, Page::class => $page, CourierPayout::class => $payout, ProductImport::class => $import, User::class => staff(Role::Sales), RoleModel::class => RoleModel::findByName(Role::Sales->value),
+        Supplier::class => $supplier, Purchase::class => $purchase,
     ];
 }
 
@@ -115,6 +120,11 @@ const SCREEN_ONLY = [
     'Marketing\Coupons' => ['cancel'],
     'Marketing\Offers' => ['addItem', 'removeItem', 'addTier', 'removeTier', 'cancel'],
     'Counter\Drawers' => ['startClose', 'cancelClose'],
+    'Purchases\Form' => ['removeLine'],
+    'Purchases\Index' => ['setTab'],
+    'Purchases\Show' => ['startReceive', 'cancelReceive', 'startPay', 'cancelPay'],
+    'Suppliers\Index' => ['startEdit', 'cancelEdit'],
+    'Suppliers\Show' => ['startPay', 'cancelPay'],
     'Counter\Sell' => ['changeQuantity', 'removeItem', 'clear', 'startClose', 'cancelClose', 'startReturn', 'cancelReturn'],
     'OrderQuestions\Index' => ['cancel', 'addProduct', 'removeProduct'],
     'Orders\Create' => ['removeItem'],

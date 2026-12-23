@@ -8,12 +8,14 @@ use App\Domain\Catalog\Models\ProductImage;
 use App\Domain\ShopTypes\Modules;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Collection;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 
 /**
  * The "Search product or SKU" box on Create order, Edit order and the Counter. It is its own small component,
  * so each keystroke only runs this search, not the whole order form (prices, delivery, coupon).
  * Picking a row tells the parent page, which adds the line and checks it again on save.
+ * On a purchase (forPurchase) it also finds drafts and hidden products, and leaves out bundles without their own stock.
  */
 class ProductPicker extends Component
 {
@@ -21,6 +23,10 @@ class ProductPicker extends Component
 
     /** "Browse products": list the shop's products without typing a search. */
     public bool $browse = false;
+
+    /** Used on New purchase. */
+    #[Locked]
+    public bool $forPurchase = false;
 
     public function mount(): void
     {
@@ -48,6 +54,11 @@ class ProductPicker extends Component
     private function authorizeUse(): void
     {
         $user = auth()->user();
+        if ($this->forPurchase) {
+            abort_unless($user?->can(P::ManagePurchases->value), 403);
+
+            return;
+        }
         abort_unless($user?->canAny([P::CreateOrders->value, P::EditOrders->value]) || ($user?->can(P::SellAtCounter->value) && Modules::on('counter')), 403);
     }
 
@@ -60,7 +71,9 @@ class ProductPicker extends Component
         }
         $like = '%'.str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $term).'%';
 
-        $products = Product::query()->visible()
+        $products = Product::query()
+            ->when(! $this->forPurchase, fn ($q) => $q->visible())
+            ->when($this->forPurchase, fn ($q) => $q->whereNot(fn ($q) => $q->where('type', 'bundle')->where('bundle_stock_mode', 'components')))
             ->select(['id', 'type', 'name', 'sku', 'price', 'track_stock', 'stock'])
             ->with([
                 'primaryImage:id,product_id,path,sizes,position',

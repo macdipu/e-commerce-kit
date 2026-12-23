@@ -22,6 +22,7 @@ enum Permission: string
     case DesignProductPages = 'products.design-page';
     case ManageCategories = 'categories.manage';
     case ManageInventory = 'inventory.manage';
+    case ManagePurchases = 'purchases.manage';
 
     case ManageOrders = 'orders.manage';
     case UpdateOrderStatus = 'orders.update-status';
@@ -76,6 +77,7 @@ enum Permission: string
             self::DesignProductPages => 'Design product pages (pictures, HTML & CSS)',
             self::ManageCategories => 'Manage categories, tags & specifications',
             self::ManageInventory => 'Adjust stock',
+            self::ManagePurchases => 'Buy stock from suppliers, and record what is paid to them',
             self::ManageOrders => 'Manage orders',
             self::UpdateOrderStatus => 'Update order status',
             self::CreateOrders => 'Create orders (phone orders)',
@@ -117,7 +119,7 @@ enum Permission: string
         return match ($this) {
             self::ViewDashboard, self::ViewReports => 'General',
             self::ManageProducts, self::CreateProducts, self::EditProducts,
-            self::DeleteProducts, self::DesignProductPages, self::ManageCategories, self::ManageInventory, self::ExportProducts => 'Catalog',
+            self::DeleteProducts, self::DesignProductPages, self::ManageCategories, self::ManageInventory, self::ManagePurchases, self::ExportProducts => 'Catalog',
             self::ManageOrders, self::UpdateOrderStatus, self::CreateOrders, self::EditOrders, self::GiveDiscounts,
             self::ManageIncompleteCheckouts, self::SellAtCounter, self::ManageCourierPayouts, self::ExportOrders => 'Orders',
             self::ManageCustomers, self::ViewCustomerPhone, self::CheckCourierRecords, self::ExportCustomers => 'Customers',

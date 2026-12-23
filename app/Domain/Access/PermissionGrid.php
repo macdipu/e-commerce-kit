@@ -38,6 +38,7 @@ final class PermissionGrid
                 'Product page design' => ['edit' => P::DesignProductPages],
                 'Categories & tags' => ['edit' => P::ManageCategories],
                 'Stock' => ['edit' => P::ManageInventory],
+                'Suppliers & purchases' => ['edit' => P::ManagePurchases],
             ],
             'Customers' => [
                 'Customers' => ['view' => P::ManageCustomers, 'export' => P::ExportCustomers],

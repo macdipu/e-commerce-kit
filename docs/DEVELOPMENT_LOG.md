@@ -2,6 +2,19 @@
 
 Newest entries at the top.
 
+## 2026-12-23 — Step 6, part 1: suppliers and purchases
+- Migration `2027_01_01_000100_create_purchasing_tables`: `suppliers`, `purchases` (PO-00001, ordered → partly_received →
+  received, or closed short / cancelled), `purchase_items` (name, variation and SKU kept), `supplier_payments`; grants
+  the new `purchases.manage` (`Permission::ManagePurchases`) to roles with `inventory.manage`.
+- `App\Domain\Purchasing\Purchasing`: save (only while nothing came in), receive (units per line, never more than
+  still to come; `InventoryService::adjust(..., 'restock', $purchase)` so back-in-stock SMS go out), close, pay.
+  Average cost per variation or product: (stock before × cost + units × unit cost) / (stock before + units); stock
+  below zero counts as none, an unknown cost takes the new one. Owed = received value − payments.
+- Admin: Suppliers (list, add/edit, archive, owed), supplier page (purchases, payments), Purchases (To receive /
+  Received / All), form with the product picker (`forPurchase`: drafts too, no component bundles), purchase page with
+  Receive goods, Close short / Cancel, Record payment. Menu: Catalog → Purchases.
+- Next: step 6 part 2, stock count with a list of differences.
+
 ## 2026-12-23 — Counter sales follow-ups
 - `DashboardStats`: sales figures (strip, month, series) use `SALE_VALUE` = total − counter returns of the order;
   `rates()` and `parcelMoney()` delivered leave out `source = counter` (they are about parcels).
