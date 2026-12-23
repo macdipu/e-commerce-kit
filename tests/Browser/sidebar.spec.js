@@ -46,7 +46,8 @@ for (const [w, h] of [[390, 700], [820, 600], [1366, 600]]) {
             // menu got shorter, it may not scroll that far: then the menu is at its very end.)
             const atEnd = () => side().evaluate((el) => el.scrollTop >= el.scrollHeight - el.clientHeight - 1);
             await expect.poll(async () => Math.abs((await y()) - yBefore) < 4 || await atEnd(), { message: name + ' moved on screen' }).toBe(true);
-            if (sameHeight) await expect.poll(top).toBeGreaterThan(before - 4);
+            // back-office.spec.js may switch the counter off meanwhile: one item less, so the menu's end is higher up.
+            if (sameHeight) await expect.poll(async () => (await top()) > before - 4 || await atEnd()).toBe(true);
             else await expect.poll(top).toBeGreaterThan(0);
             return before;
         };

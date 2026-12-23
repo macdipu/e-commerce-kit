@@ -108,3 +108,16 @@ it('keeps working for the shop when there is no request session', function () {
     expect(StorefrontPreview::overrides())->toBe([])
         ->and(HomeLayout::order())->toBe(array_keys(HomeLayout::SECTIONS));
 });
+
+it('stays closed when a page that was still loading writes the old session back', function () {
+    previewProducts();
+    $admin = staff(Role::Admin);
+    $form = Livewire::actingAs($admin)->test(Storefront::class)->set('titles.all_products', 'Preview heading')->call('preview');
+    $late = session(StorefrontPreview::SESSION_KEY);
+    $form->call('endPreview');
+
+    $this->actingAs($admin)->withSession([StorefrontPreview::SESSION_KEY => $late])->get('/')->assertOk()->assertDontSee('Preview heading');
+    // A new preview works again.
+    $form->call('preview');
+    $this->actingAs($admin)->get('/')->assertSee('Preview heading');
+});

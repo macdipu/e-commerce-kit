@@ -4,6 +4,8 @@ namespace App\Domain\Content;
 
 use App\Domain\Access\Permission;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Str;
 use Throwable;
 
 /**
@@ -20,6 +22,8 @@ final class StorefrontPreview
 
     public const MINUTES = 60;
 
+    private const ENDED = 'hs.storefront_preview_ended.';
+
     /** Only these settings can be previewed. */
     private const ALLOWED_PREFIXES = ['storefront.', 'business.facebook_url', 'business.instagram_url'];
 
@@ -27,12 +31,17 @@ final class StorefrontPreview
     public static function put(array $values): void
     {
         $values = array_filter($values, self::allowed(...), ARRAY_FILTER_USE_KEY);
-        session()->put(self::SESSION_KEY, ['at' => now()->timestamp, 'values' => $values]);
+        session()->put(self::SESSION_KEY, ['id' => Str::random(20), 'at' => now()->timestamp, 'values' => $values]);
     }
 
     public static function clear(): void
     {
         if (app()->bound('session')) {
+            // A preview page still loading saves the old session after this one, and would bring the preview back.
+            $id = session(self::SESSION_KEY.'.id');
+            if (is_string($id)) {
+                Cache::put(self::ENDED.$id, true, now()->addMinutes(self::MINUTES + 1));
+            }
             session()->forget(self::SESSION_KEY);
         }
     }
@@ -86,7 +95,7 @@ final class StorefrontPreview
         if (! is_array($draft) || ! is_array($draft['values'] ?? null) || ! is_int($draft['at'] ?? null)) {
             return [];
         }
-        if ($draft['at'] < now()->subMinutes(self::MINUTES)->timestamp) {
+        if ($draft['at'] < now()->subMinutes(self::MINUTES)->timestamp || Cache::has(self::ENDED.($draft['id'] ?? ''))) {
             $request->session()->forget(self::SESSION_KEY);
 
             return [];
