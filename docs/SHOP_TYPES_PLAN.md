@@ -93,7 +93,8 @@ Settings → Shop setup; installing the shop asks nothing new.
 - *Done when:* the same tests pass with the module on and off, and a counter sale lowers the website's stock at once.
 - 🔨 **Part 1 built 2026-12-23, not released:** the switch, the "Sell at the counter" permission, the Counter page
   (scan or search, walk-in buyer with or without a phone, cash/bKash/Nagad/card, change, staff discount), payment
-  records, a 58/80 mm receipt. **Still to build:** cash drawer per cashier, returns at the counter, barcode labels.
+  records, a 58/80 mm receipt. Part 2: cash drawer per cashier with the difference and a drawer list.
+  **Still to build:** returns at the counter, barcode labels.
 
 ### Release D: know your profit
 **6. Buying and stock control** — suppliers, purchases (ordered → received, also partly), what you owe, average cost after

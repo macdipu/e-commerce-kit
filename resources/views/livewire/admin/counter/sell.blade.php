@@ -10,13 +10,36 @@
             <p class="sub">Scan a barcode or search, take the money, print the receipt. Stock is shared with the website.</p>
         </div>
         <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center">
-            <span class="chip">Your sales today: {{ (int) $today->sales }} · {{ Money::format((int) $today->amount) }}</span>
+            @can(\App\Domain\Access\Permission::ViewReports->value)<a href="{{ route('admin.counter.drawers') }}" wire:navigate class="btn btn-ghost">All drawers</a>@endcan
+            @if ($drawer)
+                <span class="chip" title="Opened {{ $drawer->opened_at->format('d M, h:i A') }}">Drawer open since {{ $drawer->opened_at->isToday() ? $drawer->opened_at->format('h:i A') : $drawer->opened_at->format('d M, h:i A') }} · {{ $drawerTotals['sales'] }} {{ $drawerTotals['sales'] === 1 ? 'sale' : 'sales' }} · cash {{ Money::format($drawerTotals['expected']) }}</span>
+                <button type="button" class="btn btn-outline" wire:click="startClose">Close drawer</button>
+            @endif
             @if ($lastOrder)
                 <a href="{{ route('admin.counter.receipt', ['order' => $lastOrder]) }}" target="_blank" rel="noopener" class="btn btn-outline"><x-admin.lucide name="printer" class="i" width="18" height="18" /> Receipt {{ $lastOrder }}</a>
             @endif
         </div>
     </div>
 
+    @if (session('status'))<p class="chip" role="status" style="align-self:flex-start">{{ session('status') }}</p>@endif
+
+    @if (! $drawer)
+        <section class="card" style="max-width:520px" aria-label="Open your cash drawer">
+            <div class="card-h">Open your cash drawer</div>
+            <form wire:submit="openDrawer" style="padding:20px;display:flex;flex-direction:column;gap:16px">
+                <p class="help">Count the cash in the drawer before the first sale. When you close it, the page tells you how much should be there.</p>
+                <label class="field"><span>Cash in the drawer now (৳)</span>
+                    <input id="cs-opening" class="input" type="text" inputmode="decimal" wire:model="openingCash" maxlength="10" placeholder="0" @error('openingCash') aria-invalid="true" @enderror>
+                    @error('openingCash')<span class="err">{{ $message }}</span>@enderror
+                </label>
+                <button type="submit" class="btn btn-primary" style="align-self:flex-start">Open drawer</button>
+                @if ($lastDrawer)
+                    @php $diff = $lastDrawer->difference(); @endphp
+                    <p class="help">Last drawer closed {{ $lastDrawer->closed_at->format('d M, h:i A') }}: {{ $diff === 0 ? 'the cash was right' : Money::format(abs((int) $diff)).($diff < 0 ? ' missing' : ' too much') }}. <a class="link" href="{{ route('admin.counter.drawer', ['drawer' => $lastDrawer->id]) }}" target="_blank" rel="noopener">Drawer report</a></p>
+                @endif
+            </form>
+        </section>
+    @else
     <form wire:submit="sell" class="cs-grid">
         <section class="card" aria-label="Products in this sale">
             <div class="card-h">Products @if ($lines->isNotEmpty())<button type="button" class="btn btn-ghost btn-sm sp" wire:click="clear" wire:confirm="Remove everything from this sale?">Clear</button>@endif</div>
@@ -107,6 +130,41 @@
             </section>
         </div>
     </form>
+    @endif
+
+    @if ($closing && $drawer)
+        @php $counted = preg_match('/^\d{1,7}(\.\d{1,2})?$/', $countedCash) ? Money::toPoisha($countedCash) : null; @endphp
+        <div class="modal-bg" role="dialog" aria-modal="true" aria-labelledby="close-title" wire:keydown.escape="cancelClose">
+            <form wire:submit="closeDrawer" class="card modal" style="width:100%;max-width:480px">
+                <div class="card-h" style="font-size:18px"><span id="close-title">Close drawer</span><button type="button" class="icon-btn sp" aria-label="Close" wire:click="cancelClose"><x-admin.lucide name="x" class="i" width="18" height="18" /></button></div>
+                <div style="padding:20px;display:flex;flex-direction:column;gap:16px">
+                    <dl class="cs-sum">
+                        <div><dt>Cash at opening</dt><dd>{{ Money::format($drawer->opening_cash) }}</dd></div>
+                        @foreach ($methods as $key => $label)
+                            @if ($drawerTotals['methods'][$key] > 0 || $key === 'cash')<div><dt>{{ $label }} taken</dt><dd>{{ Money::format($drawerTotals['methods'][$key]) }}</dd></div>@endif
+                        @endforeach
+                        <div class="cs-big"><dt>Cash that should be in the drawer</dt><dd>{{ Money::format($drawerTotals['expected']) }}</dd></div>
+                    </dl>
+                    <label class="field"><span>Cash you counted (৳)</span>
+                        <input id="cs-counted" class="input" type="text" inputmode="decimal" wire:model.live.debounce.300ms="countedCash" maxlength="10" @error('countedCash') aria-invalid="true" @enderror>
+                        @error('countedCash')<span class="err">{{ $message }}</span>@enderror
+                    </label>
+                    @if ($counted !== null)
+                        @php $diff = $counted - $drawerTotals['expected']; @endphp
+                        <p class="cs-change {{ $diff !== 0 ? 'bad' : '' }}" role="status">{{ $diff === 0 ? 'The cash is right.' : Money::format(abs($diff)).($diff < 0 ? ' missing' : ' too much') }}</p>
+                    @endif
+                    <label class="field"><span>Note <span class="help">(needed when the cash is not right)</span></span>
+                        <input id="cs-close-note" class="input" type="text" wire:model="closeNote" maxlength="255">
+                        @error('closeNote')<span class="err">{{ $message }}</span>@enderror
+                    </label>
+                </div>
+                <div style="display:flex;gap:12px;justify-content:flex-end;padding:16px 20px;border-top:1px solid var(--line)">
+                    <button type="button" class="btn btn-ghost" wire:click="cancelClose">Cancel</button>
+                    <button type="submit" class="btn btn-primary" wire:loading.attr="disabled" wire:target="closeDrawer">Close drawer</button>
+                </div>
+            </form>
+        </div>
+    @endif
 
     <style>
         .hs .cs-grid { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 20px; align-items: start; }

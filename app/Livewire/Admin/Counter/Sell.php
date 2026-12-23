@@ -6,10 +6,11 @@ use App\Domain\Access\Permission as P;
 use App\Domain\Cart\CartService;
 use App\Domain\Catalog\Models\Product;
 use App\Domain\Catalog\Models\ProductVariant;
+use App\Domain\Counter\CashDrawer;
 use App\Domain\Counter\CounterException;
 use App\Domain\Counter\CounterSale;
+use App\Domain\Counter\Models\CounterDrawer;
 use App\Domain\Counter\SellAtCounter;
-use App\Domain\Orders\Models\Order;
 use App\Domain\Promotions\PricingEngine;
 use App\Domain\ShopTypes\Modules;
 use App\Domain\Support\Money;
@@ -51,6 +52,16 @@ class Sell extends Component
 
     public ?string $error = null;
 
+    /** Cash in the drawer when it is opened (taka). */
+    public string $openingCash = '';
+
+    /** The "Close drawer" box is open. */
+    public bool $closing = false;
+
+    public string $countedCash = '';
+
+    public string $closeNote = '';
+
     /** The sale just made, for "Print receipt". */
     #[Locked]
     public ?string $lastOrder = null;
@@ -83,6 +94,59 @@ class Sell extends Component
         if (count($this->items) < SellAtCounter::MAX_LINES) {
             $this->items[] = ['product_id' => $productId, 'variant_id' => $variantId, 'quantity' => 1];
         }
+    }
+
+    public function openDrawer(CashDrawer $drawers): void
+    {
+        $this->allow();
+        $this->validate(['openingCash' => ['required', 'regex:/^\d{1,7}(\.\d{1,2})?$/']], ['openingCash.regex' => 'Enter an amount like 2000, or 0.', 'openingCash.required' => 'Enter the cash in the drawer now, or 0.']);
+        try {
+            $drawers->open(auth()->user(), Money::toPoisha($this->openingCash));
+        } catch (CounterException $e) {
+            $this->addError('openingCash', $e->getMessage());
+
+            return;
+        }
+        $this->reset('openingCash');
+        $this->dispatch('hs-toast', message: 'Drawer opened. You can sell now.');
+    }
+
+    /** Screen only. */
+    public function startClose(): void
+    {
+        $this->closing = true;
+        $this->resetValidation();
+    }
+
+    /** Screen only. */
+    public function cancelClose(): void
+    {
+        $this->reset('closing', 'countedCash', 'closeNote');
+        $this->resetValidation();
+    }
+
+    public function closeDrawer(CashDrawer $drawers): void
+    {
+        $this->allow();
+        $this->validate(['countedCash' => ['required', 'regex:/^\d{1,7}(\.\d{1,2})?$/'], 'closeNote' => ['nullable', 'string', 'max:255']], ['countedCash.regex' => 'Enter an amount like 5000 or 0.', 'countedCash.required' => 'Count the cash in the drawer and enter it.']);
+        $drawer = CashDrawer::openFor(auth()->user());
+        if (! $drawer) {
+            $this->cancelClose();
+
+            return;
+        }
+        try {
+            $closed = $drawers->close($drawer, Money::toPoisha($this->countedCash), $this->closeNote, auth()->user());
+        } catch (CounterException $e) {
+            $this->addError('closeNote', $e->getMessage());
+
+            return;
+        }
+        $this->cancelClose();
+        $this->clear();
+        $diff = (int) $closed->difference();
+        session()->flash('status', 'Drawer closed. '.($diff === 0 ? 'The cash is right.' : Money::format(abs($diff)).($diff < 0 ? ' missing.' : ' too much.')));
+        $this->redirectRoute('admin.counter', navigate: true);
     }
 
     /** Screen only: the + and − buttons. */
@@ -179,7 +243,12 @@ class Sell extends Component
         $total = $subtotal - $offers - $staff;
         $given = $this->method === 'cash' && preg_match('/^\d{1,7}(\.\d{1,2})?$/', $this->cashGiven) ? Money::toPoisha($this->cashGiven) : null;
 
+        $drawer = CashDrawer::openFor(auth()->user());
+
         return view('livewire.admin.counter.sell', [
+            'drawer' => $drawer,
+            'drawerTotals' => $drawer ? app(CashDrawer::class)->totals($drawer) : null,
+            'lastDrawer' => CounterDrawer::query()->where('user_id', auth()->id())->whereNotNull('closed_at')->latest('closed_at')->first(),
             'lines' => $lines,
             'subtotal' => $subtotal,
             'offers' => $offers,
@@ -188,8 +257,6 @@ class Sell extends Component
             'change' => $given !== null ? $given - $total : null,
             'methods' => SellAtCounter::METHODS,
             'canDiscount' => auth()->user()->can(P::GiveDiscounts->value),
-            'today' => Order::query()->where('source', Order::COUNTER)->where('created_by', auth()->id())->where('placed_at', '>=', today())
-                ->selectRaw('count(*) as sales, coalesce(sum(total), 0) as amount')->first(),
         ]);
     }
 }

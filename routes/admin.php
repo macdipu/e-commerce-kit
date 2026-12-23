@@ -12,6 +12,7 @@
 use App\Domain\Access\Permission as P;
 use App\Domain\Reports\Attention;
 use App\Http\Controllers\Admin\AttentionController;
+use App\Http\Controllers\Admin\CounterDrawerReportController;
 use App\Http\Controllers\Admin\CounterReceiptController;
 use App\Http\Controllers\Admin\InvoiceController;
 use App\Http\Controllers\Admin\LandingPreviewController;
@@ -66,6 +67,12 @@ Route::livewire('/stock-history', Admin\Products\StockHistory::class)
 Route::livewire('/counter', Admin\Counter\Sell::class)
     ->middleware(['can:'.P::SellAtCounter->value, 'module:counter'])
     ->name('counter');
+Route::livewire('/counter/drawers', Admin\Counter\Drawers::class)
+    ->middleware(['can:'.P::ViewReports->value, 'module:counter'])
+    ->name('counter.drawers');
+Route::get('/counter/drawers/{drawer}', CounterDrawerReportController::class)
+    ->middleware('module:counter')
+    ->name('counter.drawer');
 Route::get('/counter/receipt/{order}', CounterReceiptController::class)
     ->middleware('module:counter')
     ->name('counter.receipt');

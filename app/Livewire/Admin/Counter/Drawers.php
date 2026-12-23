@@ -1,0 +1,56 @@
+<?php
+
+namespace App\Livewire\Admin\Counter;
+
+use App\Domain\Access\Permission as P;
+use App\Domain\Counter\Models\CounterDrawer;
+use App\Domain\Payments\Models\Payment;
+use App\Domain\ShopTypes\Modules;
+use Illuminate\Contracts\View\View;
+use Illuminate\Support\Facades\DB;
+use Livewire\Attributes\Layout;
+use Livewire\Attributes\Title;
+use Livewire\Attributes\Url;
+use Livewire\Component;
+use Livewire\WithPagination;
+
+/** Every cashier's drawers, newest first, with the cash that was missing or too much (for staff who see reports). */
+#[Layout('layouts::admin')]
+#[Title('Cash drawers')]
+class Drawers extends Component
+{
+    use WithPagination;
+
+    /** '', open, or short (closed with cash missing). */
+    #[Url(except: '')]
+    public string $show = '';
+
+    public function mount(): void
+    {
+        $this->authorize(P::ViewReports->value);
+        abort_unless(Modules::on('counter'), 404);
+    }
+
+    public function updatedShow(): void
+    {
+        $this->resetPage();
+    }
+
+    public function render(): View
+    {
+        $drawers = CounterDrawer::query()->with('cashier:id,name')->withCount('orders')
+            ->addSelect(['cash_taken' => Payment::query()->join('orders', 'orders.id', '=', 'payments.order_id')
+                ->whereColumn('orders.counter_drawer_id', 'counter_drawers.id')->where('payments.gateway', Payment::COUNTER)
+                ->where('payments.purpose', 'counter_cash')->whereIn('payments.status', ['paid', 'refunded'])
+                ->selectRaw('coalesce(sum(payments.amount), 0)')])
+            ->when($this->show === 'open', fn ($q) => $q->whereNull('closed_at'))
+            ->when($this->show === 'short', fn ($q) => $q->whereNotNull('closed_at')->whereColumn('counted_cash', '<', 'expected_cash'))
+            ->latest('opened_at')->latest('id')->paginate(30);
+
+        return view('livewire.admin.counter.drawers', [
+            'drawers' => $drawers,
+            'missing' => (int) CounterDrawer::query()->whereNotNull('closed_at')->whereColumn('counted_cash', '<', 'expected_cash')
+                ->where('closed_at', '>=', now()->subDays(30))->sum(DB::raw('expected_cash - counted_cash')),
+        ]);
+    }
+}

@@ -2,6 +2,17 @@
 
 Newest entries at the top.
 
+## 2026-12-23 — Counter sales, part 2: cash drawer
+- Migration `2026_12_31_000200_create_counter_drawers`: `counter_drawers` (one open per cashier through a unique
+  `(user_id, is_open)` where closed drawers have `is_open` null) and `orders.counter_drawer_id`.
+- `App\Domain\Counter\CashDrawer`: `open`, `totals` (counter payments by method of the drawer's orders), `close`
+  (expected = opening cash + cash taken; a difference needs a note; audit-logged). `SellAtCounter` locks the cashier's
+  open drawer first and refuses without one.
+- Counter page: "Open your cash drawer" card, drawer chip, "Close drawer" dialog with the live difference.
+  `Counter\Drawers` list (View reports) and `CounterDrawerReportController` (own drawer, or View reports).
+- Not yet: refunds do not come out of the drawer (part 3, returns at the counter, will link them), and a manager cannot
+  close a cashier's forgotten drawer for them.
+
 ## 2026-12-23 — Counter sales, part 1 (shop plan step 9)
 - Module `counter` in `Modules::LIST` with its own default (off); `Modules::on()` reads it. Permission
   `counter.sell` (`P::SellAtCounter`, `module()` = counter): hidden on Roles & permissions while the module is off;

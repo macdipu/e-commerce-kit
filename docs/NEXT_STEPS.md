@@ -5,9 +5,9 @@
 > are Table specifications now. Later, once every shop has migrated: drop the unused `size_charts` table and the two
 > `size_chart_id` columns.
 >
-> **Step 9 part 1 is built** (Counter page, payments, receipt). Next for step 9: (a) cash drawer per cashier: open with
-> a float, close with counted cash, show the difference; (b) returns at the counter: take items back, restock, refund by
-> hand; (c) barcode labels to print from Products. Then the Playwright suite with the module on and off.
+> **Step 9 parts 1–2 are built** (Counter page, payments, receipt, cash drawer). Next for step 9: (a) returns at the
+> counter: take items back, restock, give the money back from the open drawer (and count it in the drawer); (b) barcode
+> labels to print from Products; (c) let a manager close a forgotten drawer. Then the Playwright suite with the module on and off.
 
 State: shop plan steps 1–5 and 4b are committed on `main`, **not released**. Check `git status` for what is not pushed yet. 1,385 Pest tests pass.
 

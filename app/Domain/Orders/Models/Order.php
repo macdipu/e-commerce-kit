@@ -60,6 +60,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $shipped_at
  * @property Carbon|null $delivered_at
  * @property Carbon|null $cancelled_at
+ * @property int|null $counter_drawer_id the cash drawer a counter sale was made in
  * @property int|null $created_by staff member who entered it in admin
  * @property int $staff_discount part of discount_amount a staff member gave by hand (poisha)
  * @property int|null $staff_discount_by staff member who gave that discount

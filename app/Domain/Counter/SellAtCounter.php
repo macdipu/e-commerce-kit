@@ -8,6 +8,7 @@ use App\Domain\Catalog\Models\BundleItem;
 use App\Domain\Catalog\Models\Product;
 use App\Domain\Catalog\Models\ProductVariant;
 use App\Domain\Checkout\Actions\PlaceOrder;
+use App\Domain\Counter\Models\CounterDrawer;
 use App\Domain\Customers\Models\Customer;
 use App\Domain\Orders\Enums\OrderStatus;
 use App\Domain\Orders\Models\Order;
@@ -28,7 +29,7 @@ use Illuminate\Support\Str;
 /**
  * A sale at the shop's counter: paid and handed over at once. It becomes an order (source "counter",
  * status Delivered) with one payment record, and takes the stock out of the same stock as the website,
- * so the last piece cannot be sold twice. Safe against:
+ * so the last piece cannot be sold twice. The cashier's drawer must be open (CashDrawer); the sale belongs to it. Safe against:
  *  - double submission (the token is the order's checkout_token → the first sale is returned),
  *  - price tampering (prices and offers are worked out from the catalog inside the transaction),
  *  - overselling (stock rows are locked; nothing is sold below zero, not even pre-orders).
@@ -80,6 +81,9 @@ class SellAtCounter
 
     private function create(CounterSale $sale, ?string $phone, User $cashier): Order
     {
+        $drawer = CounterDrawer::query()->where('user_id', $cashier->id)->where('is_open', true)->lockForUpdate()->first()
+            ?? throw new CounterException('Open your cash drawer first.');
+
         // Same lock order as PlaceOrder (products by id, then customer), so website orders and the counter queue up.
         $ids = array_map(fn (array $i) => (int) $i['product_id'], $sale->items);
         $components = BundleItem::query()->whereIn('bundle_product_id', $ids)->pluck('component_product_id')->all();
@@ -134,6 +138,7 @@ class SellAtCounter
             'shipping_phone' => $phone ?? '',
             'shipping_address' => '',
             'source' => Order::COUNTER,
+            'counter_drawer_id' => $drawer->id,
             'created_by' => $cashier->id,
             'placed_at' => now(),
             'confirmed_at' => now(),
