@@ -21,6 +21,7 @@ use App\Domain\Payments\Events\PaymentReceived;
 use App\Domain\Payments\Events\RefundIssued;
 use App\Domain\Resources\Area;
 use App\Domain\Resources\UsageMeter;
+use App\Domain\Returns\Listeners\CloseCustomerRequests;
 use App\Domain\Settings\PublicDemo;
 use App\Domain\Settings\SettingsRepository;
 use App\Domain\Settings\SiteSettings;
@@ -133,6 +134,7 @@ class AppServiceProvider extends ServiceProvider
 
         // Fraud rules: block a number once it has too many returned orders (off by default).
         Event::listen(OrderStatusChanged::class, [AutoBlockReturners::class, 'handle']);
+        Event::listen(OrderStatusChanged::class, [CloseCustomerRequests::class, 'handle']);
 
         // Server-side conversion tracking (Purchase / Refund).
         foreach ([OrderPlaced::class, OrderStatusChanged::class, PaymentReceived::class, RefundIssued::class] as $event) {

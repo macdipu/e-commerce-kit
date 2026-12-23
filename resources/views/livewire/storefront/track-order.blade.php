@@ -95,6 +95,8 @@
                 </dl>
             </div>
 
+            <livewire:storefront.order-requests :order-id="$order->id" :key="'requests-'.$order->id" />
+
             @if ($order->history->isNotEmpty())
                 <div class="rounded-2xl border border-stone-200 p-4 sm:p-6">
                     <h2 class="font-semibold text-stone-900">{{ __('History') }}</h2>

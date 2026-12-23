@@ -6,12 +6,16 @@
 > `size_chart_id` columns.
 >
 > **Step 9 is built** (Counter page, payments, receipt, cash drawer, returns, barcode labels). Follow-ups done too.
-> Playwright suite passed 2026-12-23 with the module on and off (41 passed, 7 skipped by design, each; installed Chrome).
-> `back-office.spec.js` covers a counter sale with a return, a purchase, a stock count, and an expense in Profit.
+> Playwright suite passed 2026-12-23 with the module on and off (43 passed, 9 skipped by design, each; installed Chrome).
+> `back-office.spec.js` covers a counter sale with a return, a purchase, a stock count, an expense in Profit,
+> and a customer's cancel and return.
 > Before release: a real USB scanner and receipt printer test.
 > **Step 6 is built** (suppliers, purchases, average cost, what you owe, stock count). Not built: a printed count sheet.
 > **Step 7 part 1 is built** (expenses, profit by month, product and order). Left in step 7: VAT per product (ask an
-> accountant for the rules first). Ideas: monthly expenses that repeat, CSV export. Next: step 8, then 10–12.
+> accountant for the rules first). Ideas: monthly expenses that repeat, CSV export.
+> **Step 8 part 1 is built** (customers cancel, return, exchange; items that came back). Next in step 8: order e-mails (also
+> when the shop answers a request) and reorder; gift wrap, gift message, invoice without prices; serial numbers and
+> warranty. Then 10–12.
 
 State: shop plan steps 1–5 and 4b are committed on `main`, **not released**. Check `git status` for what is not pushed yet. 1,385 Pest tests pass.
 

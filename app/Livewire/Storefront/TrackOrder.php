@@ -9,6 +9,7 @@ use App\Domain\Support\Phone;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\RateLimiter;
 use Livewire\Attributes\Locked;
+use Livewire\Attributes\On;
 use Livewire\Component;
 
 /**
@@ -113,6 +114,10 @@ class TrackOrder extends Component
         $this->stage = 'result';
         $this->demoCode = null;
     }
+
+    /** The customer cancelled below: show the order as it is now. */
+    #[On('order-changed')]
+    public function showChange(): void {}
 
     public function startOver(): void
     {

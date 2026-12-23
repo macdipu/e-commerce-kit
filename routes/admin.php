@@ -147,6 +147,9 @@ Route::livewire('/settings/shop-setup', Admin\Settings\ShopSetup::class)
 Route::livewire('/settings/printing', Admin\Settings\Printing::class)
     ->middleware('can:'.P::ManageSettings->value)
     ->name('settings.printing');
+Route::livewire('/customer-requests', Admin\OrderRequests\Index::class)
+    ->middleware('can:'.P::ManageOrders->value)
+    ->name('requests');
 Route::livewire('/orders/{order}/edit', Admin\Orders\Edit::class)
     ->middleware('can:'.P::EditOrders->value)
     ->name('orders.edit');

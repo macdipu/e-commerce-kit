@@ -23,8 +23,9 @@ use Illuminate\Support\Facades\DB;
  */
 class DashboardStats
 {
-    /** What an order sold for: its total, less what came back at the counter (App\Domain\Counter\CounterReturns). */
-    private const SALE_VALUE = 'orders.total - coalesce((select sum(cr.amount) from counter_returns cr where cr.order_id = orders.id), 0)';
+    /** What an order sold for: its total, less money given back for goods that came back (CounterReturns, ReturnedGoods). */
+    private const SALE_VALUE = 'orders.total - coalesce((select sum(cr.amount) from counter_returns cr where cr.order_id = orders.id), 0)
+        - coalesce((select sum(rt.amount) from order_returns rt where rt.order_id = orders.id), 0)';
 
     /** Open order stages the board shows, in the order staff work them. */
     /** Board groups: waiting for the call, parked, waiting for a courier booking, failed delivery. */

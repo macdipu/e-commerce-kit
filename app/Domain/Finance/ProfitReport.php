@@ -14,9 +14,10 @@ use Illuminate\Support\Facades\DB;
  *
  * An order counts in the month it ended:
  *  - delivered: its total, less money given back; goods at the cost saved when they were sold, less those brought back;
- *  - partly delivered: only the money received (which items came back is not recorded), with the cost of all goods;
+ *  - partly delivered: only the money received, with the cost of the goods kept (of all goods until staff record which came back);
  *  - returned, or cancelled after it was sent: money the shop kept (an advance), the courier's charge, and the
  *    goods when they came back damaged.
+ * Goods of a sent order that came back item by item (App\Domain\Returns) cost nothing when good and are lost when damaged.
  * The courier's charge is the one in a confirmed payout, else the one given when the parcel was booked.
  * What is not known (no cost price, no courier charge) is counted as 0 and reported, so the page can say so.
  */
@@ -68,7 +69,7 @@ class ProfitReport
     /**
      * Every order that ended in the month.
      *
-     * @return Collection<int, array{id: int, number: string, status: string, ended: string, sales: int, goods: int, courier: int, lost: int, profit: int, no_cost: bool, no_courier: bool}>
+     * @return Collection<int, array{id: int, number: string, status: string, ended: string, sales: int, goods: int, courier: int, lost: int, profit: int, partly: bool, no_cost: bool, no_courier: bool}>
      */
     public function orders(CarbonImmutable $month): Collection
     {
@@ -77,22 +78,29 @@ class ProfitReport
 
     /**
      * Delivered goods of the month: what each product sold for (after order discounts, without delivery) and cost.
-     * Partly delivered orders are left out: which items were kept is not recorded.
+     * Partly delivered orders are left out until staff record which items came back. After an exchange the sale stays
+     * with the product sold first; only its cost goes, because the other goods are an order of their own.
      *
      * @return Collection<int, object{product_id: int|null, name: string, units: int, sales: int, goods: int|null, profit: int|null}&\stdClass>
      */
     public function products(CarbonImmutable $month): Collection
     {
-        $back = DB::table('counter_return_items')->selectRaw('order_item_id, sum(quantity) as units')->groupBy('order_item_id');
+        // units: no longer sold; home: back with the shop, so it cost nothing.
+        $back = DB::query()->fromSub(DB::table('counter_return_items')->selectRaw('order_item_id, quantity as units, quantity as home')
+            ->unionAll(DB::table('order_return_items as ri')->join('order_returns as r', 'r.id', '=', 'ri.order_return_id')
+                ->selectRaw('ri.order_item_id, if(r.is_exchange, 0, ri.quantity) as units, ri.quantity as home')), 'x')
+            ->selectRaw('order_item_id, sum(units) as units, sum(home) as home')->groupBy('order_item_id');
 
         return DB::table('order_items as i')->join('orders', 'orders.id', '=', 'i.order_id')->leftJoinSub($back, 'b', 'b.order_item_id', '=', 'i.id')
-            ->where('orders.status', 'delivered')->whereBetween('orders.delivered_at', [$month->startOfMonth(), $month->endOfMonth()])
+            ->where(fn ($q) => $q->where('orders.status', 'delivered')
+                ->orWhere(fn ($q) => $q->where('orders.status', 'partial_delivered')->whereRaw('exists (select 1 from order_returns r where r.order_id = orders.id)')))
+            ->whereRaw('('.self::ENDED.') between ? and ?', [$month->startOfMonth()->toDateTimeString(), $month->endOfMonth()->toDateTimeString()])
             ->groupBy('i.product_id', DB::raw('if(i.product_id is null, i.name, null)'))
             ->selectRaw('i.product_id, max(i.name) as name, sum(i.quantity - coalesce(b.units, 0)) as units,
                 sum(if(orders.subtotal = 0 or i.quantity = 0, 0, i.line_total * ((i.quantity - coalesce(b.units, 0)) / i.quantity)
                     * ((cast(orders.total as signed) - cast(orders.delivery_charge as signed)) / orders.subtotal))) as sales,
-                sum((i.quantity - coalesce(b.units, 0)) * i.cost_price) as goods,
-                sum(i.cost_price is null and i.quantity > coalesce(b.units, 0)) as no_cost')
+                sum((i.quantity - coalesce(b.home, 0)) * i.cost_price) as goods,
+                sum(i.cost_price is null and i.quantity > coalesce(b.home, 0)) as no_cost')
             ->havingRaw('units > 0')->get()
             ->map(function (object $r) {
                 $goods = $r->no_cost > 0 ? null : (int) $r->goods;
@@ -121,7 +129,12 @@ class ProfitReport
             ->selectRaw('('.self::ENDED.') as ended')
             ->selectRaw($items('coalesce(sum(i.quantity * i.cost_price), 0)').' as goods')
             ->selectRaw($items('coalesce(sum(i.cost_price is null), 0)').' as no_cost')
-            ->selectRaw('(select coalesce(sum(r.quantity * i.cost_price), 0) from counter_return_items r join order_items i on i.id = r.order_item_id where i.order_id = orders.id) as goods_back')
+            ->selectRaw('(select coalesce(sum(r.quantity * i.cost_price), 0) from counter_return_items r join order_items i on i.id = r.order_item_id where i.order_id = orders.id)
+                + (select coalesce(sum(r.quantity * i.cost_price), 0) from order_return_items r join order_items i on i.id = r.order_item_id where i.order_id = orders.id) as goods_back')
+            ->selectRaw('(select coalesce(sum(r.damaged * i.cost_price), 0) from order_return_items r join order_items i on i.id = r.order_item_id where i.order_id = orders.id) as goods_damaged')
+            ->selectRaw('(select count(*) from order_returns r where r.order_id = orders.id) as returns')
+            // Given back by hand without a payment record to take it from.
+            ->selectRaw('(select coalesce(sum(r.amount), 0) from order_returns r where r.order_id = orders.id and r.refund_id is null) as by_hand')
             ->selectRaw("(select coalesce(sum(p.amount), 0) from payments p where p.order_id = orders.id and p.status in ('paid', 'refunded')) as paid_in")
             ->selectRaw("(select coalesce(sum(f.amount), 0) from refunds f join payments p on p.id = f.payment_id where p.order_id = orders.id and f.status in ('refunded', 'manual')) as paid_back")
             ->selectRaw("(select coalesce(sum(coalesce((select sum(l.fee) from courier_payout_lines l where l.shipment_id = s.id and l.posted = 1), if(s.status = 'cancelled', 0, s.courier_fee))), 0)
@@ -132,7 +145,7 @@ class ProfitReport
             ->orderBy('orders.id');
     }
 
-    /** @return array{id: int, number: string, status: string, ended: string, sales: int, goods: int, courier: int, lost: int, profit: int, no_cost: bool, no_courier: bool} */
+    /** @return array{id: int, number: string, status: string, ended: string, sales: int, goods: int, courier: int, lost: int, profit: int, partly: bool, no_cost: bool, no_courier: bool} */
     private static function order(object $r): array
     {
         $delivered = $r->status === 'delivered';
@@ -140,14 +153,15 @@ class ProfitReport
         $damaged = $r->status === 'returned' && $r->return_condition === 'damaged';
         // Paying back what was paid too much is not a loss of sales.
         $givenBack = max(0, (int) $r->paid_back - max(0, (int) $r->paid_in - (int) $r->total));
-        $sales = $delivered ? max(0, (int) $r->total - $givenBack) : (int) $r->paid_amount;
+        $sales = max(0, ($delivered ? (int) $r->total - $givenBack : (int) $r->paid_amount) - (int) $r->by_hand);
         $goods = $sold ? (int) $r->goods - (int) $r->goods_back : 0;
-        $lost = $damaged ? (int) $r->goods : 0;
+        $lost = (int) $r->goods_damaged + ($damaged ? (int) $r->goods - (int) $r->goods_back : 0);
 
         return [
             'id' => (int) $r->id, 'number' => (string) $r->order_number, 'status' => (string) $r->status, 'ended' => (string) $r->ended,
             'sales' => $sales, 'goods' => $goods, 'courier' => (int) $r->courier, 'lost' => $lost,
             'profit' => $sales - $goods - (int) $r->courier - $lost,
+            'partly' => $r->status === 'partial_delivered' && (int) $r->returns === 0,
             'no_cost' => ($sold || $damaged) && $r->no_cost > 0,
             'no_courier' => $r->source !== Order::COUNTER && $r->shipped_at !== null && (int) $r->charged_parcels === 0,
         ];

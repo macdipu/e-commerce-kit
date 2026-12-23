@@ -21,7 +21,7 @@
             <p class="v">These figures are not complete</p>
             @if ($noCost)<p class="help">{{ number_format($noCost) }} {{ $noCost === 1 ? 'order has' : 'orders have' }} goods without a cost price, so profit looks higher than it is. Fill in the cost price of your products: it counts for orders from then on.</p>@endif
             @if ($noCourier)<p class="help">{{ number_format($noCourier) }} sent {{ $noCourier === 1 ? 'order has' : 'orders have' }} no courier charge yet, so profit looks higher than it is. Match the courier's payout in Courier cash to add it.</p>@endif
-            @if ($partly)<p class="help">{{ number_format($partly) }} {{ $partly === 1 ? 'order was' : 'orders were' }} partly delivered: counted with the money received so far and the cost of all goods.</p>@endif
+            @if ($partly)<p class="help">{{ number_format($partly) }} {{ $partly === 1 ? 'order was' : 'orders were' }} partly delivered: counted with the money received so far and the cost of all goods. Record what came back on the order's page to make this right.</p>@endif
         </section>
     @endif
 

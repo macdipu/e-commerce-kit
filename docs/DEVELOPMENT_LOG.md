@@ -2,6 +2,25 @@
 
 Newest entries at the top.
 
+## 2026-12-23 — Step 8, part 1: cancel, return and exchange requests
+- Migration `2027_01_04_000100_create_customer_requests_and_order_returns`: `customer_requests` (+ items) and
+  `order_returns` (+ items, units back and how many of them damaged).
+- `App\Domain\Returns\CustomerRequests`: on the tracking page a customer cancels at once before the shop confirms, and
+  asks after that until the order is sent. Returns and exchanges (up to 3 photos) within the return window. Settings →
+  Order management: `orders.customer_cancel` (on), `orders.customer_returns` (off), `orders.return_days` (7).
+- `App\Domain\Returns\ReturnedGoods`: staff record what came back, also without a request (partly delivered orders). Good
+  units go into stock, damaged ones are a loss. All back = Returned, except after an exchange (the sale stays).
+- `Orders\ReturnedUnits`: units that came back earlier are left out when a whole order is returned, cancelled or
+  re-opened, so stock and sold units never move twice. This also covers counter returns.
+- Profit: partly delivered orders cost only the goods kept once the items are recorded. Dashboard sales go down by the
+  money given back.
+- Admin: Customer requests (menu, bell), "Requests and returns" on the order page. No new permission: `orders.manage` to
+  see, order status to answer, payment gateways to record money given back.
+- Not built: SMS or e-mail when the shop answers (the customer reads it on the tracking page); a replacement order is
+  made by hand; an order run by EcomDrive must be cancelled there.
+- 1,566 Pest tests pass. Playwright on two fresh demo shops (counter off and on): 43 passed, 9 skipped by design, each.
+  One full run places the 10 orders an hour the shop allows per connection: new browser journeys should use a staff order.
+
 ## 2026-12-23 — Browser tests for the counter, purchases, stock counts and profit
 - `tests/Browser/back-office.spec.js`, desktop project only (shared stock, one drawer per cashier, one switch): counter
   sale → receipt → part return → drawer closed; purchase received in two parts; scanned stock count applied; expense

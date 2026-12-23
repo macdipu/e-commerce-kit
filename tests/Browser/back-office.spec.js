@@ -1,4 +1,5 @@
-// Money and stock behind the shop: a counter sale with a return, a purchase, a stock count, and an expense in Profit.
+// Money and stock behind the shop: a counter sale with a return, a purchase, a stock count, an expense in Profit,
+// and a customer who cancels one order and sends back part of another.
 import { test, expect } from '@playwright/test';
 import { ADMIN, STAFF_PASSWORD } from './env.js';
 
@@ -9,19 +10,26 @@ test.describe.configure({ mode: 'serial' });
 
 let page;
 let counterWasOff = false;
+let returnsWereOff = false;
+let shopper; // a customer in another browser, and the order they placed
+let number;
+let phone;
 
 test.beforeAll(async ({ browser }, info) => {
     test.skip(info.project.name !== 'desktop', 'changes shared stock and settings; runs in the desktop project only');
     page = await browser.newPage();
     page.on('dialog', (dialog) => dialog.accept());
     await page.goto(`${ADMIN}/login`);
-    await page.fill('#email', 'admin@demo.hellosquare.test');
+    // Not the account the other files use: the login form allows only a few tries a minute for each.
+    await page.fill('#email', 'super-admin@demo.hellosquare.test');
     await page.fill('#password', STAFF_PASSWORD);
     await page.click('button[type=submit]');
     await page.waitForURL(`**${ADMIN}`);
 });
 test.afterAll(async () => {
     if (counterWasOff) await switchCounter(false);
+    if (returnsWereOff) await switchReturns(false);
+    await shopper?.close();
     await page?.close();
 });
 
@@ -41,6 +49,19 @@ async function switchCounter(on) {
         await page.getByRole('button', { name: 'Save changes' }).click();
         await expect(page.getByText('Settings saved.').first()).toBeVisible();
         await expect(page.locator(`a[href$="${ADMIN}/counter"]`)).toHaveCount(on ? 1 : 0);
+    }
+    return was;
+}
+
+/** Turns Settings → Order management → "Allow customers to request returns" on or off; answers whether it was on. */
+async function switchReturns(on) {
+    await page.goto(`${ADMIN}/settings/order-management`);
+    const box = page.getByLabel('Allow customers to request returns');
+    const was = await box.isChecked();
+    if (was !== on) {
+        await box.locator('xpath=..').click();
+        await page.getByRole('button', { name: 'Save changes' }).click();
+        await expect(page.getByText('Order settings saved.')).toBeVisible();
     }
     return was;
 }
@@ -205,4 +226,76 @@ test('an expense lowers the profit of its month by the same amount', async () =>
     await row.getByRole('button', { name: 'Delete' }).click();
     await expect(row).toHaveCount(0);
     expect(await profit()).toBe(before);
+});
+
+/** The customer opens their order with its number and their phone. */
+async function openTracking() {
+    await shopper.goto('/track-order');
+    await shopper.fill('#tr-order', number);
+    await shopper.fill('#tr-phone', phone);
+    await shopper.locator('#tr-phone').press('Enter');
+    await expect(shopper.getByText(number)).toBeVisible();
+}
+
+test('a customer cancels a new order by themselves', async ({ browser }) => {
+    const before = await stockOf('SED-OAT-500');
+    // Taken on the phone by staff: checkouts are limited to a few an hour from one connection, and the other tests use them.
+    phone = '019' + String(Date.now()).slice(-7) + '6';
+    await page.goto(`${ADMIN}/orders/create`);
+    await pick('SED-OAT-500');
+    await page.getByLabel('Phone number').fill(phone);
+    await page.getByLabel('Full name').fill('Return Flow Buyer');
+    await page.getByLabel('District').selectOption({ label: 'Dhaka' });
+    await page.getByLabel('Address', { exact: true }).fill('House 7, Road 7');
+    await page.getByRole('button', { name: 'Create order' }).click();
+    await page.waitForURL(/\/orders\/HS-\w+$/);
+    number = page.url().split('/').pop();
+
+    // The customer finds it with the order number and their phone.
+    shopper = await browser.newPage();
+    shopper.on('dialog', (dialog) => dialog.accept());
+    await openTracking();
+    expect(await stockOf('SED-OAT-500')).toBe(before - 1);
+
+    await shopper.setViewportSize({ width: 390, height: 844 });
+    await shopper.getByRole('button', { name: 'অর্ডার বাতিল করুন' }).click();
+    await shopper.selectOption('#rq-reason', 'Ordered by mistake');
+    expect(await shopper.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
+    await shopper.getByRole('button', { name: 'হ্যাঁ, আমার অর্ডার বাতিল করুন' }).click();
+    await expect(shopper.getByText('আপনার অর্ডার বাতিল হয়েছে।')).toBeVisible();
+    await expect(shopper.locator('p[role=status]').filter({ hasText: /^বাতিল/ })).toBeVisible(); // the order above follows
+    expect(await stockOf('SED-OAT-500')).toBe(before);
+});
+
+test('a customer asks to return an item, staff accept it and take it back', async () => {
+    returnsWereOff = !(await switchReturns(true));
+    const before = await stockOf('SED-OAT-500');
+
+    // The same order again (the shop allows few orders an hour from one connection): it was delivered after all.
+    await page.goto(`${ADMIN}/orders/${number}`);
+    await page.getByText('Wrong status? Correct it').first().click();
+    await page.selectOption('#correctTo', 'delivered');
+    await page.locator('details').filter({ has: page.locator('#correctTo') }).getByRole('button', { name: 'Save' }).click();
+    await expect(page.getByRole('button', { name: 'Record items that came back' })).toBeVisible();
+    expect(await stockOf('SED-OAT-500')).toBe(before - 1);
+
+    await openTracking();
+    await shopper.getByRole('button', { name: 'পণ্য ফেরত দিন' }).click();
+    await shopper.selectOption('#rq-reason', 'Damaged or broken');
+    await shopper.fill('#rq-details', 'The bag is torn');
+    await shopper.getByRole('button', { name: 'অনুরোধ পাঠান' }).click();
+    await expect(shopper.getByRole('button', { name: 'তুলে নিন' })).toBeVisible();
+
+    await page.goto(`${ADMIN}/customer-requests`);
+    await page.getByRole('row').filter({ hasText: number }).getByRole('link').click();
+    await page.getByLabel(/^Answer to the customer/).fill('Send it to our shop');
+    await page.getByRole('button', { name: 'Accept' }).click();
+    await page.getByRole('button', { name: 'The goods arrived' }).click();
+    await expect(page.getByLabel('Good units of Rolled Oats')).toHaveValue('1');
+    await page.getByRole('form', { name: 'Items that came back' }).getByRole('button', { name: 'Save' }).click();
+    await expect(page.getByText('Everything of this order came back.')).toBeVisible();
+    expect(await stockOf('SED-OAT-500')).toBe(before);
+
+    await openTracking();
+    await expect(shopper.getByText('Send it to our shop')).toBeVisible();
 });

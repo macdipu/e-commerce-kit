@@ -161,6 +161,8 @@
                     </div>
                 </section>
 
+                @unless ($order->isCounterSale())<livewire:admin.orders.returns :order="$order" :key="'returns-'.$order->id.'-'.$order->status->value" />@endunless
+
                 <section class="card" aria-label="Payment status">
                     <div class="card-h">Payment status <span class="chip {{ $payChip[0] }} sp">{{ $payChip[1] }}</span></div>
                     <div style="padding:20px;display:flex;flex-direction:column;gap:12px">

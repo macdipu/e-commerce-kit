@@ -29,7 +29,7 @@ class SalesCounter
     }
 
     /**
-     * Part of an order came back (counter returns).
+     * Part of an order came back (at the counter, or from a sent order).
      *
      * @param  array<int, int>  $units  order item id => units
      */
@@ -50,8 +50,9 @@ class SalesCounter
     private function units(Order $order): array
     {
         $units = [];
-        foreach ($order->items()->whereNotNull('product_id')->get(['product_id', 'quantity']) as $item) {
-            $units[(int) $item->product_id] = ($units[(int) $item->product_id] ?? 0) + $item->quantity;
+        $back = $order->wasRecentlyCreated ? [] : ReturnedUnits::back($order); // taken off when they came back
+        foreach ($order->items()->whereNotNull('product_id')->get(['id', 'product_id', 'quantity']) as $item) {
+            $units[(int) $item->product_id] = ($units[(int) $item->product_id] ?? 0) + max(0, $item->quantity - ($back[$item->id] ?? 0));
         }
         ksort($units);
 

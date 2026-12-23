@@ -57,7 +57,7 @@ class Profit extends Component
             'expenses' => $report->expenses($month),
             'noCost' => $orders->where('no_cost', true)->count(),
             'noCourier' => $orders->where('no_courier', true)->count(),
-            'partly' => $orders->where('status', 'partial_delivered')->count(),
+            'partly' => $orders->where('partly', true)->count(),
             'rows' => new LengthAwarePaginator($list->forPage($page, self::PER_PAGE)->values(), $list->count(), self::PER_PAGE, $page),
             'canExpenses' => auth()->user()->can(P::ManageExpenses->value),
             'canOrders' => auth()->user()->can(P::ManageOrders->value),

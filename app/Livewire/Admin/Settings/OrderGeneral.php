@@ -5,6 +5,7 @@ namespace App\Livewire\Admin\Settings;
 use App\Domain\Access\AuditLogger;
 use App\Domain\Access\Permission as P;
 use App\Domain\Orders\OrderWords;
+use App\Domain\Returns\CustomerRequests;
 use App\Domain\Settings\SettingsRepository;
 use Illuminate\Contracts\View\View;
 use Livewire\Component;
@@ -23,6 +24,13 @@ class OrderGeneral extends Component
     /** @var array<int, mixed> cancel reasons (OrderWords) */
     public array $reasons = [];
 
+    public bool $customerCancel = true;
+
+    public bool $customerReturns = false;
+
+    /** Days after delivery a customer may ask for a return or exchange. */
+    public string $returnDays = '';
+
     public string $newLabel = '';
 
     public string $newReason = '';
@@ -33,6 +41,9 @@ class OrderGeneral extends Component
         $this->orderPrefix = (string) $settings->get('orders.number_prefix', 'HS');
         $this->labels = OrderWords::labels();
         $this->reasons = OrderWords::reasons();
+        $this->customerCancel = (bool) $settings->get('orders.customer_cancel', true);
+        $this->customerReturns = (bool) $settings->get('orders.customer_returns', false);
+        $this->returnDays = (string) CustomerRequests::returnDays();
     }
 
     /** Put the typed label or reason in its list (saved with Save). */
@@ -63,8 +74,8 @@ class OrderGeneral extends Component
         $this->authorize(P::ManageSettings->value);
         $this->orderPrefix = strtoupper(trim($this->orderPrefix));
         $this->validate(
-            ['orderPrefix' => ['required', 'alpha:ascii', 'min:1', 'max:4']],
-            ['orderPrefix.alpha' => 'Use 1–4 English letters, e.g. HS.'],
+            ['orderPrefix' => ['required', 'alpha:ascii', 'min:1', 'max:4'], 'returnDays' => ['required', 'integer', 'between:1,365']],
+            ['orderPrefix.alpha' => 'Use 1–4 English letters, e.g. HS.', 'returnDays.*' => 'Enter 1 to 365 days.'],
         );
 
         // Text typed but not added yet counts too.
@@ -74,8 +85,13 @@ class OrderGeneral extends Component
             return;
         }
 
-        $old = ['number_prefix' => (string) $settings->get('orders.number_prefix', 'HS'), 'labels' => OrderWords::labels(), 'cancel_reasons' => OrderWords::reasons()];
-        $new = ['number_prefix' => $this->orderPrefix, 'labels' => OrderWords::clean($this->labels), 'cancel_reasons' => OrderWords::clean($this->reasons)];
+        $old = ['number_prefix' => (string) $settings->get('orders.number_prefix', 'HS'), 'labels' => OrderWords::labels(), 'cancel_reasons' => OrderWords::reasons(),
+            'customer_cancel' => (bool) $settings->get('orders.customer_cancel', true), 'customer_returns' => (bool) $settings->get('orders.customer_returns', false), 'return_days' => CustomerRequests::returnDays()];
+        $new = ['number_prefix' => $this->orderPrefix, 'labels' => OrderWords::clean($this->labels), 'cancel_reasons' => OrderWords::clean($this->reasons),
+            'customer_cancel' => $this->customerCancel, 'customer_returns' => $this->customerReturns, 'return_days' => (int) $this->returnDays];
+        foreach (['customer_cancel', 'customer_returns', 'return_days'] as $key) {
+            $settings->set('orders.'.$key, $new[$key]);
+        }
         $settings->set('orders.number_prefix', $new['number_prefix']);
         $settings->set(OrderWords::LABELS, $new['labels']);
         $settings->set(OrderWords::REASONS, $new['cancel_reasons']);

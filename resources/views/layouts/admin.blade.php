@@ -10,6 +10,7 @@
         ['label' => null, 'items' => [
             ['label' => 'Dashboard', 'icon' => 'dashboard', 'route' => 'admin.dashboard', 'can' => P::ViewDashboard],
             ['label' => 'Orders', 'icon' => 'cart', 'route' => 'admin.orders.index', 'match' => 'admin.orders.*', 'can' => P::ManageOrders, 'badge' => 'pending'],
+            ['label' => 'Customer requests', 'icon' => 'undo', 'route' => 'admin.requests', 'can' => P::ManageOrders, 'badge' => 'requests'],
             ['label' => 'Counter', 'icon' => 'bag', 'route' => 'admin.counter', 'match' => 'admin.counter*', 'can' => P::SellAtCounter, 'module' => 'counter'],
             ['label' => 'Courier cash', 'icon' => 'wallet', 'route' => 'admin.courier-cash.index', 'match' => 'admin.courier-cash.*', 'can' => P::ManageCourierPayouts],
             ['label' => 'Profit', 'icon' => 'chart', 'route' => 'admin.profit', 'can' => P::ViewProfit],

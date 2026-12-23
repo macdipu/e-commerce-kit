@@ -73,17 +73,32 @@ class StockAllocator
     }
 
     /**
+     * Part of an order came back damaged: taken out again after restoreItems, so the loss shows in stock history.
+     *
+     * @param  array<int, int>  $units  order item id => damaged units
+     */
+    public function writeOffItems(Order $order, array $units): void
+    {
+        foreach ($this->movements($order, $units) as [$product, $variant, $qty]) {
+            $this->inventory->adjust($product, $variant, -$qty, 'damaged', $order, 'Returned damaged', allowBelowZero: true);
+        }
+    }
+
+    /**
      * Flatten order items into stock movements, sorted by product id so
      * concurrent orders always lock rows in the same order (no deadlocks).
      * The 4th value is the product of the order line the movement belongs to
      * (for a bundle, the bundle itself, not the component).
      *
-     * @param  array<int, int>|null  $units  only these units of these order items (order item id => units); null = all
+     * @param  array<int, int>|null  $units  only these units of these order items (order item id => units); null = all that did not come back earlier
      * @return list<array{0: Product, 1: ProductVariant|null, 2: int, 3: int|null}>
      */
     private function movements(Order $order, ?array $units = null): array
     {
         $order->loadMissing('items');
+        if ($units === null && ! $order->wasRecentlyCreated && ReturnedUnits::back($order) !== []) {
+            $units = ReturnedUnits::left($order);
+        }
         $moves = [];
 
         foreach ($order->items as $item) {

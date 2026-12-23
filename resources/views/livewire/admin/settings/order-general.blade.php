@@ -2,7 +2,7 @@
     $x = '<svg class="i i-sm" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg>';
     $soon = 'Coming soon';
 @endphp
-{{-- The design's blocks of Settings → Order management. The order-number prefix, labels and cancel reasons work;
+{{-- The design's blocks of Settings → Order management. The order-number prefix, labels, cancel reasons, cancels and returns work;
      the other controls are shown disabled ("Coming soon") so the page matches the design without faking anything. --}}
 <form wire:submit="save" style="display:flex;flex-direction:column;gap:20px">
     <div style="display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start">
@@ -45,11 +45,12 @@
         </div>
 
         <div style="flex:0 1 340px;min-width:0;display:flex;flex-direction:column;gap:20px">
-            <x-admin.settings-card title="Returns">
-                <x-admin.settings-field label="Return window (days)" for="om-return">
-                    <input id="om-return" class="input" type="text" inputmode="numeric" value="" disabled title="{{ $soon }}">
+            <x-admin.settings-card title="Cancels and returns" sub="Customers ask on the Track order page. You answer in Customer requests.">
+                <x-admin.settings-switch label="Allow customers to cancel" help="At once before you confirm the order. After that, until it is sent, they ask you." wire:model="customerCancel" />
+                <x-admin.settings-switch label="Allow customers to request returns" help="Returns and exchanges, with photos" wire:model="customerReturns" />
+                <x-admin.settings-field label="Return window (days)" for="om-return" error="returnDays" help="Counted from the day of delivery">
+                    <input id="om-return" class="input" type="text" inputmode="numeric" wire:model="returnDays" maxlength="3">
                 </x-admin.settings-field>
-                <x-admin.settings-switch label="Allow customers to request returns" disabled :title="$soon" />
             </x-admin.settings-card>
 
             <x-admin.settings-card title="Invoice">
