@@ -1,6 +1,7 @@
 <?php
 
 use App\Domain\Access\Role;
+use App\Domain\Messaging\AccountList;
 use App\Domain\Payments\Gateways\BkashGateway;
 use App\Domain\Settings\Models\Setting;
 use App\Livewire\Admin\Settings\Ai;
@@ -163,7 +164,7 @@ it('removes the saved mail password when the host changes and no password is typ
         ->call('save')
         ->assertHasNoErrors();
 
-    expect(settings()->get('mail.host'))->toBe('smtp.attacker.example.net')
+    expect(AccountList::mail()->all()[0]['host'])->toBe('smtp.attacker.example.net')
         ->and(settings()->get('mail.password'))->toBeNull()
         ->and(Setting::query()->where('group', 'mail')->where('key', 'password')->exists())->toBeFalse();
 });

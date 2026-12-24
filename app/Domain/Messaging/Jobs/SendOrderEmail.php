@@ -3,6 +3,7 @@
 namespace App\Domain\Messaging\Jobs;
 
 use App\Domain\Messaging\Mail\OrderMail;
+use App\Domain\Messaging\MailAccounts;
 use App\Domain\Messaging\Models\EmailMessage;
 use App\Domain\Messaging\OrderEmails;
 use App\Domain\Orders\Models\Order;
@@ -13,7 +14,6 @@ use App\Domain\Support\CanonicalUrl;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
-use Illuminate\Mail\MailManager;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
@@ -68,7 +68,7 @@ class SendOrderEmail implements ShouldQueue
             $message->forceFill(['status' => 'sent', 'sent_at' => now(), 'error' => null])->save();
         } catch (Throwable $e) {
             // The address may be inside the mail server's answer: keep it out of the log.
-            $error = mb_substr(str_ireplace($address, '(customer)', $e->getMessage()), 0, 300);
+            $error = mb_substr(str_ireplace($address, '(customer)', MailAccounts::reason($e->getMessage())), 0, 300);
             $message->forceFill(['status' => 'failed', 'error' => $error])->save();
             Log::warning('Order e-mail not sent', ['order' => $order->order_number, 'event' => $this->event, 'error' => $error]);
             if ($this->attempts() < $this->tries) {
@@ -114,9 +114,6 @@ class SendOrderEmail implements ShouldQueue
     private function useSavedMailServer(): void
     {
         SiteSettings::apply(app());
-        $manager = Mail::getFacadeRoot(); // a stand-in during tests
-        if ($manager instanceof MailManager && config('mail.default') === 'smtp') {
-            $manager->purge('smtp');
-        }
+        MailAccounts::purge();
     }
 }

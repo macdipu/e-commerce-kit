@@ -142,7 +142,7 @@ it('offers only the ways the shop owner switched on', function () {
 });
 
 it('hides code sign-in and new accounts while SMS is not set up', function () {
-    settings()->set('sms.driver', 'bulksmsbd');
+    settings()->set('sms.driver', 'providers'); // real sending, but no provider added yet
     $this->get('/account')->assertOk()->assertDontSee('Send code')->assertDontSee('Create an account');
     $this->get('/account/register')->assertOk()->assertDontSee('wire:submit="start"', false);
 });

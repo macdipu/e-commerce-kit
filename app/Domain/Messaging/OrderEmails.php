@@ -48,7 +48,7 @@ final class OrderEmails
     {
         $saved = settings('mail.mailer');
 
-        return $saved === null ? config('mail.default') !== 'log' : $saved === 'smtp' && filled(settings('mail.host'));
+        return $saved === null ? config('mail.default') !== 'log' : MailAccounts::config(settings()) !== [];
     }
 
     public static function dailyLimit(): int

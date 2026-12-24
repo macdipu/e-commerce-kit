@@ -163,8 +163,6 @@ return [
     // Format: 'group.key' => env('ENV_VAR'). Integrations add their keys here.
     'overrides' => [
         'business.name' => env('BUSINESS_NAME'),
-        'sms.bulksmsbd_api_key' => env('BULKSMSBD_API_KEY'),
-        'sms.bulksmsbd_sender_id' => env('BULKSMSBD_SENDER_ID'),
         'payments.bkash_base_url' => env('BKASH_BASE_URL'),
         'payments.bkash_username' => env('BKASH_USERNAME'),
         'payments.bkash_password' => env('BKASH_PASSWORD'),

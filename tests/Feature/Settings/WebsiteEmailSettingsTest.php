@@ -65,18 +65,20 @@ it('saves SMTP settings with an encrypted password and uses them', function () {
         ->set('username', 'shop')->set('password', 'secret-pass')->set('fromAddress', 'hello@example.com')
         ->call('save')->assertHasNoErrors()->assertSet('password', '');
 
-    $row = Setting::query()->where('group', 'mail')->where('key', 'password')->first();
+    $row = Setting::query()->where('group', 'mail')->where('key', 'like', 'accounts_%_password')->first();
     expect($row->is_secret)->toBeTrue()->and($row->value)->not->toContain('secret-pass');
 
     SiteSettings::apply(app());
-    expect(config('mail.default'))->toBe('smtp')
-        ->and(config('mail.mailers.smtp.host'))->toBe('smtp.example.com')
-        ->and(config('mail.mailers.smtp.scheme'))->toBe('smtps')
-        ->and(config('mail.mailers.smtp.password'))->toBe('secret-pass')
+    $mailer = 'mail.mailers.'.config('mail.default');
+    expect(config('mail.default'))->toStartWith('account_')
+        ->and(config($mailer.'.host'))->toBe('smtp.example.com')
+        ->and(config($mailer.'.scheme'))->toBe('smtps')
+        ->and(config($mailer.'.password'))->toBe('secret-pass')
         ->and(config('mail.from.address'))->toBe('hello@example.com');
 });
 
 it('keeps the saved SMTP password when the field is left empty', function () {
+    settings()->set('mail.host', 'smtp.example.com');
     app(SettingsRepository::class)->set('mail.password', 'old-pass', secret: true);
 
     Livewire::actingAs(staff(Role::SuperAdmin))->test(Email::class)

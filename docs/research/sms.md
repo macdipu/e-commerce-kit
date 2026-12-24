@@ -1,5 +1,7 @@
 # Research: Bulk SMS BD (bulksmsbd.net) API
 
+> Old research. No SMS company is built in since 2026-12-24 (D-066).
+
 Researched 2026-12-01.
 
 **Source situation:** bulksmsbd.net publishes **no public API documentation page**. `https://bulksmsbd.net/api` returns 404, and the API docs sit behind the logged-in dashboard (`/v2/api` returns 403 when not logged in). Everything below comes from three things:

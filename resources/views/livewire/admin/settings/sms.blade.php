@@ -9,33 +9,52 @@
     <form wire:submit="save" style="display:flex;flex-direction:column;gap:20px">
         <div style="display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start">
             <div style="flex:1 1 480px;min-width:0;display:flex;flex-direction:column;gap:20px">
-                <x-admin.settings-card title="SMS provider">
+                {{-- Extra (not in the design): several providers, tried from top to bottom. --}}
+                <x-admin.settings-card title="SMS providers" sub="Add any SMS company that has a web API, local or global. The shop sends through the first one that is on.">
+                    <x-admin.account-list :rows="$providers" :editing="$editing" noun="provider">
+                        <p class="help">A provider that does not answer is tried last for 5 minutes. If a provider sent the SMS but its answer got lost, the customer may get it twice.</p>
+                    </x-admin.account-list>
+                    @if ($demo)<x-admin.settings-switch label="Demo: only write messages to the log" help="Nothing is sent while this is on." wire:model="onlyLog" />@endif
+                </x-admin.settings-card>
+
+                <x-admin.settings-card :title="$editing === '' ? 'New SMS provider' : 'Edit: '.$name" wire:key="form-{{ $editing }}">
                     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px">
-                        <x-admin.settings-field label="Provider" for="driver" error="driver">
-                            <select id="driver" class="input" wire:model.live="driver">
-                                <option value="bulksmsbd">BulkSMSBD</option>
-                                @if ($demo)<option value="log">Demo: write messages to the log only</option>@endif
-                            </select>
+                        <x-admin.settings-field label="Name" for="name" error="name">
+                            <input id="name" class="input" type="text" wire:model="name" maxlength="60" placeholder="Your own name for it">
                         </x-admin.settings-field>
                         <x-admin.settings-field label="Sender ID" for="senderId" error="senderId">
-                            <input id="senderId" class="input" type="text" wire:model="senderId" placeholder="e.g. 8809617xxxxxx or your brand">
+                            <input id="senderId" class="input" type="text" wire:model="senderId" placeholder="Number or brand, if they gave you one">
+                        </x-admin.settings-field>
+                        <x-admin.settings-field label="API key, token or username" for="apiKey" error="apiKey">
+                            <input id="apiKey" class="input" type="password" wire:model="apiKey" autocomplete="new-password" placeholder="{{ $apiKeySaved ? '•••••••• saved — type to replace' : '' }}">
+                        </x-admin.settings-field>
+                        <x-admin.settings-field label="Second secret or password (if any)" for="apiSecret" error="apiSecret">
+                            <input id="apiSecret" class="input" type="password" wire:model="apiSecret" autocomplete="new-password" placeholder="{{ $apiSecretSaved ? '•••••••• saved — type to replace' : '' }}">
                         </x-admin.settings-field>
                     </div>
-                    <x-admin.settings-field label="API key" for="apiKey" error="apiKey">
-                        @if ($apiKeyEnv)
-                            <input class="input" type="text" value="Set in the .env file" disabled>
-                        @else
-                            <input id="apiKey" class="input" type="password" wire:model="apiKey" autocomplete="off" placeholder="{{ $apiKeySaved ? '•••••••• saved — type to replace' : '' }}">
-                        @endif
+                    {{-- Extra (not in the design): any provider with a web API, copied from its API page. --}}
+                    <x-admin.settings-field label="API address" for="customUrl" error="customUrl" help="The address for sending one SMS, from the provider's API page.">
+                        <input id="customUrl" class="input" type="url" wire:model="customUrl" placeholder="https://api.example.com/send">
                     </x-admin.settings-field>
-                    <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
-                        @if ($available)<span class="chip c-active">Connected</span>@else<span class="chip c-draft">Not connected</span>@endif
-                        @if ($balance)
-                            <span class="sub">Balance: <b>{{ $balance }}</b></span>
-                        @else
-                            <button type="button" wire:click="checkBalance" class="btn btn-ghost btn-sm">Check balance</button>
-                        @endif
-                    </div>
+                    <x-admin.settings-field label="How it is sent" for="customMethod" error="customMethod">
+                        <select id="customMethod" class="input" wire:model="customMethod">
+                            @foreach ($methods as $key => $label)<option value="{{ $key }}" wire:key="meth-{{ $key }}">{{ $label }}</option>@endforeach
+                        </select>
+                    </x-admin.settings-field>
+                    <x-admin.settings-field label="Fields" for="customFields" error="customFields" help="One per line: the provider's name for it = what to send. Keep the API key out of here: write {api_key}.">
+                        <textarea id="customFields" class="input" rows="5" wire:model="customFields" spellcheck="false" style="font-family:ui-monospace,Consolas,monospace;font-size:13px"></textarea>
+                    </x-admin.settings-field>
+                    <p class="help">Tags: <span class="code">{phone}</span> 01712345678, <span class="code">{phone88}</span> 8801712345678, <span class="code">{phoneplus}</span> +8801712345678, <span class="code">{message}</span>, <span class="code">{type}</span> text or unicode, <span class="code">{sender}</span>, <span class="code">{api_key}</span>, <span class="code">{api_secret}</span>, <span class="code">{basic_auth}</span> both keys together for "Basic" sign-in</p>
+                    <x-admin.settings-field label="Headers (only if the provider asks for them)" for="customHeaders" error="customHeaders">
+                        <textarea id="customHeaders" class="input" rows="2" wire:model="customHeaders" spellcheck="false" placeholder="Authorization = Bearer {api_key}" style="font-family:ui-monospace,Consolas,monospace;font-size:13px"></textarea>
+                    </x-admin.settings-field>
+                    <x-admin.settings-field label="Text in the answer when it worked" for="customSuccess" error="customSuccess" help="Choose words that are only in a good answer. Without them the message counts as not sent. Several are possible: queued | accepted">
+                        <input id="customSuccess" class="input" type="text" wire:model="customSuccess" placeholder="&quot;status&quot;:&quot;success&quot;">
+                    </x-admin.settings-field>
+                    <p class="help">Save, then use Send test below. Step by step: docs/guides/SMS.md. If they have an IP whitelist, add this server's IP to it.</p>
+                </x-admin.settings-card>
+
+                <x-admin.settings-card title="Template: order confirmed">
                     {{-- Extras (not in the design). --}}
                     <x-admin.settings-field label="Message language" for="language" error="language" help="Bangla SMS hold up to 70 characters per part; English 160.">
                         <select id="language" class="input" wire:model.live="language">
@@ -43,15 +62,11 @@
                             <option value="en">English</option>
                         </select>
                     </x-admin.settings-field>
-                    <p class="help">E-Commerce Kit sends SMS through <a href="https://bulksmsbd.net/" target="_blank" rel="noopener noreferrer" class="link">Bulk SMS BD</a>. Get your API key and sender ID from their dashboard, and add this server's IP to their IP whitelist. We are not sponsored by them: it is the provider we have tested end to end. Other providers need a developer to add a driver (see docs/guides/SMS.md).</p>
-                </x-admin.settings-card>
-
-                <x-admin.settings-card title="Template: order confirmed">
                     <x-admin.settings-field label="Message" for="t-main" error="templates.{{ $tplKey }}" help="Tags in curly brackets are filled in automatically.">
                         <textarea id="t-main" class="input" rows="3" wire:model="templates.{{ $tplKey }}" maxlength="480" wire:key="tpl-{{ $tplKey }}"></textarea>
                     </x-admin.settings-field>
                     <div style="display:flex;gap:12px;flex-wrap:wrap">
-                        <label class="field" style="flex:1 1 200px" for="testPhone"><span>Send a test to</span><input id="testPhone" class="input" type="text" inputmode="tel" wire:model="testPhone" wire:keydown.enter.prevent="sendTest" placeholder="01XXXXXXXXX"></label>
+                        <label class="field" style="flex:1 1 200px" for="testPhone"><span>Send a test{{ $editing !== '' ? ' through '.$name : '' }} to</span><input id="testPhone" class="input" type="text" inputmode="tel" wire:model="testPhone" wire:keydown.enter.prevent="sendTest" placeholder="01XXXXXXXXX"></label>
                         <div style="align-self:flex-end"><button type="button" wire:click="sendTest" wire:loading.attr="disabled" wire:target="sendTest" class="btn btn-outline"><svg class="i" width="18" height="18" viewBox="0 0 24 24" {!! $svg !!}><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"></path></svg> Send test</button></div>
                     </div>
                     @error('testPhone')<p class="err">{{ $message }}</p>@enderror
@@ -107,6 +122,7 @@
                             <td class="muted" style="font-size:12.5px;max-width:360px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ $m->event === 'otp' ? '•••••• (verification code)' : $m->body }}</td>
                             <td>
                                 <span @class(['chip', 'c-delivered' => $m->status === 'sent', 'c-failed' => $m->status === 'failed', 'c-draft' => ! in_array($m->status, ['sent', 'failed'])])>{{ $m->status }}</span>
+                                @if ($m->status === 'sent')<div class="help">{{ \App\Domain\Messaging\SmsProviders::label($m->provider) }}@if ($before = array_keys($m->provider_response['failed_before'] ?? [])), after {{ implode(', ', array_map(\App\Domain\Messaging\SmsProviders::label(...), $before)) }} failed @endif</div>@endif
                                 @if ($m->error)<div class="err" style="margin-top:2px">{{ $m->error }}</div>@endif
                             </td>
                             <td class="r">@if ($m->status === 'failed')<button type="button" wire:click="retry({{ $m->id }})" class="btn btn-ghost btn-xs">Retry</button>@endif</td>

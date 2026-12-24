@@ -59,7 +59,7 @@ All versions were checked against Packagist / npm / MariaDB on 2026-12-01.
  │   │  Driver managers (swap by setting, each has a MOCK driver):         │ │
  │   │   Payment: cod, bkash, sslcommerz, aamarpay, manual(+nagad)         │ │
  │   │   Courier: steadfast, pathao, carrybee*, (redx…)                    │ │
- │   │   SMS: bulksmsbd   Tracking: meta, ga4, tiktok, gads   LLM: any     │ │
+ │   │   SMS: any (HTTP)  Tracking: meta, ga4, tiktok, gads   LLM: any     │ │
  │   └──────────────┬─────────────────────────────┬───────────────────────┘ │
  │                  │                             │                         │
  │          MariaDB 11.8 (≈200 MB)       1 queue worker (systemd,           │
@@ -70,7 +70,7 @@ All versions were checked against Packagist / npm / MariaDB on 2026-12-01.
  └──────────────────────────────────────────────────────────────────────────┘
           │ outbound HTTPS only (allow-listed hosts, timeouts, retries)
           ▼
-  bKash · SSLCommerz · aamarPay · Steadfast · Pathao · Carrybee · Bulk SMS BD
+  bKash · SSLCommerz · aamarPay · Steadfast · Pathao · Carrybee · SMS providers
   Meta CAPI · GA4 Measurement Protocol · TikTok Events API · LLM provider
 ```
 
@@ -107,7 +107,7 @@ app/
     Payments/        payment attempts, callbacks, gateway drivers
       Contracts/PaymentGateway.php
       Drivers/{Cod,Bkash,SslCommerz,AamarPay,Manual,Mock}…
-    Messaging/       SMS templates, SMS log, SMS drivers (BulkSmsBd, Log/Mock)
+    Messaging/       SMS templates, SMS log, SMS and email accounts (owner's list), SMS gateways (HTTP, Log/Mock)
     Tracking/        event builder, outbox, platform drivers (Meta, GA4, TikTok…)
     Content/         CMS pages, FAQs, banners, menus, SEO meta
     Reviews/         reviews, review images, moderation

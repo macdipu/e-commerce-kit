@@ -5,6 +5,10 @@ All notable changes are documented here. Format: [Keep a Changelog](https://keep
 ## [Unreleased]
 
 ### Changed
+- SMS and email: make your own list of SMS providers (any company with a web API, local or global) and email accounts. Put them in
+  order, switch them on or off, and let the next one take over when one fails.
+- **Changed**: Bulk SMS BD is no longer built in and `BULKSMSBD_*` in `.env` is no longer read. Add your provider again in
+  Settings → SMS ([guide](docs/guides/SMS.md)).
 - The software is now called E-Commerce Kit. New order numbers start with `EK-`.
 - The shop footer credits the original project and links to the source code (`ECOM_SOURCE_URL`), as the licence requires.
 - The one-line installer works without a published release, and keeps SSH open when it uses another port than 22.

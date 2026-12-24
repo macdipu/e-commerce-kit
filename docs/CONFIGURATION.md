@@ -37,7 +37,7 @@ bKash, SSLCommerz and aamarPay only take taka: they are offered only while the s
 |---|---|---|
 | bKash, SSLCommerz, aamarPay, manual Send Money | Settings → Payments | `BKASH_*`, `SSLCOMMERZ_*`, `AAMARPAY_*` |
 | Steadfast, Pathao | Settings → Couriers | `STEADFAST_*`, `PATHAO_*` |
-| Bulk SMS BD | Settings → SMS | `BULKSMSBD_API_KEY`, `BULKSMSBD_SENDER_ID` |
+| SMS: your own list of providers | Settings → SMS | — |
 | Fraud rules (risk score, OTP, advance payment) | Settings → Fraud rules | — |
 | Meta Pixel + Conversions API | Settings → Tracking & pixels | `META_PIXEL_ID`, `META_CAPI_TOKEN`, `META_TEST_EVENT_CODE` |
 | Google Analytics 4 | Settings → Tracking & pixels | `GA4_MEASUREMENT_ID`, `GA4_API_SECRET` |

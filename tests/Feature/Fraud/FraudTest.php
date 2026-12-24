@@ -14,7 +14,6 @@ use App\Domain\Fraud\Providers\SteadfastFraudCheck;
 use App\Domain\Fraud\RiskDecision;
 use App\Domain\Fraud\RiskEngine;
 use App\Domain\Fraud\RiskResult;
-use App\Domain\Messaging\Gateways\BulkSmsBdGateway;
 use App\Domain\Messaging\Models\SmsMessage;
 use App\Domain\Messaging\SmsService;
 use App\Domain\Orders\Enums\OrderStatus;
@@ -187,25 +186,10 @@ it('keeps manual-review orders but puts them on hold', function () {
         ->and($order->history()->first()->note)->toContain('Manual review');
 });
 
-it('sends SMS through Bulk SMS BD and classifies errors', function () {
-    Http::fake(['bulksmsbd.net/*' => Http::sequence()
-        ->push(['response_code' => 202, 'success_message' => 'ok'])
-        ->push(['response_code' => 1007, 'error_message' => 'Balance'])
-        ->push(['response_code' => 1005, 'error_message' => 'Internal'])]);
-    $gateway = new BulkSmsBdGateway('apikey', 'HELLOSQ');
-
-    expect($gateway->send('01712345678', 'আপনার অর্ডার নিশ্চিত হয়েছে')->success)->toBeTrue();
-    $failed = $gateway->send('01712345678', 'Hello');
-    expect($failed->success)->toBeFalse()->and($failed->retryable)->toBeFalse()->and($failed->error)->toContain('balance');
-    expect($gateway->send('01712345678', 'Hello')->retryable)->toBeTrue();
-
-    Http::assertSent(fn ($r) => $r['number'] === '8801712345678' && $r['type'] === 'unicode' && $r['senderid'] === 'HELLOSQ');
-});
-
 it('never uses the demo SMS driver in production', function () {
     config(['ecom.mode' => 'production']);
 
-    expect(app(SmsService::class)->gateway())->toBeInstanceOf(BulkSmsBdGateway::class)
+    expect(app(SmsService::class)->onlyLogs())->toBeFalse()
         ->and(app(SmsService::class)->isAvailable())->toBeFalse();
 });
 

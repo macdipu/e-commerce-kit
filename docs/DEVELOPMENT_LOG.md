@@ -2,6 +2,13 @@
 
 Newest entries at the top.
 
+## 2026-12-24 — Own list of SMS providers and email accounts (D-066)
+- Settings → SMS and Settings → Email: add any number of accounts (20 at most), order them, switch them, delete them; the next one
+  takes over when one fails. No SMS company is built in any more: the Bulk SMS BD code and its .env keys are removed.
+- New: `AccountList`, `SmsProviders`, `MailAccounts`, `HttpSmsGateway`, `HasAccountList`, `<x-admin.account-list>`.
+- An email account saved before keeps working (it becomes the first of the list). SMS settings saved before must be entered again.
+- Tests: `SmsProvidersTest`, `EmailAccountsTest`. No real SMS or email was sent.
+
 ## 2026-12-24 — Named E-Commerce Kit, licence credit back, install gaps closed
 - The repository is now `macdipu/e-commerce-kit`; the product name, links, demo shops and add-on test namespace follow it, also in older
   entries of this log. New order numbers start with `EK-`; saved orders keep theirs. Technical names stay `ecom`.

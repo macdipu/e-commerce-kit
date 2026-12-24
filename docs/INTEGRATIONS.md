@@ -31,11 +31,9 @@ Payments are only marked paid after E-Commerce Kit checks with the gateway serve
 
 ## SMS — Settings → SMS
 
-**Bulk SMS BD** ([bulksmsbd.net](https://bulksmsbd.net/)) is the only SMS provider built in. We are not
-sponsored by them: it is the provider we have used and tested end to end with E-Commerce Kit. API key and
-sender ID from your Bulk SMS BD account; whitelist your server's IP in their panel. A **masking** sender ID
-(your shop name) must be registered with operators first; a non-masking number works without registration.
-Use the test-send button. Full guide, error codes and how to add another provider: [guides/SMS.md](guides/SMS.md).
+No SMS company is built in. In **Settings → SMS** add any company with an https web API, local or global: copy the address and
+fields from its API page. Add several, put them in order, switch them on or off, and let the next one take over when one fails.
+Use the test-send button. Full guide: [guides/SMS.md](guides/SMS.md).
 
 ## Ads and analytics — Settings → Tracking & pixels
 

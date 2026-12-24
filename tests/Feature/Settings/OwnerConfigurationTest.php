@@ -19,7 +19,7 @@ it('ships without any business details, keys or pixel ids', function () {
     }
     expect(settings('ai.api_key'))->toBeNull()
         ->and(settings('payments.bkash_app_key'))->toBeNull()
-        ->and(settings('sms.bulksmsbd_api_key'))->toBeNull()
+        ->and(settings('sms.providers'))->toBeNull()
         ->and(settings('couriers.steadfast_api_key'))->toBeNull();
 
     $this->get('/')->assertOk()->assertDontSee('01700000000');

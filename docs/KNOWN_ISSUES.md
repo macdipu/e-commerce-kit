@@ -6,7 +6,7 @@
 |---|---|---|---|
 | R1 | **1 GB RAM** — PHP-FPM + MariaDB + worker compete for memory | OOM kills under traffic spikes | Strict budgets (ARCHITECTURE §7), `pm=ondemand`, 1–2 GB swap as safety, Cloudflare caching of static assets, load test in Phase 13, documented upgrade to 2 GB |
 | R2 | **Server in Jakarta**, customers in Bangladesh | ~70–120 ms extra network latency per dynamic request | Cloudflare serves static files from Dhaka edge; minimise round trips (server-rendered pages, few requests). Consider Singapore/Mumbai region if latency tests disappoint |
-| R3 | **Bulk SMS BD has no public API docs** | Wrong params / Bangla encoding issues | Endpoints verified to exist; must test with owner's real account (`type=unicode` for Bangla unverified). Mock driver until then |
+| R3 | **SMS providers are set up by the owner from their API pages** | A wrong field or success text = SMS not sent or wrongly counted | Send a test to a real phone for every provider (Bangla too) before going live |
 | R4 | ~~Carrybee has no public developer docs~~ | Resolved 2026-12-06: owner supplied the official v2 guide; driver built, untested with real keys | Owner adds Carrybee API keys and tries one sandbox booking |
 | R5 | **bKash live base URL & IPN signature not publicly documented** | Integration may differ in production | Implement against sandbox; confirm live URL with bKash merchant onboarding; rely on execute/query APIs, not IPN, for truth |
 | R6 | **Steadfast fraud-check quota is small** (429 when exceeded) | Fraud signal unavailable | Cache per phone (TTL configurable), only call for COD orders above threshold, fallback rules |

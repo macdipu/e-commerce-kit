@@ -67,16 +67,14 @@ it('respects per-event switches and custom templates', function () {
 });
 
 it('retries only temporary provider failures', function () {
-    settings()->set('sms.driver', 'bulksmsbd');
-    settings()->set('sms.bulksmsbd_api_key', 'key', secret: true);
-    settings()->set('sms.bulksmsbd_sender_id', 'SENDER');
+    smsProvider();
     settings()->set('sms.notify_order_placed', false); // place quietly, then send manually
     $order = ($this->place)();
 
-    Http::fake(['bulksmsbd.net/*' => Http::sequence()
-        ->push(['response_code' => 1005, 'error_message' => 'Internal'])
-        ->push(['response_code' => 202, 'success_message' => 'ok'])
-        ->push(['response_code' => 1007, 'error_message' => 'Balance'])]);
+    Http::fake(['sms.example.com/*' => Http::sequence()
+        ->push('down', 503)
+        ->push(['status' => 'success'])
+        ->push(['status' => 'error', 'reason' => 'Balance'])]);
     settings()->set('sms.notify_order_confirmed', true);
 
     (new SendOrderSms($order->id, 'order_confirmed'))->handle(app(SmsService::class));
@@ -99,7 +97,7 @@ it('never stores verification codes in the SMS log', function () {
 });
 
 it('restricts SMS settings and never shows the saved API key', function () {
-    settings()->set('sms.bulksmsbd_api_key', 'super-secret-key', secret: true);
+    smsProvider(key: 'super-secret-key', secret: 'super-secret-key-2');
 
     $this->actingAs(staff(Role::Sales))->get(adminUrl('settings/sms'))->assertForbidden();
     $this->actingAs(staff(Role::Admin))->get(adminUrl('settings/sms'))->assertOk()->assertDontSee('super-secret-key');

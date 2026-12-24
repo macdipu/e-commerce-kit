@@ -68,7 +68,7 @@ class OtpService
         ])->save();
 
         $shop = (string) settings('business.name', config('app.name'));
-        // Exact format Bulk SMS BD asks for OTP messages ("Your {Brand} OTP is XXXX"); other wording can be delayed or blocked.
+        // The format SMS companies in Bangladesh ask for OTP messages ("Your {Brand} OTP is XXXX"); other wording can be delayed or blocked.
         $text = fn (string $c) => 'Your '.$shop.' OTP is '.$c;
         $this->sms->send($phone, $text($code), 'otp', logBody: $text('••••••'));
 

@@ -442,3 +442,10 @@ settings. The owner can still pick another currency in Settings → Business (`M
 bKash, SSLCommerz and aamarPay are then hidden (`PaymentGateway::currencies()`), so $20 is never charged as ৳20.
 Phone numbers are Bangladeshi mobiles (01XXXXXXXXX), or numbers from abroad with their country code; one with a digit missing is refused.
 If a shop switches off all districts, checkout stops asking for one (`District::inUse()`). Amounts are grouped the Bangladeshi way: ৳1,25,000.
+
+**D-066 — The owner makes the list of SMS providers and email accounts** (2026-12-24, asked by owner)
+No SMS company is built in; one general gateway sends what the owner copied from any API page. The first account that is on is used,
+the next one takes over when it fails (can be switched off: after a lost answer the customer may get an SMS twice).
+Rules: https and a public website only (checked again at every message, no redirects); sent only when the answer holds the success
+text, with the message itself taken out first; a saved key or password never goes to another website than the one it was typed for;
+keys, message and codes are removed from the saved answer. Lists are kept in the settings, secrets one by one and encrypted.

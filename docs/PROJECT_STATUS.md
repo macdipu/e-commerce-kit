@@ -15,7 +15,7 @@
 | 6. Fraud detection & incomplete checkouts | ✅ Done — PR #5 (178 Pest + 8 Playwright tests) |
 | 7. Courier integration | ✅ Done — PR #6 (198 Pest tests); Carrybee waits for official docs |
 | 8. Payment gateways | ✅ Done — PR #7 (212 Pest + 8 Playwright tests); real gateways untested without sandbox credentials |
-| 9. SMS notifications | ✅ Done — PR #8 (218 Pest tests); needs real Bulk SMS BD test (R3) |
+| 9. SMS notifications | ✅ Done — PR #8 (218 Pest tests); own list of providers with failover since 2026-12-24; needs a real test (R3) |
 | 10. Advertising & analytics tracking | ✅ Done — PR #9 (230 Pest + 8 Playwright tests); real pixels untested without owner IDs/tokens |
 | 11. Reviews, CMS, SEO, order tracking | ✅ Done — PR #10 (254 Pest + 14 Playwright tests) |
 | 12. AI product recommendations (optional) | ✅ Done — PR #11 (263 Pest + 14 Playwright tests); real Claude/OpenAI calls untested without an owner API key |
@@ -127,7 +127,7 @@
 - SMS: queued customer notifications (6 events, Bangla/English templates, toggles), SMS settings with test send, balance and log.
 - Payments: bKash, SSLCommerz, aamarPay, manual Send Money, demo gateway; secure callbacks/IPN; reconciliation; refunds; payment settings; order payment page; advance payments from fraud rules.
 - Couriers: Steadfast + Pathao drivers (booking, tracking, webhooks), demo courier; courier settings with test connection and webhook URLs; order page booking panel; bulk send; 30-min sync. Untested against real courier accounts (needs owner credentials).
-- Fraud protection: risk score per checkout (own history, Steadfast official score, blocklist, velocity, value), configurable bands, SMS OTP, on-hold orders, fraud rules admin with a test tool; hourly retention pruning. SMS layer with Bulk SMS BD driver (untested against the real API — needs owner credentials).
+- Fraud protection: risk score per checkout (own history, Steadfast official score, blocklist, velocity, value), configurable bands, SMS OTP, on-hold orders, fraud rules admin with a test tool; hourly retention pruning. SMS through the owner's own list of providers (untested with a real account).
 - Marketing: drag-and-drop landing page builder with live preview (17 block types, design options, 10 templates, offer prices, free delivery, auto coupon, countdown), combo/tier bundle offers, coupons; one PricingEngine for every total.
 - Storefront (Bangla): home, categories, product pages, search, cart, one-page COD checkout, thank-you page.
 - Admin: orders (filters, bulk status, calls, notes, assignment, invoices), phone orders, customers (block, notes), incomplete checkouts (Orders → Incomplete tab: call, confirm or mark), products/categories/stock, delivery zones & checkout settings.

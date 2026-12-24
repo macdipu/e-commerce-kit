@@ -4,10 +4,13 @@ namespace App\Livewire\Admin\Settings;
 
 use App\Domain\Access\AuditLogger;
 use App\Domain\Access\Permission as P;
+use App\Domain\Messaging\AccountList;
+use App\Domain\Messaging\MailAccounts;
 use App\Domain\Messaging\Models\EmailMessage;
 use App\Domain\Messaging\OrderEmails;
 use App\Domain\Settings\SettingsRepository;
 use App\Domain\Settings\SiteSettings;
+use App\Livewire\Admin\Settings\Concerns\HasAccountList;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
@@ -17,11 +20,13 @@ use Livewire\Attributes\Title;
 use Livewire\Component;
 use Throwable;
 
-/** Outgoing email (password resets, staff invitations, order updates to customers) through any SMTP service. Password stored encrypted. */
+/** Outgoing email (password resets, staff invitations, order updates to customers) through any number of SMTP accounts. Passwords stored encrypted. */
 #[Layout('layouts::admin')]
 #[Title('Email sending')]
 class Email extends Component
 {
+    use HasAccountList;
+
     public string $mailer = 'off';
 
     public string $host = '';
@@ -56,10 +61,8 @@ class Email extends Component
     {
         $this->authorize(P::ManageSettings->value);
         $this->mailer = $s->get('mail.mailer') === 'smtp' ? 'smtp' : 'off';
-        $this->host = (string) $s->get('mail.host', '');
-        $this->port = (string) $s->get('mail.port', '587');
-        $this->encryption = (string) $s->get('mail.encryption', 'tls');
-        $this->username = (string) $s->get('mail.username', '');
+        $this->fallback = (bool) $s->get('mail.fallback', true);
+        $this->edit((string) ($this->accounts()->all()[0]['id'] ?? ''));
         $this->fromAddress = (string) $s->get('mail.from_address', '');
         $this->fromName = (string) $s->get('mail.from_name', settings('business.name', ''));
         $this->replyTo = (string) $s->get('mail.reply_to', '');
@@ -69,14 +72,45 @@ class Email extends Component
         }
     }
 
+    private function accounts(): AccountList
+    {
+        return AccountList::mail();
+    }
+
+    private function listPermission(): P
+    {
+        return P::ManageSettings;
+    }
+
+    private function listChanged(): void
+    {
+        SiteSettings::apply(app());
+        MailAccounts::purge();
+    }
+
+    private function showAccount(array $row): void
+    {
+        $this->host = (string) ($row['host'] ?? '');
+        $this->port = (string) (($row['port'] ?? null) ?: '587');
+        $this->encryption = (string) (($row['encryption'] ?? null) ?: 'tls');
+        $this->username = (string) ($row['username'] ?? '');
+        $this->password = '';
+        $this->testResult = null;
+    }
+
     public function save(SettingsRepository $s, AuditLogger $audit): void
     {
         $this->authorize(P::ManageSettings->value);
         $smtp = $this->mailer === 'smtp';
+        $list = $this->accounts();
+        $row = $list->find($this->editing);
+        // Empty form of a new account: fine, unless real sending is on and there is no account at all.
+        $account = $row !== null || trim($this->host) !== '' || ($smtp && $list->all() === []);
         $this->validate([
             'mailer' => ['required', Rule::in(['off', 'smtp'])],
-            'host' => [$smtp ? 'required' : 'nullable', 'string', 'max:190', 'regex:/^[A-Za-z0-9.-]+$/'],
-            'port' => [$smtp ? 'required' : 'nullable', 'integer', 'between:1,65535'],
+            'fallback' => ['boolean'],
+            'host' => [$account ? 'required' : 'nullable', 'string', 'max:190', 'regex:/^[A-Za-z0-9.-]+$/'],
+            'port' => [$account ? 'required' : 'nullable', 'integer', 'between:1,65535'],
             'encryption' => ['required', Rule::in(['tls', 'ssl'])],
             'username' => ['nullable', 'string', 'max:190'],
             'password' => ['nullable', 'string', 'max:190'],
@@ -89,32 +123,40 @@ class Email extends Component
             'texts.*' => ['nullable', 'string', 'max:500'],
         ], ['texts.*' => 'Use up to 500 letters.', 'host.regex' => 'Write only the server name, e.g. smtp.gmail.com']);
 
-        // The saved password is only ever sent to the server it was saved for.
-        $oldHost = (string) $s->get('mail.host', '');
-        $hostChanged = $oldHost !== '' && trim($this->host) !== $oldHost;
-        if ($hostChanged && $this->password === '' && filled($s->get('mail.password'))) {
-            $s->forget('mail.password');
-            $passwordRemoved = true;
+        if ($account && ! $row && $list->isFull()) {
+            $this->addError('host', 'You already have '.AccountList::MAX.' accounts. Delete one first.');
+
+            return;
+        }
+        if ($account) {
+            // A saved password is only ever sent to the server it was saved for.
+            if ($row && trim($this->host) !== (string) $row['host'] && $this->password === '' && $list->secret($row['id'], 'password') !== '') {
+                $list->setSecret($row['id'], 'password', null);
+                $passwordRemoved = true;
+            }
+            $this->editing = $list->put((string) ($row['id'] ?? ''), [
+                'host' => trim($this->host),
+                'port' => (int) $this->port ?: 587,
+                'encryption' => $this->encryption,
+                'username' => trim($this->username) ?: null,
+            ]);
+            if ($this->password !== '') {
+                $list->setSecret($this->editing, 'password', $this->password);
+                $this->password = '';
+            }
         }
 
         $s->setMany('mail', [
             'mailer' => $this->mailer,
-            'host' => trim($this->host) ?: null,
-            'port' => (int) $this->port ?: 587,
-            'encryption' => $this->encryption,
-            'username' => trim($this->username) ?: null,
+            'fallback' => $this->fallback,
             'from_address' => trim($this->fromAddress) ?: null,
             'from_name' => trim($this->fromName) ?: null,
             'reply_to' => trim($this->replyTo) ?: null,
         ] + collect(OrderEmails::EVENTS)->mapWithKeys(fn ($texts, $event) => ['notify_'.$event => (bool) ($this->notify[$event] ?? false)])->all()
             + collect(OrderEmails::EVENTS)->mapWithKeys(fn ($texts, $event) => ['text_'.$event => trim((string) ($this->texts[$event] ?? '')) ?: null])->all());
-        if ($this->password !== '') {
-            $s->set('mail.password', $this->password, secret: true);
-            $this->password = '';
-        }
-        SiteSettings::apply(app());
+        $this->listChanged();
 
-        $audit->log('settings.email_updated', null, [], ['mailer' => $this->mailer, 'host' => $this->host, 'customer_emails' => array_keys(array_filter($this->notify))]);
+        $audit->log('settings.email_updated', null, [], ['mailer' => $this->mailer, 'host' => $this->host, 'fallback' => $this->fallback, 'customer_emails' => array_keys(array_filter($this->notify))]);
         $this->dispatch('hs-toast', message: empty($passwordRemoved)
             ? 'Email settings saved.'
             : 'Email settings saved. The mail server changed, so the saved password was removed: enter the password for the new server.', error: ! empty($passwordRemoved));
@@ -125,11 +167,19 @@ class Email extends Component
         $this->authorize(P::ManageSettings->value);
         $to = (string) auth()->user()->email;
         try {
-            Mail::raw('This is a test email from '.settings('business.name', config('app.name')).'. Email sending works.', function ($m) use ($to) {
+            // Through the account shown on the page, also when it is switched off or not the first one.
+            $row = $this->accounts()->find($this->editing);
+            $real = settings('mail.mailer') === 'smtp';
+            if ($real && ! $row) {
+                [$this->testOk, $this->testResult] = [false, 'Save the account first.'];
+
+                return;
+            }
+            Mail::mailer($real ? MailAccounts::mailer($row['id']) : null)->raw('This is a test email from '.settings('business.name', config('app.name')).'. Email sending works.', function ($m) use ($to) {
                 $m->to($to)->subject('Test email');
             });
-            [$this->testOk, $this->testResult] = [true, config('mail.default') === 'smtp'
-                ? 'Sent to '.$to.'. Check the inbox (and spam folder).'
+            [$this->testOk, $this->testResult] = [true, $real
+                ? 'Sent to '.$to.' through '.$row['host'].'. Check the inbox (and spam folder).'
                 : 'Email sending is off, so nothing was sent. Choose SMTP and save first.'];
         } catch (Throwable $e) {
             Log::warning('Test email failed', ['error' => $e->getMessage()]);
@@ -137,11 +187,24 @@ class Email extends Component
         }
     }
 
-    public function render(SettingsRepository $s): View
+    public function render(): View
     {
         return view('livewire.admin.settings.email', [
-            'passwordSaved' => filled($s->get('mail.password')),
+            'passwordSaved' => $this->accounts()->find($this->editing) !== null && $this->accounts()->secret($this->editing, 'password') !== '',
+            'accounts' => $this->rows(),
             'lastFailed' => EmailMessage::query()->where('status', 'failed')->where('created_at', '>=', now()->subDays(7))->latest('id')->first(),
         ]);
+    }
+
+    /** @return list<array{id: string, on: bool, label: string, note: string|null, chip: array{0: string, 1: string}}> rows of the list */
+    private function rows(): array
+    {
+        return array_map(fn (array $row) => [
+            'id' => (string) $row['id'],
+            'on' => (bool) $row['on'],
+            'label' => (string) $row['host'],
+            'note' => $row['username'] ?? null,
+            'chip' => $row['on'] ? ['c-active', 'On'] : ['c-draft', 'Off'],
+        ], $this->accounts()->all());
     }
 }

@@ -3,6 +3,7 @@
 ## First (written 2026-12-24)
 - Push the rename and licence credit to GitHub **before** installing on a server: the installer downloads the code from there.
 - Try `scripts/get.sh` on a fresh Debian 12 or 13 server (install without a release, SSH on another port): not tried on a real server yet.
+- Add your SMS providers and email accounts (Settings → SMS, Settings → Email) and send one real test through each.
 - Keep the licence credit and the source code link (see Licence in [KNOWN_ISSUES.md](KNOWN_ISSUES.md)).
 - Run the Playwright suite: checkout phone box, order numbers (EK-) and delivery fields changed.
 
@@ -199,7 +200,7 @@ Goal: the shop is safe to install for a paying shop owner. Done so far: baseline
   item-level "which items came back" for partly delivered orders, an Exchange status.
 - **Questions, carts & wishlists, back-in-stock, pre-orders (local only, not deployed, D-047):** owner tries them
   locally (product page "Questions" tab, Admin → Product questions, Admin → Carts & wishlists, product form →
-  Pre-order, landing page → Pre-order page). Real SMS needs the Bulk SMS BD key. Deploy only when asked.
+  Pre-order, landing page → Pre-order page). Real SMS needs a provider in Settings → SMS. Deploy only when asked.
 - **Steadfast accounts (local only, not deployed):** owner adds their Steadfast account(s) in Settings → Courier
   records and checks two known numbers after midnight (today's 14 checks are used). Then try the other
   couriers' sign-ins, and deploy when the owner asks.
@@ -220,7 +221,7 @@ Goal: the shop is safe to install for a paying shop owner. Done so far: baseline
    checkout, account, search/track-order/info pages at phone, tablet and desktop widths; then merge to develop →
    main and deploy only when the owner says so.
 1. ✅ Installer, updater and a load test verified on a real 1 GB Debian 12 server (Alibaba Cloud) — 3 installer bugs fixed. Still to try: Debian 13, and Cloudflare in front.
-2. Test each integration with real sandbox/live accounts (bKash, SSLCommerz, aamarPay, Steadfast, Pathao, Bulk SMS BD, Meta, GA4, TikTok, AI).
+2. Test each integration with real sandbox/live accounts (bKash, SSLCommerz, aamarPay, Steadfast, Pathao, SMS providers, Meta, GA4, TikTok, AI).
 3. Make the repository public (the footer credit links to it) and push the CI workflow.
 4. Later ideas: Carrybee courier (when docs are public), Nagad/Rocket gateways, visual landing-page editor, staff mobile app.
 
@@ -239,7 +240,7 @@ Goal: the shop is safe to install for a paying shop owner. Done so far: baseline
 ## Credentials & documents needed later (never commit them; give them to me only when that phase starts)
 | Needed for | What | Phase |
 |---|---|---|
-| Bulk SMS BD | API key, sender ID (masking or non-masking), confirmation that server IP is whitelisted | 6 / 9 |
+| SMS provider(s) | API page, API key, sender ID (masking or non-masking), confirmation that server IP is whitelisted | 6 / 9 |
 | Steadfast | API key + secret key (merchant panel → API) | 6 / 7 |
 | Pathao | Sandbox/live client ID, client secret, merchant username/password, store ID; official docs PDF if available | 7 |
 | Carrybee | Official API documentation + Client-ID / Client-Secret / Client-Context | 7 |

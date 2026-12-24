@@ -2,6 +2,7 @@
 
 namespace App\Domain\Settings;
 
+use App\Domain\Messaging\MailAccounts;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\Str;
 use Throwable;
@@ -34,12 +35,8 @@ class SiteSettings
             $url = $s->get('site.url');
             $adminPath = $s->get('site.admin_path');
             $locale = $s->get('site.locale');
-            $mail = $s->get('mail.mailer') === 'smtp' ? [
-                'host' => $s->get('mail.host'), 'port' => $s->get('mail.port'), 'encryption' => $s->get('mail.encryption'),
-                'username' => $s->get('mail.username'), 'password' => $s->get('mail.password'),
-                'from_address' => $s->get('mail.from_address'), 'from_name' => $s->get('mail.from_name'),
-                'reply_to' => $s->get('mail.reply_to'),
-            ] : null;
+            $mail = MailAccounts::config($s);
+            $sender = ['address' => $s->get('mail.from_address'), 'name' => $s->get('mail.from_name'), 'reply_to' => $s->get('mail.reply_to')];
         } catch (Throwable) {
             return; // no database yet (first install) or settings table missing
         }
@@ -56,23 +53,16 @@ class SiteSettings
         } elseif ($config->get('ecom.shop_locale') === null) {
             $config->set('ecom.shop_locale', $config->get('app.locale'));
         }
-        if ($mail && filled($mail['host'])) {
-            $config->set([
-                'mail.default' => 'smtp',
-                'mail.mailers.smtp.scheme' => $mail['encryption'] === 'ssl' ? 'smtps' : 'smtp',
-                'mail.mailers.smtp.host' => $mail['host'],
-                'mail.mailers.smtp.port' => (int) ($mail['port'] ?: 587),
-                'mail.mailers.smtp.username' => $mail['username'] ?: null,
-                'mail.mailers.smtp.password' => $mail['password'] ?: null,
-            ]);
-            if (filled($mail['from_address'])) {
-                $config->set('mail.from.address', $mail['from_address']);
+        if ($mail !== []) {
+            $config->set($mail);
+            if (filled($sender['address'])) {
+                $config->set('mail.from.address', $sender['address']);
             }
-            if (filled($mail['from_name'])) {
-                $config->set('mail.from.name', $mail['from_name']);
+            if (filled($sender['name'])) {
+                $config->set('mail.from.name', $sender['name']);
             }
-            if (filled($mail['reply_to'])) {
-                $config->set('mail.reply_to', ['address' => $mail['reply_to'], 'name' => $mail['from_name'] ?: null]);
+            if (filled($sender['reply_to'])) {
+                $config->set('mail.reply_to', ['address' => $sender['reply_to'], 'name' => $sender['name'] ?: null]);
             }
         }
     }

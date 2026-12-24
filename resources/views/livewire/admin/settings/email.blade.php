@@ -21,7 +21,14 @@
                     </x-admin.settings-field>
                 </x-admin.settings-card>
 
-                <x-admin.settings-card title="SMTP">
+                {{-- Extra (not in the design): several accounts, tried from top to bottom. --}}
+                <x-admin.settings-card title="Email accounts" sub="Add any email service that has SMTP, local or global. The shop sends through the first one that is on.">
+                    <x-admin.account-list :rows="$accounts" :editing="$editing">
+                        <p class="help">For example when a free account has used up its emails for today. The "From email" must be allowed at every account.</p>
+                    </x-admin.account-list>
+                </x-admin.settings-card>
+
+                <x-admin.settings-card :title="$editing === '' ? 'New SMTP account' : 'SMTP: '.$host" wire:key="form-{{ $editing }}">
                     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px">
                         <x-admin.settings-field label="Host" for="em-host" error="host">
                             <input id="em-host" class="input" type="text" wire:model="host" placeholder="smtp.gmail.com">

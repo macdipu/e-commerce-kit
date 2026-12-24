@@ -17,7 +17,7 @@ use Illuminate\Support\Facades\Log;
 /**
  * Sends one customer notification in the background.
  * - Dedupe key "order.{id}.{event}" → never sent twice, even if the job repeats.
- * - Retries (1 min, 5 min, 30 min) only for temporary problems (network, provider 1005).
+ * - Retries (1 min, 5 min, 30 min) only for temporary problems (network, provider down).
  * - Daily limits: a few "order placed" SMS per number, and a shop-wide total for all automatic SMS.
  */
 class SendOrderSms implements ShouldQueue
@@ -130,8 +130,7 @@ class SendOrderSms implements ShouldQueue
 
     public static function retryable(SmsMessage $message): bool
     {
-        $code = (int) ($message->provider_response['response_code'] ?? 0);
-
-        return $code === 1005 || str_starts_with((string) $message->error, 'Network error') || str_starts_with((string) $message->error, 'Provider HTTP');
+        // "retry": at least one of the providers had only a temporary problem.
+        return ($message->provider_response['retry'] ?? false) === true;
     }
 }

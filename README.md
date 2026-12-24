@@ -34,7 +34,7 @@ These are off until you turn them on in **Settings → Shop setup**:
 |---|---|
 | Payments | bKash, SSLCommerz, aamarPay, manual payment, cash on delivery |
 | Couriers | Steadfast, Pathao, Carrybee |
-| SMS | Bulk SMS BD |
+| SMS | Any company with a web API, local or global: your own list, the next one takes over when one fails |
 | AI shopping assistant | Claude or any OpenAI-compatible provider (optional) |
 
 Not every service has been tried with a live account. See [Known issues](docs/KNOWN_ISSUES.md) before you go live.

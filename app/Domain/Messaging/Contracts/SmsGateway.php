@@ -11,7 +11,7 @@ use App\Domain\Messaging\SmsResult;
  */
 interface SmsGateway
 {
-    /** Short machine name, e.g. "bulksmsbd" or "log". */
+    /** Id of the provider in the owner's list, or "log". */
     public function key(): string;
 
     /** Is the gateway configured well enough to send? */
