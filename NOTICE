@@ -1,0 +1,54 @@
+Bazario
+Copyright (C) 2026 macdipu
+Project home: https://github.com/macdipu/Bazario
+
+This program is free software: you can redistribute it and/or modify it under
+the terms of the GNU Affero General Public License as published by the Free
+Software Foundation, version 3 of the License (AGPL-3.0-only), with the
+additional term below. See the LICENSE file for the full licence text.
+
+This program is distributed in the hope that it will be useful, but WITHOUT ANY
+WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
+PARTICULAR PURPOSE. See the GNU Affero General Public License for more details.
+
+
+ADDITIONAL TERM (AGPL-3.0 section 7(b): author attribution)
+-----------------------------------------------------------
+
+Every website, store or application that is built on, or derived from, this
+program and is made available to the public must keep a visible credit that
+identifies Bazario and its author, for example:
+
+    Powered by Bazario, by macdipu
+
+linking to the project home above (or to another URL the author publishes for
+the project). The credit may be small and may be placed in the site footer, on
+an "About" page, or in another place reasonably visible to visitors. Its
+wording, size, style and placement may be adapted to the site's design, as long
+as it stays visible and identifies Bazario and its author. Bazario shows
+this credit by default; do not remove it.
+
+
+SOURCE CODE FOR VISITORS (AGPL-3.0 section 13)
+----------------------------------------------
+
+If you change Bazario and run the changed version as a public website, you
+must offer your visitors the complete source code of your changed version under
+this same licence, for example by publishing it in a public Git repository and
+linking to it from the credit above. If you run Bazario unchanged, the
+credit's link to the project home is enough.
+
+
+TRADEMARKS
+----------
+
+The name "Bazario" and its logo are not licensed under the AGPL. See
+TRADEMARKS.md.
+
+
+COMMERCIAL LICENCE
+------------------
+
+If you cannot meet the terms of the AGPL (for example, you want to sell a
+changed, closed-source version), a commercial licence is available from the
+author. See README.md.
