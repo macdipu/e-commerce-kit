@@ -62,13 +62,13 @@ lost the authenticator and the recovery codes, or the account was switched off. 
 server runs:
 
 ```sh
-cd /var/www/hellosquare
-php artisan hellosquare:rescue-admin                      # shows the Super Admins
-php artisan hellosquare:rescue-admin you@example.com      # asks for a new password (typed twice)
-php artisan hellosquare:rescue-admin you@example.com --generate --reset-two-step --activate
+cd /var/www/ecom
+php artisan ecom:rescue-admin                      # shows the Super Admins
+php artisan ecom:rescue-admin you@example.com      # asks for a new password (typed twice)
+php artisan ecom:rescue-admin you@example.com --generate --reset-two-step --activate
 ```
 
-- `--generate` makes a strong password and shows it once. Or set `HELLOSQUARE_ADMIN_PASSWORD` for unattended use
+- `--generate` makes a strong password and shows it once. Or set `ECOM_ADMIN_PASSWORD` for unattended use
   (never pass a password as an option: other users of the server could see it).
 - `--reset-two-step` turns two-step off; if it is required, it is asked for again after signing in.
 - `--activate` switches the account back on. `--super-admin` also makes the person a Super Admin.

@@ -37,7 +37,7 @@ class ProductImage extends Model
     /** Public URL of a size: thumb, card or large. */
     public function url(string $size = 'large'): string
     {
-        return Storage::disk(config('hellosquare.media_disk'))->url($this->sizes[$size] ?? $this->path);
+        return Storage::disk(config('ecom.media_disk'))->url($this->sizes[$size] ?? $this->path);
     }
 
     /** srcset value for responsive <img> tags. */

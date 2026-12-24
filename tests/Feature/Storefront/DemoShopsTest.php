@@ -45,12 +45,12 @@ function demoShopCounts(): array
 }
 
 beforeEach(function () {
-    Storage::fake(config('hellosquare.media_disk'));
-    config(['hellosquare.mode' => 'demo']);
+    Storage::fake(config('ecom.media_disk'));
+    config(['ecom.mode' => 'demo']);
 });
 
 it('loads a complete demo shop', function (string $shop, string $product, string $category) {
-    config(['hellosquare.demo_shop' => $shop]);
+    config(['ecom.demo_shop' => $shop]);
     $this->seed(DatabaseSeeder::class);
 
     $counts = demoShopCounts();
@@ -59,7 +59,7 @@ it('loads a complete demo shop', function (string $shop, string $product, string
         ->and($counts[Order::class])->toBe(12)
         ->and(Product::query()->doesntHave('images')->count())->toBe(0)
         ->and(Category::query()->whereNull('image_path')->count())->toBe(0);
-    Storage::disk(config('hellosquare.media_disk'))->assertExists(ProductImage::query()->pluck('path')->all());
+    Storage::disk(config('ecom.media_disk'))->assertExists(ProductImage::query()->pluck('path')->all());
 
     // Nothing from another shop.
     $texts = demoShopTexts();
@@ -86,7 +86,7 @@ it('loads a complete demo shop', function (string $shop, string $product, string
 ]);
 
 it('shows every kind of product in the toys and clothing shops', function (string $shop, int $colourProducts) {
-    config(['hellosquare.demo_shop' => $shop]);
+    config(['ecom.demo_shop' => $shop]);
     $this->seed(DatabaseSeeder::class);
 
     $data = DemoShop::current()->products();
@@ -117,7 +117,7 @@ it('shows every kind of product in the toys and clothing shops', function (strin
 })->with([['toys', 1], ['clothing', 3]]);
 
 it('fills in the clothing size charts with sample sizes and says so', function () {
-    config(['hellosquare.demo_shop' => 'clothing']);
+    config(['ecom.demo_shop' => 'clothing']);
     $this->seed(DatabaseSeeder::class);
 
     $charts = ProductDetail::query()->where('near_sizes', true)->get();
@@ -131,8 +131,8 @@ it('fills in the clothing size charts with sample sizes and says so', function (
 });
 
 it('falls back to the food shop for an unknown name', function () {
-    config(['hellosquare.demo_shop' => 'spaceships']);
+    config(['ecom.demo_shop' => 'spaceships']);
     expect(DemoShop::current())->toBeNull();
-    config(['hellosquare.demo_shop' => ' Toys ']);
+    config(['ecom.demo_shop' => ' Toys ']);
     expect(DemoShop::current()?->type())->toBe('toys');
 });

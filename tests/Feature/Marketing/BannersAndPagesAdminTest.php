@@ -18,7 +18,7 @@ function contentBanner(string $placement, string $title, array $attrs = []): Ban
 }
 
 it('lists banners in tabs by placement and switches one off', function () {
-    Storage::fake(config('hellosquare.media_disk'));
+    Storage::fake(config('ecom.media_disk'));
     $slide = contentBanner('home_hero', 'Eid collection');
     contentBanner('home_middle', 'Free delivery strip');
 

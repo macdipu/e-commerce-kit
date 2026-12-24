@@ -35,7 +35,7 @@ class AvatarService
     private function deleteFile(?string $path): void
     {
         if ($path) {
-            Storage::disk(config('hellosquare.media_disk'))->delete($path);
+            Storage::disk(config('ecom.media_disk'))->delete($path);
         }
     }
 }

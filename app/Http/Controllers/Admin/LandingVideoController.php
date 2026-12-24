@@ -13,9 +13,9 @@ use Illuminate\Support\Facades\Storage;
 /**
  * Video upload for landing pages, in small pieces so it works under the server's normal
  * upload limit (8 MB). The browser sends the pieces in order; the last one is checked
- * (real MP4 or WebM by its content, at most hellosquare.landing_video_max_mb) and stored
+ * (real MP4 or WebM by its content, at most ecom.landing_video_max_mb) and stored
  * on the media disk under a random name. Only staff who manage landing pages.
- * Unfinished pieces are deleted by hellosquare:prune after a day.
+ * Unfinished pieces are deleted by ecom:prune after a day.
  */
 class LandingVideoController extends Controller
 {
@@ -31,7 +31,7 @@ class LandingVideoController extends Controller
 
     public static function maxBytes(): int
     {
-        return (int) config('hellosquare.landing_video_max_mb', 50) * 1024 * 1024;
+        return (int) config('ecom.landing_video_max_mb', 50) * 1024 * 1024;
     }
 
     public function store(Request $request): JsonResponse
@@ -51,13 +51,13 @@ class LandingVideoController extends Controller
 
         $path = 'landing/videos/'.now()->format('Y/m').'/'.bin2hex(random_bytes(10)).'.'.self::TYPES[$mime];
         $stream = fopen($part, 'rb');
-        Storage::disk(config('hellosquare.media_disk'))->put($path, $stream, ['visibility' => 'public']);
+        Storage::disk(config('ecom.media_disk'))->put($path, $stream, ['visibility' => 'public']);
         if (is_resource($stream)) {
             fclose($stream);
         }
         @unlink($part);
 
-        return response()->json(['done' => true, 'path' => $path, 'url' => Storage::disk(config('hellosquare.media_disk'))->url($path)]);
+        return response()->json(['done' => true, 'path' => $path, 'url' => Storage::disk(config('ecom.media_disk'))->url($path)]);
     }
 
     public static function partsDir(): string

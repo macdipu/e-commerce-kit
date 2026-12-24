@@ -51,7 +51,7 @@ it('writes .env values that Laravel reads back exactly', function () {
 });
 
 it('sends every page to the setup while setup mode is on', function () {
-    config(['hellosquare.setup' => true]);
+    config(['ecom.setup' => true]);
     fakeInstaller();
 
     $this->get('/')->assertRedirect('/setup');
@@ -67,7 +67,7 @@ it('hides the setup once the shop is installed', function () {
 });
 
 it('walks the owner from hosting check to install', function () {
-    config(['hellosquare.setup' => true]);
+    config(['ecom.setup' => true]);
     $m = fakeInstaller();
     $m->shouldReceive('install')->once()->withArgs(function (array $db, array $owner) {
         return $db['database'] === 'cp_shop' && $db['username'] === 'cp_user' && $owner['shop'] === 'Rupa Store'
@@ -86,7 +86,7 @@ it('walks the owner from hosting check to install', function () {
 });
 
 it('stays on the hosting check until it passes', function () {
-    config(['hellosquare.setup' => true]);
+    config(['ecom.setup' => true]);
     fakeInstaller(ready: false);
 
     Livewire::test(Wizard::class)->set('setupKey', setupKey())
@@ -95,7 +95,7 @@ it('stays on the hosting check until it passes', function () {
 });
 
 it('explains database problems in plain words', function () {
-    config(['hellosquare.setup' => true]);
+    config(['ecom.setup' => true]);
     fakeInstaller(dbProblem: 'The database user name or password is not correct.');
 
     Livewire::test(Wizard::class)->set('setupKey', setupKey())->call('next')
@@ -105,7 +105,7 @@ it('explains database problems in plain words', function () {
 });
 
 it('refuses a weak owner password', function () {
-    config(['hellosquare.setup' => true]);
+    config(['ecom.setup' => true]);
     $m = fakeInstaller();
     $m->shouldNotReceive('install');
 
@@ -117,7 +117,7 @@ it('refuses a weak owner password', function () {
 });
 
 it('needs the setup key in a second browser', function () {
-    config(['hellosquare.setup' => true]);
+    config(['ecom.setup' => true]);
     fakeInstaller();
     setupKey();
     // Someone else opened the setup first.
@@ -130,7 +130,7 @@ it('needs the setup key in a second browser', function () {
 });
 
 it('lets the first browser in without a key', function () {
-    config(['hellosquare.setup' => true]);
+    config(['ecom.setup' => true]);
     fakeInstaller();
     setupKey();
 
@@ -140,7 +140,7 @@ it('lets the first browser in without a key', function () {
 });
 
 it('needs the setup key for a database on another server', function () {
-    config(['hellosquare.setup' => true]);
+    config(['ecom.setup' => true]);
     fakeInstaller();
 
     setupKey();
@@ -155,10 +155,10 @@ it('needs the setup key for a database on another server', function () {
 });
 
 it('blocks setup actions after setup is finished', function () {
-    config(['hellosquare.setup' => true]);
+    config(['ecom.setup' => true]);
     fakeInstaller();
     $c = Livewire::test(Wizard::class)->set('setupKey', setupKey());
-    config(['hellosquare.setup' => false]);
+    config(['ecom.setup' => false]);
     $c->call('next')->assertNotFound();
 });
 
@@ -171,7 +171,7 @@ it('gives the owner a cron line for this folder', function () {
 // ---- database details can never redirect the connection (";" starts a new setting in a connection string) ----
 
 it('refuses database details that could point the shop at another server', function (string $field, string $value) {
-    config(['hellosquare.setup' => true]);
+    config(['ecom.setup' => true]);
     fakeInstaller();
 
     Livewire::test(Wizard::class)->set('setupKey', setupKey())->call('next')
@@ -188,7 +188,7 @@ it('refuses database details that could point the shop at another server', funct
 ]);
 
 it('checks the database details again when installing', function () {
-    config(['hellosquare.setup' => true]);
+    config(['ecom.setup' => true]);
     $m = fakeInstaller();
     $m->shouldNotReceive('install');
 
@@ -203,7 +203,7 @@ it('checks the database details again when installing', function () {
 });
 
 it('needs the setup key when the database server is changed to another server before installing', function () {
-    config(['hellosquare.setup' => true]);
+    config(['ecom.setup' => true]);
     $m = fakeInstaller();
     $m->shouldNotReceive('install');
     setupKey();

@@ -18,7 +18,7 @@ class AppMode
     {
         // Fail safe: only an explicit "demo" turns on fake payments, couriers and
         // sample data. A missing or misspelled APP_MODE is treated as production.
-        $mode = strtolower(trim((string) config('hellosquare.mode', self::PRODUCTION)));
+        $mode = strtolower(trim((string) config('ecom.mode', self::PRODUCTION)));
 
         return $mode === self::DEMO ? self::DEMO : self::PRODUCTION;
     }

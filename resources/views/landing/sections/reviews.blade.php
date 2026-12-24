@@ -1,6 +1,6 @@
 @php
     use App\Domain\Reviews\Models\Review;
-    $disk = Storage::disk(config('hellosquare.media_disk'));
+    $disk = Storage::disk(config('ecom.media_disk'));
     // Real approved reviews of this page's products (never made-up ones), and screenshots the shop added.
     $ids = $page->products->pluck('product_id')->filter()->unique()->values();
     $reviews = $section->get('use_product_reviews', true) && $ids->isNotEmpty()

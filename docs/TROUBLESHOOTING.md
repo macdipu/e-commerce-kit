@@ -3,11 +3,11 @@
 Start with the health check. It explains problems in plain words:
 
 ```sh
-cd /var/www/hellosquare && php artisan hellosquare:doctor
+cd /var/www/ecom && php artisan ecom:doctor
 ```
 
 Logs: application `storage/logs/laravel.log` · web server `/var/log/nginx/error.log` ·
-installer `/var/log/hellosquare-install.log` · backups `/var/log/hellosquare-backup.log`.
+installer `/var/log/ecom-install.log` · backups `/var/log/ecom-backup.log`.
 
 ## The shop does not open
 
@@ -27,9 +27,9 @@ SMS, courier bookings and tracking events are sent by the **background worker**;
 updates by the **scheduler**.
 
 ```sh
-sudo systemctl status hellosquare-queue      # should be "active (running)"
-sudo systemctl restart hellosquare-queue
-cat /etc/cron.d/hellosquare                  # scheduler line must exist
+sudo systemctl status ecom-queue      # should be "active (running)"
+sudo systemctl restart ecom-queue
+cat /etc/cron.d/ecom                  # scheduler line must exist
 php artisan queue:failed                     # jobs that failed, with reasons
 ```
 
@@ -46,15 +46,15 @@ php artisan queue:failed                     # jobs that failed, with reasons
 ## I forgot the admin password
 
 Another admin can set a new one (Employees → the person). If nobody can get in, on the server run
-`php artisan hellosquare:rescue-admin you@example.com` (see [Accounts and recovery](guides/ACCOUNTS_AND_RECOVERY.md#locked-out-of-the-admin)).
+`php artisan ecom:rescue-admin you@example.com` (see [Accounts and recovery](guides/ACCOUNTS_AND_RECOVERY.md#locked-out-of-the-admin)).
 
 ## The server runs out of memory
 
-`free -m` and `htop`. Lower `pm.max_children` in `/etc/php/8.4/fpm/pool.d/hellosquare.conf` by 1–2,
+`free -m` and `htop`. Lower `pm.max_children` in `/etc/php/8.4/fpm/pool.d/ecom.conf` by 1–2,
 then `sudo systemctl restart php8.4-fpm`. See [PERFORMANCE.md](PERFORMANCE.md).
 
 ## Still stuck
 
-Collect the output of `php artisan hellosquare:doctor` and the last lines of the logs (remove phone
+Collect the output of `php artisan ecom:doctor` and the last lines of the logs (remove phone
 numbers and keys) and open an issue on GitHub. Security problems: report privately, see
 [SECURITY.md](../SECURITY.md).

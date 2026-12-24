@@ -139,6 +139,6 @@ class Customer extends Authenticatable
     /** Public URL of the profile picture, or null to show the initial. */
     public function avatarUrl(): ?string
     {
-        return $this->avatar_path ? Storage::disk(config('hellosquare.media_disk'))->url($this->avatar_path) : null;
+        return $this->avatar_path ? Storage::disk(config('ecom.media_disk'))->url($this->avatar_path) : null;
     }
 }

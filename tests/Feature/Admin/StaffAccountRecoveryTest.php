@@ -118,7 +118,7 @@ it('rescues a locked-out owner from the server: new password, two-step off, swit
     $owner = withTwoStep(staff(Role::SuperAdmin, ['email' => 'owner@example.com']));
     $owner->forceFill(['is_active' => false])->save();
 
-    $this->artisan('hellosquare:rescue-admin', ['email' => 'owner@example.com', '--generate' => true, '--reset-two-step' => true, '--activate' => true, '--no-interaction' => true])
+    $this->artisan('ecom:rescue-admin', ['email' => 'owner@example.com', '--generate' => true, '--reset-two-step' => true, '--activate' => true, '--no-interaction' => true])
         ->expectsOutputToContain('New password (shown only now')
         ->expectsOutputToContain('Signed out on every device')
         ->assertSuccessful();
@@ -134,22 +134,22 @@ it('rescues a locked-out owner from the server: new password, two-step off, swit
 it('takes the new password from the environment, never from an option, and checks it is strong', function () {
     $owner = staff(Role::SuperAdmin, ['email' => 'owner@example.com']);
 
-    putenv('HELLOSQUARE_ADMIN_PASSWORD=weak');
-    $this->artisan('hellosquare:rescue-admin', ['email' => 'owner@example.com', '--no-interaction' => true])->assertFailed();
+    putenv('ECOM_ADMIN_PASSWORD=weak');
+    $this->artisan('ecom:rescue-admin', ['email' => 'owner@example.com', '--no-interaction' => true])->assertFailed();
     expect(Hash::check('password', $owner->fresh()->password))->toBeTrue();
 
-    putenv('HELLOSQUARE_ADMIN_PASSWORD=Strong-enough-123');
-    $this->artisan('hellosquare:rescue-admin', ['email' => 'owner@example.com', '--no-interaction' => true])->assertSuccessful();
-    putenv('HELLOSQUARE_ADMIN_PASSWORD');
+    putenv('ECOM_ADMIN_PASSWORD=Strong-enough-123');
+    $this->artisan('ecom:rescue-admin', ['email' => 'owner@example.com', '--no-interaction' => true])->assertSuccessful();
+    putenv('ECOM_ADMIN_PASSWORD');
     expect(Hash::check('Strong-enough-123', $owner->fresh()->password))->toBeTrue();
 });
 
 it('lists the Super Admins when the email is unknown or left out', function () {
     staff(Role::SuperAdmin, ['email' => 'boss@example.com']);
 
-    $this->artisan('hellosquare:rescue-admin', ['--no-interaction' => true])
+    $this->artisan('ecom:rescue-admin', ['--no-interaction' => true])
         ->expectsOutputToContain('Super Admins on this shop')->assertFailed();
-    $this->artisan('hellosquare:rescue-admin', ['email' => 'nobody@example.com', '--generate' => true, '--no-interaction' => true])
+    $this->artisan('ecom:rescue-admin', ['email' => 'nobody@example.com', '--generate' => true, '--no-interaction' => true])
         ->expectsOutputToContain('No staff account signs in with nobody@example.com')->assertFailed();
 });
 

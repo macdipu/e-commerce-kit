@@ -21,7 +21,7 @@ beforeEach(function () {
 
 function metaLive(): void
 {
-    config(['hellosquare.mode' => 'production']);
+    config(['ecom.mode' => 'production']);
     settings()->set('tracking.meta_pixel_id', '123456789012');
     settings()->set('tracking.meta_capi_token', 'meta-token', secret: true);
     settings()->set('tracking.meta_enabled', true);

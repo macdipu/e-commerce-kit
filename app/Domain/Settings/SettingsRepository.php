@@ -13,9 +13,9 @@ use Illuminate\Support\Facades\Log;
  * Central place for business settings.
  *
  * Lookup order for "group.key":
- *   1. Environment override (config('hellosquare.overrides')), if set
+ *   1. Environment override (config('ecom.overrides')), if set
  *   2. Value saved in the database (admin panel)
- *   3. Default from config/hellosquare.php
+ *   3. Default from config/ecom.php
  *   4. The $default argument
  *
  * Secrets are stored encrypted with APP_KEY and stay encrypted in the cache;
@@ -23,7 +23,7 @@ use Illuminate\Support\Facades\Log;
  */
 class SettingsRepository
 {
-    private const CACHE_KEY = 'hellosquare.settings.v1';
+    private const CACHE_KEY = 'ecom.settings.v1';
 
     /** @var array<string, array{value: string|null, secret: bool}>|null */
     private ?array $rows = null;
@@ -48,7 +48,7 @@ class SettingsRepository
             return $this->decode($key, $rows[$key]);
         }
 
-        return config('hellosquare.'.$key, $default);
+        return config('ecom.'.$key, $default);
     }
 
     public function has(string $key): bool
@@ -96,7 +96,7 @@ class SettingsRepository
     /** @return array<string, mixed> all keys of a group merged over config defaults */
     public function group(string $group): array
     {
-        $values = (array) config('hellosquare.'.$group, []);
+        $values = (array) config('ecom.'.$group, []);
         foreach (array_keys($this->rows()) as $key) {
             if (str_starts_with($key, $group.'.')) {
                 $values[substr($key, strlen($group) + 1)] = null;
@@ -126,7 +126,7 @@ class SettingsRepository
     {
         return $this->rows ??= Cache::remember(
             self::CACHE_KEY,
-            (int) config('hellosquare.settings_cache_ttl', 86400),
+            (int) config('ecom.settings_cache_ttl', 86400),
             fn () => Setting::query()->get(['group', 'key', 'value', 'is_secret'])
                 ->mapWithKeys(fn (Setting $s) => [
                     $s->group.'.'.$s->key => ['value' => $s->value, 'secret' => $s->is_secret],
@@ -157,12 +157,12 @@ class SettingsRepository
     }
 
     /**
-     * Env overrides are read in config/hellosquare.php ("overrides"), because
+     * Env overrides are read in config/ecom.php ("overrides"), because
      * env() returns null at runtime once `php artisan config:cache` is used.
      */
     private function envOverride(string $key): mixed
     {
-        $overrides = (array) config('hellosquare.overrides', []);
+        $overrides = (array) config('ecom.overrides', []);
         $value = $overrides[$key] ?? null;
 
         return ($value === null || $value === '') ? null : $value;

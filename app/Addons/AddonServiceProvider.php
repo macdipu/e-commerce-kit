@@ -51,7 +51,7 @@ abstract class AddonServiceProvider extends ServiceProvider
     {
         if (is_file($file = $addon->path('routes/admin.php'))) {
             Route::middleware(['web', UseAdminLocale::class, 'auth', 'staff.active'])
-                ->prefix(config('hellosquare.admin_path'))
+                ->prefix(config('ecom.admin_path'))
                 ->name('admin.')
                 ->group($file);
         }

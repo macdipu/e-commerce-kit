@@ -15,7 +15,7 @@ use Throwable;
 
 /**
  * The web setup (shared hosting): requirements → database → shop & owner account → done.
- * Only open while HELLOSQUARE_SETUP=true. The first browser that opens it "owns" the setup
+ * Only open while ECOM_SETUP=true. The first browser that opens it "owns" the setup
  * for 2 hours; any other browser (or a database on another server) must type the setup key
  * from storage/app/setup-key.txt, so a stranger who finds a fresh copy cannot take it over.
  */
@@ -52,7 +52,7 @@ class Wizard extends Component
 
     public function mount(): void
     {
-        abort_unless(config('hellosquare.setup'), 404);
+        abort_unless(config('ecom.setup'), 404);
         $this->url = rtrim((string) config('app.url'), '/');
         self::claimOwner();
     }
@@ -186,7 +186,7 @@ class Wizard extends Component
     /** Every button: still in setup, and this browser owns the setup or typed the key. */
     private function guard(): void
     {
-        abort_unless(config('hellosquare.setup') || $this->step === 'done', 404);
+        abort_unless(config('ecom.setup') || $this->step === 'done', 404);
         abort_unless(self::isOwner() || $this->keyMatches(), 403, 'Setup key needed.');
     }
 

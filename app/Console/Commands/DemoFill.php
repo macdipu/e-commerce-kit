@@ -27,7 +27,7 @@ use Throwable;
  * Generated products reuse the demo photos (no new files).
  * Uses a fixed random seed, so every demo shop gets the same products, prices and links.
  */
-#[Signature('hellosquare:demo-fill
+#[Signature('ecom:demo-fill
     {--products=300 : Extra products to create}
     {--orders=1000 : Orders to place (through the real checkout logic)}
     {--reviews=600 : Approved sample reviews}

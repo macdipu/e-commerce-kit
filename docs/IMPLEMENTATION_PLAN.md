@@ -21,7 +21,7 @@ Branching: `main` (always releasable) ← `develop` ← `feature/<phase>-<topic>
 - Employee management + role/permission editor with **no-escalation rule**.
 - Audit log service + viewer.
 - Settings repository (DB, cached, encrypted secrets, env override) + Business Settings page (name, logo, favicon, colours, contact, WhatsApp, address, socials, currency).
-- `php artisan hellosquare:install` (create first Super Admin interactively) and `hellosquare:doctor` (checks environment, explains problems).
+- `php artisan ecom:install` (create first Super Admin interactively) and `ecom:doctor` (checks environment, explains problems).
 - Security headers middleware.
 **Tests:** login/throttle, permission enforcement on every admin route, escalation attempts, settings encryption, mode guard.
 **Acceptance:** fresh clone → install → login → manage employees & settings; Moderator cannot open unauthorised pages (403) even by URL.

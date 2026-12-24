@@ -1,5 +1,5 @@
 @php
-    $disk = Storage::disk(config('hellosquare.media_disk'));
+    $disk = Storage::disk(config('ecom.media_disk'));
     $before = $section->get('before');
     $after = $section->get('after');
 @endphp

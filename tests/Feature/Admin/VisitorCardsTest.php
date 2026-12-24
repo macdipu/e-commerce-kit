@@ -91,6 +91,6 @@ it('shows the visitor cards instead of the order stage cards', function () {
 it('deletes visitor rows after 400 days', function () {
     visitRow(str_repeat('6', 32), ['day' => now()->subDays(401)->toDateString()]);
     visitRow(str_repeat('7', 32), ['day' => now()->subDays(399)->toDateString()]);
-    $this->artisan('hellosquare:prune')->assertSuccessful();
+    $this->artisan('ecom:prune')->assertSuccessful();
     expect(DB::table('store_visits')->pluck('visitor')->all())->toBe([str_repeat('7', 32)]);
 });

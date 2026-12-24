@@ -26,7 +26,7 @@ class SiteSettings
     /** Called from AppServiceProvider before any service provider boots. */
     public static function apply(Application $app): void
     {
-        if ($app['config']->get('hellosquare.setup')) {
+        if ($app['config']->get('ecom.setup')) {
             return; // web setup not finished: there is no database yet
         }
         try {
@@ -49,12 +49,12 @@ class SiteSettings
             $config->set('app.url', rtrim($url, '/'));
         }
         if (is_string($adminPath) && self::validAdminPath($adminPath)) {
-            $config->set(['hellosquare.admin_path' => $adminPath, 'fortify.prefix' => $adminPath, 'fortify.home' => '/'.$adminPath]);
+            $config->set(['ecom.admin_path' => $adminPath, 'fortify.prefix' => $adminPath, 'fortify.home' => '/'.$adminPath]);
         }
         if (is_string($locale) && isset(self::LOCALES[$locale])) {
-            $config->set(['app.locale' => $locale, 'hellosquare.shop_locale' => $locale]);
-        } elseif ($config->get('hellosquare.shop_locale') === null) {
-            $config->set('hellosquare.shop_locale', $config->get('app.locale'));
+            $config->set(['app.locale' => $locale, 'ecom.shop_locale' => $locale]);
+        } elseif ($config->get('ecom.shop_locale') === null) {
+            $config->set('ecom.shop_locale', $config->get('app.locale'));
         }
         if ($mail && filled($mail['host'])) {
             $config->set([
@@ -80,7 +80,7 @@ class SiteSettings
     /** The shop's own language. (Admin pages change app.locale to the staff member's language while they run.) */
     public static function shopLocale(): string
     {
-        return (string) (config('hellosquare.shop_locale') ?? config('app.locale'));
+        return (string) (config('ecom.shop_locale') ?? config('app.locale'));
     }
 
     public static function validAdminPath(string $path): bool
@@ -91,7 +91,7 @@ class SiteSettings
     /** Proves an address reaches this installation (compared by the domain check). */
     public static function installationId(): string
     {
-        return Str::substr(hash_hmac('sha256', 'hellosquare-domain-check', (string) config('app.key')), 0, 24);
+        return Str::substr(hash_hmac('sha256', 'ecom-domain-check', (string) config('app.key')), 0, 24);
     }
 
     /** "https://Shop.com/" → "https://shop.com"; adds https:// when missing; null if not a web address. */

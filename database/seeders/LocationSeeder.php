@@ -29,9 +29,9 @@ class LocationSeeder extends Seeder
         $data = json_decode((string) file_get_contents(database_path('data/bd-locations.json')), true, flags: JSON_THROW_ON_ERROR);
 
         DB::transaction(function () use ($data) {
-            $inside = DeliveryZone::query()->create(['name' => 'Inside Dhaka', 'name_bn' => 'ঢাকার ভিতরে', 'charge' => (int) config('hellosquare.delivery.inside_dhaka_charge', 7000), 'estimated_days' => '1–2', 'position' => 0]);
+            $inside = DeliveryZone::query()->create(['name' => 'Inside Dhaka', 'name_bn' => 'ঢাকার ভিতরে', 'charge' => (int) config('ecom.delivery.inside_dhaka_charge', 7000), 'estimated_days' => '1–2', 'position' => 0]);
             $suburbs = DeliveryZone::query()->create(['name' => 'Dhaka suburbs', 'name_bn' => 'ঢাকার আশেপাশে', 'charge' => 10000, 'estimated_days' => '2–3', 'position' => 1]);
-            $outside = DeliveryZone::query()->create(['name' => 'Outside Dhaka', 'name_bn' => 'ঢাকার বাইরে', 'charge' => (int) config('hellosquare.delivery.outside_dhaka_charge', 13000), 'estimated_days' => '2–4', 'is_default' => true, 'position' => 2]);
+            $outside = DeliveryZone::query()->create(['name' => 'Outside Dhaka', 'name_bn' => 'ঢাকার বাইরে', 'charge' => (int) config('ecom.delivery.outside_dhaka_charge', 13000), 'estimated_days' => '2–4', 'is_default' => true, 'position' => 2]);
 
             DB::table('divisions')->insert(array_map(fn ($d) => ['id' => $d['id'], 'name' => $d['name'], 'name_bn' => $d['bn']], $data['divisions']));
 

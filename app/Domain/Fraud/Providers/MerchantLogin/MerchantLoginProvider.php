@@ -16,7 +16,7 @@ use Throwable;
 
 /**
  * Couriers with no official "history by phone" API (Pathao, Carrybee).
- * Owner's choice, off by default (docs/DECISIONS.md D-045): HelloSquare signs in to the shop's
+ * Owner's choice, off by default (docs/DECISIONS.md D-045): Bazario signs in to the shop's
  * OWN merchant account, as the courier's website does, and reads the customer record that the
  * courier already shows the merchant there. These are not public APIs: they can change without
  * notice, so every failure is reported as "unavailable" and never blocks a customer.

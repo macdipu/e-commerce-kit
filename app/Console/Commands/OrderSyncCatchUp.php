@@ -15,7 +15,7 @@ use Throwable;
  */
 class OrderSyncCatchUp extends Command
 {
-    protected $signature = 'hellosquare:order-sync-catch-up';
+    protected $signature = 'ecom:order-sync-catch-up';
 
     protected $description = 'Apply order status changes from EcomDrive that the webhook missed';
 

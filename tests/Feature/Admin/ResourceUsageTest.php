@@ -126,11 +126,11 @@ it('RES-012 tells one rush from pages that are always slow', function () {
 });
 
 it('RES-011 notes the server from the scheduler and forgets old history', function () {
-    $this->artisan('hellosquare:resource-sample')->assertSuccessful();
+    $this->artisan('ecom:resource-sample')->assertSuccessful();
     expect(DB::table('resource_samples')->count())->toBe(1)->and(app(ServerProbe::class)->storage()['parts'])->toHaveKey('Database (orders, products, customers)');
 
     usageRow(now()->subDays(60)->toDateTimeString(), 'home', []);
     DB::table('resource_visitors')->insert(['slot' => now()->subDays(2), 'visitor' => str_repeat('a', 16)]);
-    $this->artisan('hellosquare:prune')->assertSuccessful();
+    $this->artisan('ecom:prune')->assertSuccessful();
     expect(DB::table('resource_usage')->count())->toBe(0)->and(DB::table('resource_visitors')->count())->toBe(0);
 });

@@ -161,7 +161,7 @@ it('runs the demo assistant only in demo mode', function () {
     Livewire::test(AssistantWidget::class)->set('question', 'honey for tea')->call('ask')
         ->assertSet('asked', true)->assertSee('Sundarbans Honey')->assertSee('Demo assistant');
 
-    config(['hellosquare.mode' => 'production']);
+    config(['ecom.mode' => 'production']);
     expect(app(ShoppingAssistant::class)->enabled())->toBeFalse();
 });
 

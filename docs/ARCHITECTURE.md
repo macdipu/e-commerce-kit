@@ -121,7 +121,7 @@ app/
   Livewire/{Storefront,Admin}
   Policies/
   Providers/
-config/hellosquare.php     non-secret defaults (all overridable from admin settings)
+config/ecom.php     non-secret defaults (all overridable from admin settings)
 database/{migrations,seeders/{Demo,Production},factories}
 resources/
   views/{storefront,admin,landing/sections,emails,components}

@@ -7,7 +7,7 @@
     $siteName = settings('business.site_name', config('app.name'));
     $logo = settings('business.logo_path');
     $phone = settings('business.phone');
-    $disk = Storage::disk(config('hellosquare.media_disk'));
+    $disk = Storage::disk(config('ecom.media_disk'));
     $firstProduct = $page->products->first()?->product;
     $ogImage = $page->og_image_path ? $disk->url($page->og_image_path)
         : (($img = $page->sections->firstWhere('type', 'hero')?->get('image')) ? $disk->url($img) : $firstProduct?->primaryImage?->url('large'));

@@ -73,11 +73,11 @@ it('needs a follow-up date to schedule, and brings the order back to pending on 
     $this->service->transition($order, OrderStatus::Scheduled, followUpAt: now()->addDay());
     expect($order->fresh()->status)->toBe(OrderStatus::Scheduled)->and($order->fresh()->follow_up_at)->not->toBeNull();
 
-    $this->artisan('hellosquare:due-follow-ups')->assertSuccessful();
+    $this->artisan('ecom:due-follow-ups')->assertSuccessful();
     expect($order->fresh()->status)->toBe(OrderStatus::Scheduled); // not due yet
 
     $this->travel(2)->days();
-    $this->artisan('hellosquare:due-follow-ups')->assertSuccessful();
+    $this->artisan('ecom:due-follow-ups')->assertSuccessful();
     expect($order->fresh()->status)->toBe(OrderStatus::Pending)
         ->and($order->fresh()->follow_up_at)->toBeNull()
         ->and($order->fresh()->history()->reorder()->latest('id')->first()->note)->toContain('follow-up date reached');

@@ -13,7 +13,7 @@ use Illuminate\Console\Command;
  * Backup for webhooks: asks couriers for the status of active parcels that
  * have not been updated recently. Small batches keep memory and API use low.
  */
-#[Signature('hellosquare:sync-shipments {--limit=40}')]
+#[Signature('ecom:sync-shipments {--limit=40}')]
 #[Description('Refresh the status of active courier parcels.')]
 class SyncShipments extends Command
 {

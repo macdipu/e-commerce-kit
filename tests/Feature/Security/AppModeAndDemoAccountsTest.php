@@ -13,7 +13,7 @@ use Livewire\Livewire;
 */
 
 it('treats only an explicit demo value as demo mode', function (mixed $value) {
-    config(['hellosquare.mode' => $value]);
+    config(['ecom.mode' => $value]);
 
     expect(AppMode::isDemo())->toBeTrue()
         ->and(AppMode::isProduction())->toBeFalse()
@@ -27,7 +27,7 @@ it('treats only an explicit demo value as demo mode', function (mixed $value) {
 ]);
 
 it('treats a missing, empty or misspelled mode as production', function (mixed $value) {
-    config(['hellosquare.mode' => $value]);
+    config(['ecom.mode' => $value]);
 
     expect(AppMode::isDemo())->toBeFalse()
         ->and(AppMode::isProduction())->toBeTrue()
@@ -45,7 +45,7 @@ it('treats a missing, empty or misspelled mode as production', function (mixed $
 
 it('defaults to production when APP_MODE is not set at all', function () {
     // The config file itself must not fall back to demo.
-    $source = file_get_contents(config_path('hellosquare.php'));
+    $source = file_get_contents(config_path('ecom.php'));
 
     expect($source)->toContain("env('APP_MODE', 'production')");
 });
@@ -68,10 +68,10 @@ it('does not let a demo account sign in on a live shop', function () {
     $demo = staff(Role::SuperAdmin, ['email' => 'super-admin@'.DemoSeeder::DEMO_EMAIL_DOMAIN]);
     $real = staff(Role::SuperAdmin, ['email' => 'owner@example.com']);
 
-    config(['hellosquare.mode' => 'demo']);
+    config(['ecom.mode' => 'demo']);
     expect($demo->maySignIn())->toBeTrue()->and($real->maySignIn())->toBeTrue();
 
-    config(['hellosquare.mode' => 'production']);
+    config(['ecom.mode' => 'production']);
     expect($demo->maySignIn())->toBeFalse()
         ->and($real->maySignIn())->toBeTrue()
         // Even a Super Admin demo account passes no permission check on a live shop.
@@ -83,14 +83,14 @@ it('signs out a demo account that is still signed in when the shop goes live', f
     $demo = staff(Role::Admin, ['email' => 'admin@'.DemoSeeder::DEMO_EMAIL_DOMAIN]);
     $this->actingAs($demo)->get(adminUrl())->assertOk();
 
-    config(['hellosquare.mode' => 'production']);
+    config(['ecom.mode' => 'production']);
 
     $this->actingAs($demo->fresh())->get(adminUrl())->assertRedirect(route('login'));
     $this->assertGuest();
 });
 
 it('keeps a real staff account signed in on a live shop', function () {
-    config(['hellosquare.mode' => 'production']);
+    config(['ecom.mode' => 'production']);
 
     $this->actingAs(staff(Role::Admin, ['email' => 'owner@example.com']))->get(adminUrl())->assertOk();
     $this->assertAuthenticated();

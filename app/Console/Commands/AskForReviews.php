@@ -10,7 +10,7 @@ use Illuminate\Console\Command;
 /** E-mails "how was it?" some days after delivery, when the owner switched that on (Settings → Email). */
 class AskForReviews extends Command
 {
-    protected $signature = 'hellosquare:ask-for-reviews';
+    protected $signature = 'ecom:ask-for-reviews';
 
     protected $description = 'Ask customers to review what they received a few days ago';
 

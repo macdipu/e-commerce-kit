@@ -2,7 +2,7 @@
     use App\Domain\Support\Money;
     use App\Livewire\Admin\Landing\Index;
     use Illuminate\Support\Facades\Storage;
-    $disk = Storage::disk(config('hellosquare.media_disk'));
+    $disk = Storage::disk(config('ecom.media_disk'));
 @endphp
 <div style="display:flex;flex-direction:column;gap:20px">
     <div data-page-head style="display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:flex-end"><div style="display:flex;flex-direction:column;gap:4px"><h1 class="h1">Landing pages</h1></div><div style="display:flex;gap:12px;flex-wrap:wrap"><a href="{{ route('admin.landing.create', ['start' => 'copy']) }}" wire:navigate class="btn btn-outline"><svg class="i" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><path d="m7 10 5 5 5-5"></path><path d="M12 15V3"></path></svg> Copy a page</a><a href="{{ route('admin.landing.create') }}" wire:navigate class="btn btn-primary"><svg class="i" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg> New landing page</a></div></div>

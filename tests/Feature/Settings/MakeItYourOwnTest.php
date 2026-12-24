@@ -160,7 +160,7 @@ it('cleans menu links sent straight from the browser', function () {
 // --- Own home page sections ------------------------------------------------------------------
 
 it('adds own sections to the home page, in any place, only after saving', function () {
-    Storage::fake(config('hellosquare.media_disk'));
+    Storage::fake(config('ecom.media_disk'));
     $a = ownProduct('Wooden train');
     $b = ownProduct('Kite');
 
@@ -184,10 +184,10 @@ it('adds own sections to the home page, in any place, only after saving', functi
 
     // Switched off, then removed: gone from the shop, and the photo file is deleted.
     $image = HomeBlocks::all()[$photo]['image'];
-    Storage::disk(config('hellosquare.media_disk'))->assertExists($image);
+    Storage::disk(config('ecom.media_disk'))->assertExists($image);
     Livewire::actingAs($this->admin)->test(Storefront::class)->call('toggleBlock', $text)->call('removeBlock', $photo)->call('save')->assertHasNoErrors();
     $this->get('/')->assertOk()->assertDontSee('Why shop with us')->assertDontSee('Our workshop')->assertSee('Eid picks');
-    Storage::disk(config('hellosquare.media_disk'))->assertMissing($image);
+    Storage::disk(config('ecom.media_disk'))->assertMissing($image);
 });
 
 it('previews an own section without saving it', function () {

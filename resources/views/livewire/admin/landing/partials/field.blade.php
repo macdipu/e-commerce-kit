@@ -43,7 +43,7 @@
                  x-on:dragover.prevent="over = true" x-on:dragleave.prevent="over = false"
                  x-on:drop.prevent="over = false; if (! $event.dataTransfer.files.length) return; $wire.uploadTarget = '{{ $path }}'; $refs.file.files = $event.dataTransfer.files; $refs.file.dispatchEvent(new Event('change', { bubbles: true }))">
                 @if ($value)
-                    <img src="{{ Storage::disk(config('hellosquare.media_disk'))->url($value) }}" alt="" style="height:96px;max-width:100%;border-radius:8px;object-fit:cover;border:1px solid var(--line)">
+                    <img src="{{ Storage::disk(config('ecom.media_disk'))->url($value) }}" alt="" style="height:96px;max-width:100%;border-radius:8px;object-fit:cover;border:1px solid var(--line)">
                     <button type="button" wire:click="$set('{{ $path }}', '')" class="btn btn-ghost btn-sm" style="color:var(--bad)"><x-icon name="trash" class="i-sm" /> Remove photo</button>
                 @else
                     <span class="tile t-soft"><svg class="i" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="9" cy="9" r="2"></circle><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"></path></svg></span>
@@ -59,14 +59,14 @@
             <div class="drop" x-data="hsVideoUpload(@js($path), @js(route('admin.landing.video')), @js(csrf_token()), {{ \App\Http\Controllers\Admin\LandingVideoController::chunkBytes() }}, {{ \App\Http\Controllers\Admin\LandingVideoController::maxBytes() }})"
                  x-on:dragover.prevent x-on:drop.prevent="send($event.dataTransfer.files[0])">
                 @if ($value)
-                    <video src="{{ Storage::disk(config('hellosquare.media_disk'))->url($value) }}" preload="metadata" muted style="height:110px;max-width:100%;border-radius:8px;background:#000"></video>
+                    <video src="{{ Storage::disk(config('ecom.media_disk'))->url($value) }}" preload="metadata" muted style="height:110px;max-width:100%;border-radius:8px;background:#000"></video>
                     <button type="button" wire:click="$set('{{ $path }}', '')" class="btn btn-ghost btn-sm" style="color:var(--bad)"><x-icon name="trash" class="i-sm" /> Remove video</button>
                 @else
                     <span class="tile t-soft"><x-icon name="video" class="i" /></span>
                 @endif
                 <span>{{ $value ? 'Drop a new video' : 'Drop a video' }} or <label class="link" style="cursor:pointer" for="{{ $id }}">browse</label></span>
                 <input id="{{ $id }}" type="file" accept="video/mp4,video/webm" class="sr-only" x-on:change="send($event.target.files[0]); $event.target.value = ''">
-                <span class="help">MP4 or WebM, up to {{ (int) config('hellosquare.landing_video_max_mb', 50) }} MB. A short clip (under 1 minute) loads fastest.</span>
+                <span class="help">MP4 or WebM, up to {{ (int) config('ecom.landing_video_max_mb', 50) }} MB. A short clip (under 1 minute) loads fastest.</span>
                 <span x-show="pct !== null" style="display:none" class="help" x-text="'Uploading… ' + pct + '%'"></span>
                 <span x-show="err" style="display:none" class="err" x-text="err"></span>
             </div>

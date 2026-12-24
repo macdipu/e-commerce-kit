@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 # =============================================================================
-#  HelloSquare server helper (runs as root).
+#  Bazario server helper (runs as root).
 #
-#  Installed by scripts/install.sh as /usr/local/sbin/hellosquare-helper, a root-owned COPY
-#  (the web app can never change it). Settings: /etc/hellosquare/install.conf (root-owned).
+#  Installed by scripts/install.sh as /usr/local/sbin/ecom-helper, a root-owned COPY
+#  (the web app can never change it). Settings: /etc/ecom/install.conf (root-owned).
 #
-#    hellosquare-helper                 every minute from cron: heartbeat + any address change
+#    ecom-helper                 every minute from cron: heartbeat + any address change
 #                                       asked for in Admin → Settings → Website & domain
-#    hellosquare-helper setup NAME...   write the Nginx site for these addresses and get HTTPS
+#    ecom-helper setup NAME...   write the Nginx site for these addresses and get HTTPS
 #
 #  The request file is written by the web app, so it is treated as untrusted: only a strictly
 #  checked domain name is read from it, and nothing from it is ever run as a command.
@@ -16,14 +16,14 @@ set -uo pipefail
 # A fixed list of system folders to find programs in (cron starts with a very short one).
 export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 
-CONF=/etc/hellosquare/install.conf
-[[ -r "$CONF" ]] || { echo "HelloSquare is not installed here ($CONF missing)." >&2; exit 1; }
+CONF=/etc/ecom/install.conf
+[[ -r "$CONF" ]] || { echo "Bazario is not installed here ($CONF missing)." >&2; exit 1; }
 # shellcheck disable=SC1090  # root-owned, written by install.sh: APP_DIR APP_USER HTTPS_MODE PHP_VERSION LETSENCRYPT_EMAIL PUBLIC_IP NAMES
 . "$CONF"
 
-SITE=/etc/nginx/sites-available/hellosquare
-LE_DIR=/etc/letsencrypt/live/hellosquare
-CF_DIR=/etc/ssl/hellosquare
+SITE=/etc/nginx/sites-available/ecom
+LE_DIR=/etc/letsencrypt/live/ecom
+CF_DIR=/etc/ssl/ecom
 BOX="$APP_DIR/storage/app/server"
 WEB_USER=www-data   # the user PHP runs as (see the PHP-FPM pool in scripts/install.sh)
 NAME_RE='^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]([a-z0-9-]{0,61}[a-z0-9])?$'
@@ -71,7 +71,7 @@ write_site() { # write_site PRIMARY [MORE...]   (uses a certificate when one exi
     }
     location = /favicon.ico { access_log off; log_not_found off; }
     location ~ \.php\$ {
-        fastcgi_pass unix:/run/php/hellosquare.sock;
+        fastcgi_pass unix:/run/php/ecom.sock;
         fastcgi_param SCRIPT_FILENAME \$realpath_root\$fastcgi_script_name;
         include fastcgi_params;
         fastcgi_hide_header X-Powered-By;
@@ -81,7 +81,7 @@ write_site() { # write_site PRIMARY [MORE...]   (uses a certificate when one exi
 EOF
 )
   {
-    echo "# HelloSquare — written by hellosquare-helper. Change the address in Admin → Settings → Website & domain."
+    echo "# Bazario — written by ecom-helper. Change the address in Admin → Settings → Website & domain."
     if [[ -n "$cert" ]]; then
       cat <<EOF
 server {
@@ -92,9 +92,9 @@ server {
     server_tokens off;
     # Certificate checks and the shop's own address check stay on plain HTTP.
     location ^~ /.well-known/acme-challenge/ { try_files \$uri =404; }
-    location = /.well-known/hellosquare {
+    location = /.well-known/ecom {
         include fastcgi_params;
-        fastcgi_pass unix:/run/php/hellosquare.sock;
+        fastcgi_pass unix:/run/php/ecom.sock;
         fastcgi_param SCRIPT_FILENAME ${APP_DIR}/public/index.php;
         fastcgi_param SCRIPT_NAME /index.php;
     }
@@ -122,7 +122,7 @@ EOF
     fi
   } > "$SITE.new"
   mv "$SITE.new" "$SITE"
-  ln -sf "$SITE" /etc/nginx/sites-enabled/hellosquare
+  ln -sf "$SITE" /etc/nginx/sites-enabled/ecom
   rm -f /etc/nginx/sites-enabled/default
   nginx -t -q 2>/dev/null && systemctl reload nginx
 }
@@ -133,7 +133,7 @@ get_cert() { # get_cert NAME...   → 0 when a certificate for exactly these nam
   local args=() n
   for n in "$@"; do args+=(-d "$n"); done
   if [[ -n "${LETSENCRYPT_EMAIL:-}" ]]; then args+=(-m "$LETSENCRYPT_EMAIL"); else args+=(--register-unsafely-without-email); fi
-  certbot certonly --webroot -w "$APP_DIR/public" --cert-name hellosquare --non-interactive --agree-tos \
+  certbot certonly --webroot -w "$APP_DIR/public" --cert-name ecom --non-interactive --agree-tos \
     --keep-until-expiring --expand --deploy-hook "systemctl reload nginx" "${args[@]}" >/dev/null 2>&1
 }
 
@@ -193,8 +193,8 @@ change_address() {
   # 1. Answer for the new name too (old names keep working meanwhile), then check it really reaches this server.
   # shellcheck disable=SC2086  # NAMES is a space-separated list
   write_site ${NAMES:-} "$domain"
-  local_id=$(curl -s --max-time 10 -H "Host: $domain" http://127.0.0.1/.well-known/hellosquare || true)
-  remote_id=$(curl -s --max-time 15 "http://$domain/.well-known/hellosquare" || true)
+  local_id=$(curl -s --max-time 10 -H "Host: $domain" http://127.0.0.1/.well-known/ecom || true)
+  remote_id=$(curl -s --max-time 15 "http://$domain/.well-known/ecom" || true)
   if [[ -z "$local_id" || "$local_id" != "$remote_id" ]]; then
     # shellcheck disable=SC2086
     write_site ${NAMES:-}
@@ -236,12 +236,12 @@ case "${1:-run}" in
     write_site $NAMES
     ;;
   run)
-    exec 9>/run/hellosquare-helper.lock
+    exec 9>/run/ecom-helper.lock
     flock -n 9 || exit 0
     cd / || exit 1          # cron starts in root's home, which the web user may not enter
     box_ready || exit 0
     heartbeat
     change_address
     ;;
-  *) echo "Usage: hellosquare-helper [setup NAME... | refresh]" >&2; exit 2 ;;
+  *) echo "Usage: ecom-helper [setup NAME... | refresh]" >&2; exit 2 ;;
 esac

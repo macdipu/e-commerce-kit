@@ -1,5 +1,5 @@
 @php
-    $disk = Storage::disk(config('hellosquare.media_disk'));
+    $disk = Storage::disk(config('ecom.media_disk'));
     $items = collect((array) $section->get('items', []))->filter(fn ($i) => ! empty($i['name']))->values();
     $dots = $section->get('style', 'photos') === 'dots';
 @endphp

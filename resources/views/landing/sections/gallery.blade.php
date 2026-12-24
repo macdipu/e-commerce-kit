@@ -1,5 +1,5 @@
 @php
-    $disk = Storage::disk(config('hellosquare.media_disk'));
+    $disk = Storage::disk(config('ecom.media_disk'));
     $photos = collect((array) $section->get('images', []))->filter(fn ($i) => ! empty($i['image']))
         ->map(fn ($i) => ['src' => $disk->url($i['image']), 'caption' => (string) ($i['caption'] ?? '')])->values();
     // None added: the photos of the products on this page.

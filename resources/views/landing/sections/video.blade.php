@@ -1,5 +1,5 @@
 @php
-    $disk = Storage::disk(config('hellosquare.media_disk'));
+    $disk = Storage::disk(config('ecom.media_disk'));
     $url = (string) $section->get('youtube_url');
     $file = $section->get('source') === 'upload' ? (string) $section->get('video_file') : '';
     $youtube = $file === '' && preg_match('~(?:youtu\.be/|v=|shorts/|embed/)([A-Za-z0-9_-]{11})~', $url, $m) ? $m[1] : null;

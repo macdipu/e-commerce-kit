@@ -29,7 +29,7 @@ ssh root@YOUR_SERVER_IP
 ## 2. Run the one-line installer
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/Jahid15/hellosquare/main/scripts/get.sh | sudo bash
+curl -fsSL https://raw.githubusercontent.com/macdipu/GhorerBazar/main/scripts/get.sh | sudo bash
 ```
 
 It downloads the latest release, checks it is not damaged, and asks a few questions (press **Enter**
@@ -47,7 +47,7 @@ the firewall, the background worker, the scheduler and nightly backups. It creat
 password for you. If anything fails, it says what to do; fix it and run the same command again.
 
 Installing without questions (for example from a cloud "user data" box): the installer picks every
-suggestion, makes a strong password and prints it at the end (also saved in `/root/hellosquare-admin.txt`).
+suggestion, makes a strong password and prints it at the end (also saved in `/root/ecom-admin.txt`).
 
 ## 3. Connect your own domain (whenever you are ready)
 
@@ -74,7 +74,7 @@ Your shop starts in **production mode**: no sample products, real payments only,
 ## For developers: install from a git copy
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/Jahid15/hellosquare/main/scripts/get.sh | sudo HELLOSQUARE_GIT=https://github.com/YOUR-NAME/hellosquare.git bash
+curl -fsSL https://raw.githubusercontent.com/macdipu/GhorerBazar/main/scripts/get.sh | sudo ECOM_GIT=https://github.com/YOUR-NAME/GhorerBazar.git bash
 ```
 
 A git copy builds the CSS/JS on the server and is updated with `scripts/deploy.sh` ([DEPLOYMENT.md](DEPLOYMENT.md)).
@@ -84,16 +84,16 @@ A git copy builds the CSS/JS on the server and is updated with `scripts/deploy.s
 For testing or development (Windows, Mac or Linux with PHP 8.3+, Composer, Node 20+, MariaDB):
 
 ```sh
-git clone https://github.com/YOUR-GITHUB-NAME/hellosquare.git && cd hellosquare
+git clone https://github.com/YOUR-GITHUB-NAME/GhorerBazar.git && cd GhorerBazar
 composer install
 cp .env.example .env          # set DB_DATABASE, DB_USERNAME, DB_PASSWORD
 php artisan key:generate
-php artisan hellosquare:install --demo   # APP_MODE=demo adds sample products and staff; DEMO_SHOP=food, toys or clothing
+php artisan ecom:install --demo   # APP_MODE=demo adds sample products and staff; DEMO_SHOP=food, toys or clothing
 npm install && npm run build
 php artisan serve             # open http://127.0.0.1:8000
 ```
 
-Demo staff log in at `/admin` with `super-admin@demo.hellosquare.test` / `demo-password`.
+Demo staff log in at `/admin` with `super-admin@demo.ecom.test` / `demo-password`.
 Demo mode never sends pixels, SMS or real payments.
 
 ## Try it with Docker (development only)
@@ -105,7 +105,7 @@ make up      # first run takes a few minutes; then open http://localhost:8000
 make         # list all the other commands
 ```
 
-Demo staff log in at `/admin` with `super-admin@demo.hellosquare.test` / `demo-password`.
+Demo staff log in at `/admin` with `super-admin@demo.ecom.test` / `demo-password`.
 The database is also reachable at `127.0.0.1:3307`. If a port is taken, run for example
 `APP_PORT=8080 make up` (also `VITE_PORT`, `FORWARD_DB_PORT`). If you already have a `.env`, it is
 used as it is, except for the database server, user and password.

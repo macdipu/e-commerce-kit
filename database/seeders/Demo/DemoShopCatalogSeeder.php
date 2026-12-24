@@ -96,7 +96,7 @@ class DemoShopCatalogSeeder extends Seeder
                 'short_description' => $data['short'],
                 'description' => '<p>'.$data['intro'].'</p><h3>Why you will love it</h3><ul>'
                     .implode('', array_map(fn ($p) => '<li>'.$p.'</li>', $data['points'])).'</ul>'
-                    .'<p><em>Sample product for the HelloSquare demo store.</em></p>',
+                    .'<p><em>Sample product for the Bazario demo store.</em></p>',
                 'price' => $data['price'], 'compare_at_price' => $data['compare'] ?? null, 'cost_price' => $data['cost'],
                 'track_stock' => true, 'low_stock_threshold' => 5, 'allow_backorder' => false, 'bundle_stock_mode' => 'components',
                 'status' => 'active', 'is_featured' => $data['featured'] ?? false, 'position' => $position,

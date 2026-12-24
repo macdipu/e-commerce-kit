@@ -8,7 +8,7 @@ use Tests\Support\Matrix\MatrixRunner;
 | Pricing matrix: a fixed, seeded sample of order combinations (product type, quantity,
 | offer, coupon, area, product delivery rule, shop free-delivery limit, buyer) placed with
 | the real PlaceOrder and checked against PricingEngine::quote and the money, delivery,
-| coupon and stock rules. Many more random combinations: php artisan hellosquare:matrix
+| coupon and stock rules. Many more random combinations: php artisan ecom:matrix
 */
 
 const MATRIX_SEED = 20261221;

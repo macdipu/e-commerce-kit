@@ -42,7 +42,7 @@
                 <a href="{{ route('shop') }}" class="mt-7 inline-flex rounded-md bg-accent px-6 py-3 font-semibold text-white hover:bg-accent-700">{{ settings('storefront.hero_cta') ?: __('Shop now') }}</a>
             </div>
             @if ($heroImage)
-                <img src="{{ Storage::disk(config('hellosquare.media_disk'))->url($heroImage) }}" alt="" class="w-full rounded-md object-cover" @if ($first) fetchpriority="high" @else loading="lazy" @endif>
+                <img src="{{ Storage::disk(config('ecom.media_disk'))->url($heroImage) }}" alt="" class="w-full rounded-md object-cover" @if ($first) fetchpriority="high" @else loading="lazy" @endif>
             @endif
         </div>
     </section>

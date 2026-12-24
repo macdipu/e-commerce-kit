@@ -4,7 +4,7 @@
     // header, the buy box or checkout, and the shop's CSS does not change it. "contain" keeps anything
     // positioned "fixed" inside this box, so a design can never cover the page. HTML was cleaned on save
     // (no scripts, forms or unknown iframes); CSS cannot leave its <style> tag (no "<").
-    $disk = Storage::disk(config('hellosquare.media_disk'));
+    $disk = Storage::disk(config('ecom.media_disk'));
     $css = \App\Domain\Content\CustomCss::clean($design['css']);
 @endphp
 <div id="product-design" {{ $attributes->merge(['class' => 'scroll-mt-4']) }} data-product-design>

@@ -148,7 +148,7 @@
             <div style="padding:16px 20px;display:flex;flex-direction:column;gap:16px">
                 <x-admin.settings-field label="Kind of hosting" for="r-hosting" error="hosting">
                     <select id="r-hosting" class="input" wire:model="hosting">
-                        <option value="auto">Find out by itself ({{ config('hellosquare.queue_via_cron') ? 'shared hosting' : 'own server' }})</option>
+                        <option value="auto">Find out by itself ({{ config('ecom.queue_via_cron') ? 'shared hosting' : 'own server' }})</option>
                         <option value="shared">Shared hosting (cPanel, Hostinger …)</option>
                         <option value="own">Own server (VPS, cloud)</option>
                     </select>

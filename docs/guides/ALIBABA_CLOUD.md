@@ -108,23 +108,23 @@ apt-get update && apt-get install -y git
 **If your copy of HelloSquare on GitHub is public:**
 
 ```sh
-git clone https://github.com/YOUR-GITHUB-NAME/hellosquare.git /var/www/hellosquare
+git clone https://github.com/YOUR-GITHUB-NAME/GhorerBazar.git /var/www/ecom
 ```
 
 **If your copy is private** (recommended for a real shop), give the server a read-only key:
 
 ```sh
-ssh-keygen -t ed25519 -N "" -f /root/.ssh/hellosquare_deploy -C "shop-server-deploy"
-cat /root/.ssh/hellosquare_deploy.pub
+ssh-keygen -t ed25519 -N "" -f /root/.ssh/ecom_deploy -C "shop-server-deploy"
+cat /root/.ssh/ecom_deploy.pub
 ```
 
 On GitHub open your repository → **Settings → Deploy keys → Add deploy key**, paste that line,
 leave **Allow write access** unticked, and save. Then on the server:
 
 ```sh
-export GIT_SSH_COMMAND="ssh -i /root/.ssh/hellosquare_deploy -o IdentitiesOnly=yes"
-git clone git@github.com:YOUR-GITHUB-NAME/hellosquare.git /var/www/hellosquare
-cd /var/www/hellosquare && git config core.sshCommand "$GIT_SSH_COMMAND"
+export GIT_SSH_COMMAND="ssh -i /root/.ssh/ecom_deploy -o IdentitiesOnly=yes"
+git clone git@github.com:YOUR-GITHUB-NAME/GhorerBazar.git /var/www/ecom
+cd /var/www/ecom && git config core.sshCommand "$GIT_SSH_COMMAND"
 ```
 
 (The last line remembers the key. The installer later gives the shop's own user a copy, so
@@ -147,7 +147,7 @@ It works with a real HTTPS certificate. Later, run the installer again with your
 ## Part 8 — Run the installer
 
 ```sh
-cd /var/www/hellosquare
+cd /var/www/ecom
 bash scripts/install.sh
 ```
 
@@ -171,7 +171,7 @@ environment variable and nothing is asked:
 ```sh
 export DOMAIN=myshop.com HTTPS_MODE=letsencrypt LETSENCRYPT_EMAIL=you@example.com \
        ADMIN_PATH=office-7k ADMIN_NAME="Your Name" ADMIN_EMAIL=you@example.com
-read -rs -p "Admin password: " HELLOSQUARE_ADMIN_PASSWORD; export HELLOSQUARE_ADMIN_PASSWORD; echo
+read -rs -p "Admin password: " ECOM_ADMIN_PASSWORD; export ECOM_ADMIN_PASSWORD; echo
 bash scripts/install.sh
 ```
 
@@ -180,7 +180,7 @@ bash scripts/install.sh
 ## Part 9 — Check and set up your shop
 
 1. Open `https://myshop.com` — the shop. Open `https://myshop.com/office-7k` — the admin panel.
-2. On the server, run the health check: `php artisan hellosquare:doctor`
+2. On the server, run the health check: `php artisan ecom:doctor`
 3. In the admin panel, follow [INSTALLATION.md → Set up your shop](../INSTALLATION.md#4-set-up-your-shop-admin-panel):
    business details, delivery charges, products, and **your own** payment, courier, SMS and pixel
    accounts ([INTEGRATIONS.md](../INTEGRATIONS.md)).

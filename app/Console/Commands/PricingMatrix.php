@@ -21,7 +21,7 @@ use Throwable;
  * transactions that are rolled back. Test databases only (name ends in _test or _e2e).
  * The generator lives in tests/Support/Matrix, so this needs a development install.
  */
-#[Signature('hellosquare:matrix {--count=5000 : How many combinations to run} {--seed= : Seed to repeat an earlier run}')]
+#[Signature('ecom:matrix {--count=5000 : How many combinations to run} {--seed= : Seed to repeat an earlier run}')]
 #[Description('Run generated order combinations against the pricing, delivery, coupon and stock rules (test databases only).')]
 class PricingMatrix extends Command
 {

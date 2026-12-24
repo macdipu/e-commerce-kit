@@ -1,6 +1,6 @@
 @php
     use App\Domain\Support\Money;
-    $disk = Storage::disk(config('hellosquare.media_disk'));
+    $disk = Storage::disk(config('ecom.media_disk'));
     $style = $section->get('style', 'brand');
     $layout = $section->get('layout', 'right');
     $center = $section->get('align', 'left') === 'center';

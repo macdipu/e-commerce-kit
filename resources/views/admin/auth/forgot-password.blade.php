@@ -4,7 +4,7 @@
     @endif
     @if (in_array(config('mail.default'), ['log', 'array'], true))
         {{-- No real email sending: say so instead of promising a link that never arrives. --}}
-        <div class="banner-note warn" role="note"><x-admin.lucide name="info" style="color:var(--warn-ink)" /> <span>This shop cannot send emails yet, so no reset link will arrive. Ask the shop owner to set a new password for you (Employees → your name). Owner locked out? Run <code>php artisan hellosquare:rescue-admin</code> on the server.</span></div>
+        <div class="banner-note warn" role="note"><x-admin.lucide name="info" style="color:var(--warn-ink)" /> <span>This shop cannot send emails yet, so no reset link will arrive. Ask the shop owner to set a new password for you (Employees → your name). Owner locked out? Run <code>php artisan ecom:rescue-admin</code> on the server.</span></div>
     @endif
     <form method="POST" action="{{ route('password.email') }}" style="display:flex;flex-direction:column;gap:16px">
         @csrf

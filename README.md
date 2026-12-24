@@ -92,9 +92,9 @@ To have a shop removed, [open an issue](https://github.com/macdipu/Bazario/issue
 Try it on your computer in demo mode (sample products, nothing real is sent):
 
 ```sh
-git clone https://github.com/macdipu/Bazario.git && cd bazario
+git clone https://github.com/macdipu/GhorerBazar.git && cd GhorerBazar
 composer install && cp .env.example .env && php artisan key:generate   # set DB_* in .env first
-php artisan bazario:install --demo
+php artisan ecom:install --demo
 npm install && npm run build && php artisan serve
 ```
 
@@ -123,7 +123,7 @@ Bazario is free and stays free. If it saves you time or money, you can buy the t
 Starring the repository and reporting bugs helps too.
 
 The admin panel has the same "Support Bazario" link at the bottom of the menu. Shop owners can hide it by
-setting `BAZARIO_SUPPORT_URL=` (empty) in `.env`.
+setting `ECOM_SUPPORT_URL=` (empty) in `.env`.
 
 ## Status
 

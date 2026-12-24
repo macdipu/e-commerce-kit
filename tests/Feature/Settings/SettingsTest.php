@@ -48,7 +48,7 @@ it('returns null instead of crashing when a secret cannot be decrypted', functio
 
 it('lets environment overrides win over saved values', function () {
     repo()->set('business.name', 'From panel');
-    config(['hellosquare.overrides' => ['business.name' => 'From env']]);
+    config(['ecom.overrides' => ['business.name' => 'From env']]);
 
     expect(repo()->get('business.name'))->toBe('From env')
         ->and(repo()->isOverriddenByEnv('business.name'))->toBeTrue();
@@ -121,14 +121,14 @@ it('forbids business settings without permission', function () {
 });
 
 it('refuses demo data in production mode', function () {
-    config(['hellosquare.mode' => 'production']);
+    config(['ecom.mode' => 'production']);
 
     expect(AppMode::isProduction())->toBeTrue();
     (new DemoSeeder)->run();
 })->throws(RuntimeException::class, 'only allowed in demo mode');
 
 it('forgets settings remembered from before the database was rebuilt when seeding', function () {
-    config(['hellosquare.mode' => 'demo']);
+    config(['ecom.mode' => 'demo']);
     repo()->set('business.tagline', 'Old tagline');
     expect(repo()->get('business.tagline'))->toBe('Old tagline'); // now remembered in memory
     Setting::query()->delete(); // what migrate:fresh does
@@ -140,7 +140,7 @@ it('forgets settings remembered from before the database was rebuilt when seedin
 });
 
 it('shows the licence attribution on the storefront', function () {
-    $this->get('/')->assertOk()->assertSee('Powered by HelloSquare')->assertSee('Jahid Ibna Sinha');
+    $this->get('/')->assertOk()->assertSeeInOrder(['Bazario, customised by Md. Asad Chowdhury Dipu', 'Powered by HelloSquare'])->assertSee('Jahid Ibna Sinha');
 });
 
 it('works in taka only, and puts a shop with another saved currency right', function () {

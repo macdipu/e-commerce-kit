@@ -18,16 +18,16 @@ use Throwable;
 use function Laravel\Prompts\password;
 use function Laravel\Prompts\text;
 
-#[Signature('hellosquare:install
+#[Signature('ecom:install
     {--name= : Name of the first Super Admin}
     {--email= : Email of the first Super Admin}
     {--demo : Also load demo products and content (demo mode only)}')]
-#[Description('Set up HelloSquare: check the database, create tables, roles and the first Super Admin.')]
+#[Description('Set up Bazario: check the database, create tables, roles and the first Super Admin.')]
 class Install extends Command
 {
     public function handle(AccessManager $access): int
     {
-        $this->components->info('Welcome to HelloSquare! Let\'s set up your store.');
+        $this->components->info('Welcome to Bazario! Let\'s set up your store.');
 
         // 1. App key
         if (blank(config('app.key'))) {
@@ -82,7 +82,7 @@ class Install extends Command
 
         $this->newLine();
         $this->components->info('Done! Sign in at: '.rtrim(config('app.url'), '/').admin_path());
-        $this->line('  Next: run  php artisan hellosquare:doctor  to check your setup.');
+        $this->line('  Next: run  php artisan ecom:doctor  to check your setup.');
 
         return self::SUCCESS;
     }
@@ -100,10 +100,10 @@ class Install extends Command
 
         // Unattended installs: the password comes from the environment, never from a
         // command-line option (options are visible to every user in the process list).
-        $pass = (string) getenv('HELLOSQUARE_ADMIN_PASSWORD');
+        $pass = (string) getenv('ECOM_ADMIN_PASSWORD');
         if ($pass !== '') {
             if ($problem = $weak($pass)) {
-                $this->components->error('HELLOSQUARE_ADMIN_PASSWORD is too weak. '.$problem);
+                $this->components->error('ECOM_ADMIN_PASSWORD is too weak. '.$problem);
 
                 return false;
             }

@@ -149,7 +149,7 @@ class Banners extends Component
             $stored = $images->store($this->image, 'banners', Banner::SIZES, 82);
             $banner->forceFill(['image_path' => $stored['path'], 'image_sizes' => $stored['sizes'], 'width' => $stored['width'], 'height' => $stored['height']]);
             if ($old) {
-                Storage::disk(config('hellosquare.media_disk'))->delete(array_unique($old));
+                Storage::disk(config('ecom.media_disk'))->delete(array_unique($old));
             }
         }
         $banner->save();
@@ -173,7 +173,7 @@ class Banners extends Component
     {
         $this->authorize(P::ManageContent->value);
         $banner = Banner::query()->findOrFail($id);
-        Storage::disk(config('hellosquare.media_disk'))->delete(array_unique(array_merge([$banner->image_path], array_values($banner->image_sizes ?? []))));
+        Storage::disk(config('ecom.media_disk'))->delete(array_unique(array_merge([$banner->image_path], array_values($banner->image_sizes ?? []))));
         $audit->log('banner.deleted', $banner, ['title' => $banner->title]);
         $banner->delete();
         if ($this->bannerId === $id) {

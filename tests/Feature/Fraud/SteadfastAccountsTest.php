@@ -157,7 +157,7 @@ it('shows a saved answer for 10 days without using a check, then deletes it', fu
     Http::assertSentCount(2); // only the first check went to Steadfast
 
     $this->travel(2)->days();
-    $this->artisan('hellosquare:prune')->assertSuccessful();
+    $this->artisan('ecom:prune')->assertSuccessful();
     expect(CourierHistory::query()->count())->toBe(0);
 });
 

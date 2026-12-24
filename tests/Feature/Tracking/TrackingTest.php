@@ -73,7 +73,7 @@ it('records purchase events as skipped in demo mode and sends nothing', function
 });
 
 it('sends a cash on delivery purchase to Meta, GA4 and TikTok in production with the shared event id', function () {
-    config(['hellosquare.mode' => 'production']);
+    config(['ecom.mode' => 'production']);
     trackingOn();
     fakePlatforms();
 
@@ -106,7 +106,7 @@ it('sends a cash on delivery purchase to Meta, GA4 and TikTok in production with
 });
 
 it('never reports the same purchase twice', function () {
-    config(['hellosquare.mode' => 'production']);
+    config(['ecom.mode' => 'production']);
     trackingOn();
     fakePlatforms();
     $order = trackedOrder();
@@ -149,7 +149,7 @@ it('never tracks incomplete checkouts or cancelled orders', function () {
 });
 
 it('sends refunds to GA4 (standard) and Meta (custom Refund event), not TikTok', function () {
-    config(['hellosquare.mode' => 'production']);
+    config(['ecom.mode' => 'production']);
     trackingOn();
     fakePlatforms();
     $order = trackedOrder();
@@ -164,7 +164,7 @@ it('sends refunds to GA4 (standard) and Meta (custom Refund event), not TikTok',
 });
 
 it('skips server events when the visitor declined consent', function () {
-    config(['hellosquare.mode' => 'production']);
+    config(['ecom.mode' => 'production']);
     trackingOn();
     Http::fake();
 
@@ -181,7 +181,7 @@ it('never loads pixels in demo mode', function () {
 });
 
 it('loads pixels in production, and only after consent when consent is required', function () {
-    config(['hellosquare.mode' => 'production']);
+    config(['ecom.mode' => 'production']);
     trackingOn();
 
     $this->get('/')->assertOk()->assertSee('connect.facebook.net', false)->assertSee('123456789012', false);

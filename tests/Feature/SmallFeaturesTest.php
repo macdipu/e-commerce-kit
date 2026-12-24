@@ -66,11 +66,11 @@ it('asks for a review some days after delivery, once, and not after a return', f
     $make(1);
     $make(30);
     $make(4, null);
-    $this->artisan('hellosquare:ask-for-reviews');
+    $this->artisan('ecom:ask-for-reviews');
     Mail::assertNothingSent();
     settings()->set('mail.notify_review_request', true);
-    $this->artisan('hellosquare:ask-for-reviews');
-    $this->artisan('hellosquare:ask-for-reviews');
+    $this->artisan('ecom:ask-for-reviews');
+    $this->artisan('ecom:ask-for-reviews');
     Mail::assertSentCount(1);
     Mail::assertSent(OrderMail::class, fn (OrderMail $mail) => $mail->order->id === $due->id && str_contains($mail->render(), $this->soap->url()));
     expect(EmailMessage::query()->where('event', 'review_request')->count())->toBe(1);

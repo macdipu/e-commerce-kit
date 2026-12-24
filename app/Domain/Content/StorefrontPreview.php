@@ -110,7 +110,7 @@ final class StorefrontPreview
     /** Shop pages, and Livewire updates sent from shop pages; never the admin. */
     private static function isShopRequest(Request $request): bool
     {
-        $admin = trim((string) config('hellosquare.admin_path', 'admin'), '/');
+        $admin = trim((string) config('ecom.admin_path', 'admin'), '/');
         $underAdmin = fn (string $path): bool => $path === $admin || str_starts_with($path, $admin.'/');
         if ($underAdmin(trim($request->path(), '/'))) {
             return false;

@@ -12,12 +12,12 @@ use App\Livewire\Admin\System\Updates;
 use Livewire\Livewire;
 
 beforeEach(function () {
-    config(['hellosquare.overrides' => []]);
+    config(['ecom.overrides' => []]);
 });
 
 function usePublicDemo(bool $public = true, string $mode = 'demo'): void
 {
-    config(['hellosquare.mode' => $mode, 'hellosquare.public_demo' => $public]);
+    config(['ecom.mode' => $mode, 'ecom.public_demo' => $public]);
 }
 
 it('is on only in demo mode with the public demo switch', function () {
@@ -171,7 +171,7 @@ it('signs in with admin / admin on the public demo only', function () {
     $this->post(route('logout'));
 
     // The same account is blocked if the shop is switched to live mode.
-    config(['hellosquare.mode' => 'production']);
+    config(['ecom.mode' => 'production']);
     expect($admin->fresh()->isDemoAccount())->toBeTrue()
         ->and($admin->fresh()->maySignIn())->toBeFalse();
 });

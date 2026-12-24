@@ -54,7 +54,7 @@ test('checkout district and area use the project list', async ({ page, isMobile 
 // the table they sit in (resources/js/app.js: "Keep every popover on screen").
 test('admin filter and row menus stay on screen', async ({ page }) => {
     await page.goto(`${ADMIN}/login`);
-    await page.fill('#email', 'admin@demo.hellosquare.test');
+    await page.fill('#email', 'admin@demo.ecom.test');
     await page.fill('#password', STAFF_PASSWORD);
     await page.click('button[type=submit]');
     await page.waitForURL(`**${ADMIN}`);

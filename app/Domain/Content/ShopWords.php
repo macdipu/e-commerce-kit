@@ -47,7 +47,7 @@ class ShopWords implements Loader
     /** @return array<string, string> */
     public static function own(string $locale): array
     {
-        if (! isset(SiteSettings::LOCALES[$locale]) || config('hellosquare.setup')) {
+        if (! isset(SiteSettings::LOCALES[$locale]) || config('ecom.setup')) {
             return [];
         }
         try {

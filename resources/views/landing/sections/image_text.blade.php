@@ -1,5 +1,5 @@
 @php
-    $disk = Storage::disk(config('hellosquare.media_disk'));
+    $disk = Storage::disk(config('ecom.media_disk'));
     // No photo of its own: the first product's photo.
     $img = $section->get('image') ? $disk->url($section->get('image')) : $page->products->first()?->product?->primaryImage?->url('large');
     $shape = \App\Domain\Landing\SectionTypes::SHAPE_CLASSES[$section->get('shape', 'natural')] ?? '';

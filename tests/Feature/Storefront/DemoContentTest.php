@@ -10,8 +10,8 @@ use Database\Seeders\Demo\DemoMarketingSeeder;
 use Illuminate\Support\Facades\Storage;
 
 it('seeds demo products with real photos and home banners', function () {
-    Storage::fake(config('hellosquare.media_disk'));
-    config(['hellosquare.mode' => 'demo']);
+    Storage::fake(config('ecom.media_disk'));
+    config(['ecom.mode' => 'demo']);
 
     $this->seed(DemoCatalogSeeder::class);
     $this->seed(DemoMarketingSeeder::class);

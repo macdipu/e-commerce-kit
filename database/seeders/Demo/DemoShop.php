@@ -14,7 +14,7 @@ abstract class DemoShop
     /** The chosen shop, or null for the food shop. */
     public static function current(): ?self
     {
-        $class = self::SHOPS[strtolower(trim((string) config('hellosquare.demo_shop')))] ?? null;
+        $class = self::SHOPS[strtolower(trim((string) config('ecom.demo_shop')))] ?? null;
 
         return $class ? new $class : null;
     }

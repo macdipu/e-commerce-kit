@@ -275,7 +275,7 @@ it('cancels a pre-order whose advance was never paid and gives the units back', 
     expect($order->status)->toBe(OrderStatus::PaymentPending)->and($product->fresh()->stock)->toBe(-2);
 
     $this->travel(25)->hours();
-    $this->artisan('hellosquare:reconcile-payments')->assertSuccessful();
+    $this->artisan('ecom:reconcile-payments')->assertSuccessful();
 
     expect($order->fresh()->status)->toBe(OrderStatus::Cancelled)
         ->and($product->fresh()->stock)->toBe(0);

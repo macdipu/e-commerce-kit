@@ -31,7 +31,7 @@ shell: ## Open a shell in the app container
 	$(RUN) bash
 
 db: ## Open the database console
-	$(COMPOSE) exec db mariadb -uhellosquare -psecret hellosquare
+	$(COMPOSE) exec db mariadb -uecom -psecret ecom
 
 artisan: ## Run artisan, e.g. make artisan c="route:list"
 	$(RUN) php artisan $(c)

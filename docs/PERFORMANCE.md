@@ -5,7 +5,7 @@ This page shows what one request costs, how memory is shared, and how to measure
 
 ## What one page costs (measured)
 
-Measured with `php artisan hellosquare:benchmark` on the demo data (12 products), developer laptop,
+Measured with `php artisan ecom:benchmark` on the demo data (12 products), developer laptop,
 PHP 8.3 **without OPcache** (a server with OPcache, which the installer enables, is faster still).
 Median of 5 requests per page.
 
@@ -56,7 +56,7 @@ If you have **2 GB or more**, raise `pm.max_children` (about 1 per 60 MB you can
 
 ## A busy shop (measured 2026-12-01, developer laptop)
 
-`php artisan hellosquare:demo-fill --products=300 --orders=1000 --reviews=600` (demo mode only) adds a
+`php artisan ecom:demo-fill --products=300 --orders=1000 --reviews=600` (demo mode only) adds a
 realistic amount of data. With 329 products, 1,012 orders and 608 reviews, after `php artisan optimize`:
 
 | Page | Median | Queries | Memory |
@@ -74,7 +74,7 @@ Use the same command on a demo server before running `scripts/loadtest.sh`.
 ```sh
 # What one request costs (run on the server, after deploy)
 php artisan optimize
-php artisan hellosquare:benchmark
+php artisan ecom:benchmark
 
 # Many visitors at once (run from ANOTHER computer, never on the shop server)
 scripts/loadtest.sh https://your-shop.com 20 300

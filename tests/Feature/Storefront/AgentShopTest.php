@@ -149,7 +149,7 @@ it('closes the agent door when the owner switches it off', function () {
 });
 
 it('writes robots.txt for AI: assistants welcome, training crawlers follow the owner switch', function () {
-    config(['hellosquare.mode' => 'production']);
+    config(['ecom.mode' => 'production']);
 
     $this->get('/robots.txt')->assertOk()->assertSee('ai-train=yes')->assertDontSee('GPTBot')->assertSee('Disallow: /checkout');
 
@@ -162,7 +162,7 @@ it('writes robots.txt for AI: assistants welcome, training crawlers follow the o
 it('serves llms.txt and a Markdown copy of a product, and hides both from search-hidden shops', function () {
     $this->get('/llms.txt')->assertNotFound(); // demo mode
 
-    config(['hellosquare.mode' => 'production']);
+    config(['ecom.mode' => 'production']);
     $this->get('/llms.txt')->assertOk()->assertHeader('Content-Type', 'text/markdown; charset=UTF-8')
         ->assertSee('# ', false)->assertSee('sundarban-honey.md')->assertSee('/agent/v1/openapi.json')->assertSee('500 BDT');
 

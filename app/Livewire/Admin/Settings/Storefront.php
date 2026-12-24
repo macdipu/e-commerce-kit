@@ -343,7 +343,7 @@ class Storefront extends Component
     private function deleteHeroImage(SettingsRepository $s): void
     {
         if ($old = $s->get('storefront.hero_image_path')) {
-            Storage::disk(config('hellosquare.media_disk'))->delete($old);
+            Storage::disk(config('ecom.media_disk'))->delete($old);
         }
     }
 
@@ -352,7 +352,7 @@ class Storefront extends Component
         $path = $s->get('storefront.hero_image_path');
 
         return view('livewire.admin.settings.storefront', [
-            'heroUrl' => $path ? Storage::disk(config('hellosquare.media_disk'))->url($path) : null,
+            'heroUrl' => $path ? Storage::disk(config('ecom.media_disk'))->url($path) : null,
             'homeSections' => HomeLayout::SECTIONS,
             'buttonChoices' => ProductPageOptions::BUTTONS,
             'productPartLabels' => ProductPageOptions::PARTS,

@@ -46,7 +46,7 @@ it('sends nothing until the owner switches it on', function () {
 });
 
 it('confirms an order in the shop language, with a private link and nothing the buyer typed', function () {
-    config(['hellosquare.shop_locale' => 'bn', 'app.locale' => 'en']); // staff may use the admin in English
+    config(['ecom.shop_locale' => 'bn', 'app.locale' => 'en']); // staff may use the admin in English
     ($this->on)('order_placed');
     $order = ($this->place)();
 

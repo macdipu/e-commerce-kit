@@ -14,7 +14,7 @@ Passing this checklist does **not** prove the application is secure (see KNOWN_I
 | A03 Injection | Eloquent/query builder only, no raw SQL with input | ✅ | code review |
 | A03 XSS | Blade escaping; colour values validated by regex before use in `<style>` | ✅ | `brand-style`, `SettingsTest` |
 | A04 Insecure design | Demo data/accounts blocked in production | ✅ | `AppMode`, `StaffLoginTest`, `SettingsTest` |
-| A05 Misconfiguration | `hellosquare:doctor` checks APP_DEBUG, HTTPS, env, secure cookies | ✅ | `InstallAndDoctorTest` |
+| A05 Misconfiguration | `ecom:doctor` checks APP_DEBUG, HTTPS, env, secure cookies | ✅ | `InstallAndDoctorTest` |
 | A05 | Security headers (nosniff, frame, referrer, permissions policy); admin noindex/no-store | ✅ | `SecurityHeaders` |
 | A05 | Content-Security-Policy: base-uri, object-src none, frame-ancestors, form-action, upgrade-insecure-requests (no script allow-list, see D-041) | 🟡 | `SecurityHeaders`, `SecurityHardeningTest` |
 | A06 Vulnerable components | `composer audit`, `npm audit`, Dependabot | ✅ | `.github/workflows/ci.yml` |
@@ -30,6 +30,6 @@ Passing this checklist does **not** prove the application is secure (see KNOWN_I
 | Uploads | Raster images only (no SVG), size/dimension limits, random names, MIME-derived extension | ✅ | `Business`, `SettingsTest` |
 | Rate limits | Checkout, OTP, order tracking, reviews, AI assistant, search, feeds | ✅ | Checkout/Fraud/Reviews/ContentSeoTracking/Recommendation tests |
 | A03 XSS | Reviews, pages, banners: text escaped, page HTML sanitised, banner links only `/` or `http(s)://` | ✅ | `ReviewTest`, `ContentSeoTrackingTest` |
-| Privacy | Phones masked without `customers.view-phone`; tracking consent option; incomplete checkouts pruned | ✅ | Customers/Reviews/Tracking tests, `hellosquare:prune` |
+| Privacy | Phones masked without `customers.view-phone`; tracking consent option; incomplete checkouts pruned | ✅ | Customers/Reviews/Tracking tests, `ecom:prune` |
 | Configuration | No business data, keys or pixels built in; all from admin (encrypted) or `.env` | ✅ | `OwnerConfigurationTest` |
 | Proxy spoofing | Trusted proxies limited to Cloudflare ranges | ✅ | `config/trustedproxy.php` |

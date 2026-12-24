@@ -52,6 +52,6 @@ HelloSquare again. Orders that were in EcomDrive keep showing their EcomDrive in
 
 - Code: `app/Domain/OrderSync` (contract, EcomDrive and demo drivers, jobs, `OrderSync` service), webhook
   `POST /webhooks/order-sync/ecomdrive` (HMAC-SHA256 of `timestamp.rawBody`, 5-minute window, repeated deliveries
-  and older updates ignored), catch-up `php artisan hellosquare:order-sync-catch-up` (hourly).
+  and older updates ignored), catch-up `php artisan ecom:order-sync-catch-up` (hourly).
 - Keys can also come from `.env`: `ECOMDRIVE_BUSINESS_ID`, `ECOMDRIVE_API_KEY`, `ECOMDRIVE_WEBHOOK_SECRET`.
 - Decision D-049. Tests: `tests/Feature/OrderSync`.

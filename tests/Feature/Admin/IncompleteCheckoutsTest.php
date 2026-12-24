@@ -175,7 +175,7 @@ it('lists incomplete checkouts on the orders page, not on a page of their own', 
         ->assertSee('>Incomplete <', false)
         ->assertDontSee('incomplete-checkouts'); // no sidebar item or link to the old page
     // Old links land on the tab.
-    $this->actingAs(staff(Role::Sales))->get('/'.config('hellosquare.admin_path').'/incomplete-checkouts')
+    $this->actingAs(staff(Role::Sales))->get('/'.config('ecom.admin_path').'/incomplete-checkouts')
         ->assertRedirect(route('admin.orders.index', ['status' => 'incomplete']));
 
     Livewire::actingAs(staff(Role::Sales))->test(Index::class)

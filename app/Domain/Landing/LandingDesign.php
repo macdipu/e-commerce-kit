@@ -46,7 +46,7 @@ final class LandingDesign
                     $hasBg = false;
                     break;
                 }
-                $url = Storage::disk(config('hellosquare.media_disk'))->url($d['bg_image']);
+                $url = Storage::disk(config('ecom.media_disk'))->url($d['bg_image']);
                 $o = ((int) $d['overlay']) / 100;
                 $style = 'background-image:linear-gradient(rgba(0,0,0,'.$o.'),rgba(0,0,0,'.$o.')),url(\''.str_replace(["'", '"', '(', ')', ' '], ['%27', '%22', '%28', '%29', '%20'], $url).'\');background-size:cover;background-position:center;';
                 $dark = $o >= 0.3;

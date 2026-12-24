@@ -14,7 +14,7 @@
 | R8 | **aamarPay has no public refund API** | Refunds manual | Admin records manual refunds |
 | R10 | Privacy / data protection for phone numbers, addresses and incomplete checkouts | Legal & trust risk | Permission-gated phone visibility, retention purge jobs, consent settings for tracking, privacy policy template. Owner should get local legal advice |
 | R11 | Demo content accidentally live (fake reviews, mock payments) | Misleading customers | `APP_MODE` production guard, demo reviews flagged and blocked in production |
-| R12 | Non-programmer users running servers | Insecure deployments | Opinionated install script, `hellosquare:doctor` checks (APP_DEBUG off, HTTPS, permissions), clear docs |
+| R12 | Non-programmer users running servers | Insecure deployments | Opinionated install script, `ecom:doctor` checks (APP_DEBUG off, HTTPS, permissions), clear docs |
 | R13 | Masking SMS sender ID needs registration (operators block unregistered IDs since 2025-09-08, per vendor guides) | SMS not delivered | Document requirement; non-masking default |
 
 ## Known bugs

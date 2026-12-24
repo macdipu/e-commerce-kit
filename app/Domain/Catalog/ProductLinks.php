@@ -50,7 +50,7 @@ final class ProductLinks
     /** A word any route, the admin, or a public file already uses. */
     public static function isReserved(string $path): bool
     {
-        if (in_array($path, self::ALWAYS_RESERVED, true) || $path === trim((string) config('hellosquare.admin_path'), '/')) {
+        if (in_array($path, self::ALWAYS_RESERVED, true) || $path === trim((string) config('ecom.admin_path'), '/')) {
             return true;
         }
         foreach (Route::getRoutes()->getRoutes() as $route) {

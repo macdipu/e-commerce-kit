@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Schema;
  * came from (ads or organic), pages opened, clicks and seconds on the page.
  * "visitor" is a random id from a first-party cookie that lasts one day: no
  * name, phone, IP address or device details are stored. Rows older than 400
- * days are deleted by hellosquare:prune.
+ * days are deleted by ecom:prune.
  */
 return new class extends Migration
 {

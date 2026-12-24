@@ -26,7 +26,7 @@ beforeEach(function () {
 
 function adsLive(): void
 {
-    config(['hellosquare.mode' => 'production']);
+    config(['ecom.mode' => 'production']);
     $s = settings();
     $s->set('tracking.meta_pixel_id', '123456789012');
     $s->set('tracking.meta_capi_token', 'test_key_123', secret: true);
@@ -127,7 +127,7 @@ it('takes wishlist and contact taps from the browser, with the price from the sh
     expect(metaEvents())->not->toHaveKey('Purchase');
 
     // Demo mode: no event at all.
-    config(['hellosquare.mode' => 'demo']);
+    config(['ecom.mode' => 'demo']);
     $before = Http::recorded()->count();
     expect($this->postJson('/shop-event', ['name' => 'AddToWishlist', 'product' => $this->product->id])->json('track'))->toBeNull()
         ->and(Http::recorded()->count())->toBe($before);

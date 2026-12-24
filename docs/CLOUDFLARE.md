@@ -14,10 +14,10 @@ so it sees each visitor's real IP (needed for fraud checks and rate limits).
 4. **SSL/TLS → Origin Server → Create certificate** (keep the defaults, 15 years). On the server:
 
    ```sh
-   sudo mkdir -p /etc/ssl/hellosquare
-   sudo nano /etc/ssl/hellosquare/origin.pem    # paste the certificate, save
-   sudo nano /etc/ssl/hellosquare/origin.key    # paste the private key, save
-   cd /var/www/hellosquare && sudo HTTPS_MODE=cloudflare bash scripts/install.sh
+   sudo mkdir -p /etc/ssl/ecom
+   sudo nano /etc/ssl/ecom/origin.pem    # paste the certificate, save
+   sudo nano /etc/ssl/ecom/origin.key    # paste the private key, save
+   cd /var/www/ecom && sudo HTTPS_MODE=cloudflare bash scripts/install.sh
    ```
 
 5. **SSL/TLS → Edge Certificates**: turn on **Always Use HTTPS**. Turn on **HSTS** only after the shop

@@ -1,5 +1,5 @@
 @php
-    $disk = Storage::disk(config('hellosquare.media_disk'));
+    $disk = Storage::disk(config('ecom.media_disk'));
     $items = collect((array) $section->get('items', []))->filter(fn ($i) => ! empty($i['name']) && ! empty($i['text']))->values();
     $carousel = $section->get('display') === 'carousel';
     $card = 'flex flex-col rounded-2xl border border-stone-200 bg-white p-5 text-left shadow-sm';

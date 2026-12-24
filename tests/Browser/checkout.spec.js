@@ -34,7 +34,7 @@ test('customer places a cash-on-delivery order', async ({ page }) => {
 
     // Staff view
     await page.goto(`${ADMIN}/login`);
-    await page.fill('#email', 'sales@demo.hellosquare.test');
+    await page.fill('#email', 'sales@demo.ecom.test');
     await page.fill('#password', STAFF_PASSWORD);
     await page.click('button[type=submit]');
     await page.waitForURL(`**${ADMIN}`);

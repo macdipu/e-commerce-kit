@@ -162,7 +162,7 @@ it('lets the right roles open the design screen', function (Role $role, int $sta
 
 it('saves a design with blocks, a picture and CSS, and tells when code was removed', function () {
     Storage::fake('public');
-    config(['hellosquare.media_disk' => 'public']);
+    config(['ecom.media_disk' => 'public']);
 
     $page = Livewire::actingAs(staff(Role::Manager))->test(PageDesign::class, ['product' => $this->product])
         ->call('addBlock', 'text')->set('blocks.0.html', '<h3>Hello</h3>')

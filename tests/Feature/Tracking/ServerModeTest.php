@@ -22,7 +22,7 @@ beforeEach(function () {
     $this->seed(LocationSeeder::class);
     $this->product = Product::query()->create(['type' => 'simple', 'name' => 'Honey', 'slug' => 'honey', 'sku' => 'HNY-1', 'price' => 50000, 'status' => 'active', 'published_at' => now()->subDay()]);
     $this->product->forceFill(['stock' => 20])->save();
-    config(['hellosquare.mode' => 'production']);
+    config(['ecom.mode' => 'production']);
 
     $s = settings();
     $s->set('tracking.meta_pixel_id', '123456789012');

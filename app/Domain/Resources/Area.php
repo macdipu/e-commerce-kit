@@ -36,7 +36,7 @@ enum Area: string
     {
         $path = trim($path, '/');
         $first = explode('/', $path)[0];
-        $admin = trim((string) config('hellosquare.admin_path', 'admin'), '/');
+        $admin = trim((string) config('ecom.admin_path', 'admin'), '/');
 
         return match (true) {
             $path === $admin || str_starts_with($path, $admin.'/') || in_array($first, ['login', 'logout', 'two-factor-challenge'], true) => self::Admin,

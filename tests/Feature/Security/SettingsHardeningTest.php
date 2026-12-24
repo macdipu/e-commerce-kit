@@ -13,7 +13,7 @@ use Livewire\Livewire;
 
 beforeEach(function () {
     // Values from the developer's own .env (BKASH_BASE_URL, mail or AI keys) must not decide these tests.
-    config(['hellosquare.overrides' => []]);
+    config(['ecom.overrides' => []]);
 });
 
 /*

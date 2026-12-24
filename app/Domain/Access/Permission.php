@@ -3,10 +3,10 @@
 namespace App\Domain\Access;
 
 /**
- * The single source of truth for every permission in HelloSquare.
+ * The single source of truth for every permission in Bazario.
  *
  * Adding a permission: add a case here, give it a label and group, then run
- * `php artisan hellosquare:sync-permissions` (also runs on deploy/seed). Add-ons bring their own
+ * `php artisan ecom:sync-permissions` (also runs on deploy/seed). Add-ons bring their own
  * permissions (AddonPermission, registered with App\Addons\Hooks); Permissions::all() lists both.
  * Always check permissions (never role names) in code: `can(Permission::X->value)`.
  */

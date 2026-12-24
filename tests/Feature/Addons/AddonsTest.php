@@ -14,7 +14,7 @@ use Spatie\Permission\Models\Role as RoleModel;
 /** Start the sample add-on in tests/Fixtures/addons/hello (one of each hook). */
 function bootHelloAddon(array $disabled = []): AddonManager
 {
-    config(['hellosquare.addons.paths' => [base_path('tests/Fixtures/addons')], 'hellosquare.addons.disabled' => $disabled]);
+    config(['ecom.addons.paths' => [base_path('tests/Fixtures/addons')], 'ecom.addons.disabled' => $disabled]);
     app()->forgetInstance(AddonManager::class);
     $manager = app(AddonManager::class);
     $manager->boot();

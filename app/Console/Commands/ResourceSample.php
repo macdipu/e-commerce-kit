@@ -10,7 +10,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
 /** Scheduled every five minutes (routes/console.php) for Admin → Resource usage. */
-#[Signature('hellosquare:resource-sample {--storage : Also measure now what fills the storage}')]
+#[Signature('ecom:resource-sample {--storage : Also measure now what fills the storage}')]
 #[Description('Note server load, memory, disk and waiting jobs; every six hours also what fills the storage.')]
 class ResourceSample extends Command
 {

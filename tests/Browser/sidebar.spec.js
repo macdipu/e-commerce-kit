@@ -11,7 +11,7 @@ test.beforeAll(async ({ browser }) => {
     // Log in once: the login form allows only a few tries a minute.
     page = await browser.newPage();
     await page.goto(`${ADMIN}/login`);
-    await page.fill('#email', 'admin@demo.hellosquare.test');
+    await page.fill('#email', 'admin@demo.ecom.test');
     await page.fill('#password', STAFF_PASSWORD);
     await page.click('button[type=submit]');
     await page.waitForURL(`**${ADMIN}`);

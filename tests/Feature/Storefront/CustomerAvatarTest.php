@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 
 beforeEach(function () {
-    Storage::fake(config('hellosquare.media_disk'));
+    Storage::fake(config('ecom.media_disk'));
     $this->customer = Customer::query()->create(['phone' => '01712345111', 'name' => 'Nusrat']);
 });
 
@@ -22,16 +22,16 @@ it('saves a profile picture as a small WebP and replaces the old one', function 
 
     $first = $this->customer->fresh()->avatar_path;
     expect($first)->toStartWith('avatars/')->toEndWith('.webp');
-    Storage::disk(config('hellosquare.media_disk'))->assertExists($first);
+    Storage::disk(config('ecom.media_disk'))->assertExists($first);
 
     $page->set('avatar', UploadedFile::fake()->image('new.png', 400, 400))->assertHasNoErrors();
     $second = $this->customer->fresh()->avatar_path;
     expect($second)->not->toBe($first);
-    Storage::disk(config('hellosquare.media_disk'))->assertMissing($first);
+    Storage::disk(config('ecom.media_disk'))->assertMissing($first);
 
     $page->assertSee('Remove picture')->call('removeAvatar');
     expect($this->customer->fresh()->avatar_path)->toBeNull();
-    Storage::disk(config('hellosquare.media_disk'))->assertMissing($second);
+    Storage::disk(config('ecom.media_disk'))->assertMissing($second);
 });
 
 it('refuses files that are not pictures', function () {

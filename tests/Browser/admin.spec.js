@@ -20,7 +20,7 @@ test('staff confirm a new order from the admin panel', async ({ page }) => {
 
     // Staff confirm it.
     await page.goto(`${ADMIN}/login`);
-    await page.fill('#email', 'manager@demo.hellosquare.test');
+    await page.fill('#email', 'manager@demo.ecom.test');
     await page.fill('#password', STAFF_PASSWORD);
     await page.click('button[type=submit]');
     await page.waitForURL(`**${ADMIN}`);

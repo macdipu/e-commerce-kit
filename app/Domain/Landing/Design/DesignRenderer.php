@@ -151,7 +151,7 @@ final class DesignRenderer
         $out = [];
         foreach ($photos as $photo) {
             if (preg_match(SectionTypes::IMAGE_PATTERN, $photo)) {
-                $out[] = Storage::disk(config('hellosquare.media_disk'))->url($photo);
+                $out[] = Storage::disk(config('ecom.media_disk'))->url($photo);
             } elseif (preg_match('/^p:(\d+)$/', $photo, $m)) {
                 $image = $page->products->flatMap(fn ($lp) => $lp->product->images ?? [])->firstWhere('id', (int) $m[1]);
                 if ($image) {

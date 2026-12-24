@@ -21,7 +21,7 @@ test.beforeAll(async ({ browser }, info) => {
     page.on('dialog', (dialog) => dialog.accept());
     await page.goto(`${ADMIN}/login`);
     // Not the account the other files use: the login form allows only a few tries a minute for each.
-    await page.fill('#email', 'super-admin@demo.hellosquare.test');
+    await page.fill('#email', 'super-admin@demo.ecom.test');
     await page.fill('#password', STAFF_PASSWORD);
     await page.click('button[type=submit]');
     await page.waitForURL(`**${ADMIN}`);

@@ -11,12 +11,12 @@ use Throwable;
 use ZipArchive;
 
 /**
- * Installs a new HelloSquare version from the admin panel, without git, Composer or
+ * Installs a new Bazario version from the admin panel, without git, Composer or
  * Node on the server (release ZIPs are complete). Runs from the scheduler (cron), so
  * shared hosting time limits do not apply, in two steps:
  *
  *   1. install(): download + checksum, back up the database, maintenance mode, replace
- *      only HelloSquare's own files (release-manifest.json), keeping a copy of each.
+ *      only Bazario's own files (release-manifest.json), keeping a copy of each.
  *   2. finish(), on the next run in a fresh PHP process that loads the new code:
  *      database changes, permissions, caches, workers, back online.
  *
@@ -53,7 +53,7 @@ class Updater
             $reasons[] = 'The PHP "zip" extension is missing. Ask your hosting company to switch it on.';
         }
         if (! Manifest::load($this->root)) {
-            $reasons[] = 'release-manifest.json is missing, so the updater cannot tell HelloSquare files from yours. Install from a release ZIP.';
+            $reasons[] = 'release-manifest.json is missing, so the updater cannot tell Bazario files from yours. Install from a release ZIP.';
         }
         foreach (['app', 'vendor', 'public'] as $dir) {
             if (is_dir($this->root.'/'.$dir) && ! is_writable($this->root.'/'.$dir)) {
@@ -144,7 +144,7 @@ class Updater
             $new = $this->extract($zip, $dir.'/new');
             $manifest = Manifest::load($new);
             if (Version::current($new) !== $version || ! $manifest) {
-                throw new RuntimeException('The package does not contain HelloSquare '.$version.'. Nothing was changed.');
+                throw new RuntimeException('The package does not contain Bazario '.$version.'. Nothing was changed.');
             }
             // Before anything is touched: every file name in both lists must stay inside the shop folder.
             $this->assertSafeManifest($manifest['files']);
@@ -199,7 +199,7 @@ class Updater
             $this->state->log('Applying database changes');
             $migrationsStarted = true;
             ($this->artisan)('migrate', ['--force' => true]);
-            ($this->artisan)('hellosquare:sync-permissions');
+            ($this->artisan)('ecom:sync-permissions');
             ($this->artisan)('optimize:clear');
             if ($state['was_optimized'] ?? false) {
                 ($this->artisan)('optimize');
@@ -226,9 +226,9 @@ class Updater
         $this->markOpcacheReset();
         ($this->artisan)('up');
         $this->cleanup($version);
-        $this->state->log('Done: HelloSquare '.$version.' is installed');
+        $this->state->log('Done: Bazario '.$version.' is installed');
         $this->state->put(['status' => 'done', 'message' => 'Updated to version '.$version.'.', 'installed_at' => now()->toIso8601String(), 'failed_version' => null]);
-        Log::info('HelloSquare updated', ['from' => $state['from'] ?? null, 'to' => $version]);
+        Log::info('Bazario updated', ['from' => $state['from'] ?? null, 'to' => $version]);
     }
 
     /** Copy the new release over the old one; returns how many files changed. */
@@ -334,7 +334,7 @@ class Updater
 
     private function fail(string $version, Throwable $e): void
     {
-        Log::error('HelloSquare update failed', ['version' => $version, 'error' => $e->getMessage()]);
+        Log::error('Bazario update failed', ['version' => $version, 'error' => $e->getMessage()]);
         $this->state->log('Failed: '.$e->getMessage());
         $this->state->put(['status' => 'failed', 'message' => $e->getMessage(), 'failed_version' => $version]);
     }

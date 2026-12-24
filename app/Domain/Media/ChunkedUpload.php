@@ -10,7 +10,7 @@ use Illuminate\Validation\ValidationException;
 /**
  * A large file sent by a staff browser in small pieces, in order, so it works under the server's normal upload
  * limit. The caller checks the permission first and the finished file after. Unfinished pieces are deleted by
- * hellosquare:prune after a day.
+ * ecom:prune after a day.
  */
 final class ChunkedUpload
 {

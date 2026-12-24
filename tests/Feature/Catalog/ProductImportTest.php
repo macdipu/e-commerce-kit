@@ -218,7 +218,7 @@ function fakeLookup(array $hosts): void
 }
 
 it('adds photos from public websites, once', function () {
-    Storage::fake(config('hellosquare.media_disk'));
+    Storage::fake(config('ecom.media_disk'));
     fakeLookup(['pics.test' => ['93.184.216.34']]);
     ob_start();
     imagepng(imagecreatetruecolor(300, 200));

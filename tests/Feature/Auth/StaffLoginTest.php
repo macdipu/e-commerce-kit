@@ -62,7 +62,7 @@ it('throttles repeated failed logins', function () {
 });
 
 it('blocks demo staff accounts in production mode', function () {
-    config(['hellosquare.mode' => 'production']);
+    config(['ecom.mode' => 'production']);
     $demo = staff(Role::SuperAdmin, ['email' => 'super-admin@'.DemoSeeder::DEMO_EMAIL_DOMAIN]);
 
     $this->post(adminUrl('login'), ['email' => $demo->email, 'password' => 'password'])

@@ -50,7 +50,7 @@ function saveDesign(LandingPage $page, string $file, array $extra = []): void
 }
 
 beforeEach(function () {
-    Storage::fake(config('hellosquare.media_disk'));
+    Storage::fake(config('ecom.media_disk'));
     $this->product = Product::query()->create(['type' => 'simple', 'name' => 'Sundarban honey', 'slug' => 'honey-'.Str::random(4), 'price' => 90000, 'status' => 'active', 'published_at' => now()->subDay()]);
     $this->image = $this->product->images()->create(['path' => 'p/honey-large.webp', 'sizes' => ['large' => 'p/honey-large.webp', 'card' => 'p/honey-large.webp'], 'position' => 0]);
     $this->page = app(LandingPages::class)->blank('Honey offer', $this->product);

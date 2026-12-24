@@ -26,8 +26,8 @@ jobs:
         image: mariadb:11.8
         env:
           MARIADB_ROOT_PASSWORD: root
-          MARIADB_DATABASE: hellosquare_test
-          MARIADB_USER: hellosquare
+          MARIADB_DATABASE: ecom_test
+          MARIADB_USER: ecom
           MARIADB_PASSWORD: secret
         ports: ['3306:3306']
         options: >-
@@ -37,7 +37,7 @@ jobs:
     env:
       DB_HOST: 127.0.0.1
       DB_PORT: 3306
-      DB_USERNAME: hellosquare
+      DB_USERNAME: ecom
       DB_PASSWORD: secret
 
     steps:

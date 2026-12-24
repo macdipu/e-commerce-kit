@@ -109,7 +109,7 @@ it('escapes review text so scripts cannot run', function () {
 });
 
 it('stores review photos as re-encoded WebP', function () {
-    Storage::fake(config('hellosquare.media_disk'));
+    Storage::fake(config('ecom.media_disk'));
 
     Livewire::actingAs(reviewer(name: 'Photo Buyer'), 'customer')->test(ProductReviews::class, ['productId' => $this->product->id])
         ->set('rating', 5)
@@ -120,7 +120,7 @@ it('stores review photos as re-encoded WebP', function () {
 
     $images = Review::query()->sole()->images;
     expect($images)->toHaveCount(1)->and($images[0]['large'])->toEndWith('.webp');
-    Storage::disk(config('hellosquare.media_disk'))->assertExists($images[0]['thumb']);
+    Storage::disk(config('ecom.media_disk'))->assertExists($images[0]['thumb']);
 });
 
 it('lets moderators publish, reply to and reject reviews, updating the rating', function () {
@@ -164,7 +164,7 @@ it('never shows sample reviews in production', function () {
 
     $this->get($this->product->url())->assertSee('Sample text for demo')->assertSee('Sample review');
 
-    config(['hellosquare.mode' => 'production']);
+    config(['ecom.mode' => 'production']);
     app(ReviewService::class)->refreshRating($this->product);
 
     $this->get($this->product->url())->assertDontSee('Sample text for demo');

@@ -41,7 +41,7 @@ return Application::configure(basePath: dirname(__DIR__))
             Route::middleware('api')->group(base_path('routes/agents.php'));
 
             Route::middleware(['web', UseAdminLocale::class, 'auth', 'staff.active'])
-                ->prefix(config('hellosquare.admin_path'))
+                ->prefix(config('ecom.admin_path'))
                 ->name('admin.')
                 ->group(base_path('routes/admin.php'));
         },
@@ -53,7 +53,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->append(MeasureUsage::class);
 
         // The update screen keeps reading progress while the shop shows "back soon".
-        $middleware->preventRequestsDuringMaintenance(except: ['.well-known/hellosquare/update']);
+        $middleware->preventRequestsDuringMaintenance(except: ['.well-known/ecom/update']);
 
         // Set by browser JavaScript (consent banner, ad platforms): must not be encrypted.
         $middleware->encryptCookies(except: ['hs_consent', '_fbp', '_fbc', '_ga', '_ttp', 'hs_uid']);

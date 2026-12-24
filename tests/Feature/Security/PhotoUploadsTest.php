@@ -10,7 +10,7 @@ use Livewire\Livewire;
 
 beforeEach(function () {
     Storage::fake('public');
-    config(['hellosquare.media_disk' => 'public']);
+    config(['ecom.media_disk' => 'public']);
 });
 
 it('stores a staff profile photo as a small WebP and removes the old one', function () {

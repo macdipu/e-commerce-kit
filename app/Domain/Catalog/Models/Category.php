@@ -93,7 +93,7 @@ class Category extends Model
 
     public function imageUrl(): ?string
     {
-        return $this->image_path ? Storage::disk(config('hellosquare.media_disk'))->url($this->image_path) : null;
+        return $this->image_path ? Storage::disk(config('ecom.media_disk'))->url($this->image_path) : null;
     }
 
     public function getRouteKeyName(): string

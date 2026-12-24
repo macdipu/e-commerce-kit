@@ -23,7 +23,7 @@ use Livewire\Livewire;
  */
 
 beforeEach(function () {
-    Storage::fake(config('hellosquare.media_disk'));
+    Storage::fake(config('ecom.media_disk'));
     $this->product = Product::query()->create(['type' => 'simple', 'name' => 'Cotton panjabi', 'slug' => 'cotton-panjabi', 'price' => 125000, 'status' => 'active', 'published_at' => now()->subDay()]);
 });
 
@@ -70,7 +70,7 @@ it('adds a Facebook review with screenshot, profile photo and photos, published 
 
     // Deleting removes every stored file.
     $component->call('delete', $review->id);
-    expect(Storage::disk(config('hellosquare.media_disk'))->allFiles())->toBe([]);
+    expect(Storage::disk(config('ecom.media_disk'))->allFiles())->toBe([]);
 });
 
 it('gives the Verified purchase badge only when the phone matches a delivered order', function () {

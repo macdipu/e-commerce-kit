@@ -179,7 +179,7 @@ it('PAY-067 cancels an unpaid online order whatever its history note says', func
     $order->history()->update(['note' => 'Reworded note']);
     $this->travel(25)->hours();
 
-    $this->artisan('hellosquare:reconcile-payments')->assertSuccessful();
+    $this->artisan('ecom:reconcile-payments')->assertSuccessful();
 
     expect($order->fresh()->status)->toBe(OrderStatus::Cancelled)
         ->and($this->product->fresh()->stock)->toBe(10);
@@ -190,11 +190,11 @@ it('PAY-068 gives a full waiting time to an old order that staff just moved to w
     $this->travel(3)->days();
     app(OrderStatusService::class)->transition($order->fresh(), OrderStatus::PaymentPending, staff(Role::Admin), 'Asked for an advance by phone');
 
-    $this->artisan('hellosquare:reconcile-payments')->assertSuccessful();
+    $this->artisan('ecom:reconcile-payments')->assertSuccessful();
     expect($order->fresh()->status)->toBe(OrderStatus::PaymentPending);
 
     $this->travel(25)->hours();
-    $this->artisan('hellosquare:reconcile-payments')->assertSuccessful();
+    $this->artisan('ecom:reconcile-payments')->assertSuccessful();
     expect($order->fresh()->status)->toBe(OrderStatus::Cancelled);
 });
 
@@ -203,7 +203,7 @@ it('PAY-069 never cancels an order held for a risk check as if it were unpaid', 
     $order->forceFill(['status' => OrderStatus::OnHold])->save();
     $this->travel(3)->days();
 
-    $this->artisan('hellosquare:reconcile-payments')->assertSuccessful();
+    $this->artisan('ecom:reconcile-payments')->assertSuccessful();
 
     expect($order->fresh()->status)->toBe(OrderStatus::OnHold);
 });

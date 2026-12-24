@@ -1,7 +1,7 @@
 <?php
 
 /*
- * HelloSquare is shared with many shop owners: nothing business-specific may be
+ * Bazario is shared with many shop owners: nothing business-specific may be
  * built in. Every owner enters their own details, keys and pixels (admin panel
  * or .env).
  */
@@ -12,7 +12,7 @@ use App\Domain\Tracking\Tracking;
 it('ships without any business details, keys or pixel ids', function () {
     foreach (['business.tagline', 'business.phone', 'business.whatsapp', 'business.email', 'business.address',
         'storefront.announcement', 'storefront.hero_title'] as $key) {
-        expect(config('hellosquare.'.$key))->toBe('', $key);
+        expect(config('ecom.'.$key))->toBe('', $key);
     }
     foreach (['meta_pixel_id', 'meta_capi_token', 'ga4_measurement_id', 'ga4_api_secret', 'gtm_id', 'gads_conversion_id', 'tiktok_pixel_id', 'tiktok_access_token', 'clarity_id'] as $key) {
         expect(settings('tracking.'.$key))->toBeNull($key);
@@ -26,7 +26,7 @@ it('ships without any business details, keys or pixel ids', function () {
 });
 
 it('reads pixel ids and tokens from .env when the owner prefers that', function () {
-    config(['hellosquare.overrides' => ['tracking.meta_pixel_id' => '998877665544'] + config('hellosquare.overrides'), 'hellosquare.mode' => 'production']);
+    config(['ecom.overrides' => ['tracking.meta_pixel_id' => '998877665544'] + config('ecom.overrides'), 'ecom.mode' => 'production']);
     settings()->set('tracking.meta_enabled', true);
 
     expect(Tracking::enabled('meta'))->toBeTrue();

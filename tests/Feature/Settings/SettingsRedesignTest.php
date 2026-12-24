@@ -123,7 +123,7 @@ it('limits the search title length', function () {
 });
 
 it('asks search engines to stay away when indexing is switched off', function () {
-    config(['hellosquare.mode' => 'production']); // demo shops are never indexed anyway
+    config(['ecom.mode' => 'production']); // demo shops are never indexed anyway
     $this->get('/robots.txt')->assertSee('Sitemap:');
     $this->get('/')->assertDontSee('noindex, nofollow');
 
@@ -146,7 +146,7 @@ it('shows a coming soon page to visitors while the shop is closed', function () 
     $this->get(route('login'))->assertOk();
     $this->get(route('orders.track'))->assertOk();
     $this->get('/robots.txt')->assertOk();
-    $this->get('/.well-known/hellosquare')->assertOk();
+    $this->get('/.well-known/ecom')->assertOk();
 });
 
 it('still shows the closed shop to signed-in staff', function () {

@@ -9,9 +9,9 @@ use Illuminate\Contracts\Foundation\Application;
  * Finds add-ons and starts them. The core never asks whether an add-on (free or Pro) is installed:
  * an add-on that is present registers itself through Hooks; one that is absent simply isn't there.
  *
- * Folders searched (config hellosquare.addons.paths): addons/ in the project (shipped add-ons) and
+ * Folders searched (config ecom.addons.paths): addons/ in the project (shipped add-ons) and
  * storage/app/addons/ (add-ons installed later, kept across updates). Each sub-folder with an
- * addon.json is one add-on. HELLOSQUARE_ADDONS_DISABLED=slug,slug switches add-ons off.
+ * addon.json is one add-on. ECOM_ADDONS_DISABLED=slug,slug switches add-ons off.
  */
 final class AddonManager
 {
@@ -57,8 +57,8 @@ final class AddonManager
     private function discover(): void
     {
         $this->discovered = true;
-        $disabled = (array) config('hellosquare.addons.disabled', []);
-        foreach ((array) config('hellosquare.addons.paths', []) as $root) {
+        $disabled = (array) config('ecom.addons.disabled', []);
+        foreach ((array) config('ecom.addons.paths', []) as $root) {
             foreach (glob(rtrim((string) $root, '/\\').'/*', GLOB_ONLYDIR) ?: [] as $folder) {
                 $addon = Addon::fromFolder($folder);
                 if ($addon && ! isset($this->addons[$addon->slug]) && ! in_array($addon->slug, $disabled, true)) {

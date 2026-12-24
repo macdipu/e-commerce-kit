@@ -76,7 +76,7 @@ class Profile extends Component
         $this->name = $user->name;
         $this->email = $user->email;
         $this->phone = (string) $user->phone;
-        $this->locale = is_string($user->locale) && isset(SiteSettings::LOCALES[$user->locale]) ? $user->locale : (string) config('hellosquare.admin_locale', 'en');
+        $this->locale = is_string($user->locale) && isset(SiteSettings::LOCALES[$user->locale]) ? $user->locale : (string) config('ecom.admin_locale', 'en');
     }
 
     public function discard(): void

@@ -25,9 +25,9 @@ use function Laravel\Prompts\text;
  * was switched off). Only someone with access to the server can run it.
  *
  * The new password is typed in (never a command-line option, which other users of the server
- * can see), or read from HELLOSQUARE_ADMIN_PASSWORD for unattended use, or --generate makes one.
+ * can see), or read from ECOM_ADMIN_PASSWORD for unattended use, or --generate makes one.
  */
-#[Signature('hellosquare:rescue-admin
+#[Signature('ecom:rescue-admin
     {email? : Email the person signs in with (leave out to see the Super Admins)}
     {--generate : Make a strong new password and show it once}
     {--keep-password : Do not change the password}
@@ -124,10 +124,10 @@ class RescueAdmin extends Command
 
             return $password;
         }
-        $password = (string) getenv('HELLOSQUARE_ADMIN_PASSWORD');
+        $password = (string) getenv('ECOM_ADMIN_PASSWORD');
         if ($password !== '') {
             if ($problem = $weak($password)) {
-                $this->components->error('HELLOSQUARE_ADMIN_PASSWORD is too weak. '.$problem);
+                $this->components->error('ECOM_ADMIN_PASSWORD is too weak. '.$problem);
 
                 return null;
             }
@@ -135,7 +135,7 @@ class RescueAdmin extends Command
             return $password;
         }
         if (! $this->input->isInteractive()) {
-            $this->components->error('Give the new password: use --generate, or set HELLOSQUARE_ADMIN_PASSWORD, or run it without --no-interaction. Or add --keep-password.');
+            $this->components->error('Give the new password: use --generate, or set ECOM_ADMIN_PASSWORD, or run it without --no-interaction. Or add --keep-password.');
 
             return null;
         }
@@ -156,6 +156,6 @@ class RescueAdmin extends Command
             ->map(fn (User $u) => [$u->name, $u->email, $u->is_active ? 'on' : 'switched off'])->all();
         $this->line('  Super Admins on this shop:');
         $rows === [] ? $this->line('  (none)') : $this->table(['Name', 'Email', 'Account'], $rows);
-        $this->line('  Run: php artisan hellosquare:rescue-admin you@example.com');
+        $this->line('  Run: php artisan ecom:rescue-admin you@example.com');
     }
 }

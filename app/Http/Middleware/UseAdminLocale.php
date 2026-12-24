@@ -24,7 +24,7 @@ class UseAdminLocale
 
         app()->setLocale(is_string($preferred) && isset(SiteSettings::LOCALES[$preferred])
             ? $preferred
-            : config('hellosquare.admin_locale', 'en'));
+            : config('ecom.admin_locale', 'en'));
 
         return $next($request);
     }

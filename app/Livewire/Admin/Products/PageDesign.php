@@ -169,7 +169,7 @@ class PageDesign extends Component
         $paths = fn (array $d) => array_filter(array_map(fn ($b) => $b['type'] === 'image' ? $b['path'] : '', $d['blocks']));
         $unused = array_diff($paths($before), $paths($design));
         if ($unused !== []) {
-            Storage::disk(config('hellosquare.media_disk'))->delete(array_values($unused));
+            Storage::disk(config('ecom.media_disk'))->delete(array_values($unused));
         }
 
         $audit->log('product.page_design_updated', $product,
@@ -208,7 +208,7 @@ class PageDesign extends Component
     public function render(): View
     {
         $product = Product::withTrashed()->findOrFail($this->productId);
-        $disk = Storage::disk(config('hellosquare.media_disk'));
+        $disk = Storage::disk(config('ecom.media_disk'));
 
         return view('livewire.admin.products.page-design', [
             'product' => $product,

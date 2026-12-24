@@ -7,7 +7,7 @@ use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 
-#[Signature('hellosquare:sync-permissions')]
+#[Signature('ecom:sync-permissions')]
 #[Description('Create any missing permissions and default roles (safe to run any time).')]
 class SyncPermissions extends Command
 {

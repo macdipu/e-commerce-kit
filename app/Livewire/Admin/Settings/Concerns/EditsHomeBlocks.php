@@ -156,7 +156,7 @@ trait EditsHomeBlocks
     {
         $gone = array_diff(array_filter(array_column($before, 'image')), array_filter(array_column($this->blocks, 'image')));
         if ($gone) {
-            Storage::disk(config('hellosquare.media_disk'))->delete(array_values($gone));
+            Storage::disk(config('ecom.media_disk'))->delete(array_values($gone));
         }
     }
 
@@ -173,7 +173,7 @@ trait EditsHomeBlocks
             'foundProducts' => $picking && mb_strlen($term) >= 2
                 ? Product::query()->visible()->where('name', 'like', '%'.addcslashes($term, '%_\\').'%')->whereNotIn('id', $ids)->orderBy('name')->limit(8)->pluck('name', 'id')
                 : collect(),
-            'blockImage' => ($path = $this->blocks[$this->blockKey]['image'] ?? null) ? Storage::disk(config('hellosquare.media_disk'))->url($path) : null,
+            'blockImage' => ($path = $this->blocks[$this->blockKey]['image'] ?? null) ? Storage::disk(config('ecom.media_disk'))->url($path) : null,
         ];
     }
 }

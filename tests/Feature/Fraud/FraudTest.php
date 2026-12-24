@@ -203,7 +203,7 @@ it('sends SMS through Bulk SMS BD and classifies errors', function () {
 });
 
 it('never uses the demo SMS driver in production', function () {
-    config(['hellosquare.mode' => 'production']);
+    config(['ecom.mode' => 'production']);
 
     expect(app(SmsService::class)->gateway())->toBeInstanceOf(BulkSmsBdGateway::class)
         ->and(app(SmsService::class)->isAvailable())->toBeFalse();
@@ -226,7 +226,7 @@ it('marks abandoned checkouts and deletes old personal data', function () {
     $old->save();
     CheckoutSession::query()->whereKey($old->id)->update(['updated_at' => now()->subDays(100)]);
 
-    $this->artisan('hellosquare:prune')->assertSuccessful();
+    $this->artisan('ecom:prune')->assertSuccessful();
 
     expect($recent->fresh()->status)->toBe('started')
         ->and($stale->fresh()->status)->toBe('abandoned')

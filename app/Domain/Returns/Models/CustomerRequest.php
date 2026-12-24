@@ -98,7 +98,7 @@ class CustomerRequest extends Model
     /** @return list<array{thumb: string, large: string}> */
     public function photoUrls(): array
     {
-        $disk = Storage::disk(config('hellosquare.media_disk'));
+        $disk = Storage::disk(config('ecom.media_disk'));
 
         return array_map(fn (array $p) => ['thumb' => $disk->url($p['thumb']), 'large' => $disk->url($p['large'])], $this->photos ?? []);
     }

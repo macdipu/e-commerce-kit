@@ -23,7 +23,7 @@ use Livewire\Livewire;
 /* | Variations: photo, colour circle, cost, weight and stock alert each; size charts (Table specifications); stock history. */
 
 beforeEach(function () {
-    Storage::fake(config('hellosquare.media_disk'));
+    Storage::fake(config('ecom.media_disk'));
     $this->admin = staff(Role::Admin);
     $this->clothes = Category::query()->create(['name' => 'Clothes', 'slug' => 'clothes', 'is_active' => true]);
     $this->shirts = Category::query()->create(['name' => 'Shirts', 'slug' => 'shirts', 'is_active' => true, 'parent_id' => $this->clothes->id]);

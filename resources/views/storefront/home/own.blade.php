@@ -16,7 +16,7 @@
 @elseif ($block['kind'] === 'photo' && $block['image'])
     <section class="mx-auto max-w-[1512px] px-3 pt-8 lg:px-4">
         @if ($block['url'])<a href="{{ $block['url'] }}" @if ($outside) target="_blank" rel="noopener" @endif class="block">@endif
-        <img src="{{ Storage::disk(config('hellosquare.media_disk'))->url($block['image']) }}" alt="{{ $heading }}" loading="{{ $first ? 'eager' : 'lazy' }}" class="h-auto w-full rounded-lg">
+        <img src="{{ Storage::disk(config('ecom.media_disk'))->url($block['image']) }}" alt="{{ $heading }}" loading="{{ $first ? 'eager' : 'lazy' }}" class="h-auto w-full rounded-lg">
         @if ($block['url'])</a>@endif
     </section>
 @elseif ($block['kind'] === 'text' && ($heading || $block['body']))

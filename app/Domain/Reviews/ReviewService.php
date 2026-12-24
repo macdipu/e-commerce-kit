@@ -177,7 +177,7 @@ class ReviewService
 
     public function delete(Review $review): void
     {
-        $disk = Storage::disk(config('hellosquare.media_disk'));
+        $disk = Storage::disk(config('ecom.media_disk'));
         foreach ($review->images ?? [] as $image) {
             $disk->delete(array_values($image));
         }

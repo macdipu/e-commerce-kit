@@ -18,11 +18,11 @@ it('normalises shop addresses', function () {
 });
 
 it('answers the domain check with this installation id only', function () {
-    $this->getJson('/.well-known/hellosquare')->assertOk()->assertExactJson(['app' => 'hellosquare', 'id' => SiteSettings::installationId()]);
+    $this->getJson('/.well-known/ecom')->assertOk()->assertExactJson(['app' => 'ecom', 'id' => SiteSettings::installationId()]);
 });
 
 it('refuses an address that does not reach this shop unless told to save anyway', function () {
-    Http::fake(['https://myshop.com/*' => Http::response(['app' => 'hellosquare', 'id' => 'someone-else'])]);
+    Http::fake(['https://myshop.com/*' => Http::response(['app' => 'ecom', 'id' => 'someone-else'])]);
 
     Livewire::actingAs(staff(Role::SuperAdmin))->test(Website::class)
         ->set('url', 'myshop.com')->call('save')->assertHasErrors('url')
@@ -32,7 +32,7 @@ it('refuses an address that does not reach this shop unless told to save anyway'
 });
 
 it('saves an address that reaches this shop and applies it at startup', function () {
-    Http::fake(['https://myshop.com/*' => Http::response(['app' => 'hellosquare', 'id' => SiteSettings::installationId()])]);
+    Http::fake(['https://myshop.com/*' => Http::response(['app' => 'ecom', 'id' => SiteSettings::installationId()])]);
 
     Livewire::actingAs(staff(Role::SuperAdmin))->test(Website::class)
         ->set('url', 'https://myshop.com')->set('locale', 'bn')->call('save')->assertHasNoErrors();
@@ -46,7 +46,7 @@ it('moves the admin panel to a new address', function () {
         ->set('adminPath', 'office-77')->call('save')->assertHasNoErrors()->assertRedirect('/office-77/settings/website');
 
     SiteSettings::apply(app());
-    expect(config('hellosquare.admin_path'))->toBe('office-77')->and(config('fortify.prefix'))->toBe('office-77');
+    expect(config('ecom.admin_path'))->toBe('office-77')->and(config('fortify.prefix'))->toBe('office-77');
 });
 
 it('rejects admin addresses the shop already uses', function (string $path) {

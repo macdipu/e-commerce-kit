@@ -152,7 +152,7 @@ it('keeps the page a draft when publishing fails validation and opens the broken
 });
 
 it('turns tracking off for one page: no pixels and no purchase event for its orders', function () {
-    config(['hellosquare.mode' => 'production']);
+    config(['ecom.mode' => 'production']);
     settings()->set('tracking.meta_pixel_id', '123456789012');
     settings()->set('tracking.meta_enabled', true);
     $page = landingPageFor($this->product);

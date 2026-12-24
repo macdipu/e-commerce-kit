@@ -52,7 +52,7 @@ it('asks the helper to connect a domain and moves to it when ready', function ()
     $c->call('poll')->assertSet('connecting', true); // helper has not answered yet
 
     File::put(ServerHelper::dir().'/domain-result.json', json_encode(['status' => 'ok', 'message' => 'https://myshop.com', 'domain' => 'myshop.com', 'finished_at' => time()]));
-    $c->call('poll')->assertRedirect('https://myshop.com/'.config('hellosquare.admin_path').'/settings/website');
+    $c->call('poll')->assertRedirect('https://myshop.com/'.config('ecom.admin_path').'/settings/website');
 
     expect(settings('site.url'))->toBe('https://myshop.com')
         ->and(File::exists(ServerHelper::dir().'/domain-result.json'))->toBeFalse();

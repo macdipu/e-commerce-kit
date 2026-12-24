@@ -2,7 +2,7 @@
 
 ## What is backed up
 
-`scripts/backup.sh` saves, in `/var/backups/hellosquare/<date>/`:
+`scripts/backup.sh` saves, in `/var/backups/ecom/<date>/`:
 
 | File | Contains |
 |---|---|
@@ -22,15 +22,15 @@ A backup on the same server is lost if the server is lost. At least weekly, copy
 
 ```sh
 # On your computer (Windows Terminal / Mac Terminal):
-scp -r root@YOUR_SERVER_IP:/var/backups/hellosquare ./hellosquare-backups
+scp -r root@YOUR_SERVER_IP:/var/backups/ecom ./ecom-backups
 ```
 
-Or use a tool such as `rclone` to copy `/var/backups/hellosquare` to Google Drive or S3 automatically.
+Or use a tool such as `rclone` to copy `/var/backups/ecom` to Google Drive or S3 automatically.
 
 ## Make a backup now
 
 ```sh
-sudo bash /var/www/hellosquare/scripts/backup.sh
+sudo bash /var/www/ecom/scripts/backup.sh
 ```
 
 ## Restore
@@ -38,8 +38,8 @@ sudo bash /var/www/hellosquare/scripts/backup.sh
 On the same server, or a new one after running `scripts/install.sh`:
 
 ```sh
-cd /var/www/hellosquare
-B=/var/backups/hellosquare/2026-12-24_0330          # the backup you want
+cd /var/www/ecom
+B=/var/backups/ecom/2026-12-24_0330          # the backup you want
 ( cd "$B" && sha256sum -c SHA256SUMS )              # must say OK
 
 sudo -u www-data php artisan down

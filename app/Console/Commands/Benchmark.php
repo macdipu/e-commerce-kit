@@ -16,7 +16,7 @@ use Illuminate\Support\Facades\DB;
  */
 class Benchmark extends Command
 {
-    protected $signature = 'hellosquare:benchmark {--runs=7 : Requests per page} {--path=* : Extra paths to measure}';
+    protected $signature = 'ecom:benchmark {--runs=7 : Requests per page} {--path=* : Extra paths to measure}';
 
     protected $description = 'Measure time, queries and memory of the main storefront pages';
 

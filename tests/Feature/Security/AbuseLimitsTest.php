@@ -124,7 +124,7 @@ it('S-087 deletes expired carts, and keeps current ones', function () {
     $old = Cart::query()->create(['token' => Str::random(40), 'expires_at' => now()->subDays(2)]);
     $new = Cart::query()->create(['token' => Str::random(40), 'expires_at' => now()->addDays(20)]);
 
-    $this->artisan('hellosquare:prune')->assertSuccessful();
+    $this->artisan('ecom:prune')->assertSuccessful();
 
     expect(Cart::query()->find($old->id))->toBeNull()->and(Cart::query()->find($new->id))->not->toBeNull();
 });

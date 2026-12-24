@@ -2,7 +2,7 @@
 
 /*
 |--------------------------------------------------------------------------
-| HelloSquare defaults
+| Bazario defaults
 |--------------------------------------------------------------------------
 | Non-secret defaults. Business owners change most of these from the admin
 | panel (Settings), which stores them in the database. Values here are only
@@ -20,11 +20,11 @@ return [
 
     // Public demo (only with APP_MODE=demo): the admin login is shown to everyone, so risky
     // actions are refused (App\Domain\Settings\PublicDemo) and the sign-in page shows the login.
-    'public_demo' => (bool) env('HELLOSQUARE_PUBLIC_DEMO', false),
+    'public_demo' => (bool) env('ECOM_PUBLIC_DEMO', false),
 
     // True only on a fresh copy before the web setup has finished (written by bootstrap/first-run.php).
     // Every page then goes to /setup and nothing touches the database.
-    'setup' => (bool) env('HELLOSQUARE_SETUP', false),
+    'setup' => (bool) env('ECOM_SETUP', false),
 
     // Shared hosting has no always-running queue worker: the scheduler (cron) works the queue instead.
     'queue_via_cron' => (bool) env('QUEUE_VIA_CRON', false),
@@ -34,8 +34,8 @@ return [
     'test_menu' => (bool) env('HS_TEST_MENU', false),
 
     // "Support HelloSquare" link at the bottom of the admin menu (opens the project's support page in a new tab).
-    // Set HELLOSQUARE_SUPPORT_URL= (empty) in .env to hide it.
-    'support_url' => env('HELLOSQUARE_SUPPORT_URL', 'https://jahidsinha.com/cha/'),
+    // Set ECOM_SUPPORT_URL= (empty) in .env to hide it.
+    'support_url' => env('ECOM_SUPPORT_URL', 'https://jahidsinha.com/cha/'),
 
     // URL path of the admin panel, e.g. https://shop.com/admin
     'admin_path' => trim(env('ADMIN_PATH', 'admin'), '/') ?: 'admin',
@@ -59,19 +59,21 @@ return [
         'text' => 'Powered by HelloSquare',
         'author' => 'Jahid Ibna Sinha',
         'url' => 'https://github.com/Jahid15/hellosquare',
+        // Who changed this copy: an extra line above the credit, never instead of it. Empty = no line.
+        'customised_by' => 'Bazario, customised by Md. Asad Chowdhury Dipu',
     ],
 
     // Add-ons (docs/ADDONS.md): folders searched for add-ons, and add-ons switched off (slugs).
     'addons' => [
         'paths' => [base_path('addons'), storage_path('app/addons')],
-        'disabled' => array_values(array_filter(array_map('trim', explode(',', (string) env('HELLOSQUARE_ADDONS_DISABLED', ''))))),
+        'disabled' => array_values(array_filter(array_map('trim', explode(',', (string) env('ECOM_ADDONS_DISABLED', ''))))),
     ],
 
     // In-app updates (Admin → System → Updates). Releases come from the official repository;
     // forks may point this at their own. The token is only needed while that repository is private.
     'updates' => [
-        'repo' => env('HELLOSQUARE_UPDATE_REPO', 'Jahid15/hellosquare'),
-        'token' => env('HELLOSQUARE_UPDATE_TOKEN'),
+        'repo' => env('ECOM_UPDATE_REPO', 'macdipu/GhorerBazar'),
+        'token' => env('ECOM_UPDATE_TOKEN'),
     ],
 
     // Default business profile, used until the owner saves Admin → Settings → Business.
@@ -207,7 +209,7 @@ return [
     ],
 
     // Data retention (days). Personal data in incomplete checkouts is deleted
-    // automatically after this many days (hellosquare:prune, runs daily).
+    // automatically after this many days (ecom:prune, runs daily).
     'retention' => [
         'incomplete_checkouts_days' => 90,
         'risk_assessments_days' => 365,

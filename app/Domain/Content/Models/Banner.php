@@ -41,7 +41,7 @@ class Banner extends Model
 
     public function url(string $size = 'large'): string
     {
-        return Storage::disk(config('hellosquare.media_disk'))->url($this->image_sizes[$size] ?? $this->image_path);
+        return Storage::disk(config('ecom.media_disk'))->url($this->image_sizes[$size] ?? $this->image_path);
     }
 
     public function srcset(): string

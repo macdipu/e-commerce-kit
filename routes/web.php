@@ -27,12 +27,12 @@ use Illuminate\Support\Facades\Route;
 */
 
 // Lets Settings → Website check that a domain really reaches this shop (no secrets: a keyed hash).
-Route::get('/.well-known/hellosquare', fn () => response()->json(['app' => 'hellosquare', 'id' => SiteSettings::installationId()]))
+Route::get('/.well-known/ecom', fn () => response()->json(['app' => 'ecom', 'id' => SiteSettings::installationId()]))
     ->middleware('throttle:30,1,web.domain-check')->name('domain-check');
 
 // Update progress for the admin "Updates" screen (works during maintenance, so it is open to everyone:
 // only the status word and a fixed sentence. Error details and the version stay inside Admin → Updates).
-Route::get('/.well-known/hellosquare/update', fn (UpdateState $state) => response()->json($state->publicSummary())
+Route::get('/.well-known/ecom/update', fn (UpdateState $state) => response()->json($state->publicSummary())
     ->header('Cache-Control', 'no-store'))->middleware('throttle:120,1,web.update-status')->name('update-status');
 
 // Web setup for shared hosting (404 once setup is finished; see App\Http\Middleware\SetupMode).

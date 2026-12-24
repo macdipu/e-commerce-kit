@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # =============================================================================
-#  Back up a HelloSquare shop: database + uploaded images + .env.
+#  Back up a Bazario shop: database + uploaded images + .env.
 #  Runs every night at 03:30 (added by scripts/install.sh) and before each update.
 #  Manual run:  sudo bash scripts/backup.sh
 #
-#  Backups go to /var/backups/hellosquare (BACKUP_DIR) and are kept 14 days
+#  Backups go to /var/backups/ecom (BACKUP_DIR) and are kept 14 days
 #  (BACKUP_KEEP_DAYS). Copy them OFF the server too — see docs/BACKUP.md.
 #  The .env file is included because it holds APP_KEY, which unlocks the API
 #  keys saved in the admin panel: keep backups private.
@@ -13,7 +13,7 @@ set -Eeuo pipefail
 umask 077
 
 APP_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-BACKUP_DIR="${BACKUP_DIR:-/var/backups/hellosquare}"
+BACKUP_DIR="${BACKUP_DIR:-/var/backups/ecom}"
 KEEP_DAYS="${BACKUP_KEEP_DAYS:-14}"
 STAMP="$(date +%Y-%m-%d_%H%M)"
 TARGET="$BACKUP_DIR/$STAMP"

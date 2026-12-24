@@ -65,7 +65,7 @@ class Website extends Component
     {
         $this->authorize(P::ManageSettings->value);
         $this->url = (string) config('app.url');
-        $this->adminPath = (string) config('hellosquare.admin_path');
+        $this->adminPath = (string) config('ecom.admin_path');
         $this->locale = (string) config('app.locale');
         $this->seoTitle = (string) $s->get('seo.home_title', '');
         $this->seoDescription = (string) $s->get('seo.home_description', '');
@@ -123,7 +123,7 @@ class Website extends Component
         }
         $this->url = $url;
 
-        $old = ['url' => config('app.url'), 'admin_path' => config('hellosquare.admin_path'), 'locale' => config('app.locale')];
+        $old = ['url' => config('app.url'), 'admin_path' => config('ecom.admin_path'), 'locale' => config('app.locale')];
         $old += ['allow_indexing' => (bool) $s->get('seo.allow_indexing', true), 'shop_open' => (bool) $s->get('shop.open', true)];
         if ($url !== rtrim((string) $old['url'], '/') && ! $this->force) {
             [$this->checkOk, $this->checkResult] = $this->reaches($url);
@@ -210,14 +210,14 @@ class Website extends Component
         $s->set('site.url', $url);
         $audit->log('settings.domain_connected', null, ['url' => $old], ['url' => $url]);
         session()->flash('status', 'Your shop now opens at '.$url.'. Sign in again on the new address if asked.');
-        $this->redirect($url.'/'.config('hellosquare.admin_path').'/settings/website');
+        $this->redirect($url.'/'.config('ecom.admin_path').'/settings/website');
     }
 
     /** @return array{0: bool, 1: string} */
     private function reaches(string $url): array
     {
         try {
-            $response = Http::timeout(8)->connectTimeout(5)->acceptJson()->get($url.'/.well-known/hellosquare');
+            $response = Http::timeout(8)->connectTimeout(5)->acceptJson()->get($url.'/.well-known/ecom');
         } catch (Throwable $e) {
             return [false, str_starts_with($url, 'https://')
                 ? 'Could not open '.$url.'. The domain may not point to this server yet, or HTTPS is not set up for it.'
@@ -226,8 +226,8 @@ class Website extends Component
         if ($response->successful() && $response->json('id') === SiteSettings::installationId()) {
             return [true, $url.' reaches this shop.'];
         }
-        if ($response->successful() && $response->json('app') === 'hellosquare') {
-            return [false, $url.' shows a different HelloSquare shop.'];
+        if ($response->successful() && $response->json('app') === 'ecom') {
+            return [false, $url.' shows a different Bazario shop.'];
         }
 
         return [false, $url.' answered, but it is not this shop (HTTP '.$response->status().'). Point the domain to this server.'];

@@ -19,7 +19,7 @@ use Illuminate\Support\Facades\Log;
 /**
  * Collects courier delivery history for a phone from every source the owner switched on
  * (Settings → Courier records). Every answer is saved for 10 days (then deleted by
- * hellosquare:prune) and shown from the database during that time, so a number uses a courier
+ * ecom:prune) and shown from the database during that time, so a number uses a courier
  * check at most once in 10 days. The couriers' own daily limits are the only limits (D-046).
  * A source that says "too many" is paused for an hour, any other failure for 10 minutes, so
  * checkouts never wait on a courier that is down.

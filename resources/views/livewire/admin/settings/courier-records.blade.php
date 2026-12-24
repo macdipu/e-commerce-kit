@@ -83,7 +83,7 @@
 
         <div style="flex:0 1 340px;min-width:0;display:flex;flex-direction:column;gap:20px">
             <form wire:submit="addAccount">
-                <x-admin.settings-card title="Add a courier account" sub="Use the merchant account you already have. HelloSquare reads the customer's delivery record from it for Courier check and the checkout fraud score.">
+                <x-admin.settings-card title="Add a courier account" sub="Use the merchant account you already have. Bazario reads the customer's delivery record from it for Courier check and the checkout fraud score.">
                     <x-admin.settings-field label="Courier" for="cr-courier">
                         <select id="cr-courier" wire:model.live="courier" class="input">
                             @foreach ($couriers as $key => $name)<option value="{{ $key }}">{{ $name }}</option>@endforeach
@@ -105,7 +105,7 @@
 
                     @if ($courier !== 'steadfast' && ! $understood)
                         <label style="display:flex;align-items:flex-start;gap:10px;font-size:13.5px"><input type="checkbox" wire:model="understood" class="cb" style="margin-top:2px">
-                            <span>I understand: HelloSquare signs in to my account the way my browser does. The courier may change its website or not allow this; I use it at my own risk.</span></label>
+                            <span>I understand: Bazario signs in to my account the way my browser does. The courier may change its website or not allow this; I use it at my own risk.</span></label>
                         @error('understood')<p class="err">{{ $message }}</p>@enderror
                     @endif
 

@@ -22,13 +22,13 @@ function fakeInstall(string $root, string $version, array $files): void
     Manifest::write($root, $version);
 }
 
-/** Build hellosquare-X.zip (top folder "hellosquare/") and serve it with its checksum. */
+/** Build ecom-X.zip (top folder "ecom/") and serve it with its checksum. */
 function fakeRelease(string $work, string $version, array $files, ?string $badChecksum = null, ?Closure $tamper = null): Release
 {
     $src = $work.'/src-'.$version;
-    fakeInstall($src.'/hellosquare', $version, $files + ['artisan' => '<?php // artisan']);
+    fakeInstall($src.'/ecom', $version, $files + ['artisan' => '<?php // artisan']);
     if ($tamper) {
-        $tamper($src.'/hellosquare'); // change the package before it is zipped (tests of bad packages)
+        $tamper($src.'/ecom'); // change the package before it is zipped (tests of bad packages)
     }
     $zipPath = $work.'/'.Release::zipName($version);
     $zip = new ZipArchive;
@@ -108,7 +108,7 @@ it('installs a new version in two steps and leaves owner data alone', function (
 
     $this->updater->work();
     expect($this->state->status())->toBe('done')
-        ->and($this->commands)->toBe(['down', 'migrate', 'hellosquare:sync-permissions', 'optimize:clear', 'queue:restart', 'up'])
+        ->and($this->commands)->toBe(['down', 'migrate', 'ecom:sync-permissions', 'optimize:clear', 'queue:restart', 'up'])
         ->and(file_get_contents($this->root.'/.env'))->toBe('APP_KEY=secret')
         ->and(file_get_contents($this->root.'/custom/theme.css'))->toBe('mine')
         ->and(file_get_contents($this->root.'/storage/app/public/logo.png'))->toBe('png');
@@ -166,7 +166,7 @@ it('installs only small fixes automatically, and not over hand-changed files', f
     expect($this->state->status())->toBe('idle')->and($this->state->get()['latest']['version'])->toBe('1.1.0');
 });
 
-it('lists hand-changed HelloSquare files', function () {
+it('lists hand-changed Bazario files', function () {
     file_put_contents($this->root.'/app/Keep.php', 'edited');
     unlink($this->root.'/app/Removed.php');
 
@@ -211,8 +211,8 @@ it('reads the newest release from GitHub and ignores releases without a package'
     Http::fake(['api.github.com/*' => Http::response([
         'tag_name' => 'v1.2.0', 'body' => 'Notes', 'draft' => false, 'prerelease' => false, 'published_at' => '2026-12-01T00:00:00Z',
         'assets' => [
-            ['name' => 'hellosquare-1.2.0.zip', 'browser_download_url' => 'https://dl/zip', 'url' => 'https://api/zip'],
-            ['name' => 'hellosquare-1.2.0.zip.sha256', 'browser_download_url' => 'https://dl/sum', 'url' => 'https://api/sum'],
+            ['name' => 'ecom-1.2.0.zip', 'browser_download_url' => 'https://dl/zip', 'url' => 'https://api/zip'],
+            ['name' => 'ecom-1.2.0.zip.sha256', 'browser_download_url' => 'https://dl/sum', 'url' => 'https://api/sum'],
         ],
     ])]);
     $release = app(ReleaseSource::class)->latest();

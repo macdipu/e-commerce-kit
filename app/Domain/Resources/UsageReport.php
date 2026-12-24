@@ -33,7 +33,7 @@ class UsageReport
         return match (settings('resources.hosting', 'auto')) {
             'shared' => true,
             'own' => false,
-            default => (bool) config('hellosquare.queue_via_cron'),
+            default => (bool) config('ecom.queue_via_cron'),
         };
     }
 

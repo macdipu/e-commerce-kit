@@ -2,6 +2,14 @@
 
 Newest entries at the top.
 
+## 2026-12-24 — Shop name Bazario, `config/ecom.php`
+- `APP_NAME` and the demo shops are named Bazario. `ecom.attribution.customised_by` adds a line above the licence credit, which stays.
+- Technical names are now `ecom`: `config/ecom.php`, `ECOM_*` in `.env`, `php artisan ecom:…`, `/.well-known/ecom`, server files,
+  databases and release ZIPs. The software is called Bazario in the admin, installer and messages.
+- **Only for new installs.** A shop installed with the old names cannot be updated to this version: its `.env`, cron, Nginx and ZIP names differ.
+- Updates and `scripts/get.sh` use `macdipu/GhorerBazar`. It has no release yet, so install with `ECOM_GIT` until one is published.
+- Kept: LICENSE, NOTICE, TRADEMARKS, CLA, the "Powered by HelloSquare" credit and the links to the original project.
+
 ## 2026-12-24 — Four bugs from a code scan (B12–B15 in KNOWN_ISSUES)
 - Counter sales change only through `Counter\CounterReturns`: `OrderStatusService` and `PaymentService::refund` refuse them, `Order::nextSteps()` is empty.
 - `Purchasing::receive`: a line whose variation was deleted (its link is emptied, `variant_title` stays) no longer moves the product's stock or cost.

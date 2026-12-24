@@ -7,7 +7,7 @@ use Illuminate\Support\Carbon;
 
 /**
  * Saved delivery record of a phone number at one courier. Shown instead of asking the courier
- * again for 10 days, then deleted by hellosquare:prune (D-046).
+ * again for 10 days, then deleted by ecom:prune (D-046).
  *
  * @property int $id
  * @property string $phone

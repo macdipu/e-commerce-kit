@@ -326,7 +326,7 @@ it('cancels orders whose online payment never arrived and returns the stock', fu
     expect($this->product->fresh()->stock)->toBe(9);
     $this->travel(25)->hours();
 
-    $this->artisan('hellosquare:reconcile-payments')->assertSuccessful();
+    $this->artisan('ecom:reconcile-payments')->assertSuccessful();
 
     expect($order->fresh()->status)->toBe(OrderStatus::Cancelled)
         ->and($this->product->fresh()->stock)->toBe(10);
@@ -351,7 +351,7 @@ it('asks risky customers for an advance delivery charge', function () {
 });
 
 it('never offers the demo gateway in production', function () {
-    config(['hellosquare.mode' => 'production']);
+    config(['ecom.mode' => 'production']);
 
     expect(app(PaymentManager::class)->drivers())->not->toHaveKey('mock')
         ->and(app(PaymentManager::class)->hasAdvanceMethod())->toBeFalse();

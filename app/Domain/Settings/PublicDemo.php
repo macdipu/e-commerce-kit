@@ -8,7 +8,7 @@ use Livewire\Features\SupportEvents\SupportEvents;
 
 /**
  * Public demo: a demo shop whose admin login is shown to everyone
- * (APP_MODE=demo and HELLOSQUARE_PUBLIC_DEMO=true).
+ * (APP_MODE=demo and ECOM_PUBLIC_DEMO=true).
  *
  * The admin is view-only. Visitors may open every admin page, switch tabs, filter,
  * search, page through lists, open forms and download exports, but every action that
@@ -27,7 +27,7 @@ class PublicDemo
 
     public const PASSWORD = 'admin';
 
-    public const MESSAGE = 'Sorry, this is the demo admin: you can look around, but you cannot make changes. Install HelloSquare on your own server to use it.';
+    public const MESSAGE = 'Sorry, this is the demo admin: you can look around, but you cannot make changes. Install Bazario on your own server to use it.';
 
     /** Livewire built-ins that only change what is on screen; allowed on every admin page. */
     private const VIEW_ONLY_CALLS = ['$refresh', '$set', '$toggle', '$commit'];
@@ -88,7 +88,7 @@ class PublicDemo
 
     public static function enabled(): bool
     {
-        return AppMode::isDemo() && (bool) config('hellosquare.public_demo', false);
+        return AppMode::isDemo() && (bool) config('ecom.public_demo', false);
     }
 
     /**

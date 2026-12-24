@@ -20,7 +20,7 @@ if (! function_exists('admin_path')) {
     /** URL path of the admin panel, e.g. admin_path('employees') => "/admin/employees". */
     function admin_path(string $path = ''): string
     {
-        return '/'.trim(config('hellosquare.admin_path').'/'.ltrim($path, '/'), '/');
+        return '/'.trim(config('ecom.admin_path').'/'.ltrim($path, '/'), '/');
     }
 }
 

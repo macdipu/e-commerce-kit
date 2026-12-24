@@ -19,7 +19,7 @@ use Throwable;
  *  3. cancel orders that waited for an online payment for too long (stock returns),
  *     including pre-orders whose advance was never paid.
  */
-#[Signature('hellosquare:reconcile-payments')]
+#[Signature('ecom:reconcile-payments')]
 #[Description('Re-check unfinished online payments and cancel long-unpaid orders.')]
 class ReconcilePayments extends Command
 {

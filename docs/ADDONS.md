@@ -11,7 +11,7 @@ itself; one that is absent is simply not there.
 | `addons/<slug>/` | add-ons shipped with HelloSquare |
 | `storage/app/addons/<slug>/` | add-ons installed later (kept across updates) |
 
-Switch an add-on off without deleting it: `HELLOSQUARE_ADDONS_DISABLED=phone,print-pack` in `.env`.
+Switch an add-on off without deleting it: `ECOM_ADDONS_DISABLED=phone,print-pack` in `.env`.
 
 ## What is in an add-on
 

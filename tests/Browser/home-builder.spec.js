@@ -11,7 +11,7 @@ test.beforeAll(async ({ browser }, info) => {
     test.skip(info.project.name !== 'desktop', 'changes shared settings; runs in the desktop project only');
     page = await browser.newPage();
     await page.goto(`${ADMIN}/login`);
-    await page.fill('#email', 'admin@demo.hellosquare.test');
+    await page.fill('#email', 'admin@demo.ecom.test');
     await page.fill('#password', STAFF_PASSWORD);
     await page.click('button[type=submit]');
     await page.waitForURL(`**${ADMIN}`);

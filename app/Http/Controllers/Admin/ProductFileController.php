@@ -21,7 +21,7 @@ class ProductFileController extends Controller
 
     public static function maxBytes(): int
     {
-        return (int) config('hellosquare.product_file_max_mb', 200) * 1024 * 1024;
+        return (int) config('ecom.product_file_max_mb', 200) * 1024 * 1024;
     }
 
     public function store(Request $request, Product $product, AuditLogger $audit): JsonResponse

@@ -32,7 +32,7 @@ class ImageProcessor
         $path = $source instanceof UploadedFile ? $source->getRealPath() : $source;
         $image = $manager->decodePath($path)->orient();
 
-        $disk = Storage::disk($disk ?? config('hellosquare.media_disk'));
+        $disk = Storage::disk($disk ?? config('ecom.media_disk'));
         $base = trim($directory, '/').'/'.now()->format('Y/m').'/'.bin2hex(random_bytes(10));
         $stored = [];
         $width = $image->width();
@@ -80,7 +80,7 @@ class ImageProcessor
         if (ProductImage::query()->where('path', $image->path)->whereKeyNot($image->getKey())->exists()) {
             return;
         }
-        $disk = Storage::disk(config('hellosquare.media_disk'));
+        $disk = Storage::disk(config('ecom.media_disk'));
         $files = array_values($image->sizes ?? []);
         $files[] = $image->path;
         $disk->delete(array_unique($files));

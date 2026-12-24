@@ -91,7 +91,7 @@ it('never lets staff mark or open items they may not see', function () {
 
     $this->actingAs($moderator)->post(route('admin.attention.read', 'pending'))->assertNotFound();
     $this->actingAs($moderator)->post(route('admin.attention.open', 'pending'))->assertNotFound();
-    $this->actingAs($moderator)->post('/'.trim(config('hellosquare.admin_path', 'admin'), '/').'/attention/anything/read')->assertNotFound();
+    $this->actingAs($moderator)->post('/'.trim(config('ecom.admin_path', 'admin'), '/').'/attention/anything/read')->assertNotFound();
 
     expect(DB::table('attention_reads')->where('key', 'pending')->exists())->toBeFalse();
 });

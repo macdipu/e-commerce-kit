@@ -13,7 +13,7 @@ touched by updates.
 
 ```sh
 ssh root@YOUR_SERVER_IP
-cd /var/www/hellosquare
+cd /var/www/ecom
 sudo bash scripts/deploy.sh
 ```
 
@@ -32,7 +32,7 @@ Use `BRANCH=other-branch sudo -E bash scripts/deploy.sh` to deploy a different b
 ## After updating
 
 - Open the shop and the admin panel once.
-- `php artisan hellosquare:doctor` checks the important settings.
+- `php artisan ecom:doctor` checks the important settings.
 - If something is wrong, restore the backup from before the update: [BACKUP.md](BACKUP.md).
 
 ## Servers managed by hand
@@ -45,7 +45,7 @@ git pull --ff-only
 composer install --no-dev --optimize-autoloader
 npm ci && npm run build
 php artisan migrate --force
-php artisan hellosquare:sync-permissions
+php artisan ecom:sync-permissions
 php artisan optimize
 sudo systemctl reload php8.4-fpm
 php artisan queue:restart

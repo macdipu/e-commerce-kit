@@ -17,8 +17,8 @@ use Throwable;
  * Health check that explains problems in plain language.
  * Exit code 1 when any "error" is found (useful in deploy scripts).
  */
-#[Signature('hellosquare:doctor')]
-#[Description('Check your HelloSquare installation and explain any problems in simple words.')]
+#[Signature('ecom:doctor')]
+#[Description('Check your Bazario installation and explain any problems in simple words.')]
 class Doctor extends Command
 {
     private int $errors = 0;
@@ -28,10 +28,10 @@ class Doctor extends Command
     public function handle(): int
     {
         $live = AppMode::isProduction();
-        $this->components->info('Checking HelloSquare ('.($live ? 'PRODUCTION' : 'DEMO').' mode)…');
+        $this->components->info('Checking Bazario ('.($live ? 'PRODUCTION' : 'DEMO').' mode)…');
 
         $this->check(version_compare(PHP_VERSION, '8.3.0', '>='), 'error', 'PHP version '.PHP_VERSION,
-            'HelloSquare needs PHP 8.3 or newer.');
+            'Bazario needs PHP 8.3 or newer.');
 
         foreach (['pdo_mysql', 'mbstring', 'openssl', 'curl', 'gd', 'intl', 'fileinfo', 'bcmath', 'zip'] as $ext) {
             $this->check(extension_loaded($ext), 'error', "PHP extension: {$ext}",
@@ -52,10 +52,10 @@ class Doctor extends Command
 
         if ($dbOk) {
             $this->check(Schema::hasTable('settings') && Schema::hasTable('roles'), 'error', 'Database tables exist',
-                'Run: php artisan hellosquare:install');
+                'Run: php artisan ecom:install');
             if (Schema::hasTable('roles')) {
                 $this->check(User::role(Role::SuperAdmin->value)->where('is_active', true)->exists(), 'error',
-                    'An active Super Admin exists', 'Run: php artisan hellosquare:install');
+                    'An active Super Admin exists', 'Run: php artisan ecom:install');
             }
         }
 

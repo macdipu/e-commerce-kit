@@ -1,29 +1,29 @@
 #!/usr/bin/env bash
 # =============================================================================
-#  HelloSquare server installer — Debian 12 / 13, 1 GB RAM or more.
+#  Bazario server installer — Debian 12 / 13, 1 GB RAM or more.
 #
 #  Easiest (one command, downloads the latest release and runs this file):
-#    curl -fsSL https://raw.githubusercontent.com/Jahid15/hellosquare/main/scripts/get.sh | sudo bash
+#    curl -fsSL https://raw.githubusercontent.com/macdipu/GhorerBazar/main/scripts/get.sh | sudo bash
 #
-#  Or from a copy you already have:  cd /var/www/hellosquare && sudo bash scripts/install.sh
+#  Or from a copy you already have:  cd /var/www/ecom && sudo bash scripts/install.sh
 #
 #  No domain needed: the shop starts at https://<server-ip>.sslip.io and you connect your own
 #  domain later in Admin → Settings → Website & domain (scripts/server-helper.sh does the server side).
 #
 #  Safe to run again: finished steps are skipped or refreshed, your .env,
-#  database and uploads are kept. Full log: /var/log/hellosquare-install.log
+#  database and uploads are kept. Full log: /var/log/ecom-install.log
 #
 #  Answers can also be given as environment variables (no questions asked):
 #    DOMAIN, ADMIN_NAME, ADMIN_EMAIL, HTTPS_MODE (letsencrypt|cloudflare|none),
 #    LETSENCRYPT_EMAIL, ADMIN_PATH, APP_USER, SKIP_FIREWALL=1,
-#    HELLOSQUARE_ADMIN_PASSWORD (first Super Admin; never pass it as an option)
+#    ECOM_ADMIN_PASSWORD (first Super Admin; never pass it as an option)
 # =============================================================================
 set -Eeuo pipefail
 
 PHP_VERSION="8.4"
 NODE_MAJOR="24"
 APP_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-LOG_FILE="/var/log/hellosquare-install.log"
+LOG_FILE="/var/log/ecom-install.log"
 
 # ---- helpers ----------------------------------------------------------------
 c_green=$'\e[32m'; c_yellow=$'\e[33m'; c_red=$'\e[31m'; c_bold=$'\e[1m'; c_off=$'\e[0m'
@@ -61,7 +61,7 @@ as_app() { sudo -u "$APP_USER" -H bash -c "cd '$APP_DIR' && $*"; }
 # ---- 0. checks ----------------------------------------------------------------
 [[ $EUID -eq 0 ]] || fail "Please run with sudo:  sudo bash scripts/install.sh"
 umask 022   # apt keyrings, Nginx and PHP config must be readable by their service users
-[[ -f "$APP_DIR/artisan" ]] || fail "Run this from inside the HelloSquare folder (artisan not found in $APP_DIR)."
+[[ -f "$APP_DIR/artisan" ]] || fail "Run this from inside the Bazario folder (artisan not found in $APP_DIR)."
 # shellcheck disable=SC1091  # only exists on the server
 . /etc/os-release
 [[ "${ID:-}" == "debian" && "${VERSION_ID:-}" =~ ^(12|13)$ ]] || fail "This installer supports Debian 12 and 13 (found: ${PRETTY_NAME:-unknown})."
@@ -70,11 +70,11 @@ exec 3>&1 4>&2                       # keep the real terminal for the account qu
 exec > >(tee -a "$LOG_FILE") 2>&1
 echo "---- $(date -Is) install started"
 
-printf '%s\nHelloSquare installer%s — Debian %s, folder %s\n' "$c_bold" "$c_off" "$VERSION_ID" "$APP_DIR"
+printf '%s\nBazario installer%s — Debian %s, folder %s\n' "$c_bold" "$c_off" "$VERSION_ID" "$APP_DIR"
 
 APP_USER="${APP_USER:-${SUDO_USER:-}}"
 if [[ -z "$APP_USER" || "$APP_USER" == "root" ]]; then
-  APP_USER="hellosquare"
+  APP_USER="ecom"
   id "$APP_USER" >/dev/null 2>&1 || useradd --system --create-home --shell /bin/bash "$APP_USER"
 fi
 
@@ -108,7 +108,7 @@ apt-get install -y -qq ca-certificates curl gnupg openssl unzip git acl cron ngi
 install -d -m 0755 /etc/apt/keyrings
 
 if [[ "$VERSION_ID" == "12" && ! -f /etc/apt/sources.list.d/php.list ]]; then
-  # Debian 12 ships PHP 8.2; HelloSquare needs 8.3+. Packages from packages.sury.org (Debian PHP maintainer).
+  # Debian 12 ships PHP 8.2; Bazario needs 8.3+. Packages from packages.sury.org (Debian PHP maintainer).
   curl -fsSL -o /tmp/debsuryorg-archive-keyring.deb https://packages.sury.org/debsuryorg-archive-keyring.deb
   dpkg -i /tmp/debsuryorg-archive-keyring.deb >/dev/null
   echo "deb [signed-by=/usr/share/keyrings/debsuryorg-archive-keyring.gpg] https://packages.sury.org/php/ ${VERSION_CODENAME} main" > /etc/apt/sources.list.d/php.list
@@ -125,8 +125,8 @@ cat > /etc/apt/apt.conf.d/20auto-upgrades <<'APTEOF'
 APT::Periodic::Update-Package-Lists "1";
 APT::Periodic::Unattended-Upgrade "1";
 APTEOF
-cat > /etc/apt/apt.conf.d/52hellosquare-unattended-upgrades <<'APTEOF'
-// HelloSquare: also take PHP security releases from packages.sury.org (used on Debian 12).
+cat > /etc/apt/apt.conf.d/52ecom-unattended-upgrades <<'APTEOF'
+// Bazario: also take PHP security releases from packages.sury.org (used on Debian 12).
 Unattended-Upgrade::Origins-Pattern {
         "site=packages.sury.org";
 };
@@ -163,7 +163,7 @@ if [[ "$(swapon --show --noheadings | wc -l)" -eq 0 ]]; then
 else
   ok "Swap already present"
 fi
-echo 'vm.swappiness=10' > /etc/sysctl.d/60-hellosquare.conf && sysctl -q -p /etc/sysctl.d/60-hellosquare.conf
+echo 'vm.swappiness=10' > /etc/sysctl.d/60-ecom.conf && sysctl -q -p /etc/sysctl.d/60-ecom.conf
 # Scale PHP workers to RAM (~60 MB each, leaving room for MariaDB and the system).
 if   (( RAM_MB < 1500 )); then FPM_CHILDREN=6;  DB_POOL="192M"
 elif (( RAM_MB < 3000 )); then FPM_CHILDREN=12; DB_POOL="512M"
@@ -172,8 +172,8 @@ ok "${RAM_MB} MB RAM → ${FPM_CHILDREN} PHP workers, ${DB_POOL} database cache"
 
 # ---- 3. MariaDB -------------------------------------------------------------------
 step "Database"
-cat > /etc/mysql/mariadb.conf.d/60-hellosquare.cnf <<EOF
-# HelloSquare tuning (docs/PERFORMANCE.md). Re-written by scripts/install.sh.
+cat > /etc/mysql/mariadb.conf.d/60-ecom.cnf <<EOF
+# Bazario tuning (docs/PERFORMANCE.md). Re-written by scripts/install.sh.
 [mysqld]
 bind-address            = 127.0.0.1
 innodb_buffer_pool_size = ${DB_POOL}
@@ -188,7 +188,7 @@ systemctl enable --now mariadb >/dev/null && systemctl restart mariadb
 [[ -f "$APP_DIR/.env" ]] || cp "$APP_DIR/.env.example" "$APP_DIR/.env"
 DB_NAME="$(get_env DB_DATABASE)"; DB_USER="$(get_env DB_USERNAME)"; DB_PASS="$(get_env DB_PASSWORD)"
 if [[ -z "$DB_PASS" || "$DB_USER" == "root" ]]; then
-  DB_NAME="hellosquare"; DB_USER="hellosquare"
+  DB_NAME="ecom"; DB_USER="ecom"
   # openssl, not `tr </dev/urandom | head`: that pipe ends with SIGPIPE, which pipefail treats as a failure.
   DB_PASS="$(openssl rand -hex 24)"
 fi
@@ -239,9 +239,9 @@ if [[ "$GIT_SSH_CMD" =~ -i[[:space:]]+([^[:space:]]+) ]]; then
   APP_HOME="$(getent passwd "$APP_USER" | cut -d: -f6)"
   if [[ -f "$DEPLOY_KEY" && "$DEPLOY_KEY" != "$APP_HOME/.ssh/"* ]]; then
     install -d -m 700 -o "$APP_USER" -g "$APP_USER" "$APP_HOME/.ssh"
-    install -m 600 -o "$APP_USER" -g "$APP_USER" "$DEPLOY_KEY" "$APP_HOME/.ssh/hellosquare_deploy"
+    install -m 600 -o "$APP_USER" -g "$APP_USER" "$DEPLOY_KEY" "$APP_HOME/.ssh/ecom_deploy"
     git config --file "$APP_DIR/.git/config" core.sshCommand \
-      "ssh -i $APP_HOME/.ssh/hellosquare_deploy -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new"
+      "ssh -i $APP_HOME/.ssh/ecom_deploy -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new"
     ok "Updates can read your private repository (deploy key copied for ${APP_USER})"
   fi
 fi
@@ -258,27 +258,27 @@ fi
 ok "App key present (keep a copy of .env: it decrypts your saved API keys)"
 
 GENERATED_PASSWORD=""
-if [[ ! -t 0 && -z "${HELLOSQUARE_ADMIN_PASSWORD:-}" ]]; then
+if [[ ! -t 0 && -z "${ECOM_ADMIN_PASSWORD:-}" ]]; then
   GENERATED_PASSWORD="Hs$(openssl rand -hex 8)"
-  export HELLOSQUARE_ADMIN_PASSWORD="$GENERATED_PASSWORD"
+  export ECOM_ADMIN_PASSWORD="$GENERATED_PASSWORD"
   ADMIN_NAME="${ADMIN_NAME:-Shop owner}"; ADMIN_EMAIL="${ADMIN_EMAIL:-owner@${DOMAIN}}"
 fi
 INSTALL_ARGS=()
 [[ -n "${ADMIN_NAME:-}" ]] && INSTALL_ARGS+=(--name="$ADMIN_NAME")
 [[ -n "${ADMIN_EMAIL:-}" ]] && INSTALL_ARGS+=(--email="$ADMIN_EMAIL")
-sudo -u "$APP_USER" -H --preserve-env=HELLOSQUARE_ADMIN_PASSWORD php "$APP_DIR/artisan" hellosquare:install "${INSTALL_ARGS[@]}" >&3 2>&4
+sudo -u "$APP_USER" -H --preserve-env=ECOM_ADMIN_PASSWORD php "$APP_DIR/artisan" ecom:install "${INSTALL_ARGS[@]}" >&3 2>&4
 as_app "php artisan optimize >/dev/null"
 ok "Tables, roles, districts, starter pages and the first Super Admin"
 
 # ---- 7. PHP-FPM ------------------------------------------------------------------
 step "PHP-FPM"
 POOL_DIR="/etc/php/${PHP_VERSION}/fpm/pool.d"
-cat > "${POOL_DIR}/hellosquare.conf" <<EOF
-; HelloSquare pool — re-written by scripts/install.sh
-[hellosquare]
+cat > "${POOL_DIR}/ecom.conf" <<EOF
+; Bazario pool — re-written by scripts/install.sh
+[ecom]
 user = www-data
 group = www-data
-listen = /run/php/hellosquare.sock
+listen = /run/php/ecom.sock
 listen.owner = www-data
 listen.group = www-data
 pm = ondemand
@@ -291,8 +291,8 @@ php_admin_value[post_max_size] = 12M
 php_admin_flag[expose_php] = off
 EOF
 [[ -f "${POOL_DIR}/www.conf" ]] && mv "${POOL_DIR}/www.conf" "${POOL_DIR}/www.conf.disabled"
-cat > "/etc/php/${PHP_VERSION}/fpm/conf.d/99-hellosquare.ini" <<'EOF'
-; HelloSquare: OPcache keeps compiled PHP in memory. scripts/deploy.sh reloads PHP-FPM after updates.
+cat > "/etc/php/${PHP_VERSION}/fpm/conf.d/99-ecom.ini" <<'EOF'
+; Bazario: OPcache keeps compiled PHP in memory. scripts/deploy.sh reloads PHP-FPM after updates.
 opcache.enable=1
 opcache.memory_consumption=96
 opcache.interned_strings_buffer=16
@@ -309,9 +309,9 @@ ok "${FPM_CHILDREN} workers on demand, OPcache on"
 
 # ---- 8. Nginx + HTTPS ----------------------------------------------------------------
 step "Web server (Nginx) and HTTPS"
-install -d -m 0755 /etc/hellosquare
-cat > /etc/hellosquare/install.conf <<EOF
-# HelloSquare server settings (root only). Written by scripts/install.sh, read by hellosquare-helper.
+install -d -m 0755 /etc/ecom
+cat > /etc/ecom/install.conf <<EOF
+# Bazario server settings (root only). Written by scripts/install.sh, read by ecom-helper.
 APP_DIR="${APP_DIR}"
 APP_USER="${APP_USER}"
 HTTPS_MODE="${HTTPS_MODE}"
@@ -319,18 +319,18 @@ PHP_VERSION="${PHP_VERSION}"
 LETSENCRYPT_EMAIL="${LETSENCRYPT_EMAIL:-}"
 PUBLIC_IP="${PUBLIC_IP}"
 EOF
-chmod 600 /etc/hellosquare/install.conf
-install -m 0755 -o root -g root "$APP_DIR/scripts/server-helper.sh" /usr/local/sbin/hellosquare-helper
-if [[ "$HTTPS_MODE" == "cloudflare" && ! ( -s /etc/ssl/hellosquare/origin.pem && -s /etc/ssl/hellosquare/origin.key ) ]]; then
+chmod 600 /etc/ecom/install.conf
+install -m 0755 -o root -g root "$APP_DIR/scripts/server-helper.sh" /usr/local/sbin/ecom-helper
+if [[ "$HTTPS_MODE" == "cloudflare" && ! ( -s /etc/ssl/ecom/origin.pem && -s /etc/ssl/ecom/origin.key ) ]]; then
   warn "Cloudflare origin certificate not found."
-  warn "Create it in Cloudflare (SSL/TLS → Origin Server), save it as /etc/ssl/hellosquare/origin.pem and the key as"
-  warn "/etc/ssl/hellosquare/origin.key, then run this installer again. Using HTTP for now."
+  warn "Create it in Cloudflare (SSL/TLS → Origin Server), save it as /etc/ssl/ecom/origin.pem and the key as"
+  warn "/etc/ssl/ecom/origin.key, then run this installer again. Using HTTP for now."
 fi
 [[ "$HTTPS_MODE" == "letsencrypt" ]] && { apt-get install -y -qq certbot >/dev/null; }
 SITE_NAMES="$DOMAIN"
 if [[ "$DOMAIN" != *.sslip.io && "$DOMAIN" != www.* ]] && getent hosts "www.$DOMAIN" >/dev/null 2>&1; then SITE_NAMES="$DOMAIN www.$DOMAIN"; fi
 # shellcheck disable=SC2086  # list of names
-SCHEME="$(/usr/local/sbin/hellosquare-helper setup $SITE_NAMES | tail -n1)"
+SCHEME="$(/usr/local/sbin/ecom-helper setup $SITE_NAMES | tail -n1)"
 if [[ "$SCHEME" == "https" ]]; then
   ok "Nginx serves ${DOMAIN} with HTTPS (renews automatically)"
 else
@@ -344,9 +344,9 @@ as_app "php artisan config:cache >/dev/null"
 
 # ---- 9. background jobs ----------------------------------------------------------------
 step "Background jobs (queue worker + scheduler)"
-cat > /etc/systemd/system/hellosquare-queue.service <<EOF
+cat > /etc/systemd/system/ecom-queue.service <<EOF
 [Unit]
-Description=HelloSquare queue worker (SMS, couriers, tracking events)
+Description=Bazario queue worker (SMS, couriers, tracking events)
 After=network.target mariadb.service
 
 [Service]
@@ -360,7 +360,7 @@ RestartSec=5
 [Install]
 WantedBy=multi-user.target
 EOF
-systemctl daemon-reload && systemctl enable --now hellosquare-queue >/dev/null && systemctl restart hellosquare-queue
+systemctl daemon-reload && systemctl enable --now ecom-queue >/dev/null && systemctl restart ecom-queue
 # The nightly backup runs as root, so root must not run a file that the app user can edit.
 # Like the helper above, a root-owned COPY goes to /usr/local/sbin, with this folder written
 # into it (the original works out its folder from where it sits). scripts/deploy.sh refreshes it.
@@ -369,16 +369,16 @@ APP_DIR_LINE="APP_DIR=$(printf '%q' "$APP_DIR")"   # %q = written so bash reads 
 APP_DIR_LINE="$APP_DIR_LINE" awk '/^APP_DIR=/ && !done { print ENVIRON["APP_DIR_LINE"]; done = 1; next } { print }' \
   "$APP_DIR/scripts/backup.sh" > "$BACKUP_COPY"
 { grep -qxF -- "$APP_DIR_LINE" "$BACKUP_COPY" && bash -n "$BACKUP_COPY"; } || fail "Could not prepare the backup script."
-install -m 0755 -o root -g root "$BACKUP_COPY" /usr/local/sbin/hellosquare-backup
+install -m 0755 -o root -g root "$BACKUP_COPY" /usr/local/sbin/ecom-backup
 rm -f "$BACKUP_COPY"
-cat > /etc/cron.d/hellosquare <<EOF
-# HelloSquare scheduler (order sync, payment checks, data clean-up) and nightly backup
+cat > /etc/cron.d/ecom <<EOF
+# Bazario scheduler (order sync, payment checks, data clean-up) and nightly backup
 * * * * * www-data cd ${APP_DIR} && php artisan schedule:run >> /dev/null 2>&1
-30 3 * * * root /usr/local/sbin/hellosquare-backup >> /var/log/hellosquare-backup.log 2>&1
+30 3 * * * root /usr/local/sbin/ecom-backup >> /var/log/ecom-backup.log 2>&1
 # Connects a new shop address (domain + HTTPS) asked for in the admin panel
-* * * * * root /usr/local/sbin/hellosquare-helper >> /var/log/hellosquare-helper.log 2>&1
+* * * * * root /usr/local/sbin/ecom-helper >> /var/log/ecom-helper.log 2>&1
 EOF
-chmod 644 /etc/cron.d/hellosquare
+chmod 644 /etc/cron.d/ecom
 ok "Queue worker running; scheduler every minute; backup every night at 03:30"
 
 # ---- 10. firewall ------------------------------------------------------------------------
@@ -391,15 +391,15 @@ fi
 
 # ---- 11. health check ------------------------------------------------------------------------
 step "Health check"
-as_app "php artisan hellosquare:doctor" || warn "Some checks need attention (see above)."
+as_app "php artisan ecom:doctor" || warn "Some checks need attention (see above)."
 
-printf '\n%s✓ HelloSquare is installed.%s\n\n' "$c_green$c_bold" "$c_off"
+printf '\n%s✓ Bazario is installed.%s\n\n' "$c_green$c_bold" "$c_off"
 printf '  Shop:         %s://%s\n' "$SCHEME" "$DOMAIN"
 printf '  Admin panel:  %s://%s/%s\n' "$SCHEME" "$DOMAIN" "$ADMIN_PATH"
 if [[ -n "$GENERATED_PASSWORD" ]]; then
-  printf '  Sign in as:   %s\n  Password:     %s   (shown once; also saved in /root/hellosquare-admin.txt)\n' "$ADMIN_EMAIL" "$GENERATED_PASSWORD"
-  printf 'Admin: %s://%s/%s\nEmail: %s\nPassword: %s\n' "$SCHEME" "$DOMAIN" "$ADMIN_PATH" "$ADMIN_EMAIL" "$GENERATED_PASSWORD" > /root/hellosquare-admin.txt
-  chmod 600 /root/hellosquare-admin.txt
+  printf '  Sign in as:   %s\n  Password:     %s   (shown once; also saved in /root/ecom-admin.txt)\n' "$ADMIN_EMAIL" "$GENERATED_PASSWORD"
+  printf 'Admin: %s://%s/%s\nEmail: %s\nPassword: %s\n' "$SCHEME" "$DOMAIN" "$ADMIN_PATH" "$ADMIN_EMAIL" "$GENERATED_PASSWORD" > /root/ecom-admin.txt
+  chmod 600 /root/ecom-admin.txt
 fi
 printf '\n'
 [[ "$DOMAIN" == *.sslip.io ]] && printf '  Your own domain: point it to this server, then Admin → Settings → Website & domain → Connect.\n'

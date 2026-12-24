@@ -86,7 +86,7 @@ class Review extends Model
     public function avatarUrl(): ?string
     {
         if ($this->avatar_path) {
-            return Storage::disk(config('hellosquare.media_disk'))->url($this->avatar_path);
+            return Storage::disk(config('ecom.media_disk'))->url($this->avatar_path);
         }
 
         return $this->customer_id ? $this->customer?->avatarUrl() : null;
@@ -98,7 +98,7 @@ class Review extends Model
         if (! $this->screenshot) {
             return null;
         }
-        $disk = Storage::disk(config('hellosquare.media_disk'));
+        $disk = Storage::disk(config('ecom.media_disk'));
 
         return ['thumb' => $disk->url($this->screenshot['thumb']), 'large' => $disk->url($this->screenshot['large'])];
     }
@@ -113,7 +113,7 @@ class Review extends Model
     /** @return list<array{thumb: string, large: string}> */
     public function imageUrls(): array
     {
-        $disk = Storage::disk(config('hellosquare.media_disk'));
+        $disk = Storage::disk(config('ecom.media_disk'));
 
         return array_map(fn ($i) => ['thumb' => $disk->url($i['thumb']), 'large' => $disk->url($i['large'])], $this->images ?? []);
     }

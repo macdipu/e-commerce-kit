@@ -106,7 +106,7 @@ it('does not send anything before the connection works', function () {
 });
 
 it('offers the demo system only outside a live shop', function () {
-    config(['hellosquare.mode' => 'production']);
+    config(['ecom.mode' => 'production']);
     app()->detectEnvironment(fn () => 'production');
 
     Livewire::actingAs(staff(Role::Admin))->test(OrderManagement::class)

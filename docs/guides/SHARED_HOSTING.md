@@ -9,7 +9,7 @@ No terminal and no coding needed. It takes about 10 minutes.
 
 - Hosting with **cPanel**, **PHP 8.3 or newer** and **MySQL or MariaDB**. Most Bangladeshi hosts have this.
 - Your domain already pointing to that hosting.
-- The latest `hellosquare-X.Y.Z.zip` from the project's GitHub **Releases** page. Use this ZIP, not "Source code": it already contains everything the shop needs.
+- The latest `ecom-X.Y.Z.zip` from the project's GitHub **Releases** page. Use this ZIP, not "Source code": it already contains everything the shop needs.
 
 ## Step 1: Choose PHP 8.3
 
@@ -30,8 +30,8 @@ cPanel → **MySQL® Databases**:
 cPanel → **File Manager** → open `public_html` (or your domain's folder):
 
 1. **Upload** the ZIP.
-2. Right-click it → **Extract**. You get a folder named `hellosquare`.
-3. Move everything **inside** `hellosquare` up into `public_html`. Use Select All → Move, and remember to show hidden files so `.htaccess` moves too.
+2. Right-click it → **Extract**. You get a folder named `ecom`.
+3. Move everything **inside** `ecom` up into `public_html`. Use Select All → Move, and remember to show hidden files so `.htaccess` moves too.
 
 **Better, if your host allows it:** keep the files outside `public_html` and point the domain's "Document Root" at the `public` folder. Both ways are safe. The included `.htaccess` blocks the private files when everything sits in `public_html`.
 
@@ -72,6 +72,6 @@ Without it, order emails, SMS, courier status updates and cleanups will not run.
 | "Please switch to PHP 8.3 or newer" | Step 1. |
 | "HelloSquare cannot save its settings yet" | File Manager → set the folder's and `storage`'s permissions to 755. |
 | "user name or password is not correct" | Check Step 2, especially **Add User To Database**. |
-| A plain "500 error" page | Make sure the files from inside `hellosquare` were moved up, including `.htaccess`. |
+| A plain "500 error" page | Make sure the files from inside `ecom` were moved up, including `.htaccess`. |
 | Photos you upload do not show | Normal on hosts that block folder links: the setup already saves photos in `public/storage`. Check that this folder exists. |
 | Want to start over | Delete the `.env` file and empty the database tables (phpMyAdmin), then open the site again. |

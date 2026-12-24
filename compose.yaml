@@ -1,9 +1,9 @@
 # Local development only — do not use on a live server.
-name: hellosquare
+name: ecom
 
 x-php: &php
   build: docker/dev
-  image: hellosquare-dev
+  image: ecom-dev
   volumes:
     - .:/var/www/html
     - vendor:/var/www/html/vendor
@@ -11,7 +11,7 @@ x-php: &php
   environment: &env
     DB_HOST: db
     DB_PORT: "3306"
-    DB_USERNAME: hellosquare
+    DB_USERNAME: ecom
     DB_PASSWORD: secret
     APP_URL: http://localhost:${APP_PORT:-8000}
 
@@ -23,8 +23,8 @@ services:
   db:
     image: mariadb:11.4
     environment:
-      MARIADB_DATABASE: hellosquare
-      MARIADB_USER: hellosquare
+      MARIADB_DATABASE: ecom
+      MARIADB_USER: ecom
       MARIADB_PASSWORD: secret
       MARIADB_ROOT_PASSWORD: secret
     ports:

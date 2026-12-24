@@ -87,7 +87,7 @@ it('restricts content management to permitted staff', function () {
 // ---- Banners ------------------------------------------------------------------
 
 it('shows active home banners and rejects unsafe links', function () {
-    Storage::fake(config('hellosquare.media_disk'));
+    Storage::fake(config('ecom.media_disk'));
     $admin = staff(Role::Admin);
 
     Livewire::actingAs($admin)->test(Banners::class)->call('create')
@@ -109,7 +109,7 @@ it('shows active home banners and rejects unsafe links', function () {
 it('blocks all crawlers in demo mode and lists the sitemap in production', function () {
     $this->get('/robots.txt')->assertOk()->assertSee('Disallow: /')->assertDontSee('Sitemap:');
 
-    config(['hellosquare.mode' => 'production']);
+    config(['ecom.mode' => 'production']);
     $this->get('/robots.txt')->assertOk()->assertSee('Disallow: /checkout')->assertSee('Sitemap: '.route('seo.sitemap'));
 });
 

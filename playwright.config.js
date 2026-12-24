@@ -1,5 +1,5 @@
 // Browser (end-to-end) tests. Run: npx playwright test
-// Uses its OWN database (hellosquare_e2e, created once: see docs/TESTING.md) that is
+// Uses its OWN database (ecom_e2e, created once: see docs/TESTING.md) that is
 // wiped and re-seeded with demo data on every run, on port 8001, so your dev data
 // is never touched and earlier runs cannot change the results.
 import { defineConfig, devices } from '@playwright/test';
@@ -32,7 +32,7 @@ export default defineConfig({
             APP_LOCALE: 'bn', // the tests look for the Bangla labels
             HS_TEST_MENU: 'true', // second fold-out menu group for tests/Browser/sidebar.spec.js
             APP_URL: 'http://127.0.0.1:8001',
-            DB_DATABASE: process.env.E2E_DB_DATABASE || 'hellosquare_e2e',
+            DB_DATABASE: process.env.E2E_DB_DATABASE || 'ecom_e2e',
         },
     },
 });

@@ -68,7 +68,7 @@ class CountStoreVisit
         if ($response->getStatusCode() !== 200 || ! str_contains((string) $response->headers->get('Content-Type'), 'text/html')) {
             return false;
         }
-        $admin = config('hellosquare.admin_path', 'admin');
+        $admin = config('ecom.admin_path', 'admin');
         if ($request->is($admin, $admin.'/*', 'login', 'two-factor-challenge', 'setup', 'setup/*')) {
             return false;
         }

@@ -10,12 +10,12 @@ use Illuminate\Database\Seeder;
 
 /**
  * Sample data for trying HelloSquare. Refuses to run in production.
- * Demo staff accounts use the reserved "@demo.hellosquare.test" domain and
+ * Demo staff accounts use the reserved "@demo.ecom.test" domain and
  * are blocked from signing in when APP_MODE=production.
  */
 class DemoSeeder extends Seeder
 {
-    public const DEMO_EMAIL_DOMAIN = 'demo.hellosquare.test';
+    public const DEMO_EMAIL_DOMAIN = 'demo.ecom.test';
 
     public const DEMO_PASSWORD = 'demo-password';
 
@@ -25,8 +25,8 @@ class DemoSeeder extends Seeder
 
         // Sample shop details. Real shops enter their own in Admin → Settings.
         foreach ((Demo\DemoShop::current()?->settings() ?? []) + [
-            'business.name' => 'HelloSquare Demo',
-            'business.site_name' => 'HelloSquare Demo',
+            'business.name' => 'Bazario Demo',
+            'business.site_name' => 'Bazario Demo',
             'business.tagline' => 'Fresh, trusted products delivered across Bangladesh',
             'business.phone' => '01700000000',
             'business.whatsapp' => '01700000000',

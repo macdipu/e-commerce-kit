@@ -17,13 +17,13 @@ afterEach(fn () => @unlink($this->stateFile));
 it('shows the installed version, a newer release and why this copy cannot update itself', function () {
     Http::fake(['api.github.com/*' => Http::response([
         'tag_name' => 'v99.0.0', 'body' => "## New\n- Faster pages <script>alert(1)</script>", 'assets' => [
-            ['name' => 'hellosquare-99.0.0.zip', 'browser_download_url' => 'https://dl/zip', 'url' => 'x'],
-            ['name' => 'hellosquare-99.0.0.zip.sha256', 'browser_download_url' => 'https://dl/sum', 'url' => 'y'],
+            ['name' => 'ecom-99.0.0.zip', 'browser_download_url' => 'https://dl/zip', 'url' => 'x'],
+            ['name' => 'ecom-99.0.0.zip.sha256', 'browser_download_url' => 'https://dl/sum', 'url' => 'y'],
         ],
     ])]);
 
     Livewire::actingAs(staff(Role::SuperAdmin))->test(Updates::class)
-        ->assertSee('HelloSquare '.Version::current())
+        ->assertSee('Bazario '.Version::current())
         ->call('checkNow')
         ->assertSee('Version 99.0.0 is available')
         ->assertSee('Faster pages')
@@ -44,7 +44,7 @@ it('reports update progress publicly with status words only', function () {
     app(UpdateState::class)->put(['status' => 'installing', 'message' => 'Installing new files…', 'log' => ['secret detail']]);
 
     // Only the status word and its fixed sentence: not the real message, the log or the version.
-    $this->getJson('/.well-known/hellosquare/update')->assertOk()
+    $this->getJson('/.well-known/ecom/update')->assertOk()
         ->assertExactJson(['status' => 'installing', 'message' => UpdateState::PUBLIC_MESSAGES['installing']])
         ->assertDontSee('Installing new files')
         ->assertDontSee('secret detail')
@@ -57,7 +57,7 @@ it('never shows the public why an update failed', function () {
         'message' => 'SQLSTATE[HY000] [1045] Access denied for user shop_user: could not write /home/owner/public_html/app/Thing.php',
     ]);
 
-    $this->getJson('/.well-known/hellosquare/update')->assertOk()
+    $this->getJson('/.well-known/ecom/update')->assertOk()
         ->assertExactJson(['status' => 'failed', 'message' => UpdateState::PUBLIC_MESSAGES['failed']])
         ->assertDontSee('SQLSTATE')
         ->assertDontSee('public_html')
@@ -67,7 +67,7 @@ it('never shows the public why an update failed', function () {
 it('never passes on an unknown status word from the state file', function () {
     app(UpdateState::class)->put(['status' => '<b>/etc/passwd</b>']);
 
-    $this->getJson('/.well-known/hellosquare/update')->assertOk()
+    $this->getJson('/.well-known/ecom/update')->assertOk()
         ->assertExactJson(['status' => 'idle', 'message' => UpdateState::PUBLIC_MESSAGES['idle']]);
 });
 

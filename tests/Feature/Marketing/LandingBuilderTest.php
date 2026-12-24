@@ -129,7 +129,7 @@ it('shows only approved reviews and hides empty media blocks from shoppers', fun
 });
 
 it('uploads a landing video in pieces and refuses anything that is not a video', function () {
-    Storage::fake(config('hellosquare.media_disk'));
+    Storage::fake(config('ecom.media_disk'));
     $manager = staff(Role::Manager);
     $url = adminUrl('landing-pages/videos');
     $mp4 = "\x00\x00\x00\x20ftypisom\x00\x00\x02\x00isomiso2avc1mp41".str_repeat("\x00", 4000);
@@ -143,7 +143,7 @@ it('uploads a landing video in pieces and refuses anything that is not a video',
     $path = $this->actingAs($manager)->post($url, ['upload_id' => $id, 'index' => 1, 'total' => 2, 'chunk' => $piece(substr($mp4, 2000))], ['Accept' => 'application/json'])
         ->assertOk()->assertJson(['done' => true])->json('path');
     expect($path)->toMatch('~^landing/videos/\d{4}/\d{2}/[a-f0-9]{20}\.mp4$~');
-    Storage::disk(config('hellosquare.media_disk'))->assertExists($path);
+    Storage::disk(config('ecom.media_disk'))->assertExists($path);
 
     $this->actingAs($manager)->post($url, ['upload_id' => str_repeat('b', 32), 'index' => 0, 'total' => 1, 'chunk' => $piece('<?php echo 1;')], ['Accept' => 'application/json'])
         ->assertStatus(422)->assertJson(['message' => 'Please choose an MP4 or WebM video.']);
@@ -223,7 +223,7 @@ it('styles a block: font, sizes, colours, alignment and animation, and loads onl
 });
 
 it('shows testimonials, colour choices and a photo with text (LND-022)', function () {
-    Storage::fake(config('hellosquare.media_disk'));
+    Storage::fake(config('ecom.media_disk'));
 
     Livewire::actingAs(staff(Role::Manager))->test(LandingEdit::class, ['landingPage' => $this->page])
         ->call('addSection', 'testimonials')

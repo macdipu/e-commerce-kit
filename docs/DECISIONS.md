@@ -57,7 +57,7 @@ Fortify 1.44 ships passkeys (WebAuthn). Disabled for now to keep the first relea
 `config/trustedproxy.php` trusts only Cloudflare's published ranges (plus localhost). Behind Cloudflare, `request()->ip()` is the visitor; without Cloudflare nobody can spoof `X-Forwarded-For` to bypass rate limits. Never `*`.
 
 **D-019 — Custom roles allowed; built-in roles cannot be deleted** (2026-12-01, accepted)
-The six roles from the brief are seeded from `App\Domain\Access\Role`; Super Admins (or anyone holding `permissions.manage`) can create extra roles. All grants go through `AccessManager` (no-escalation rules). Permission catalogue lives in `App\Domain\Access\Permission` and is synced on install/seed (`hellosquare:sync-permissions`).
+The six roles from the brief are seeded from `App\Domain\Access\Role`; Super Admins (or anyone holding `permissions.manage`) can create extra roles. All grants go through `AccessManager` (no-escalation rules). Permission catalogue lives in `App\Domain\Access\Permission` and is synced on install/seed (`ecom:sync-permissions`).
 
 **D-020 — Class-based Livewire components (not single-file)** (2026-12-01, accepted)
 Livewire 4 defaults to single-file components. We use classes in `app/Livewire` + views in `resources/views/livewire` because they are easier to unit test, statically analyse, and for AI agents to navigate.
@@ -102,7 +102,7 @@ Most small BD shops collect advance delivery charges via personal bKash/Nagad. C
 Browser pixels send all funnel events; only Purchase (Meta CAPI, GA4 MP, TikTok Events API) and Refund (GA4) also go server-side through a `tracking_events` outbox and a queued job (retries on network/5xx). Browser and server share the event id `purchase.{order_number}`, so platforms count a sale once. A unique (platform, event_id) index makes duplicate events impossible. Purchase fires for COD orders when placed (or when confirmed — setting), for prepaid/advance orders only after verified payment, never for incomplete checkouts. Demo mode records server events as "skipped" and never loads pixels. When consent is required, nothing loads or sends without `hs_consent=granted`.
 
 **D-034 — Browser tests use their own database** (2026-12-07, accepted)
-Playwright starts its own server on port 8001 against `hellosquare_e2e`, wiped and re-seeded every run. Earlier runs left orders and verified phones in the dev database that changed fraud scores, making tests flaky, and running tests must never touch the developer's data.
+Playwright starts its own server on port 8001 against `ecom_e2e`, wiped and re-seeded every run. Earlier runs left orders and verified phones in the dev database that changed fraud scores, making tests flaky, and running tests must never touch the developer's data.
 
 **D-035 — Reviews are moderated; verified purchase means a delivered order** (2026-12-08, accepted)
 Anyone can write a review with their phone number (not shown publicly), one per phone per product, rate limited. A review is "Verified purchase" only when a Delivered order with that phone contains the product. Every review waits for moderation unless the shop turns on auto-publishing for verified reviews, or allows reviews only from verified buyers. Ratings on cards and in search results come from approved real reviews; sample (demo) reviews are hidden and never counted in production, and `aggregateRating` is only output in production.
@@ -157,7 +157,7 @@ every answer carries the account's own limit (e.g. 10 of 10): an account whose l
 remaining 0, or used = limit) is not searched for 24 hours and the next one answers; when all rest, the official API answers if switched on. Exact counts are hidden by Steadfast,
 so counts are worked out from ratio × volume (lower end of a range). Passwords encrypted; adding an account only
 signs in (no check used). Courier answers are kept 10 days (shown from the database every time in that period)
-and then deleted by `hellosquare:prune`. Because a number uses a courier check at most once in 10 days,
+and then deleted by `ecom:prune`. Because a number uses a courier check at most once in 10 days,
 HelloSquare has no daily limit of its own on courier checks (the old 300-a-day setting is removed); the couriers'
 own limits are the only ones. The Courier check page keeps a 30-a-minute guard per staff member against a stuck
 button or script.
@@ -261,7 +261,7 @@ anonymous record holding only the number; without orders the record is deleted. 
 resets sign the person out of other devices: shoppers through a fingerprint of the sign-in token kept in each
 session (checked in KeepCustomerSignedIn), staff through the database sessions + a new remember token. Staff whose
 two-step is lost can be reset by an admin who may manage them (own password, audit). The owner, if fully locked
-out, is rescued only from the server (`hellosquare:rescue-admin`; passwords typed or from an environment
+out, is rescued only from the server (`ecom:rescue-admin`; passwords typed or from an environment
 variable, never as an option). Staff email changes need the password.
 
 **D-053 — Photo uploads: shrink in the browser, one rule set, re-encode everything** (2026-12-12, asked by owner)
@@ -395,7 +395,7 @@ the EcomDrive connector. Free in the core: 5 landing templates, 4 invoice and 5 
 
 **D-063 — Public demo: shared admin / admin login, risky actions view-only, data reset every few hours** (2026-12-16, asked by owner)
 The README links a demo shop and its admin with the login `admin` / `admin`. It runs as its own copy (own folder,
-database, Linux user and PHP pool) with `APP_MODE=demo` and `HELLOSQUARE_PUBLIC_DEMO=true`, never on a real shop.
+database, Linux user and PHP pool) with `APP_MODE=demo` and `ECOM_PUBLIC_DEMO=true`, never on a real shop.
 `App\Domain\Settings\PublicDemo` refuses, on the server, every Livewire action on pages that could hurt the server
 or lock visitors out (updates, staff, roles, own profile and password, AI, email, SMS, Telegram, payments,
 couriers, courier records, order management, tracking, website/domain) and the Fortify account routes; the pages
