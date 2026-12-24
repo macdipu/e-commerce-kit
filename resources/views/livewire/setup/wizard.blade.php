@@ -17,7 +17,7 @@
     @endif
 
     @if ($step === 'requirements')
-        <h1 class="h1">Is this hosting ready?</h1><p class="sub">Bazario checks your hosting. Fix anything marked with a cross, then press "Check again".</p>
+        <h1 class="h1">Is this hosting ready?</h1><p class="sub">E-Commerce Kit checks your hosting. Fix anything marked with a cross, then press "Check again".</p>
         <div role="list">
             @foreach ($checks as $check)
                 <div class="row" role="listitem" style="justify-content:flex-start;align-items:flex-start;padding:10px 0">

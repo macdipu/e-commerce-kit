@@ -1,6 +1,6 @@
 # Performance on a 1 GB server
 
-Bazario is built to run a real shop on a 1 GB RAM VPS (Debian 12/13) behind Cloudflare.
+E-Commerce Kit is built to run a real shop on a 1 GB RAM VPS (Debian 12/13) behind Cloudflare.
 This page shows what one request costs, how memory is shared, and how to measure your own server.
 
 ## What one page costs (measured)

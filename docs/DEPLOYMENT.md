@@ -1,6 +1,6 @@
 # Updating your shop
 
-## Get a new Bazario version into your copy
+## Get a new E-Commerce Kit version into your copy
 
 On GitHub, open **your** copy of the repository and click **Sync fork** (or merge the new release
 into your `main` branch). Read [CHANGELOG.md](../CHANGELOG.md) first for anything you must do.

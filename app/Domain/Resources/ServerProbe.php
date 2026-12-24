@@ -59,7 +59,7 @@ class ServerProbe
             'Log files' => $logs,
             'Temporary files' => $temporary,
             'Other saved files' => max(0, $allStorage - $public - $backups - $logs - $temporary),
-            'Bazario program files' => max(0, $this->folder(base_path()) - $allStorage),
+            'E-Commerce Kit program files' => max(0, $this->folder(base_path()) - $allStorage),
         ]];
         Cache::forever(self::STORAGE_KEY, $result);
 

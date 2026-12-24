@@ -1,4 +1,4 @@
-# Install Bazario on your own server
+# Install E-Commerce Kit on your own server
 
 Two ways, both without programming:
 
@@ -6,7 +6,7 @@ Two ways, both without programming:
 - **Shared hosting (cPanel)** — upload a ZIP and follow the setup page: [guides/SHARED_HOSTING.md](guides/SHARED_HOSTING.md).
 
 Everything business-specific (name, phone, payment, courier, SMS, pixels) is **yours**: you enter it
-in the admin panel after installing. Nothing from the Bazario author is built in.
+in the admin panel after installing. Nothing from the E-Commerce Kit author is built in.
 
 ## What you need
 
@@ -29,10 +29,11 @@ ssh root@YOUR_SERVER_IP
 ## 2. Run the one-line installer
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/macdipu/Bazario/main/scripts/get.sh | sudo bash
+curl -fsSL https://raw.githubusercontent.com/macdipu/e-commerce-kit/main/scripts/get.sh | sudo bash
 ```
 
-It downloads the latest release, checks it is not damaged, and asks a few questions (press **Enter**
+It downloads the latest release and checks it is not damaged (without a published release it takes the newest code from
+GitHub and builds it on the server, which needs a few more minutes), and asks a few questions (press **Enter**
 to accept each suggestion):
 
 | Question | What to answer |
@@ -74,7 +75,7 @@ Your shop starts in **production mode**: no sample products, real payments only,
 ## For developers: install from a git copy
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/macdipu/Bazario/main/scripts/get.sh | sudo ECOM_GIT=https://github.com/YOUR-NAME/Bazario.git bash
+curl -fsSL https://raw.githubusercontent.com/macdipu/e-commerce-kit/main/scripts/get.sh | sudo ECOM_GIT=https://github.com/YOUR-NAME/e-commerce-kit.git bash
 ```
 
 A git copy builds the CSS/JS on the server and is updated with `scripts/deploy.sh` ([DEPLOYMENT.md](DEPLOYMENT.md)).
@@ -84,7 +85,7 @@ A git copy builds the CSS/JS on the server and is updated with `scripts/deploy.s
 For testing or development (Windows, Mac or Linux with PHP 8.3+, Composer, Node 20+, MariaDB):
 
 ```sh
-git clone https://github.com/YOUR-GITHUB-NAME/Bazario.git && cd Bazario
+git clone https://github.com/YOUR-GITHUB-NAME/e-commerce-kit.git && cd e-commerce-kit
 composer install
 cp .env.example .env          # set DB_DATABASE, DB_USERNAME, DB_PASSWORD
 php artisan key:generate

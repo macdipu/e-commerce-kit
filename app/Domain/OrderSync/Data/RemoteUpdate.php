@@ -7,8 +7,8 @@ use Carbon\CarbonInterface;
 
 /**
  * One status change reported by the order management system, already translated:
- * $status is the Bazario status to move the order to, or null to leave it as it is
- * (for example "Exchange", which Bazario has no status for). Money in poisha.
+ * $status is the E-Commerce Kit status to move the order to, or null to leave it as it is
+ * (for example "Exchange", which E-Commerce Kit has no status for). Money in poisha.
  */
 final readonly class RemoteUpdate
 {

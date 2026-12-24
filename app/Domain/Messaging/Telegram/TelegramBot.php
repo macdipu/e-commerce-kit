@@ -12,7 +12,7 @@ use Throwable;
 /**
  * Staff alerts in a Telegram group (Settings → Telegram alerts). The shop owner makes
  * their own bot with @BotFather and adds it to their team's group; nothing is shared
- * with Bazario. The token is stored encrypted and only used on the server.
+ * with E-Commerce Kit. The token is stored encrypted and only used on the server.
  */
 class TelegramBot
 {

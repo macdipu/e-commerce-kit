@@ -8,7 +8,7 @@ use Illuminate\Support\Str;
 use RuntimeException;
 
 /**
- * Reads releases of the official Bazario repository (config ecom.updates.repo)
+ * Reads releases of the official E-Commerce Kit repository (config ecom.updates.repo)
  * from the GitHub API. Each release carries ecom-X.Y.Z.zip and its .sha256 file.
  * ECOM_UPDATE_TOKEN is only needed while the repository is private.
  */
@@ -29,7 +29,7 @@ class ReleaseSource
 
     public function download(string $url, string $to): void
     {
-        $request = Http::timeout(600)->connectTimeout(15)->withUserAgent('Bazario-Updater')->sink($to);
+        $request = Http::timeout(600)->connectTimeout(15)->withUserAgent('E-Commerce-Kit-Updater')->sink($to);
         if ($token = config('ecom.updates.token')) {
             $request = $request->withToken($token)->accept('application/octet-stream');
         }
@@ -42,7 +42,7 @@ class ReleaseSource
 
     public function text(string $url): string
     {
-        $request = Http::timeout(30)->withUserAgent('Bazario-Updater');
+        $request = Http::timeout(30)->withUserAgent('E-Commerce-Kit-Updater');
         if ($token = config('ecom.updates.token')) {
             $request = $request->withToken($token)->accept('application/octet-stream');
         }
@@ -75,7 +75,7 @@ class ReleaseSource
 
     private function api(): PendingRequest
     {
-        $request = Http::timeout(20)->connectTimeout(10)->withUserAgent('Bazario-Updater')->accept('application/vnd.github+json');
+        $request = Http::timeout(20)->connectTimeout(10)->withUserAgent('E-Commerce-Kit-Updater')->accept('application/vnd.github+json');
 
         return ($token = config('ecom.updates.token')) ? $request->withToken($token) : $request;
     }

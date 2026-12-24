@@ -166,7 +166,7 @@ it('installs only small fixes automatically, and not over hand-changed files', f
     expect($this->state->status())->toBe('idle')->and($this->state->get()['latest']['version'])->toBe('1.1.0');
 });
 
-it('lists hand-changed Bazario files', function () {
+it('lists hand-changed E-Commerce Kit files', function () {
     file_put_contents($this->root.'/app/Keep.php', 'edited');
     unlink($this->root.'/app/Removed.php');
 

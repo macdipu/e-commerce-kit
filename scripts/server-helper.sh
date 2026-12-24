@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # =============================================================================
-#  Bazario server helper (runs as root).
+#  E-Commerce Kit server helper (runs as root).
 #
 #  Installed by scripts/install.sh as /usr/local/sbin/ecom-helper, a root-owned COPY
 #  (the web app can never change it). Settings: /etc/ecom/install.conf (root-owned).
@@ -17,7 +17,7 @@ set -uo pipefail
 export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 
 CONF=/etc/ecom/install.conf
-[[ -r "$CONF" ]] || { echo "Bazario is not installed here ($CONF missing)." >&2; exit 1; }
+[[ -r "$CONF" ]] || { echo "E-Commerce Kit is not installed here ($CONF missing)." >&2; exit 1; }
 # shellcheck disable=SC1090  # root-owned, written by install.sh: APP_DIR APP_USER HTTPS_MODE PHP_VERSION LETSENCRYPT_EMAIL PUBLIC_IP NAMES
 . "$CONF"
 
@@ -81,7 +81,7 @@ write_site() { # write_site PRIMARY [MORE...]   (uses a certificate when one exi
 EOF
 )
   {
-    echo "# Bazario — written by ecom-helper. Change the address in Admin → Settings → Website & domain."
+    echo "# E-Commerce Kit — written by ecom-helper. Change the address in Admin → Settings → Website & domain."
     if [[ -n "$cert" ]]; then
       cat <<EOF
 server {

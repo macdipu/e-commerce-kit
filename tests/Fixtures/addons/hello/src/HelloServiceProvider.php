@@ -1,6 +1,6 @@
 <?php
 
-namespace Bazario\Addons\Hello;
+namespace EcommerceKit\Addons\Hello;
 
 use App\Addons\AddonServiceProvider;
 use App\Domain\Access\AddonPermission;

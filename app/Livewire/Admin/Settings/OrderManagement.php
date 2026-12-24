@@ -117,7 +117,7 @@ class OrderManagement extends Component
         $s->set('order_sync.enabled', $this->enabled);
         if ($wasEnabled && ! $this->enabled) {
             $audit->log('settings.order_sync_paused', null, [], ['provider' => $this->provider]);
-            [$this->resultOk, $this->result] = [true, 'Paused. New orders stay in Bazario and every order can be changed here again. Your keys are kept.'];
+            [$this->resultOk, $this->result] = [true, 'Paused. New orders stay in E-Commerce Kit and every order can be changed here again. Your keys are kept.'];
 
             return;
         }
@@ -159,7 +159,7 @@ class OrderManagement extends Component
         $audit->log('settings.order_sync_disconnected', null, [], ['provider' => $this->provider, 'unsent' => $stopped]);
         $this->enabled = false;
         $this->reset('apiKey', 'webhookSecret');
-        [$this->resultOk, $this->result] = [true, 'Disconnected and keys erased. All orders can be run in Bazario again; they keep their last status.'
+        [$this->resultOk, $this->result] = [true, 'Disconnected and keys erased. All orders can be run in E-Commerce Kit again; they keep their last status.'
             .' Also delete the webhook in EcomDrive (Settings → Integrations → Order webhooks).'];
     }
 

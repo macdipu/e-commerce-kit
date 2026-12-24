@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # =============================================================================
-#  Back up a Bazario shop: database + uploaded images + .env.
+#  Back up an E-Commerce Kit shop: database + uploaded images + .env.
 #  Runs every night at 03:30 (added by scripts/install.sh) and before each update.
 #  Manual run:  sudo bash scripts/backup.sh
 #

@@ -1,8 +1,8 @@
-# Bazario
+# E-Commerce Kit
 
 **A complete online shop for Bangladesh that you run yourself: storefront, admin panel, orders, stock and marketing in one place.**
 
-Bazario is an e-commerce starter kit built with Laravel, Livewire and Tailwind CSS. It is designed for a small server
+E-Commerce Kit is an e-commerce starter kit built with Laravel, Livewire and Tailwind CSS. It is designed for a small server
 (1 GB RAM) or shared hosting. Your shop's name, logo, colours, currency, payment keys and tracking IDs are set in the
 admin panel or `.env`, not in the code.
 
@@ -46,7 +46,7 @@ Not every service has been tried with a live account. See [Known issues](docs/KN
 You need Docker and `make`:
 
 ```sh
-git clone https://github.com/macdipu/Bazario.git && cd Bazario
+git clone https://github.com/macdipu/e-commerce-kit.git && cd e-commerce-kit
 make up
 ```
 
@@ -57,7 +57,7 @@ The first start takes a few minutes. Then open <http://localhost:8000>.
 You need PHP 8.3+, Composer, Node.js 20+ and MariaDB with an empty database.
 
 ```sh
-git clone https://github.com/macdipu/Bazario.git && cd Bazario
+git clone https://github.com/macdipu/e-commerce-kit.git && cd e-commerce-kit
 composer install
 cp .env.example .env               # fill in DB_DATABASE, DB_USERNAME and DB_PASSWORD
 php artisan key:generate
@@ -126,3 +126,13 @@ Working with an AI coding agent? Point it to [AGENTS.md](AGENTS.md).
 
 Read [CONTRIBUTING.md](CONTRIBUTING.md) before sending a change. Please report security problems privately, as described
 in [SECURITY.md](SECURITY.md), not in a public issue.
+
+## License
+
+E-Commerce Kit is a changed version of [HelloSquare](https://github.com/Jahid15/hellosquare) by Jahid Ibna Sinha. It is free
+software under the **GNU Affero General Public License v3.0** ([LICENSE](LICENSE)), with an additional term in [NOTICE](NOTICE):
+
+- Every public shop keeps the visible credit "based on HelloSquare by Jahid Ibna Sinha" (in the shop footer by default).
+- If you change the code and run it as a public website, offer visitors your changed source code (`ECOM_SOURCE_URL`).
+
+Names and logos: [TRADEMARKS.md](TRADEMARKS.md).

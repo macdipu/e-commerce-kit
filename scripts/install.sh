@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # =============================================================================
-#  Bazario server installer — Debian 12 / 13, 1 GB RAM or more.
+#  E-Commerce Kit server installer — Debian 12 / 13, 1 GB RAM or more.
 #
 #  Easiest (one command, downloads the latest release and runs this file):
-#    curl -fsSL https://raw.githubusercontent.com/macdipu/Bazario/main/scripts/get.sh | sudo bash
+#    curl -fsSL https://raw.githubusercontent.com/macdipu/e-commerce-kit/main/scripts/get.sh | sudo bash
 #
 #  Or from a copy you already have:  cd /var/www/ecom && sudo bash scripts/install.sh
 #
@@ -61,7 +61,7 @@ as_app() { sudo -u "$APP_USER" -H bash -c "cd '$APP_DIR' && $*"; }
 # ---- 0. checks ----------------------------------------------------------------
 [[ $EUID -eq 0 ]] || fail "Please run with sudo:  sudo bash scripts/install.sh"
 umask 022   # apt keyrings, Nginx and PHP config must be readable by their service users
-[[ -f "$APP_DIR/artisan" ]] || fail "Run this from inside the Bazario folder (artisan not found in $APP_DIR)."
+[[ -f "$APP_DIR/artisan" ]] || fail "Run this from inside the E-Commerce Kit folder (artisan not found in $APP_DIR)."
 # shellcheck disable=SC1091  # only exists on the server
 . /etc/os-release
 [[ "${ID:-}" == "debian" && "${VERSION_ID:-}" =~ ^(12|13)$ ]] || fail "This installer supports Debian 12 and 13 (found: ${PRETTY_NAME:-unknown})."
@@ -70,7 +70,7 @@ exec 3>&1 4>&2                       # keep the real terminal for the account qu
 exec > >(tee -a "$LOG_FILE") 2>&1
 echo "---- $(date -Is) install started"
 
-printf '%s\nBazario installer%s — Debian %s, folder %s\n' "$c_bold" "$c_off" "$VERSION_ID" "$APP_DIR"
+printf '%s\nE-Commerce Kit installer%s — Debian %s, folder %s\n' "$c_bold" "$c_off" "$VERSION_ID" "$APP_DIR"
 
 APP_USER="${APP_USER:-${SUDO_USER:-}}"
 if [[ -z "$APP_USER" || "$APP_USER" == "root" ]]; then
@@ -108,7 +108,7 @@ apt-get install -y -qq ca-certificates curl gnupg openssl unzip git acl cron ngi
 install -d -m 0755 /etc/apt/keyrings
 
 if [[ "$VERSION_ID" == "12" && ! -f /etc/apt/sources.list.d/php.list ]]; then
-  # Debian 12 ships PHP 8.2; Bazario needs 8.3+. Packages from packages.sury.org (Debian PHP maintainer).
+  # Debian 12 ships PHP 8.2; E-Commerce Kit needs 8.3+. Packages from packages.sury.org (Debian PHP maintainer).
   curl -fsSL -o /tmp/debsuryorg-archive-keyring.deb https://packages.sury.org/debsuryorg-archive-keyring.deb
   dpkg -i /tmp/debsuryorg-archive-keyring.deb >/dev/null
   echo "deb [signed-by=/usr/share/keyrings/debsuryorg-archive-keyring.gpg] https://packages.sury.org/php/ ${VERSION_CODENAME} main" > /etc/apt/sources.list.d/php.list
@@ -126,7 +126,7 @@ APT::Periodic::Update-Package-Lists "1";
 APT::Periodic::Unattended-Upgrade "1";
 APTEOF
 cat > /etc/apt/apt.conf.d/52ecom-unattended-upgrades <<'APTEOF'
-// Bazario: also take PHP security releases from packages.sury.org (used on Debian 12).
+// E-Commerce Kit: also take PHP security releases from packages.sury.org (used on Debian 12).
 Unattended-Upgrade::Origins-Pattern {
         "site=packages.sury.org";
 };
@@ -173,7 +173,7 @@ ok "${RAM_MB} MB RAM → ${FPM_CHILDREN} PHP workers, ${DB_POOL} database cache"
 # ---- 3. MariaDB -------------------------------------------------------------------
 step "Database"
 cat > /etc/mysql/mariadb.conf.d/60-ecom.cnf <<EOF
-# Bazario tuning (docs/PERFORMANCE.md). Re-written by scripts/install.sh.
+# E-Commerce Kit tuning (docs/PERFORMANCE.md). Re-written by scripts/install.sh.
 [mysqld]
 bind-address            = 127.0.0.1
 innodb_buffer_pool_size = ${DB_POOL}
@@ -274,7 +274,7 @@ ok "Tables, roles, districts, starter pages and the first Super Admin"
 step "PHP-FPM"
 POOL_DIR="/etc/php/${PHP_VERSION}/fpm/pool.d"
 cat > "${POOL_DIR}/ecom.conf" <<EOF
-; Bazario pool — re-written by scripts/install.sh
+; E-Commerce Kit pool — re-written by scripts/install.sh
 [ecom]
 user = www-data
 group = www-data
@@ -292,7 +292,7 @@ php_admin_flag[expose_php] = off
 EOF
 [[ -f "${POOL_DIR}/www.conf" ]] && mv "${POOL_DIR}/www.conf" "${POOL_DIR}/www.conf.disabled"
 cat > "/etc/php/${PHP_VERSION}/fpm/conf.d/99-ecom.ini" <<'EOF'
-; Bazario: OPcache keeps compiled PHP in memory. scripts/deploy.sh reloads PHP-FPM after updates.
+; E-Commerce Kit: OPcache keeps compiled PHP in memory. scripts/deploy.sh reloads PHP-FPM after updates.
 opcache.enable=1
 opcache.memory_consumption=96
 opcache.interned_strings_buffer=16
@@ -311,7 +311,7 @@ ok "${FPM_CHILDREN} workers on demand, OPcache on"
 step "Web server (Nginx) and HTTPS"
 install -d -m 0755 /etc/ecom
 cat > /etc/ecom/install.conf <<EOF
-# Bazario server settings (root only). Written by scripts/install.sh, read by ecom-helper.
+# E-Commerce Kit server settings (root only). Written by scripts/install.sh, read by ecom-helper.
 APP_DIR="${APP_DIR}"
 APP_USER="${APP_USER}"
 HTTPS_MODE="${HTTPS_MODE}"
@@ -346,7 +346,7 @@ as_app "php artisan config:cache >/dev/null"
 step "Background jobs (queue worker + scheduler)"
 cat > /etc/systemd/system/ecom-queue.service <<EOF
 [Unit]
-Description=Bazario queue worker (SMS, couriers, tracking events)
+Description=E-Commerce Kit queue worker (SMS, couriers, tracking events)
 After=network.target mariadb.service
 
 [Service]
@@ -372,7 +372,7 @@ APP_DIR_LINE="$APP_DIR_LINE" awk '/^APP_DIR=/ && !done { print ENVIRON["APP_DIR_
 install -m 0755 -o root -g root "$BACKUP_COPY" /usr/local/sbin/ecom-backup
 rm -f "$BACKUP_COPY"
 cat > /etc/cron.d/ecom <<EOF
-# Bazario scheduler (order sync, payment checks, data clean-up) and nightly backup
+# E-Commerce Kit scheduler (order sync, payment checks, data clean-up) and nightly backup
 * * * * * www-data cd ${APP_DIR} && php artisan schedule:run >> /dev/null 2>&1
 30 3 * * * root /usr/local/sbin/ecom-backup >> /var/log/ecom-backup.log 2>&1
 # Connects a new shop address (domain + HTTPS) asked for in the admin panel
@@ -385,6 +385,11 @@ ok "Queue worker running; scheduler every minute; backup every night at 03:30"
 if [[ "${SKIP_FIREWALL:-0}" != "1" ]]; then
   step "Firewall"
   ufw allow OpenSSH >/dev/null && ufw allow 'Nginx Full' >/dev/null
+  # SSH may listen on another port than 22: open the real one(s) too, or the owner is locked out.
+  SSH_PORTS="$({ sshd -T 2>/dev/null || /usr/sbin/sshd -T 2>/dev/null || true; } | awk '$1 == "port" { print $2 }' | sort -un)"
+  for port in $SSH_PORTS; do
+    [[ "$port" == 22 ]] || { ufw allow "${port}/tcp" >/dev/null; ok "SSH port ${port} stays open"; }
+  done
   ufw --force enable >/dev/null
   ok "Only SSH, HTTP and HTTPS are open"
 fi
@@ -393,7 +398,7 @@ fi
 step "Health check"
 as_app "php artisan ecom:doctor" || warn "Some checks need attention (see above)."
 
-printf '\n%s✓ Bazario is installed.%s\n\n' "$c_green$c_bold" "$c_off"
+printf '\n%s✓ E-Commerce Kit is installed.%s\n\n' "$c_green$c_bold" "$c_off"
 printf '  Shop:         %s://%s\n' "$SCHEME" "$DOMAIN"
 printf '  Admin panel:  %s://%s/%s\n' "$SCHEME" "$DOMAIN" "$ADMIN_PATH"
 if [[ -n "$GENERATED_PASSWORD" ]]; then

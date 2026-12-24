@@ -9,7 +9,7 @@
         <form wire:submit="find" class="mt-5 grid gap-4 rounded-2xl border border-stone-200 p-4 sm:grid-cols-2 sm:p-6">
             <div>
                 <label for="tr-order" class="hs-label">{{ __('Order number') }}</label>
-                <input id="tr-order" type="text" wire:model="orderNumber" autocomplete="off" autocapitalize="characters" class="hs-input font-mono uppercase" placeholder="BZ-XXXXXXXX">
+                <input id="tr-order" type="text" wire:model="orderNumber" autocomplete="off" autocapitalize="characters" class="hs-input font-mono uppercase" placeholder="EK-XXXXXXXX">
                 @error('orderNumber')<p class="hs-error">{{ $message }}</p>@enderror
             </div>
             <div>

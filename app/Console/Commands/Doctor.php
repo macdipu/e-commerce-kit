@@ -18,7 +18,7 @@ use Throwable;
  * Exit code 1 when any "error" is found (useful in deploy scripts).
  */
 #[Signature('ecom:doctor')]
-#[Description('Check your Bazario installation and explain any problems in simple words.')]
+#[Description('Check your E-Commerce Kit installation and explain any problems in simple words.')]
 class Doctor extends Command
 {
     private int $errors = 0;
@@ -28,10 +28,10 @@ class Doctor extends Command
     public function handle(): int
     {
         $live = AppMode::isProduction();
-        $this->components->info('Checking Bazario ('.($live ? 'PRODUCTION' : 'DEMO').' mode)…');
+        $this->components->info('Checking E-Commerce Kit ('.($live ? 'PRODUCTION' : 'DEMO').' mode)…');
 
         $this->check(version_compare(PHP_VERSION, '8.3.0', '>='), 'error', 'PHP version '.PHP_VERSION,
-            'Bazario needs PHP 8.3 or newer.');
+            'E-Commerce Kit needs PHP 8.3 or newer.');
 
         foreach (['pdo_mysql', 'mbstring', 'openssl', 'curl', 'gd', 'intl', 'fileinfo', 'bcmath', 'zip'] as $ext) {
             $this->check(extension_loaded($ext), 'error', "PHP extension: {$ext}",

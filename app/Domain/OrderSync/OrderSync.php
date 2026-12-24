@@ -24,7 +24,7 @@ use Throwable;
  * When it is switched on:
  *  - every new order is sent to it (online-payment orders once they are paid),
  *  - incomplete checkouts can be sent too,
- *  - it controls the order from then on: its webhook moves the Bazario status,
+ *  - it controls the order from then on: its webhook moves the E-Commerce Kit status,
  *    and staff cannot change the status, edit the order or book a courier here
  *    (that would book a second parcel or count stock twice),
  *  - the Purchase event waits until it approves the order.
@@ -89,7 +89,7 @@ class OrderSync
     {
         $name = $this->driver()?->label() ?? 'the order management system';
 
-        return "This order is managed in {$name}. Change its status, products or courier there; Bazario updates itself.";
+        return "This order is managed in {$name}. Change its status, products or courier there; E-Commerce Kit updates itself.";
     }
 
     /** Queue a new order for sending. Online-payment orders wait until they are paid. */
@@ -121,7 +121,7 @@ class OrderSync
 
     /**
      * Joining with a shop that already has orders: send the open orders of the last
-     * $days days that Bazario has not handed to a courier yet. Orders already with
+     * $days days that E-Commerce Kit has not handed to a courier yet. Orders already with
      * a courier stay here (sending them would book a second parcel). Returns how many.
      */
     public function queueExisting(int $days = 7): int
@@ -146,7 +146,7 @@ class OrderSync
 
     /**
      * Leaving: switch off and erase the saved keys. Orders keep the last status that came
-     * back, unlock at once and are run in Bazario again; nothing is deleted, so the
+     * back, unlock at once and are run in E-Commerce Kit again; nothing is deleted, so the
      * order pages still show the invoice and courier the order management system used.
      */
     public function disconnect(): int

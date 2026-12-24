@@ -114,7 +114,7 @@ class SteadfastAppAccounts implements CourierHistoryProvider
             $this->rest($account, 'Steadfast refused this account after signing in again.');
         }
         if (! $response->successful() || (! isset($data['delivery_ratio']) && ! isset($data['frauds']))) {
-            throw new ProviderUnavailable('Steadfast answered in a way Bazario does not understand (HTTP '.$response->status().').');
+            throw new ProviderUnavailable('Steadfast answered in a way E-Commerce Kit does not understand (HTTP '.$response->status().').');
         }
 
         $account->forceFill([

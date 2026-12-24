@@ -1,6 +1,6 @@
 # Configure your shop
 
-Every shop uses **its own** accounts and details. Bazario ships with none: no phone numbers,
+Every shop uses **its own** accounts and details. E-Commerce Kit ships with none: no phone numbers,
 no API keys, no pixel IDs. You can enter each value in **one of two places**:
 
 - **Admin panel** (easiest). Secret keys are stored encrypted with your `APP_KEY` and are never shown
@@ -23,6 +23,7 @@ Keep a private copy of `.env`: its `APP_KEY` is needed to read the keys saved in
 | Delivery zones and charges, checkout fields, minimum order | Settings → Delivery & checkout | — |
 | Order number prefix (e.g. `MS-…`) | — | `ORDER_NUMBER_PREFIX` |
 | Admin panel address | — | `ADMIN_PATH` |
+| "Source code" link in the footer (needed when you change the code) | — | `ECOM_SOURCE_URL` |
 | Banners, information pages, footer | Marketing → Banners / Pages | — |
 | Reviews (on/off, verified buyers only, auto-publish) | Marketing → Reviews | — |
 
@@ -54,7 +55,7 @@ Pixels from `.env` still need their **On** switch in Settings → Tracking & pix
 
 - `production` (set by the installer): real customers. Sample data, demo staff logins, the demo
   payment gateway and the demo AI assistant are refused.
-- `demo`: for trying Bazario. Pixels are never loaded, server events are recorded as "skipped",
+- `demo`: for trying E-Commerce Kit. Pixels are never loaded, server events are recorded as "skipped",
   SMS goes to the log, and search engines are told not to index the site.
 
 ## Who can change what

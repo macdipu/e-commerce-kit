@@ -1,9 +1,9 @@
 # Local development only — do not use on a live server.
-name: ecom
+name: e-commerce-kit
 
 x-php: &php
   build: docker/dev
-  image: ecom-dev
+  image: e-commerce-kit-dev
   volumes:
     - .:/var/www/html
     - vendor:/var/www/html/vendor

@@ -13,8 +13,8 @@ class DemoToysShop extends DemoShop
     public function settings(): array
     {
         return [
-            'business.name' => 'Bazario Toys Demo',
-            'business.site_name' => 'Bazario Toys Demo',
+            'business.name' => 'E-Commerce Kit Toys Demo',
+            'business.site_name' => 'E-Commerce Kit Toys Demo',
             'business.tagline' => 'Happy toys for every age, delivered across Bangladesh',
             'storefront.hero_title' => 'Toys that make them smile',
             'storefront.hero_subtitle' => 'Cars, blocks, puzzles and soft toys for every age, delivered to your door.',

@@ -3,7 +3,7 @@
 namespace App\Domain\Access;
 
 /**
- * The single source of truth for every permission in Bazario.
+ * The single source of truth for every permission in E-Commerce Kit.
  *
  * Adding a permission: add a case here, give it a label and group, then run
  * `php artisan ecom:sync-permissions` (also runs on deploy/seed). Add-ons bring their own

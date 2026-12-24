@@ -1,7 +1,7 @@
 # Security Policy
 
 ## Supported versions
-Bazario is in early development. Only the latest commit on `main` receives security fixes until v1.0.0.
+E-Commerce Kit is in early development. Only the latest commit on `main` receives security fixes until v1.0.0.
 
 ## Reporting a vulnerability
 **Please do not open a public issue.** Use GitHub's private reporting:

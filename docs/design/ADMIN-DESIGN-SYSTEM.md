@@ -1,4 +1,4 @@
-# Bazario admin design system
+# E-Commerce Kit admin design system
 
 Every admin screen follows the owner's design kit **exactly**: the design's colours, fonts, sizes and spacing.
 Use this guide for every new admin page or feature, so new pages look like they came from the same design.

@@ -1,4 +1,4 @@
-# Install Bazario on shared hosting (cPanel)
+# Install E-Commerce Kit on shared hosting (cPanel)
 
 No terminal and no coding needed. It takes about 10 minutes.
 
@@ -37,7 +37,7 @@ cPanel → **File Manager** → open `public_html` (or your domain's folder):
 
 ## Step 4: Open your website
 
-Visit your domain. Bazario opens **Set up your shop**:
+Visit your domain. E-Commerce Kit opens **Set up your shop**:
 
 1. **Check hosting**: everything should show ✓. If something shows ✗, the page says how to fix it.
 2. **Database**: type the database name, user and password from Step 2.
@@ -70,7 +70,7 @@ Without it, order emails, SMS, courier status updates and cleanups will not run.
 | What you see | What to do |
 |---|---|
 | "Please switch to PHP 8.3 or newer" | Step 1. |
-| "Bazario cannot save its settings yet" | File Manager → set the folder's and `storage`'s permissions to 755. |
+| "E-Commerce Kit cannot save its settings yet" | File Manager → set the folder's and `storage`'s permissions to 755. |
 | "user name or password is not correct" | Check Step 2, especially **Add User To Database**. |
 | A plain "500 error" page | Make sure the files from inside `ecom` were moved up, including `.htaccess`. |
 | Photos you upload do not show | Normal on hosts that block folder links: the setup already saves photos in `public/storage`. Check that this folder exists. |

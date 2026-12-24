@@ -19,7 +19,7 @@ class Update extends Command
 {
     protected $signature = 'ecom:update {--check} {--auto} {--work} {--now} {--manifest}';
 
-    protected $description = 'Check for and install Bazario updates';
+    protected $description = 'Check for and install E-Commerce Kit updates';
 
     public function handle(Updater $updater, UpdateState $state): int
     {
@@ -40,7 +40,7 @@ class Update extends Command
         $release = $updater->check($this->option('auto'));
         $current = Version::current();
         if (! $release || ! Version::isNewer($release->version, $current)) {
-            $this->info('Bazario '.$current.' is up to date.'.(($e = $state->get()['check_error'] ?? null) ? ' ('.$e.')' : ''));
+            $this->info('E-Commerce Kit '.$current.' is up to date.'.(($e = $state->get()['check_error'] ?? null) ? ' ('.$e.')' : ''));
 
             return self::SUCCESS;
         }

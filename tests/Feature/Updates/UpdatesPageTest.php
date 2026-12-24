@@ -23,7 +23,7 @@ it('shows the installed version, a newer release and why this copy cannot update
     ])]);
 
     Livewire::actingAs(staff(Role::SuperAdmin))->test(Updates::class)
-        ->assertSee('Bazario '.Version::current())
+        ->assertSee('E-Commerce Kit '.Version::current())
         ->call('checkNow')
         ->assertSee('Version 99.0.0 is available')
         ->assertSee('Faster pages')

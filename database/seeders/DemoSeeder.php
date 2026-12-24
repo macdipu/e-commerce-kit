@@ -9,7 +9,7 @@ use App\Models\User;
 use Illuminate\Database\Seeder;
 
 /**
- * Sample data for trying Bazario. Refuses to run in production.
+ * Sample data for trying E-Commerce Kit. Refuses to run in production.
  * Demo staff accounts use the reserved "@demo.ecom.test" domain and
  * are blocked from signing in when APP_MODE=production.
  */
@@ -25,8 +25,8 @@ class DemoSeeder extends Seeder
 
         // Sample shop details. Real shops enter their own in Admin → Settings.
         foreach ((Demo\DemoShop::current()?->settings() ?? []) + [
-            'business.name' => 'Bazario Demo',
-            'business.site_name' => 'Bazario Demo',
+            'business.name' => 'E-Commerce Kit Demo',
+            'business.site_name' => 'E-Commerce Kit Demo',
             'business.tagline' => 'Fresh, trusted products delivered across Bangladesh',
             'business.phone' => '01700000000',
             'business.whatsapp' => '01700000000',

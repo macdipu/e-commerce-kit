@@ -138,8 +138,9 @@ it('forgets settings remembered from before the database was rebuilt when seedin
         ->and(repo()->get('business.phone'))->toBe('01700000000');
 });
 
-it('does not show the HelloSquare attribution on the storefront', function () {
-    $this->get('/')->assertOk()->assertDontSee('Powered by HelloSquare')->assertDontSee('Jahid Ibna Sinha');
+it('shows the licence credit and the source code link on the storefront', function () {
+    $this->get('/')->assertOk()->assertSee('E-Commerce Kit')->assertSee('HelloSquare')->assertSee('Jahid Ibna Sinha')
+        ->assertSee(config('ecom.attribution.source'));
 });
 
 it('supports multiple currencies and rejects unsupported currency codes', function () {

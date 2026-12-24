@@ -12,7 +12,7 @@ web
 - **Many owners are non-programmers** who install and customise the kit through AI agents.
 
 ## Product Purpose
-Bazario is an open-source e-commerce starter kit: storefront, admin panel, COD checkout with fraud protection, courier booking, payment gateways, SMS/e-mail, ad-pixel tracking and landing pages, installable in one or two steps. Success: an owner runs the whole shop from the admin, every day, without a developer.
+E-Commerce Kit is an open-source e-commerce starter kit: storefront, admin panel, COD checkout with fraud protection, courier booking, payment gateways, SMS/e-mail, ad-pixel tracking and landing pages, installable in one or two steps. Success: an owner runs the whole shop from the admin, every day, without a developer.
 
 ## Positioning
 Built for shops that sell by phone and social media as much as by website: cash on delivery with a confirmation call, courier booking and return risk, phone-number customers, owner-set keys with nothing hard-coded. Made for Bangladesh: taka, all districts, local couriers, bKash and other gateways, SMS and Bangla texts are built in. Self-serve: everything is configurable in admin; updates install from a ZIP in the panel.

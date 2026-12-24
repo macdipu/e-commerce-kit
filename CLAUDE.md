@@ -1,6 +1,6 @@
-# Bazario - instructions for AI coding agents
+# E-Commerce Kit - instructions for AI coding agents
 
-Bazario is an open-source e-commerce starter kit (Laravel 13 modular monolith, Livewire 4, Tailwind 4, MariaDB). Many users are non-programmers working through AI agents: keep changes small, safe and explained in plain English.
+E-Commerce Kit is an open-source e-commerce starter kit (Laravel 13 modular monolith, Livewire 4, Tailwind 4, MariaDB). Many users are non-programmers working through AI agents: keep changes small, safe and explained in plain English.
 
 ## Read first
 1. `docs/PROJECT_STATUS.md` — current phase and state.

@@ -1,7 +1,7 @@
 <?php
 
 /*
- * Bazario is shared with many shop owners: nothing business-specific may be
+ * E-Commerce Kit is shared with many shop owners: nothing business-specific may be
  * built in. Every owner enters their own details, keys and pixels (admin panel
  * or .env).
  */

@@ -1,4 +1,4 @@
-/* Bazario admin kit: shared tokens + component classes.
+/* E-Commerce Kit admin kit: shared tokens + component classes.
    Scope: everything lives under .hs (add .dark for dark mode).
    Implementation: --brand / --accent are the owner-set colours from x-brand-style. */
 .hs{

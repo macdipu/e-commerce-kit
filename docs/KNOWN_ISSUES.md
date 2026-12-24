@@ -17,10 +17,12 @@
 | R12 | Non-programmer users running servers | Insecure deployments | Opinionated install script, `ecom:doctor` checks (APP_DEBUG off, HTTPS, permissions), clear docs |
 | R13 | Masking SMS sender ID needs registration (operators block unregistered IDs since 2025-09-08, per vendor guides) | SMS not delivered | Document requirement; non-masking default |
 
-## Licence: open question for the owner
-Bazario is built on HelloSquare (Copyright (C) 2026 Jahid Ibna Sinha), published under AGPL-3.0 with a section 7(b) term that asks
-for a visible credit. `LICENSE`, `NOTICE`, the licence field in `composer.json` and the credit were removed in commit 33abd9b.
-**Before publishing, sharing or running a public shop:** put them back, or have a commercial licence or written permission from the author.
+## Licence
+E-Commerce Kit is a changed version of HelloSquare (Copyright (C) 2026 Jahid Ibna Sinha), under AGPL-3.0 with a section 7(b) term
+that asks for a visible credit. The original notice is in `NOTICE`, and the shop footer and the
+"coming soon" page say "based on HelloSquare by Jahid Ibna Sinha" (`config/ecom.php` → `attribution`). **Do not remove it** without a commercial
+licence or written permission from the author. Visitors must be able to get the source code of the running version: the "source code"
+link does that, so push your changes to that public repository, or set `ECOM_SOURCE_URL`.
 
 ## Limits of other currencies
 - With a currency other than taka only cash on delivery and manual payment work. Changing the currency does not convert saved prices.
@@ -77,9 +79,9 @@ remain the ones under Limitations, first of all unsigned updates and the shared-
 ## Unverified integrations (need owner accounts)
 - Meta CAPI, GA4 Measurement Protocol, TikTok Events API payloads are built from official docs but not tested against live accounts; TikTok's phone hashing format (E.164 with "+") is unverified. Use the platforms' test event codes first.
 
-## Gaps: making Bazario fit any kind of shop
+## Gaps: making E-Commerce Kit fit any kind of shop
 
-Written 2026-12-22 from reading the code, settings, database and docs. Goal (owner): anyone can pick Bazario and
+Written 2026-12-22 from reading the code, settings, database and docs. Goal (owner): anyone can pick E-Commerce Kit and
 start a shop, whether they sell food, clothes, electronics or run a restaurant. **Closed so far: G3 and G4** (2026-12-22, not released).
 
 The base suits any Bangladeshi shop that sends parcels by courier. Size and colour already work: a product can have up

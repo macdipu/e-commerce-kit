@@ -57,7 +57,7 @@ it('sends every page to the setup while setup mode is on', function () {
     $this->get('/')->assertRedirect('/setup');
     $this->get(adminUrl())->assertRedirect('/setup');
     $this->post('/cart/quick-add')->assertStatus(503);
-    $this->get('/setup')->assertOk()->assertSee('Is this hosting ready?')->assertDontSee('Powered by HelloSquare');
+    $this->get('/setup')->assertOk()->assertSee('Is this hosting ready?')->assertDontSee('HelloSquare');
     $this->get('/setup')->assertSee('class="hs"', false)->assertSee('Switch light or dark theme')->assertSee("localStorage.getItem('hs-theme')", false);
 });
 

@@ -1,6 +1,6 @@
-# Bazario admin: new look, implementation notes
+# E-Commerce Kit admin: new look, implementation notes
 
-Design lives in the Claude Design canvas "Bazario admin panel" (9 screens + Sidebar + Top bar).
+Design lives in the Claude Design canvas "E-Commerce Kit admin panel" (9 screens + Sidebar + Top bar).
 `hs-admin.css` is the shared stylesheet used by every screen: copy it, it is the spec.
 
 ## 1. Drop-in
@@ -32,7 +32,7 @@ side (.col = collapsed), nav-i(.on), sub-nav, lbl-caps, topbar, ava, thumb, crum
 | Fraud check | livewire/admin/customers/courier-check |
 | Sidebar / Top bar | layouts/admin.blade.php + layouts/partials/admin-sidebar.blade.php |
 
-Sidebar nav is the real Bazario nav (same groups/labels), not the reference kit's. Keep filtering items with `@can`
+Sidebar nav is the real E-Commerce Kit nav (same groups/labels), not the reference kit's. Keep filtering items with `@can`
 and keep the pending-orders count badge.
 
 ## 4. Rules to keep
@@ -44,7 +44,7 @@ and keep the pending-orders count badge.
 
 ## 5. All pages (added)
 Each page exists as desktop, tablet and phone on the canvas, in light and dark (sun/moon button).
-| Design board | Bazario view |
+| Design board | E-Commerce Kit view |
 |---|---|
 | Login, Forgot password, Reset password, Two-step check, Confirm password | admin/auth/* |
 | Setup wizard | livewire/setup/wizard |

@@ -68,7 +68,7 @@ it('prints a gift slip with the message and items but no price, phone or payment
 
     $slip = $this->get(route('admin.orders.invoices', ['ids' => $order->id, 'type' => 'gift']))->assertOk()
         ->assertSee('Happy birthday!')->assertSee('Ghee')->assertSee('Rahima')
-        ->assertDontSee('Powered by HelloSquare')
+        ->assertDontSee('HelloSquare')
         ->assertDontSee('01712345678')->assertDontSee('House 4')->assertDontSee('Cash on delivery');
     $sheet = Str::before(Str::after($slip->getContent(), 'id="pd-sheets"'), '</main>');
     expect($sheet)->not->toContain('৳')->not->toContain('987')->not->toContain('1,974');

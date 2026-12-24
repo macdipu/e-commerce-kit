@@ -15,8 +15,8 @@ class DemoClothingShop extends DemoShop
     public function settings(): array
     {
         return [
-            'business.name' => 'Bazario Fashion Demo',
-            'business.site_name' => 'Bazario Fashion Demo',
+            'business.name' => 'E-Commerce Kit Fashion Demo',
+            'business.site_name' => 'E-Commerce Kit Fashion Demo',
             'business.tagline' => 'Comfortable clothes for the whole family, delivered across Bangladesh',
             'storefront.hero_title' => 'Clothes you will love to wear',
             'storefront.hero_subtitle' => 'T-shirts, panjabi, saree, kurti and shoes in your size and colour, delivered to your door.',

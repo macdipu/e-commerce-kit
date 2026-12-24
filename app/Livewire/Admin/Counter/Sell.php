@@ -209,7 +209,9 @@ class Sell extends Component
         $this->returnUnits = [];
         $number = strtoupper(trim($this->returnNumber));
         $order = $number === '' ? null : Order::query()->seenBy(auth()->user())->where('source', Order::COUNTER)
-            ->where(fn ($q) => $q->where('order_number', $number)->orWhere('order_number', 'HS-'.$number))->with('items')->first();
+            ->where(fn ($q) => $q->where('order_number', $number)
+                // Typed without the letters in front: any prefix, because the shop can change it (Settings → Orders).
+                ->when(preg_match('/^[A-Z0-9]+$/', $number) === 1, fn ($q) => $q->orWhere('order_number', 'like', '%-'.$number)))->with('items')->first();
         if (! $order) {
             $this->addError('returnNumber', 'No counter sale has this receipt number.');
 

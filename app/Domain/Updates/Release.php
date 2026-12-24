@@ -2,7 +2,7 @@
 
 namespace App\Domain\Updates;
 
-/** One published Bazario version (a GitHub release with a ready-to-run ZIP). */
+/** One published E-Commerce Kit version (a GitHub release with a ready-to-run ZIP). */
 final readonly class Release
 {
     public function __construct(

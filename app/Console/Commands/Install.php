@@ -22,12 +22,12 @@ use function Laravel\Prompts\text;
     {--name= : Name of the first Super Admin}
     {--email= : Email of the first Super Admin}
     {--demo : Also load demo products and content (demo mode only)}')]
-#[Description('Set up Bazario: check the database, create tables, roles and the first Super Admin.')]
+#[Description('Set up E-Commerce Kit: check the database, create tables, roles and the first Super Admin.')]
 class Install extends Command
 {
     public function handle(AccessManager $access): int
     {
-        $this->components->info('Welcome to Bazario! Let\'s set up your store.');
+        $this->components->info('Welcome to E-Commerce Kit! Let\'s set up your store.');
 
         // 1. App key
         if (blank(config('app.key'))) {

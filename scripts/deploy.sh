@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # =============================================================================
-#  Update a Bazario shop to the newest code.
+#  Update an E-Commerce Kit shop to the newest code.
 #  Run on the server:   cd /var/www/ecom && sudo bash scripts/deploy.sh
 #
 #  Takes a backup first, shows a short "back soon" page while updating, and

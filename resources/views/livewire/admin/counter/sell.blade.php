@@ -149,7 +149,7 @@
                 <div style="padding:20px;display:flex;flex-direction:column;gap:16px">
                     <form wire:submit="findSale" style="display:flex;gap:8px;align-items:flex-end">
                         <label class="field" style="flex:1"><span>Receipt number</span>
-                            <input id="cs-return-number" class="input" type="text" wire:model="returnNumber" maxlength="20" placeholder="BZ-XXXXXXXX" autocomplete="off" @error('returnNumber') aria-invalid="true" @enderror>
+                            <input id="cs-return-number" class="input" type="text" wire:model="returnNumber" maxlength="20" placeholder="EK-XXXXXXXX" autocomplete="off" @error('returnNumber') aria-invalid="true" @enderror>
                         </label>
                         <button type="submit" class="btn btn-outline">Find</button>
                     </form>

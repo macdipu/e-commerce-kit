@@ -70,7 +70,7 @@ it('places a COD order through the checkout page', function () {
         ->and($order->total)->toBe(177000)
         ->and($order->shipping_phone)->toBe('01712345678')
         ->and($order->status->value)->toBe('pending')
-        ->and($order->order_number)->toMatch('/^HS-[A-Z2-9]{8}$/')
+        ->and($order->order_number)->toMatch('/^EK-[A-Z2-9]{8}$/')
         ->and($product->fresh()->stock)->toBe(8)
         ->and(app(CartService::class)->count())->toBe(0);
     expect(Customer::query()->where('phone', '01712345678')->value('orders_count'))->toBe(1);

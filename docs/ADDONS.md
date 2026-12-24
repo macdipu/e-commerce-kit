@@ -1,6 +1,6 @@
 # Add-ons
 
-Add-ons add features to Bazario without editing core files, so shop updates never overwrite them.
+Add-ons add features to E-Commerce Kit without editing core files, so shop updates never overwrite them.
 The core never checks whether a particular add-on is installed: an add-on that is present registers
 itself; one that is absent is simply not there.
 
@@ -8,7 +8,7 @@ itself; one that is absent is simply not there.
 
 | Folder | Used for |
 |---|---|
-| `addons/<slug>/` | add-ons shipped with Bazario |
+| `addons/<slug>/` | add-ons shipped with E-Commerce Kit |
 | `storage/app/addons/<slug>/` | add-ons installed later (kept across updates) |
 
 Switch an add-on off without deleting it: `ECOM_ADDONS_DISABLED=phone,print-pack` in `.env`.

@@ -43,7 +43,7 @@
                             <option value="en">English</option>
                         </select>
                     </x-admin.settings-field>
-                    <p class="help">Bazario sends SMS through <a href="https://bulksmsbd.net/" target="_blank" rel="noopener noreferrer" class="link">Bulk SMS BD</a>. Get your API key and sender ID from their dashboard, and add this server's IP to their IP whitelist. We are not sponsored by them: it is the provider we have tested end to end. Other providers need a developer to add a driver (see docs/guides/SMS.md).</p>
+                    <p class="help">E-Commerce Kit sends SMS through <a href="https://bulksmsbd.net/" target="_blank" rel="noopener noreferrer" class="link">Bulk SMS BD</a>. Get your API key and sender ID from their dashboard, and add this server's IP to their IP whitelist. We are not sponsored by them: it is the provider we have tested end to end. Other providers need a developer to add a driver (see docs/guides/SMS.md).</p>
                 </x-admin.settings-card>
 
                 <x-admin.settings-card title="Template: order confirmed">

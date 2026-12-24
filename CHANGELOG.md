@@ -5,6 +5,9 @@ All notable changes are documented here. Format: [Keep a Changelog](https://keep
 ## [Unreleased]
 
 ### Changed
+- The software is now called E-Commerce Kit. New order numbers start with `EK-`.
+- The shop footer credits the original project and links to the source code (`ECOM_SOURCE_URL`), as the licence requires.
+- The one-line installer works without a published release, and keeps SSH open when it uses another port than 22.
 - The currency can be changed in Settings → Business (13 to choose from; taka by default). bKash, SSLCommerz and aamarPay are offered only when the shop sells in taka.
 - Customers abroad can order with their own phone number, typed with the country code.
 - Admin "Product details" is now "Specifications", with a short note on what a specification is.

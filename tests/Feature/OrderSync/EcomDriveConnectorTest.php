@@ -180,7 +180,7 @@ it('records a refused order with a clear message, never the key, and leaves it u
         ->and($record->last_error)->toContain('did not accept the API key')
         ->and($record->last_error)->not->toContain(ED_KEY)
         ->and(app(OrderSync::class)->manages($order))->toBeFalse();
-    // Staff can still run it in Bazario.
+    // Staff can still run it in E-Commerce Kit.
     app(OrderStatusService::class)->transition($order, OrderStatus::Confirmed, staff(Role::Admin));
     expect($order->fresh()->status)->toBe(OrderStatus::Confirmed);
 });
@@ -218,7 +218,7 @@ it('sends the same order only once, and again only after a failure', function ()
 
 // ---------------------------------------------------------------- status coming back
 
-it('maps EcomDrive statuses to Bazario statuses', function (string $track, string $code, ?OrderStatus $expected) {
+it('maps EcomDrive statuses to E-Commerce Kit statuses', function (string $track, string $code, ?OrderStatus $expected) {
     expect(EcomDriveStatusMap::forTrack($track, $code))->toBe($expected);
 })->with([
     ['WEB_ORDER_STATUS', 'PROCESSING', OrderStatus::Pending],
@@ -376,7 +376,7 @@ it('unlocks every order at once when the shop leaves EcomDrive, keeping the last
     app(OrderStatusService::class)->transition($order, OrderStatus::ReadyToShip, staff(Role::Admin));
     expect($order->fresh()->status)->toBe(OrderStatus::ReadyToShip);
 
-    // New orders stay in Bazario; old webhooks are refused (secret erased).
+    // New orders stay in E-Commerce Kit; old webhooks are refused (secret erased).
     Http::fake();
     edOrder(['phone' => '01812345678']);
     Http::assertNothingSent();

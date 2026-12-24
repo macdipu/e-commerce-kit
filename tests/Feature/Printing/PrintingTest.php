@@ -81,7 +81,7 @@ it('prints every design for a real order with its number, barcode and money from
             $res->assertSee($order->order_number);
         }
         if ($d['kind'] === 'invoice') {
-            $res->assertDontSee('Powered by HelloSquare');
+            $res->assertDontSee('HelloSquare');
         }
     }
 });

@@ -1,7 +1,7 @@
 # Cloudflare (recommended, free)
 
 Cloudflare makes your shop faster in Bangladesh (pictures and scripts are served from nearby),
-hides your server's IP and blocks many attacks. Bazario already trusts Cloudflare's addresses,
+hides your server's IP and blocks many attacks. E-Commerce Kit already trusts Cloudflare's addresses,
 so it sees each visitor's real IP (needed for fraud checks and rate limits).
 
 ## Setup

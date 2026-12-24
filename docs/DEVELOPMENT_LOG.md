@@ -2,6 +2,15 @@
 
 Newest entries at the top.
 
+## 2026-12-24 — Named E-Commerce Kit, licence credit back, install gaps closed
+- The repository is now `macdipu/e-commerce-kit`; the product name, links, demo shops and add-on test namespace follow it, also in older
+  entries of this log. New order numbers start with `EK-`; saved orders keep theirs. Technical names stay `ecom`.
+- Licence: `NOTICE` holds the original HelloSquare notice again, `composer.json` its licence, and the shop footer and "coming soon" page
+  credit it (`x-attribution`) with a source code link (`ECOM_SOURCE_URL`). Owner's choice: nowhere else, so not in the admin or on printouts.
+- `scripts/get.sh`: a public repository without a release installs its newest code instead of stopping.
+- `scripts/install.sh`: the firewall also opens the port SSH really uses, so nobody is locked out.
+- Counter returns: a receipt number typed without its letters is found again (it only tried the old `HS-`).
+
 ## 2026-12-24 — Bangladesh by default (D-065), other currencies possible, rest of the rebrand
 - Currency: `Money::SYMBOLS` is the only list; CSV headings, print designs and gateways use the shop or payment currency.
   bKash, SSLCommerz and aamarPay are offered only in a BDT shop (`PaymentGateway::currencies()`).
@@ -9,17 +18,17 @@ Newest entries at the top.
   as a phone number; checkout showed a fixed "88" and could save half a number while typing; WhatsApp links put 88 before every
   number; the product export's "Price (USD)" could not be imported; choice prices with a symbol such as KSh were not read.
 - A more general version (country setting, US dollars, UTC) was built first and dropped the same day: the owner sells only in Bangladesh.
-- Order numbers start with BZ everywhere.
-- HelloSquare replaced by Bazario in guides, add-on docs, design templates and comments. Kept: history (this log, CHANGELOG, DECISIONS,
+- Order numbers start with the same letters everywhere (EK since the rename above).
+- HelloSquare replaced by E-Commerce Kit in guides, add-on docs, design templates and comments. Kept: history (this log, CHANGELOG, DECISIONS,
   research) and the source notes of pictures and location data. `.github/FUNDING.yml` (the original author's page) removed.
 - Tests: `tests/Feature/Settings/CurrencyAndAreasTest.php`. Browser tests not run.
 
-## 2026-12-24 — Shop name Bazario, `config/ecom.php`
-- `APP_NAME` and the demo shops are named Bazario. `ecom.attribution.customised_by` adds a line above the licence credit, which stays.
+## 2026-12-24 — Shop name E-Commerce Kit, `config/ecom.php`
+- `APP_NAME` and the demo shops are named E-Commerce Kit. `ecom.attribution.customised_by` adds a line above the licence credit, which stays.
 - Technical names are now `ecom`: `config/ecom.php`, `ECOM_*` in `.env`, `php artisan ecom:…`, `/.well-known/ecom`, server files,
-  databases and release ZIPs. The software is called Bazario in the admin, installer and messages.
+  databases and release ZIPs. The software is called E-Commerce Kit in the admin, installer and messages.
 - **Only for new installs.** A shop installed with the old names cannot be updated to this version: its `.env`, cron, Nginx and ZIP names differ.
-- Updates and `scripts/get.sh` use `macdipu/GhorerBazar`. It has no release yet, so install with `ECOM_GIT` until one is published.
+- Updates and `scripts/get.sh` use `macdipu/e-commerce-kit`. It has no release yet, so install with `ECOM_GIT` until one is published.
 - Kept: LICENSE, NOTICE, TRADEMARKS, CLA, the "Powered by HelloSquare" credit and the links to the original project.
 
 ## 2026-12-24 — Four bugs from a code scan (B12–B15 in KNOWN_ISSUES)

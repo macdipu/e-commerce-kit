@@ -1,20 +1,12 @@
-# Bazario name and logo
+# Names and logos
 
-The Bazario source code is licensed under AGPL-3.0 (see [LICENSE](LICENSE) and [NOTICE](NOTICE)).
-The **name "Bazario" and the Bazario logo are not** part of that licence. They identify the
-official project and the services of its author.
+The source code is licensed under AGPL-3.0 (see [LICENSE](LICENSE) and [NOTICE](NOTICE)). Names and logos are not part
+of that licence.
 
-## You may, without asking
-- Run your shop on Bazario and say so: "Powered by Bazario" (this credit is required, see NOTICE).
-- Say that your product or service "works with Bazario" or "is built on Bazario".
-- Write tutorials, videos and articles about Bazario using its name.
-- Keep the name in an unchanged copy or a fork that you use only for your own shop.
+- **HelloSquare**: the name and logo belong to the author of the original project, Jahid Ibna Sinha. Keep the
+  footer credit that names it (it is required, see NOTICE), but do not call your own product, hosting or service
+  HelloSquare without asking the author. Their rules:
+  [HelloSquare TRADEMARKS.md](https://github.com/Jahid15/hellosquare/blob/main/TRADEMARKS.md).
+- **E-Commerce Kit** is a separate, changed version. It is not made or endorsed by the author of HelloSquare.
 
-## Please ask first
-- Calling your own product, theme, hosting or service "Bazario" or a similar name
-  (for example "Bazario Pro", "Bazario BD").
-- Selling or distributing a changed version under the Bazario name or logo.
-- Using the logo in your own branding or advertising.
-
-If you publish a changed version for others, give it its own name and keep the "Powered by Bazario"
-credit. Questions: open an issue on the project page.
+If you publish your own changed version, give it its own name and keep the credit.

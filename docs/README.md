@@ -1,4 +1,4 @@
-# Bazario documentation
+# E-Commerce Kit documentation
 
 ## For shop owners
 

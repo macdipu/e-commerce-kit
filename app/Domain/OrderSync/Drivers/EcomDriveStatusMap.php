@@ -5,9 +5,9 @@ namespace App\Domain\OrderSync\Drivers;
 use App\Domain\Orders\Enums\OrderStatus;
 
 /**
- * EcomDrive status codes → Bazario statuses (D-049).
+ * EcomDrive status codes → E-Commerce Kit statuses (D-049).
  * Codes come from EcomDrive's "Order status webhooks" guide (all statuses table).
- * null means "leave the Bazario status as it is" (the code is still shown on the order).
+ * null means "leave the E-Commerce Kit status as it is" (the code is still shown on the order).
  */
 final class EcomDriveStatusMap
 {
@@ -36,7 +36,7 @@ final class EcomDriveStatusMap
         'Lost' => OrderStatus::FailedDelivery,
         'Preorder' => OrderStatus::PreOrder,
         'Pending_Cancel' => null,               // cancellation only requested
-        'Exchange' => null,                     // Bazario has no exchange status yet
+        'Exchange' => null,                     // E-Commerce Kit has no exchange status yet
     ];
 
     public static function web(string $code): ?OrderStatus

@@ -1,6 +1,6 @@
 # Connecting your own accounts
 
-Each service below needs **your own** merchant or developer account. Bazario never shares keys
+Each service below needs **your own** merchant or developer account. E-Commerce Kit never shares keys
 between shops. Paste keys in the admin page named in each section (or `.env`, see
 [CONFIGURATION.md](CONFIGURATION.md)), save, then use the page's **test** button.
 
@@ -8,18 +8,18 @@ Technical details and sources: [docs/research/](research/). Items marked *unveri
 could not be confirmed from public documentation: test them with the provider's sandbox first.
 
 > Status: the code for every integration is tested against fake versions of each service.
-> Live accounts have not been tested by the Bazario author yet. Start in sandbox/test mode.
+> Live accounts have not been tested by the E-Commerce Kit author yet. Start in sandbox/test mode.
 
 ## Payments — Settings → Payments
 
 | Gateway | What you need | Where it comes from |
 |---|---|---|
 | **bKash (Tokenized Checkout)** | Username, password, app key, app secret (sandbox and live) | bKash merchant account; credentials come from bKash after approval. Live address is given by bKash. |
-| **SSLCommerz** | Store ID, store password | Free sandbox store: developer.sslcommerz.com/registration. Live: after SSLCommerz approves your site (needs policy pages and contact details, which Bazario's starter pages cover). For refunds, SSLCommerz must whitelist your server IP. |
+| **SSLCommerz** | Store ID, store password | Free sandbox store: developer.sslcommerz.com/registration. Live: after SSLCommerz approves your site (needs policy pages and contact details, which E-Commerce Kit's starter pages cover). For refunds, SSLCommerz must whitelist your server IP. |
 | **aamarPay** | Store ID, signature key | aamarPay merchant panel. Public sandbox credentials exist in aamarPay's docs. Refunds are done in the aamarPay panel. |
 | **Manual Send Money** | Your bKash/Nagad/Rocket personal or agent number | You. Customers send money and type the TrxID; staff approve it after checking the wallet. |
 
-Payments are only marked paid after Bazario checks with the gateway server-to-server.
+Payments are only marked paid after E-Commerce Kit checks with the gateway server-to-server.
 
 ## Couriers — Settings → Couriers
 
@@ -32,7 +32,7 @@ Payments are only marked paid after Bazario checks with the gateway server-to-se
 ## SMS — Settings → SMS
 
 **Bulk SMS BD** ([bulksmsbd.net](https://bulksmsbd.net/)) is the only SMS provider built in. We are not
-sponsored by them: it is the provider we have used and tested end to end with Bazario. API key and
+sponsored by them: it is the provider we have used and tested end to end with E-Commerce Kit. API key and
 sender ID from your Bulk SMS BD account; whitelist your server's IP in their panel. A **masking** sender ID
 (your shop name) must be registered with operators first; a non-masking number works without registration.
 Use the test-send button. Full guide, error codes and how to add another provider: [guides/SMS.md](guides/SMS.md).

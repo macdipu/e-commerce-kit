@@ -3,6 +3,6 @@
     "name": "Hello (test add-on)",
     "tier": "free",
     "version": "1.0.0",
-    "namespace": "Bazario\\Addons\\Hello\\",
-    "provider": "Bazario\\Addons\\Hello\\HelloServiceProvider"
+    "namespace": "EcommerceKit\\Addons\\Hello\\",
+    "provider": "EcommerceKit\\Addons\\Hello\\HelloServiceProvider"
 }

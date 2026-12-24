@@ -1,4 +1,4 @@
-# Shared hosting: when the whole Bazario folder is uploaded into public_html, this file
+# Shared hosting: when the whole E-Commerce Kit folder is uploaded into public_html, this file
 # sends every visit to the public/ folder and keeps the private files (.env, app code,
 # storage, backups) out of reach. Where you can point the domain at public/ instead, do that.
 <IfModule mod_rewrite.c>

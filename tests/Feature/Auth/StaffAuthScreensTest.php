@@ -8,12 +8,12 @@ it('shows the staff sign-in screens in the admin look with a theme switch', func
         ->assertSee('class="hs"', false)
         ->assertSee("localStorage.getItem('hs-theme')", false)
         ->assertSee('Switch light or dark theme')
-        ->assertDontSee('Powered by HelloSquare');
+        ->assertDontSee('HelloSquare');
 })->with(['login', 'password.request']);
 
 it('shows the reset password screen', function () {
     $this->get(route('password.reset', ['token' => 'abc', 'email' => 'a@b.test']))
-        ->assertOk()->assertSee('Choose a new password')->assertDontSee('Powered by HelloSquare');
+        ->assertOk()->assertSee('Choose a new password')->assertDontSee('HelloSquare');
 });
 
 it('shows the confirm password screen to a signed-in staff member', function () {

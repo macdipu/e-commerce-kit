@@ -8,7 +8,7 @@ use RuntimeException;
 /**
  * Database copy taken just before an update, written in PHP so it also works on
  * shared hosting without mysqldump. One SQL statement per line, gzip-compressed.
- * Only MySQL/MariaDB (and SQLite files) are supported, like the rest of Bazario.
+ * Only MySQL/MariaDB (and SQLite files) are supported, like the rest of E-Commerce Kit.
  */
 class DatabaseBackup
 {

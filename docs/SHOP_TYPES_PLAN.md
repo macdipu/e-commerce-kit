@@ -1,7 +1,7 @@
 # Plan: one system for any kind of shop
 
 Written 2026-12-22 from reading the code. **Built so far: steps 1 and 2.** It covers what a shop *sells* and how a shop is
-*run*. Gap numbers (G1–G8) are explained in [KNOWN_ISSUES.md](KNOWN_ISSUES.md#gaps-making-bazario-fit-any-kind-of-shop).
+*run*. Gap numbers (G1–G8) are explained in [KNOWN_ISSUES.md](KNOWN_ISSUES.md#gaps-making-e-commerce-kit-fit-any-kind-of-shop).
 
 ## 1. How one system can cover everything and stay simple
 | Layer | What is in it | Who sees it |

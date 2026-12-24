@@ -31,6 +31,8 @@
 </main>
 <footer class="border-t border-stone-200 px-6 py-5 text-center text-stone-500">
     <p class="text-xs">© {{ date('Y') }} {{ settings('business.name') }}</p>
+    {{-- Licence credit (NOTICE, AGPL-3.0 section 7(b)): keep. --}}
+    <x-attribution class="mt-1 text-stone-500" />
 </footer>
 </body>
 </html>

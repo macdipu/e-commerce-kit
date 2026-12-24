@@ -27,7 +27,7 @@ class PublicDemo
 
     public const PASSWORD = 'admin';
 
-    public const MESSAGE = 'Sorry, this is the demo admin: you can look around, but you cannot make changes. Install Bazario on your own server to use it.';
+    public const MESSAGE = 'Sorry, this is the demo admin: you can look around, but you cannot make changes. Install E-Commerce Kit on your own server to use it.';
 
     /** Livewire built-ins that only change what is on screen; allowed on every admin page. */
     private const VIEW_ONLY_CALLS = ['$refresh', '$set', '$toggle', '$commit'];

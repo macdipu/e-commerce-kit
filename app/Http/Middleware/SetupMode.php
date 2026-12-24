@@ -21,6 +21,6 @@ class SetupMode
             return redirect('/setup');
         }
 
-        abort(503, 'Bazario is being set up.');
+        abort(503, 'E-Commerce Kit is being set up.');
     }
 }

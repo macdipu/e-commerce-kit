@@ -1,4 +1,4 @@
-# Contributing to Bazario
+# Contributing to E-Commerce Kit
 
 Thank you for helping! Beginners and AI-assisted contributors are welcome.
 

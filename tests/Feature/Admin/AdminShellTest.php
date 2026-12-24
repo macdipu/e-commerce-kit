@@ -13,7 +13,7 @@ it('shows the new admin shell with the menu, theme switch and alerts', function 
         ->assertSee('class="hs"', false)
         ->assertSee('Switch light or dark theme')
         ->assertSee('Needs your attention')
-        ->assertDontSee('Powered by HelloSquare');
+        ->assertDontSee('HelloSquare');
 });
 
 it('does not show the HelloSquare support link in the admin menu', function () {

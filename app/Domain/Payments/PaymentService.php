@@ -75,7 +75,7 @@ class PaymentService
             'order_id' => $order->id,
             'gateway' => $gateway->key(),
             'purpose' => $purpose,
-            'attempt_id' => 'BZ'.$order->id.'T'.strtoupper(Str::random(10)),
+            'attempt_id' => 'EK'.$order->id.'T'.strtoupper(Str::random(10)),
             'amount' => $amount,
             'currency' => Money::currency(),
             'status' => 'initiated',

@@ -92,7 +92,7 @@ it('sells, takes the stock from the website stock and records the cash', functio
 
     // The receipt, for the cashier and for order staff.
     $this->actingAs($this->cashier)->get(adminUrl('counter/receipt/'.$order->order_number))->assertOk()
-        ->assertSee('Receipt '.$order->order_number)->assertSee('Shirt')->assertSee('Paid by Cash')->assertDontSee('Powered by HelloSquare');
+        ->assertSee('Receipt '.$order->order_number)->assertSee('Shirt')->assertSee('Paid by Cash')->assertDontSee('HelloSquare');
     $this->actingAs(staff())->get(adminUrl('counter/receipt/'.$order->order_number))->assertForbidden();
 
     // Nothing is sent: no SMS now, nor when the sale is taken back later.
@@ -217,6 +217,7 @@ it('takes part of a sale back, then the rest, with the money out of the drawer',
     // One honey back: its share of what was paid (৳500 × 2070/2300 = ৳450), as cash from the drawer.
     $page = Livewire::actingAs($this->cashier)->test(Sell::class)->call('startReturn')
         ->set('returnNumber', 'nothing')->call('findSale')->assertHasErrors('returnNumber')
+        ->set('returnNumber', strtolower(Str::after($order->order_number, '-')))->call('findSale')->assertHasNoErrors()
         ->set('returnNumber', strtolower($order->order_number))->call('findSale')->assertHasNoErrors()->assertSee('3 can come back')
         ->set('returnUnits.'.$honeyLine->id, '1')->assertSee('Give back: ৳450')
         ->call('makeReturn')->assertHasErrors('returnReason')

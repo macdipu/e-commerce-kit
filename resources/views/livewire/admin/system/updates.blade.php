@@ -22,9 +22,9 @@
                     @elseif (! empty($state['check_error']))
                         <div class="banner-note warn">Could not check: {{ $state['check_error'] }}</div>
                     @elseif ($latest)
-                        <p class="sub">You have Bazario {{ $current }}, the newest version.</p>
+                        <p class="sub">You have E-Commerce Kit {{ $current }}, the newest version.</p>
                     @else
-                        <p class="sub">You have Bazario {{ $current }}. Press Check again to look for a newer version.</p>
+                        <p class="sub">You have E-Commerce Kit {{ $current }}. Press Check again to look for a newer version.</p>
                     @endif
                     <x-admin.settings-switch label="Back up before updating" checked disabled title="Always on: the database and files are saved first and put back automatically if anything fails." />
                     <div style="display:flex;gap:12px;flex-wrap:wrap">
@@ -71,7 +71,7 @@
                         @endif
                         @if ($modified)
                             <div class="banner-note warn" style="flex-direction:column;gap:4px">
-                                <p class="v">{{ count($modified) }} Bazario {{ Str::plural('file', count($modified)) }} were changed on this server.</p>
+                                <p class="v">{{ count($modified) }} E-Commerce Kit {{ Str::plural('file', count($modified)) }} were changed on this server.</p>
                                 <p>Updating replaces them with the new version. Your changed copies are kept in <span class="code">storage/app/updates/{{ $latest['version'] }}/rollback/</span>. Automatic updates are paused while files are changed.</p>
                                 <ul style="max-height:128px;overflow:auto;padding-left:18px;list-style:disc;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px">@foreach (array_slice($modified, 0, 50) as $file)<li>{{ $file }}</li>@endforeach</ul>
                             </div>
