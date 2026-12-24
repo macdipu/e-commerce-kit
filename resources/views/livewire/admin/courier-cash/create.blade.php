@@ -8,7 +8,7 @@
         <section class="card"><div class="card-h">The money that arrived</div>
             <div style="padding:20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px">
                 <label class="field"><span>Courier</span><select id="p-courier" class="input" wire:model="courier"><option value="">Choose…</option>@foreach ($names as $key => $name)<option value="{{ $key }}">{{ $name }}</option>@endforeach</select>@error('courier')<span class="err">{{ $message }}</span>@enderror</label>
-                <label class="field"><span>Amount received (৳)</span><input id="p-received" class="input" type="text" inputmode="decimal" wire:model="received" maxlength="15" @error('received') aria-invalid="true" @enderror>@error('received')<span class="err">{{ $message }}</span>@enderror</label>
+                <label class="field"><span>Amount received ({{ \App\Domain\Support\Money::symbol() }})</span><input id="p-received" class="input" type="text" inputmode="decimal" wire:model="received" maxlength="15" @error('received') aria-invalid="true" @enderror>@error('received')<span class="err">{{ $message }}</span>@enderror</label>
                 <label class="field"><span>Date received</span><input id="p-date" class="input" type="date" wire:model="paidOn" max="{{ now()->toDateString() }}">@error('paidOn')<span class="err">{{ $message }}</span>@enderror</label>
                 <label class="field"><span>Payout number <span class="help">(optional)</span></span><input id="p-ref" class="input" type="text" wire:model="reference" maxlength="64">@error('reference')<span class="err">{{ $message }}</span>@enderror</label>
             </div>

@@ -170,7 +170,7 @@ it('does not treat an SSLCommerz validation without a transaction reference as p
         }
 
         // VALID, right amount, but no tran_id: it could be someone else's payment.
-        return Http::response(['status' => 'VALID', 'amount' => Money::toDecimal($order->total), 'currency' => 'BDT', 'bank_tran_id' => 'BANK1']);
+        return Http::response(['status' => 'VALID', 'amount' => Money::toDecimal($order->total), 'currency' => \App\Domain\Support\Money::currency(), 'bank_tran_id' => 'BANK1']);
     });
     $payment = app(PaymentService::class)->start($order, 'sslcommerz')['payment'];
 
@@ -192,7 +192,7 @@ it('does not treat an SSLCommerz validation with an empty transaction reference 
             return Http::response(['status' => 'SUCCESS', 'GatewayPageURL' => 'https://sandbox.sslcommerz.com/pay/x', 'sessionkey' => 'SK1']);
         }
 
-        return Http::response(['status' => 'VALIDATED', 'tran_id' => '', 'amount' => Money::toDecimal($order->total), 'currency' => 'BDT']);
+        return Http::response(['status' => 'VALIDATED', 'tran_id' => '', 'amount' => Money::toDecimal($order->total), 'currency' => \App\Domain\Support\Money::currency()]);
     });
     $payment = app(PaymentService::class)->start($order, 'sslcommerz')['payment'];
 
@@ -212,7 +212,7 @@ it('still accepts an SSLCommerz validation that names our transaction', function
             return Http::response(['status' => 'SUCCESS', 'GatewayPageURL' => 'https://sandbox.sslcommerz.com/pay/x', 'sessionkey' => 'SK1']);
         }
 
-        return Http::response(['status' => 'VALID', 'tran_id' => Payment::query()->value('attempt_id'), 'amount' => Money::toDecimal($order->total), 'currency' => 'BDT', 'bank_tran_id' => 'BANK1']);
+        return Http::response(['status' => 'VALID', 'tran_id' => Payment::query()->value('attempt_id'), 'amount' => Money::toDecimal($order->total), 'currency' => \App\Domain\Support\Money::currency(), 'bank_tran_id' => 'BANK1']);
     });
     $payment = app(PaymentService::class)->start($order, 'sslcommerz')['payment'];
 

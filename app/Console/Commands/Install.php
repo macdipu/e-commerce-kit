@@ -58,7 +58,7 @@ class Install extends Command
 
             return true;
         });
-        $this->components->task('Loading Bangladesh districts, thanas and delivery zones', fn () => $this->callSilently('db:seed', ['--class' => 'Database\Seeders\LocationSeeder', '--force' => true]) === 0);
+        $this->components->task('Loading starter locations and delivery zones', fn () => $this->callSilently('db:seed', ['--class' => 'Database\Seeders\LocationSeeder', '--force' => true]) === 0);
         $this->components->task('Adding starter pages (About, Contact, policies)', fn () => $this->callSilently('db:seed', ['--class' => 'Database\Seeders\ContentSeeder', '--force' => true]) === 0);
         if (! file_exists(public_path('storage'))) {
             $this->components->task('Linking uploaded files folder', fn () => $this->callSilently('storage:link') === 0);

@@ -9,7 +9,7 @@ it('converts taka input to poisha without floats', function (string|int $input, 
     ['1250', 125000],
     ['1,250.50', 125050],
     ['0.1', 10],
-    ['৳ 99', 9900],
+    ['$ 99', 9900],
     ['১২৫০', 125000],
     [15, 1500],
 ]);
@@ -18,17 +18,17 @@ it('rejects invalid amounts', function () {
     Money::toPoisha('12.345');
 })->throws(InvalidArgumentException::class);
 
-it('formats money in Bangladeshi grouping', function () {
-    expect(Money::format(125000000, '৳'))->toBe('৳12,50,000')
-        ->and(Money::format(125050, '৳'))->toBe('৳1,250.50')
-        ->and(Money::format(99900, '৳'))->toBe('৳999')
+it('formats money with standard thousands grouping', function () {
+    expect(Money::format(125000000, '$'))->toBe('$1,250,000')
+        ->and(Money::format(125050, '$'))->toBe('$1,250.50')
+        ->and(Money::format(99900, '$'))->toBe('$999')
         ->and(Money::toInput(125050))->toBe('1250.50')
         ->and(Money::toInput(125000))->toBe('1250')
         ->and(Money::discountPercent(90000, 100000))->toBe(10)
         ->and(Money::discountPercent(100000, 90000))->toBe(0);
 });
 
-it('normalises Bangladeshi mobile numbers', function (string $input, ?string $expected) {
+it('normalises local and international phone numbers', function (string $input, ?string $expected) {
     expect(Phone::normalize($input))->toBe($expected);
 })->with([
     ['01712345678', '01712345678'],
@@ -36,9 +36,12 @@ it('normalises Bangladeshi mobile numbers', function (string $input, ?string $ex
     ['8801712345678', '01712345678'],
     ['1712345678', '01712345678'],
     ['০১৭১২৩৪৫৬৭৮', '01712345678'],
-    ['01212345678', null],   // invalid operator prefix
-    ['0171234567', null],    // too short
+    ['+1 (415) 555-2671', '14155552671'],
+    ['+44 20 7946 0958', '442079460958'],
+    ['01212345678', '01212345678'], // generic local trunk-zero number
+    ['0171234567', '0171234567'],   // generic local trunk-zero number
     ['abc', null],
+    ['12', null],
 ]);
 
 it('masks phone numbers', function () {
@@ -60,4 +63,5 @@ add: sample road, dhaka, house 12. 1207
     'no leading zero' => ['amount 2500 tk, 1712345678', ['01712345678']],
     'repeated once' => ['01712345678 / 01712-345678', ['01712345678']],
     'nothing' => ['house 16, road 4, 1230', []],
+    'international' => ['call +1 (415) 555-2671 today', ['14155552671']],
 ]);

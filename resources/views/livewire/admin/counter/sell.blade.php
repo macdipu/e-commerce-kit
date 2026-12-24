@@ -29,7 +29,7 @@
             <div class="card-h">Open your cash drawer</div>
             <form wire:submit="openDrawer" style="padding:20px;display:flex;flex-direction:column;gap:16px">
                 <p class="help">Count the cash in the drawer before the first sale. When you close it, the page tells you how much should be there.</p>
-                <label class="field"><span>Cash in the drawer now (৳)</span>
+                <label class="field"><span>Cash in the drawer now ({{ \App\Domain\Support\Money::symbol() }})</span>
                     <input id="cs-opening" class="input" type="text" inputmode="decimal" wire:model="openingCash" maxlength="10" placeholder="0" @error('openingCash') aria-invalid="true" @enderror>
                     @error('openingCash')<span class="err">{{ $message }}</span>@enderror
                 </label>
@@ -100,7 +100,7 @@
                     </fieldset>
 
                     @if ($method === 'cash')
-                        <label class="field"><span>Cash given (৳) <span class="help">(optional)</span></span>
+                        <label class="field"><span>Cash given ({{ \App\Domain\Support\Money::symbol() }}) <span class="help">(optional)</span></span>
                             <input id="cs-given" class="input" type="text" inputmode="decimal" wire:model.live.debounce.300ms="cashGiven" maxlength="10" placeholder="{{ $total > 0 ? number_format($total / 100, $total % 100 ? 2 : 0, '.', '') : '' }}" @error('cashGiven') aria-invalid="true" @enderror>
                             @error('cashGiven')<span class="err">{{ $message }}</span>@enderror
                         </label>
@@ -117,7 +117,7 @@
                     @endif
 
                     @if ($canDiscount)
-                        <label class="field"><span>Discount (৳) <span class="help">(optional)</span></span>
+                        <label class="field"><span>Discount ({{ \App\Domain\Support\Money::symbol() }}) <span class="help">(optional)</span></span>
                             <input id="cs-discount" class="input" type="text" inputmode="decimal" wire:model.live.debounce.400ms="staffDiscount" maxlength="10" @error('staffDiscount') aria-invalid="true" @enderror>
                             @error('staffDiscount')<span class="err">{{ $message }}</span>@enderror
                         </label>
@@ -198,7 +198,7 @@
                         @if ($drawerTotals['returned']['cash'] > 0)<div><dt>Cash given back</dt><dd>− {{ Money::format($drawerTotals['returned']['cash']) }}</dd></div>@endif
                         <div class="cs-big"><dt>Cash that should be in the drawer</dt><dd>{{ Money::format($drawerTotals['expected']) }}</dd></div>
                     </dl>
-                    <label class="field"><span>Cash you counted (৳)</span>
+                    <label class="field"><span>Cash you counted ({{ \App\Domain\Support\Money::symbol() }})</span>
                         <input id="cs-counted" class="input" type="text" inputmode="decimal" wire:model.live.debounce.300ms="countedCash" maxlength="10" @error('countedCash') aria-invalid="true" @enderror>
                         @error('countedCash')<span class="err">{{ $message }}</span>@enderror
                     </label>

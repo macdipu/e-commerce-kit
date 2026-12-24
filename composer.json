@@ -1,18 +1,16 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "macdipu/Bazario",
+    "name": "bazario/bazario",
     "type": "project",
-    "description": "Open-source Bangladeshi e-commerce starter kit (Laravel 13, Livewire 4, MariaDB) for small VPS servers.",
+    "description": "Open-source e-commerce starter kit (Laravel 13, Livewire 4, MariaDB) for small VPS servers.",
     "keywords": [
         "ecommerce",
-        "bangladesh",
         "laravel",
         "livewire",
-        "bkash",
-        "sslcommerz",
-        "f-commerce"
+        "starter-kit",
+        "online-shop"
     ],
-    "license": "AGPL-3.0-only",
+
     "require": {
         "php": "^8.3",
         "anthropic-ai/sdk": "^1.15",

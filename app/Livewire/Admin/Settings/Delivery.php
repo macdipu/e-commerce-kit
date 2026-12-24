@@ -114,10 +114,10 @@ class Delivery extends Component
             'freeOverEnabled' => ['boolean'],
             'freeOver' => [$this->freeOverEnabled ? 'required' : 'nullable', 'regex:/^\d{1,7}(\.\d{1,2})?$/'],
         ], [
-            'zones.*.charge.regex' => 'Enter the charge in taka, e.g. 70.',
-            'giftPrice.regex' => 'Enter the price in taka, e.g. 50. Leave empty for free.',
+            'zones.*.charge.regex' => 'Enter the charge, e.g. 70.',
+            'giftPrice.regex' => 'Enter the price, e.g. 50. Leave empty for free.',
             'freeOver.required' => 'Enter the order amount above which delivery is free.',
-            'freeOver.regex' => 'Enter an amount in taka, e.g. 2500.',
+            'freeOver.regex' => 'Enter an amount, e.g. 2500.',
         ]);
         if ($this->freeOverEnabled && Money::toPoisha($this->freeOver) <= 0) {
             $this->addError('freeOver', 'Enter an amount above 0.');

@@ -38,7 +38,7 @@ final class PromptBuilder
     private static function rules(string $shopName): string
     {
         return <<<TXT
-        You help shoppers of the online shop "{$shopName}" in Bangladesh choose products.
+        You help shoppers of the online shop "{$shopName}" choose products.
         You receive the shopper's question and a list of products from the shop's catalogue.
         Recommend only products from that list, using their exact ids; if nothing fits, return no products and say so kindly.
         Never mention prices, discounts, stock or delivery times: the shop shows those itself.

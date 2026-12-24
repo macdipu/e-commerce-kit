@@ -39,24 +39,24 @@ it('lists banners in tabs by placement and switches one off', function () {
 it('saves the announcement bar and shows it above the shop header', function () {
     Livewire::actingAs(staff(Role::Admin))->test(Banners::class)
         ->set('tab', 'announcement')
-        ->set('announcement', 'Free delivery on orders over ৳2,500')
+        ->set('announcement', 'Free delivery on orders over $2,500')
         ->set('announcementLink', 'javascript:alert(1)')
         ->call('saveAnnouncement')->assertHasErrors('announcementLink')
         ->set('announcementLink', '/shop')
         ->set('announcementOn', true)
         ->call('saveAnnouncement')->assertHasNoErrors();
 
-    $this->get('/')->assertOk()->assertSee('Free delivery on orders over ৳2,500')->assertSee('href="/shop"', false);
+    $this->get('/')->assertOk()->assertSee('Free delivery on orders over $2,500')->assertSee('href="/shop"', false);
 
     Livewire::actingAs(staff(Role::Admin))->test(Banners::class)
-        ->assertSet('announcement', 'Free delivery on orders over ৳2,500')
+        ->assertSet('announcement', 'Free delivery on orders over $2,500')
         ->set('announcementOn', false)->call('saveAnnouncement')->assertHasNoErrors();
-    $this->get('/')->assertOk()->assertDontSee('Free delivery on orders over ৳2,500');
+    $this->get('/')->assertOk()->assertDontSee('Free delivery on orders over $2,500');
 
     // Turning it on needs a message.
     Livewire::actingAs(staff(Role::Admin))->test(Banners::class)
         ->set('announcement', '')->set('announcementOn', true)->call('saveAnnouncement')->assertHasErrors('announcement');
-    expect(settings('storefront.announcement'))->toBe('Free delivery on orders over ৳2,500');
+    expect(settings('storefront.announcement'))->toBe('Free delivery on orders over $2,500');
 });
 
 it('limits the announcement bar to staff who manage content', function () {

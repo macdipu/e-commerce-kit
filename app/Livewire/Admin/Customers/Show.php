@@ -91,7 +91,7 @@ class Show extends Component
         ], ['numberReason.required' => 'Write why the number changes (staff will see it).'], ['newPhone' => 'new number']);
         $phone = Phone::normalize($this->newPhone);
         if (! $phone) {
-            $this->addError('newPhone', 'Enter a valid Bangladeshi mobile number, e.g. 01712345678.');
+            $this->addError('newPhone', 'Enter a valid phone number.');
 
             return;
         }

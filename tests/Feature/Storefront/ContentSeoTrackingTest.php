@@ -147,7 +147,7 @@ it('publishes a catalogue feed whose ids match the pixel ids', function () {
         $items->push($i->children('g', true));
     }
     $honey = $items->first(fn ($g) => (string) $g->id === 'HNY-1');
-    expect((string) $honey->price)->toBe('600.00 BDT')->and((string) $honey->sale_price)->toBe('500.00 BDT')
+    expect((string) $honey->price)->toBe('600.00 USD')->and((string) $honey->sale_price)->toBe('500.00 USD')
         ->and((string) $honey->availability)->toBe('in_stock');
 
     $rice = $items->first(fn ($g) => (string) $g->id === 'P'.$var->id.'-V'.$v->id);

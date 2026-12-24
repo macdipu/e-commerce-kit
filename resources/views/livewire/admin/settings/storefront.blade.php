@@ -128,7 +128,7 @@
                     @if ($announcementOn)
                         {{-- Extra: the bar's text (also in Marketing → Banners). --}}
                         <x-admin.settings-field label="Announcement text" for="sf-ann" error="announcement" help="Leave empty to hide the bar.">
-                            <input id="sf-ann" class="input" type="text" wire:model="announcement" maxlength="200" placeholder="e.g. Free delivery over ৳2,500">
+                            <input id="sf-ann" class="input" type="text" wire:model="announcement" maxlength="200" placeholder="e.g. Free delivery over {{ \App\Domain\Support\Money::symbol() }}2,500">
                         </x-admin.settings-field>
                     @endif
                     <x-admin.settings-switch label="Search bar" wire:model="showSearch" />
@@ -143,7 +143,7 @@
 
                 {{-- Extra: footer columns and floating buttons (App\Domain\Content\ShopLayoutOptions). --}}
                 <x-admin.settings-card title="Footer & buttons">
-                    <x-admin.settings-switch label="Full footer" help="Off: only the bottom line (copyright, payment marks and the HelloSquare credit, which always stays)." wire:model.live="footerFull" />
+                    <x-admin.settings-switch label="Full footer" help="Off: only the bottom line (copyright and payment marks)." wire:model.live="footerFull" />
                     @if ($footerFull)
                         @foreach ($footerColumnLabels as $key => $label)
                             <x-admin.settings-switch :label="$label" wire:model="footerColumns.{{ $key }}" wire:key="fc-{{ $key }}" />

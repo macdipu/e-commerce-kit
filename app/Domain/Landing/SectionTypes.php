@@ -188,7 +188,7 @@ final class SectionTypes
                     'heading' => ['type' => 'text', 'label' => 'Heading', 'max' => 200],
                     'rows' => ['type' => 'list', 'label' => 'Packages', 'max_items' => 8, 'fields' => [
                         'label' => ['type' => 'text', 'label' => 'Package', 'required' => true, 'max' => 120],
-                        'price' => ['type' => 'text', 'label' => 'Price text (e.g. ৳1,200)', 'required' => true, 'max' => 40],
+                        'price' => ['type' => 'text', 'label' => 'Price text (e.g. $1,200)', 'required' => true, 'max' => 40],
                         'note' => ['type' => 'text', 'label' => 'Note (e.g. Free delivery)', 'max' => 120],
                     ]],
                 ],

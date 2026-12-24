@@ -201,7 +201,7 @@
                                 @error('products.'.$i.'.variant_id')<span class="err">{{ $message }}</span>@enderror
                             </label>
                             <label class="field">
-                                <span>Offer price (৳)</span>
+                                <span>Offer price ({{ \App\Domain\Support\Money::symbol() }})</span>
                                 <input id="lpp-o-{{ $i }}" type="text" inputmode="decimal" wire:model.live.debounce.600ms="products.{{ $i }}.offer_price" placeholder="Normal price" class="input">
                                 @error('products.'.$i.'.offer_price')<span class="err">{{ $message }}</span>@enderror
                             </label>

@@ -72,7 +72,7 @@ class MockGateway implements PaymentGateway
         $result = Cache::get('mock-pay:'.$payment->attempt_id)['result'] ?? null;
 
         return match ($result) {
-            'paid' => new Confirmation(Confirmation::PAID, $payment->amount, 'BDT', $payment->attempt_id, 'MOCKTRX'.$payment->id, raw: ['demo' => true]),
+            'paid' => new Confirmation(Confirmation::PAID, $payment->amount, \App\Domain\Support\Money::currency(), $payment->attempt_id, 'MOCKTRX'.$payment->id, raw: ['demo' => true]),
             'failed' => new Confirmation(Confirmation::FAILED, raw: ['demo' => true]),
             default => new Confirmation(Confirmation::PENDING, raw: ['demo' => true]),
         };

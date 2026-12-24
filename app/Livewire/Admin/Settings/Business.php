@@ -27,11 +27,45 @@ class Business extends Component
 {
     use WithFileUploads;
 
+    /** Currencies offered in the admin panel (code => label). */
+    public const CURRENCIES = [
+        'USD' => 'US Dollar ($)',
+        'EUR' => 'Euro (€)',
+        'GBP' => 'British Pound (£)',
+        'BDT' => 'Bangladeshi Taka (৳)',
+        'INR' => 'Indian Rupee (₹)',
+        'PKR' => 'Pakistani Rupee (₨)',
+        'NGN' => 'Nigerian Naira (₦)',
+        'KES' => 'Kenyan Shilling (KSh)',
+        'ZAR' => 'South African Rand (R)',
+        'AED' => 'UAE Dirham (AED)',
+        'SAR' => 'Saudi Riyal (SAR)',
+        'CAD' => 'Canadian Dollar (C$)',
+        'AUD' => 'Australian Dollar (A$)',
+    ];
+
+    /** Default symbol for each supported currency code. */
+    public const CURRENCY_SYMBOLS = [
+        'USD' => '$',
+        'EUR' => '€',
+        'GBP' => '£',
+        'BDT' => '৳',
+        'INR' => '₹',
+        'PKR' => '₨',
+        'NGN' => '₦',
+        'KES' => 'KSh',
+        'ZAR' => 'R',
+        'AED' => 'AED',
+        'SAR' => 'SAR',
+        'CAD' => 'C$',
+        'AUD' => 'A$',
+    ];
+
     /** Text settings in the "business" group that this page edits. */
     private const FIELDS = [
         'name', 'site_name', 'tagline', 'phone', 'whatsapp', 'email', 'address',
         'currency', 'currency_symbol', 'primary_color', 'accent_color',
-        'facebook_url', 'instagram_url', 'youtube_url', 'tiktok_url', 'attribution_placement',
+        'facebook_url', 'instagram_url', 'youtube_url', 'tiktok_url',
         'invoice_name', 'bin', 'invoice_footer',
     ];
 
@@ -65,17 +99,23 @@ class Business extends Component
         foreach (self::FIELDS as $field) {
             $this->form[$field] = (string) $settings->get('business.'.$field, '');
         }
-        // Payments, couriers and ad tracking work in taka only. A shop that once picked another
-        // currency is put right with its next save.
-        if (($this->form['currency'] ?? null) !== 'BDT') {
-            $this->form['currency'] = 'BDT';
-            $this->form['currency_symbol'] = '৳';
+        if (! isset(self::CURRENCIES[$this->form['currency'] ?? ''])) {
+            $this->form['currency'] = 'USD';
+            $this->form['currency_symbol'] = self::CURRENCY_SYMBOLS['USD'];
         }
         $this->vatRate = Vat::text((int) $settings->get('vat.rate', 0));
         $this->vatCharges = Vat::text((int) $settings->get('vat.charges_rate', 0));
         $this->locale = (string) config('app.locale');
         $this->logoPath = $settings->get('business.logo_path');
         $this->faviconPath = $settings->get('business.favicon_path');
+    }
+
+    /** Keep the symbol in step with the chosen currency in the admin form. */
+    public function updatedFormCurrency(string $value): void
+    {
+        if (isset(self::CURRENCY_SYMBOLS[$value])) {
+            $this->form['currency_symbol'] = self::CURRENCY_SYMBOLS[$value];
+        }
     }
 
     protected function rules(): array
@@ -86,11 +126,11 @@ class Business extends Component
             'form.name' => ['required', 'string', 'max:100'],
             'form.site_name' => ['required', 'string', 'max:100'],
             'form.tagline' => ['nullable', 'string', 'max:160'],
-            'form.phone' => ['required', 'string', 'regex:/^(?:\+?88)?0\d{9,10}$/'],
-            'form.whatsapp' => ['nullable', 'string', 'regex:/^(?:\+?88)?01[3-9]\d{8}$/'],
+            'form.phone' => ['required', 'string', 'max:20', fn ($attr, $value, $fail) => \App\Domain\Support\Phone::isValid((string) $value) ? null : $fail('Enter a valid phone number.')],
+            'form.whatsapp' => ['nullable', 'string', 'max:20', fn ($attr, $value, $fail) => filled($value) && ! \App\Domain\Support\Phone::isValid((string) $value) ? $fail('Enter a valid mobile number.') : null],
             'form.email' => ['nullable', 'email:rfc', 'max:190'],
             'form.address' => ['nullable', 'string', 'max:300'],
-            'form.currency' => ['required', Rule::in(['BDT'])],
+            'form.currency' => ['required', Rule::in(array_keys(self::CURRENCIES))],
             'form.currency_symbol' => ['required', 'string', 'max:4'],
             'form.primary_color' => ['required', 'regex:/^#[0-9a-fA-F]{6}$/'],
             'form.accent_color' => ['required', 'regex:/^#[0-9a-fA-F]{6}$/'],
@@ -98,7 +138,6 @@ class Business extends Component
             'form.instagram_url' => $url,
             'form.youtube_url' => $url,
             'form.tiktok_url' => $url,
-            'form.attribution_placement' => ['required', Rule::in(['footer', 'about'])],
             // Printed on invoices (Orders → Invoice). Empty invoice name = the business name.
             'form.invoice_name' => ['nullable', 'string', 'max:100'],
             'form.bin' => ['nullable', 'string', 'max:40', 'regex:/^[A-Za-z0-9\/ -]+$/'],
@@ -120,8 +159,6 @@ class Business extends Component
     protected function messages(): array
     {
         return [
-            'form.phone.regex' => 'Enter a valid Bangladeshi phone number, e.g. 01712345678.',
-            'form.whatsapp.regex' => 'Enter a valid Bangladeshi mobile number, e.g. 01712345678.',
             'form.primary_color.regex' => 'Use a colour like #0d5652.',
             'form.accent_color.regex' => 'Use a colour like #f2852a.',
             'vatRate.*' => 'Enter a percentage like 15 or 7.5.',
@@ -201,7 +238,7 @@ class Business extends Component
     {
         return view('livewire.admin.settings.business', [
             'locales' => SiteSettings::LOCALES,
-            'currencies' => ['BDT' => 'Taka (৳)'],
+            'currencies' => self::CURRENCIES,
         ]);
     }
 }

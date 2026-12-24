@@ -77,7 +77,7 @@ class PaymentService
             'purpose' => $purpose,
             'attempt_id' => 'HS'.$order->id.'T'.strtoupper(Str::random(10)),
             'amount' => $amount,
-            'currency' => 'BDT',
+            'currency' => \App\Domain\Support\Money::currency(),
             'status' => 'initiated',
             'expires_at' => now()->addDay(),
         ]);

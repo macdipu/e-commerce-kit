@@ -2,18 +2,18 @@
 
 use App\Domain\Access\Role;
 
-it('shows the staff sign-in screens in the admin look with a theme switch and the credit', function (string $route) {
+it('shows the staff sign-in screens in the admin look with a theme switch', function (string $route) {
     $this->get(route($route))
         ->assertOk()
         ->assertSee('class="hs"', false)
         ->assertSee("localStorage.getItem('hs-theme')", false)
         ->assertSee('Switch light or dark theme')
-        ->assertSee('Powered by HelloSquare');
+        ->assertDontSee('Powered by HelloSquare');
 })->with(['login', 'password.request']);
 
 it('shows the reset password screen', function () {
     $this->get(route('password.reset', ['token' => 'abc', 'email' => 'a@b.test']))
-        ->assertOk()->assertSee('Choose a new password')->assertSee('Powered by HelloSquare');
+        ->assertOk()->assertSee('Choose a new password')->assertDontSee('Powered by HelloSquare');
 });
 
 it('shows the confirm password screen to a signed-in staff member', function () {

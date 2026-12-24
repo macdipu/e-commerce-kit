@@ -63,7 +63,7 @@ it('PAY-055 tries a gateway notice again when the first try could not confirm th
             return Http::response('Service unavailable', 503);
         }
 
-        return Http::response(['status' => 'VALID', 'tran_id' => Payment::query()->value('attempt_id'), 'amount' => Money::toDecimal($order->total), 'currency' => 'BDT', 'bank_tran_id' => 'BANK1', 'risk_level' => '0']);
+        return Http::response(['status' => 'VALID', 'tran_id' => Payment::query()->value('attempt_id'), 'amount' => Money::toDecimal($order->total), 'currency' => \App\Domain\Support\Money::currency(), 'bank_tran_id' => 'BANK1', 'risk_level' => '0']);
     });
     $payment = app(PaymentService::class)->start($order, 'sslcommerz')['payment'];
     $notice = ['tran_id' => $payment->attempt_id, 'val_id' => 'VAL1', 'status' => 'VALID'];

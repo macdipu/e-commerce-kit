@@ -50,13 +50,13 @@ it('shows the order page with basic details, a label button and the activity tim
         ->assertSee(route('admin.orders.invoices', ['ids' => $order->id, 'type' => 'label']));
 });
 
-it('prints the invoice with the shop invoice settings and the HelloSquare credit, and a shipping label', function () {
+it('prints the invoice with the shop invoice settings, and a shipping label', function () {
     $order = pageOrder($this->product);
     settings()->setMany('business', ['name' => 'Test Shop', 'invoice_name' => 'Test Shop Ltd', 'bin' => '000123456-0101', 'invoice_footer' => 'Exchange within 3 days.']);
 
     $this->actingAs(staff(Role::Sales))->get(route('admin.orders.invoices', ['ids' => $order->id]))->assertOk()
         ->assertSee('Test Shop Ltd')->assertSee('BIN: 000123456-0101')->assertSee('Exchange within 3 days.')
-        ->assertSee('Powered by HelloSquare')->assertSee($order->order_number);
+        ->assertDontSee('Powered by HelloSquare')->assertSee($order->order_number);
 
     $this->actingAs(staff(Role::Sales))->get(route('admin.orders.invoices', ['ids' => $order->id, 'type' => 'label']))->assertOk()
         ->assertSee($order->order_number)->assertSee('Page Customer');

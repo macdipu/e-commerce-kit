@@ -29,7 +29,7 @@
                     @error('items')<p class="err">{{ $message }}</p>@enderror
                     @if ($lines->isNotEmpty())
                         <div class="scroll-x"><table class="tbl" style="min-width:560px">
-                            <thead><tr><th scope="col" style="width:46%">Product</th><th scope="col">Price (৳)</th><th scope="col">Qty</th><th scope="col">Total</th><th scope="col">Remove</th></tr></thead>
+                            <thead><tr><th scope="col" style="width:46%">Product</th><th scope="col">Price ({{ \App\Domain\Support\Money::symbol() }})</th><th scope="col">Qty</th><th scope="col">Total</th><th scope="col">Remove</th></tr></thead>
                             <tbody>
                                 @foreach ($lines as $row)
                                     @php $line = $row['line']; $i = $row['index']; $img = $line->photo(); $sku = $line->variant?->sku ?: $line->product->sku; @endphp
@@ -92,7 +92,7 @@
                         @endif
                         <label class="field"><span>Order came from</span><select class="input" wire:model="source"><option value="phone">Phone / WhatsApp / Messenger</option><option value="admin">Other</option></select></label>
                         @if ($handover === 'delivery')
-                        <label class="field"><span>Delivery charge (৳)</span><input class="input" type="text" inputmode="decimal" wire:model.live.debounce.400ms="deliveryChargeOverride" placeholder="Auto: {{ $zone ? Money::format($delivery) : 'choose district' }}"><span class="help">Leave empty to use the area rate.</span>@error('deliveryChargeOverride')<span class="err">{{ $message }}</span>@enderror</label>
+                        <label class="field"><span>Delivery charge ({{ \App\Domain\Support\Money::symbol() }})</span><input class="input" type="text" inputmode="decimal" wire:model.live.debounce.400ms="deliveryChargeOverride" placeholder="Auto: {{ $zone ? Money::format($delivery) : 'choose district' }}"><span class="help">Leave empty to use the area rate.</span>@error('deliveryChargeOverride')<span class="err">{{ $message }}</span>@enderror</label>
                         @endif
                     </div>
                     @if (($asks = $questions->forOrder())->isNotEmpty())
@@ -118,7 +118,7 @@
                         @if ($couponError)<p class="err">{{ $couponError }}</p>@endif
                         @error('couponCode')<p class="err">{{ $message }}</p>@enderror
                         @if ($canDiscount)
-                            <div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><span class="sub">Staff discount @if ($staffDiscountAmount)<b style="color:var(--good-ink)">-{{ Money::format($staffDiscountAmount) }}</b>@endif</span><input class="input" style="width:120px;text-align:right" inputmode="decimal" wire:model.live.debounce.500ms="staffDiscount" placeholder="৳ 0" aria-label="Staff discount in taka" autocomplete="off"></div>
+                            <div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><span class="sub">Staff discount @if ($staffDiscountAmount)<b style="color:var(--good-ink)">-{{ Money::format($staffDiscountAmount) }}</b>@endif</span><input class="input" style="width:120px;text-align:right" inputmode="decimal" wire:model.live.debounce.500ms="staffDiscount" placeholder="{{ \App\Domain\Support\Money::symbol() }} 0" aria-label="Staff discount" autocomplete="off"></div>
                             @error('staffDiscount')<p class="err">{{ $message }}</p>@enderror
                         @endif
                         <div class="sep"></div>

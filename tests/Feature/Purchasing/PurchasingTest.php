@@ -45,7 +45,7 @@ it('receives a purchase in parts: stock goes up, cost becomes the average, the s
     expect($after->status)->toBe('partly_received')
         ->and($after->received_value)->toBe(10 * 40000 + 2 * 50000)
         ->and($this->honey->fresh()->stock)->toBe(20)
-        // (10 × ৳300 + 10 × ৳400) / 20 = ৳350
+        // (10 × $300 + 10 × $400) / 20 = $350
         ->and($this->honey->fresh()->cost_price)->toBe(35000)
         ->and($this->large->fresh()->stock)->toBe(4)
         ->and($this->large->fresh()->cost_price)->toBe(50000) // had no cost before
@@ -106,7 +106,7 @@ it('makes and receives a purchase from the admin pages', function () {
         ->dispatch('order-product-picked', productId: $this->honey->id, variantId: null)
         ->assertSet('lines.0.unit_cost', '300')
         ->set('lines.0.quantity', '4')->set('lines.0.unit_cost', '320')
-        ->assertSee('Total: ৳1,280')
+        ->assertSee('Total: $1,280')
         ->call('save')->assertHasNoErrors();
     $purchase = Purchase::query()->where('supplier_id', $karim->id)->firstOrFail();
 
@@ -117,7 +117,7 @@ it('makes and receives a purchase from the admin pages', function () {
         ->call('startPay', $purchase->id)->set('payAmount', '960')->set('payMethod', 'cash')->call('recordPayment')->assertHasNoErrors();
     expect($this->honey->fresh()->stock)->toBe(13)->and($karim->owed())->toBe(0);
 
-    Livewire::actingAs($this->manager)->test(SupplierPage::class, ['supplier' => $karim])->assertSee($purchase->number)->assertSee('৳960');
+    Livewire::actingAs($this->manager)->test(SupplierPage::class, ['supplier' => $karim])->assertSee($purchase->number)->assertSee('$960');
     // Goods have come in: the items cannot change any more.
     Livewire::actingAs($this->manager)->test(Form::class, ['purchase' => $purchase->fresh()])->assertRedirect(route('admin.purchases.show', $purchase));
 });

@@ -13,7 +13,7 @@
                 <div style="display:flex;justify-content:space-between;gap:12px;align-items:center"><span class="sub">Pay when the parcel arrives</span><label class="swl"><input type="checkbox" wire:model="codEnabled" aria-label="Enable Cash on delivery"><span class="sw"></span></label></div>
                 @error('codEnabled')<p class="err">{{ $message }}</p>@enderror
                 <label class="field" title="Coming soon: a fixed advance amount. Today high-risk orders pay the delivery charge first (Fraud rules).">
-                    <span>Advance for high-risk orders (৳)</span>
+                    <span>Advance for high-risk orders ({{ \App\Domain\Support\Money::symbol() }})</span>
                     <input class="input" type="text" inputmode="numeric" value="" placeholder="Delivery charge" disabled>
                     <span class="help">Ask for a bKash advance. Today this is the delivery charge, set by <a href="{{ route('admin.settings.fraud') }}" wire:navigate class="link">Fraud rules</a>; a fixed amount is coming soon.</span>
                 </label>

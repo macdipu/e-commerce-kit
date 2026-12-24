@@ -103,7 +103,7 @@ it('creates a working page from every template, with the product filling the pho
 
         Livewire::actingAs(staff(Role::Manager))->test(LandingEdit::class, ['landingPage' => $page])
             ->call('publish')->assertHasNoErrors();
-        $this->get('/landing/'.$page->slug)->assertOk()->assertSee('৳1,500');
+        $this->get('/landing/'.$page->slug)->assertOk()->assertSee('$1,500');
     }
 });
 

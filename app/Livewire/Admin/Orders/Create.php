@@ -279,7 +279,7 @@ class Create extends Component
             'items.*.variant_id' => ['nullable', 'integer', Rule::exists('product_variants', 'id')],
             'items.*.quantity' => ['required', 'integer', 'min:1', 'max:'.Wholesale::most(staff: true)],
             'name' => ['required', 'string', 'max:120'],
-            'phone' => [$usePrefilled ? 'nullable' : 'required', fn ($a, $v, $fail) => Phone::isValid($v) ? null : $fail('Enter a valid Bangladeshi mobile number.')],
+            'phone' => [$usePrefilled ? 'nullable' : 'required', fn ($a, $v, $fail) => Phone::isValid($v) ? null : $fail('Enter a valid phone number.')],
             'handover' => ['required', Rule::in([...array_keys(Handover::options())])],
             'tableId' => [$this->handover === Handover::TABLE ? 'required' : 'nullable', 'integer', Rule::exists('dining_tables', 'id')],
             'timeKey' => ['nullable', 'string', 'max:30'],

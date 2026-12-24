@@ -27,7 +27,7 @@ final class DesignPrompt
             : '7. Video: none. Do not add a video.';
 
         return implode("\n", [
-            'Make a landing page for a Bangladeshi online shop as ONE complete HTML file. Mobile first. Write all page text in Bengali.',
+            'Make a landing page for an online shop as ONE complete HTML file. Mobile first. Write all page text in the shop language.',
             '',
             'Product'.($names->count() > 1 ? 's' : '').': '.($names->isNotEmpty() ? $names->implode(', ') : '(I will tell you below)'),
             'Photos I have: '.($photos !== [] ? implode(', ', $photos) : 'a few product photos').'. Make only as many photo places as I have photos.',

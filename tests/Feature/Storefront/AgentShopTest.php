@@ -34,12 +34,12 @@ it('lets an agent search the catalogue and read one product with server prices',
     $this->getJson('/agent/v1/products?q=honey')->assertOk()
         ->assertJsonPath('products.0.product', 'sundarban-honey')
         ->assertJsonPath('products.0.price', 500)
-        ->assertJsonPath('products.0.currency', 'BDT')
+        ->assertJsonPath('products.0.currency', 'USD')
         ->assertJsonPath('products.0.in_stock', true);
     $this->getJson('/agent/v1/products')->assertOk()->assertJsonMissing(['product' => 'hidden']);
     $this->getJson('/agent/v1/products/sundarban-honey')->assertOk()->assertJsonPath('summary', 'Pure honey');
     $this->getJson('/agent/v1/products/hidden')->assertNotFound();
-    $this->getJson('/agent/v1')->assertOk()->assertJsonPath('currency', 'BDT');
+    $this->getJson('/agent/v1')->assertOk()->assertJsonPath('currency', 'USD');
     $this->getJson('/agent/v1/areas')->assertOk()->assertJsonFragment(['name' => 'Dhaka']);
 });
 
@@ -164,10 +164,10 @@ it('serves llms.txt and a Markdown copy of a product, and hides both from search
 
     config(['ecom.mode' => 'production']);
     $this->get('/llms.txt')->assertOk()->assertHeader('Content-Type', 'text/markdown; charset=UTF-8')
-        ->assertSee('# ', false)->assertSee('sundarban-honey.md')->assertSee('/agent/v1/openapi.json')->assertSee('500 BDT');
+        ->assertSee('# ', false)->assertSee('sundarban-honey.md')->assertSee('/agent/v1/openapi.json')->assertSee('500 USD');
 
     $this->get('/products/sundarban-honey.md')->assertOk()
-        ->assertSee('# Sundarban Honey', false)->assertSee('Price: 500 BDT')->assertSee('in stock')->assertSee('Pure honey');
+        ->assertSee('# Sundarban Honey', false)->assertSee('Price: 500 USD')->assertSee('in stock')->assertSee('Pure honey');
     $this->get('/products/nope.md')->assertNotFound();
     $this->get('/products/sundarban-honey')->assertOk()->assertSee('text/markdown', false)->assertSee('BreadcrumbList', false)->assertSee('NewCondition', false);
 });

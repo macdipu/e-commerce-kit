@@ -102,7 +102,7 @@ class Form extends Component
         return [
             'name' => ['required', 'string', 'max:120'],
             'email' => ['required', 'email:rfc', 'max:190', Rule::unique('users', 'email')->ignore($this->userId)],
-            'phone' => ['nullable', 'string', 'regex:/^(?:\+?88)?01[3-9]\d{8}$/'],
+            'phone' => ['nullable', 'string', 'max:20', fn ($attr, $value, $fail) => filled($value) && ! \App\Domain\Support\Phone::isValid((string) $value) ? $fail('Enter a valid phone number.') : null],
             'password' => [$this->userId ? 'nullable' : 'required', 'string', 'confirmed', Password::defaults()],
             'roles' => ['array'],
             'roles.*' => ['string', Rule::exists('roles', 'name')],
@@ -114,7 +114,7 @@ class Form extends Component
 
     protected function messages(): array
     {
-        return ['phone.regex' => 'Enter a valid Bangladeshi mobile number, e.g. 01712345678.'];
+        return [];
     }
 
     public function save(AccessManager $access, AuditLogger $audit): void

@@ -54,7 +54,7 @@
                 </x-admin.settings-field>
                 <p class="help" style="margin-top:-8px">Printed on designs with a shipping-note box. Up to 350 characters. The customer’s own note prints as the order note.</p>
                 <x-admin.settings-field label="Header line" for="pr-head" error="headerText">
-                    <input id="pr-head" class="input" type="text" maxlength="200" wire:model="headerText" placeholder="e.g. Eid offer: free delivery over ৳2,000">
+                    <input id="pr-head" class="input" type="text" maxlength="200" wire:model="headerText" placeholder="e.g. Free delivery over {{ \App\Domain\Support\Money::symbol() }}2,000">
                 </x-admin.settings-field>
                 <x-admin.settings-field label="SKU prefix" for="pr-sku" error="skuPrefix">
                     <input id="pr-sku" class="input" type="text" maxlength="10" wire:model="skuPrefix" placeholder="None" autocomplete="off">

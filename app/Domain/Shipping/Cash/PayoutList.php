@@ -163,10 +163,10 @@ class PayoutList
         return array_values($lines);
     }
 
-    /** "৳1,250.50", "1250 Tk", "-60" or "" (nothing) → poisha; null when it is not an amount. */
+    /** "$1,250.50", "1250 USD", "-60" or "" (nothing) → poisha; null when it is not an amount. */
     private static function amount(string $text): ?int
     {
-        $text = trim((string) preg_replace('/৳|(?<![a-z])(tk|bdt|taka)\b\.?/iu', '', str_replace('−', '-', Money::normaliseDigits($text))));
+        $text = trim((string) preg_replace('/\s+/u', '', str_replace('−', '-', Money::stripCurrency(Money::normaliseDigits($text)))));
         if ($text === '' || $text === '-') {
             return 0;
         }

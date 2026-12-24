@@ -74,8 +74,6 @@
         <footer class="c">
             <p>{{ $shop['footer'] !== '' ? $shop['footer'] : 'Thank you for shopping with '.$shop['shop'].'.' }}</p>
             @if ($shop['website'])<p>{{ $shop['website'] }}</p>@endif
-            {{-- NOTICE (AGPL-3.0 section 7(b)): keep this credit. --}}
-            <p style="margin-top:4px;font-size:10px">{{ $shop['credit'] }}</p>
         </footer>
     </main>
     <script>if (new URLSearchParams(location.search).get('print') === '1') window.addEventListener('load', () => window.print());</script>

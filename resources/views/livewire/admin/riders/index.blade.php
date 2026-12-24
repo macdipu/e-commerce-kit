@@ -14,7 +14,7 @@
                     <div style="display:flex;justify-content:space-between"><span class="sub">Cash with them</span><b>{{ Money::format($cashHeld) }}</b></div>
                     @if ($cashHeld > 0)
                         <form wire:submit="handIn({{ $r->id }})" style="display:flex;gap:8px;align-items:flex-start">
-                            <label class="field" style="flex:1"><span class="sr-only">Cash received from {{ $r->name }} (৳)</span><input class="input" type="text" inputmode="decimal" wire:model="cash.{{ $r->id }}" placeholder="{{ Money::toInput($cashHeld) }}">@error("cash.$r->id")<span class="err">{{ $message }}</span>@enderror</label>
+                            <label class="field" style="flex:1"><span class="sr-only">Cash received from {{ $r->name }} ({{ \App\Domain\Support\Money::symbol() }})</span><input class="input" type="text" inputmode="decimal" wire:model="cash.{{ $r->id }}" placeholder="{{ Money::toInput($cashHeld) }}">@error("cash.$r->id")<span class="err">{{ $message }}</span>@enderror</label>
                             <button type="submit" class="btn btn-outline">Cash received</button>
                         </form>
                     @endif

@@ -58,7 +58,7 @@
                     <p class="help">Good items go back into stock. Damaged ones are recorded as a loss.</p>
                     @if (! $requestId)<label style="display:flex;gap:8px;align-items:center;cursor:pointer"><input type="checkbox" class="cb" wire:model.live="exchange"> The customer gets something else instead (exchange)</label>@endif
                     @if ($canMoney)
-                        <label class="field"><span>Money you gave back by hand (৳) <span class="help">(optional)</span></span>
+                        <label class="field"><span>Money you gave back by hand ({{ \App\Domain\Support\Money::symbol() }}) <span class="help">(optional)</span></span>
                             <input id="rq-amount" class="input" type="text" inputmode="decimal" maxlength="10" wire:model="amount" style="max-width:220px" @error('amount') aria-invalid="true" @enderror>
                             <span class="help">These items were sold for {{ Money::format($worth) }}. To send money back through a payment gateway, leave this empty and use Refund under Payment status.</span>
                             @error('amount')<span class="err">{{ $message }}</span>@enderror

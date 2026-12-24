@@ -109,7 +109,7 @@ class Sms extends Component
         $this->authorize(P::ManageSms->value);
         $gateway = $sms->gateway();
         $value = $gateway instanceof BulkSmsBdGateway ? $gateway->balance() : null;
-        $this->balance = $value === null ? 'Not available (check the API key)' : '৳'.number_format($value, 2);
+        $this->balance = $value === null ? 'Not available (check the API key)' : number_format($value, 2);
     }
 
     public function retry(int $id, SmsService $sms): void

@@ -40,7 +40,7 @@ class McpController extends Controller
                 'protocolVersion' => in_array($params['protocolVersion'] ?? null, self::VERSIONS, true) ? $params['protocolVersion'] : self::VERSIONS[0],
                 'capabilities' => ['tools' => (object) []],
                 'serverInfo' => ['name' => (string) settings('business.name', config('app.name')), 'version' => '1.0.0'],
-                'instructions' => 'A Bangladeshi online shop. Prices are in BDT. Orders are cash on delivery and are real: place one only after the person has seen the total and said yes.',
+                'instructions' => 'An online shop. Prices are in the shop currency. Orders are real: place one only after the person has seen the total and said yes.',
             ]),
             'ping' => $this->result($id, (object) []),
             'tools/list' => $this->result($id, ['tools' => collect(OpenApi::tools())->map(fn ($t, $name) => [

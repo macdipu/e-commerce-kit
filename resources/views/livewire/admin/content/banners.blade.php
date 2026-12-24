@@ -45,7 +45,7 @@
         <div style="padding:20px;display:flex;flex-direction:column;gap:16px">
             <label class="field">
                 <span>Message</span>
-                <input id="an-msg" class="input" type="text" wire:model="announcement" maxlength="200" placeholder="e.g. Free delivery on orders over ৳2,500" @error('announcement') aria-invalid="true" @enderror>
+                <input id="an-msg" class="input" type="text" wire:model="announcement" maxlength="200" placeholder="e.g. Free delivery on orders over {{ \App\Domain\Support\Money::symbol() }}2,500" @error('announcement') aria-invalid="true" @enderror>
                 @error('announcement')<span class="err">{{ $message }}</span>@enderror
             </label>
             <label class="field">

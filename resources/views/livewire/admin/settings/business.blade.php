@@ -16,21 +16,21 @@
                             <input id="f-name" class="input" type="text" wire:model="form.name" @error('form.name') aria-invalid="true" @enderror>
                         </x-admin.settings-field>
                         <x-admin.settings-field label="Phone" for="f-phone" error="form.phone">
-                            <input id="f-phone" class="input" type="text" inputmode="tel" wire:model="form.phone" placeholder="01XXXXXXXXX" @error('form.phone') aria-invalid="true" @enderror>
+                            <input id="f-phone" class="input" type="text" inputmode="tel" wire:model="form.phone" placeholder="+1 555 123 4567" @error('form.phone') aria-invalid="true" @enderror>
                         </x-admin.settings-field>
                         <x-admin.settings-field label="Email" for="f-email" error="form.email">
                             <input id="f-email" class="input" type="email" wire:model="form.email" @error('form.email') aria-invalid="true" @enderror>
                         </x-admin.settings-field>
                         <x-admin.settings-field label="WhatsApp number" for="f-whatsapp" error="form.whatsapp">
-                            <input id="f-whatsapp" class="input" type="text" inputmode="tel" wire:model="form.whatsapp" placeholder="01XXXXXXXXX" @error('form.whatsapp') aria-invalid="true" @enderror>
+                            <input id="f-whatsapp" class="input" type="text" inputmode="tel" wire:model="form.whatsapp" placeholder="+1 555 123 4567" @error('form.whatsapp') aria-invalid="true" @enderror>
                         </x-admin.settings-field>
                     </div>
                     <x-admin.settings-field label="Address" for="f-address" error="form.address">
                         <textarea id="f-address" class="input" rows="2" wire:model="form.address"></textarea>
                     </x-admin.settings-field>
                     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px">
-                        <x-admin.settings-field label="Currency" for="f-currency" error="form.currency" help="Payments and couriers work in taka only.">
-                            <select id="f-currency" class="input" wire:model="form.currency">
+                        <x-admin.settings-field label="Currency" for="f-currency" error="form.currency" help="Used on the storefront, invoices and reports.">
+                            <select id="f-currency" class="input" wire:model.live="form.currency">
                                 @foreach ($currencies as $code => $name)
                                     <option value="{{ $code }}" wire:key="cur-{{ $code }}">{{ $name }}</option>
                                 @endforeach
@@ -70,7 +70,7 @@
                     </x-admin.settings-card>
                 @endif
 
-                {{-- Extras (not in the design): website name, tagline, currency symbol, social links and the licence credit. --}}
+                {{-- Extras (not in the design): website name, tagline, currency symbol and social links. --}}
                 <x-admin.settings-card title="More shop details">
                     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px">
                         <x-admin.settings-field label="Website name" for="f-site_name" error="form.site_name" help="Shown in the browser tab and the shop header.">
@@ -90,12 +90,6 @@
                             </x-admin.settings-field>
                         @endforeach
                     </div>
-                    <x-admin.settings-field label="“Powered by HelloSquare” credit" for="f-attribution" help="Required by the HelloSquare licence; you choose where it appears.">
-                        <select id="f-attribution" class="input" wire:model="form.attribution_placement">
-                            <option value="footer">In the footer</option>
-                            <option value="about">On the About Us page</option>
-                        </select>
-                    </x-admin.settings-field>
                 </x-admin.settings-card>
             </div>
 

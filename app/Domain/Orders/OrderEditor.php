@@ -72,7 +72,7 @@ class OrderEditor
         if ($items === []) {
             throw new InvalidArgumentException('An order needs at least one product.');
         }
-        $phone = Phone::normalize($customer['phone']) ?? throw new InvalidArgumentException('Enter a valid Bangladeshi mobile number.');
+        $phone = Phone::normalize($customer['phone']) ?? throw new InvalidArgumentException('Enter a valid phone number.');
         if ($deliveryCharge < 0 || $discount < 0) {
             throw new InvalidArgumentException('Charges cannot be negative.');
         }

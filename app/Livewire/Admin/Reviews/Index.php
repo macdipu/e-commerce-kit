@@ -122,7 +122,7 @@ class Index extends Component
             'body' => ['required', 'string', 'min:2', 'max:2000'],
             'source' => ['required', Rule::enum(FeedbackSource::class)],
             'sourceLink' => ['nullable', 'url:http,https', 'max:500'],
-            'phone' => ['nullable', 'string', 'max:20', fn ($attr, $value, $fail) => filled($value) && ! Phone::normalize((string) $value) ? $fail('Enter a valid Bangladeshi mobile number, or leave it empty.') : null],
+            'phone' => ['nullable', 'string', 'max:20', fn ($attr, $value, $fail) => filled($value) && ! Phone::normalize((string) $value) ? $fail('Enter a valid phone number, or leave it empty.') : null],
             'givenOn' => ['nullable', 'date', 'after:2000-01-01', 'before_or_equal:today'],
             'screenshot' => UploadRules::photo(),
             'avatar' => UploadRules::photo(),

@@ -8,11 +8,11 @@
     $hour = (int) now()->format('G');
     $greeting = $hour < 12 ? 'Good morning' : ($hour < 17 ? 'Good afternoon' : 'Good evening');
     $periodName = ['today' => 'today', '7d' => 'last 7 days', '30d' => 'last 30 days'][$period];
-    // Short taka for chart axes: ৳48k, ৳1.2L.
+    // Short amounts for chart axes: $48k, $1.2M.
     $short = function (int $poisha): string {
         $t = $poisha / 100;
 
-        return $t >= 100000 ? rtrim(rtrim(number_format($t / 100000, 1), '0'), '.').'L' : ($t >= 1000 ? rtrim(rtrim(number_format($t / 1000, 1), '0'), '.').'k' : number_format($t));
+        return $t >= 1000000 ? rtrim(rtrim(number_format($t / 1000000, 1), '0'), '.').'M' : ($t >= 1000 ? rtrim(rtrim(number_format($t / 1000, 1), '0'), '.').'k' : number_format($t));
     };
     $payLabel = fn ($o) => strtolower((string) $o->payment_method) === 'cod'
         ? ($o->payment_status === 'paid' ? 'Cash on delivery (paid)' : 'Cash on delivery')
@@ -97,7 +97,7 @@
                         </svg>
                     </div>
                     {{-- Parcels and their value: with the courier now, delivered in the period, coming back now.
-                         The taka value shows only to people who may see money. --}}
+                         Money values show only to people who may see money. --}}
                     @if ($parcels)
                         <div style="border-top:1px solid var(--line);margin-top:auto" aria-label="Parcels and their value">
                             @foreach ($parcels as $p)

@@ -28,7 +28,7 @@ beforeEach(function () {
     $this->report = app(ProfitReport::class);
     $this->honey = Product::query()->create(['type' => 'simple', 'name' => 'Honey', 'slug' => 'honey', 'sku' => 'HNY', 'price' => 50000, 'cost_price' => 30000, 'track_stock' => true, 'status' => 'active']);
     $this->honey->forceFill(['stock' => 20])->save();
-    /** Two honey for ৳1,000 + ৳60 delivery, cost ৳600, unless told otherwise. */
+    /** Two honey for $1,000 + $60 delivery, cost $600, unless told otherwise. */
     $this->order = function (string $status, array $extra = [], array $item = []) {
         $customer = Customer::query()->firstOrCreate(['phone' => '01712345678'], ['name' => 'Rahima']);
         $order = Order::query()->forceCreate($extra + [
@@ -137,7 +137,7 @@ it('says when costs are not known, and shares an order discount over its product
 
     Livewire::actingAs(staff(Role::Admin))->test(Profit::class)
         ->assertSet('month', '2027-03')->assertSee('Profit, at most')
-        ->assertSee('These figures are not complete')->assertSee('goods without a cost price')->assertSee('no courier charge yet')->assertSee('৳960')
+        ->assertSee('These figures are not complete')->assertSee('goods without a cost price')->assertSee('no courier charge yet')->assertSee('$960')
         ->call('setTab', 'orders')->assertSee('#'.$order->order_number)->assertSee('at most')
         ->set('month', '2027-02')->assertSee('No orders ended')->assertDontSee('not complete')
         ->set('month', '2099-13')->assertSet('month', '2027-03')->assertSee('March 2027');
@@ -149,7 +149,7 @@ it('records, changes and deletes expenses', function () {
         ->set('kind', 'ads')->set('amount', '0')->call('save')->assertHasErrors('amount')
         ->set('amount', '1500.50')->set('spentOn', '2027-03-16')->call('save')->assertHasErrors('spentOn')
         ->set('spentOn', '2027-02-10')->set('note', 'Eid campaign')->call('save')->assertHasNoErrors()
-        ->assertSet('month', '2027-02')->assertSee('Eid campaign')->assertSee('February 2027: ৳1,500.50');
+        ->assertSet('month', '2027-02')->assertSee('Eid campaign')->assertSee('February 2027: $1,500.50');
     $expense = Expense::query()->firstOrFail();
     expect($expense->amount)->toBe(150050);
     $page->call('startEdit', $expense->id)->assertSet('amount', '1500.50')->set('amount', '2000')->call('save')->assertHasNoErrors();

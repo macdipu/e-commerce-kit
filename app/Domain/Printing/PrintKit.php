@@ -13,10 +13,10 @@ final class PrintKit
 
     public function __construct()
     {
-        $this->symbol = (string) settings('business.currency_symbol', '৳');
+        $this->symbol = (string) \App\Domain\Support\Money::symbol();
     }
 
-    /** "৳1,850" */
+    /** "$1,850" */
     public function money(int $poisha): string
     {
         return Money::format($poisha, $this->symbol);
@@ -25,7 +25,7 @@ final class PrintKit
     /** "1,850.00" (for tables whose header already says the currency) */
     public function amount(int $poisha): string
     {
-        return Money::groupBangladeshi(intdiv(abs($poisha), 100)).sprintf('.%02d', abs($poisha) % 100);
+        return Money::group(intdiv(abs($poisha), 100)).sprintf('.%02d', abs($poisha) % 100);
     }
 
     public function bc(?string $value, string $class = 'bc'): HtmlString

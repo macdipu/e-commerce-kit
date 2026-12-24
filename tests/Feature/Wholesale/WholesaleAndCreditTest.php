@@ -155,7 +155,7 @@ it('takes goods of a delivered order off what the customer owes', function () {
 
 it('shows staff the wholesale price and the account on phone orders and at the counter', function () {
     Livewire::actingAs($this->owner)->test(Create::class)->call('save')->assertHasErrors('items')->call('addItem', $this->tea->id)->assertHasNoErrors('items')->set('phone', '01712345678')
-        ->assertSee('Resellers: their wholesale prices are used.')->assertSee('On account (৳10,000 left)')
+        ->assertSee('Resellers: their wholesale prices are used.')->assertSee('On account ($10,000 left)')
         ->set('phone', '01811111111')->assertDontSee('On account (');
     app(CashDrawer::class)->open($this->owner, 0);
     Livewire::test(Sell::class)->call('addItem', $this->tea->id)->set('phone', '01712345678')->assertViewHas('total', 18000)

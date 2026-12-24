@@ -65,7 +65,9 @@ class Index extends Component
         $audit->log('courier_payout.exported', null, [], ['courier' => $this->courier ?: 'all']);
         $names = self::names($couriers);
 
-        return CsvDownload::make('courier-cash-owed', ['Courier', 'Parcel', 'Order', 'Delivered', 'Cash (taka)', 'Not paid yet (taka)'],
+        $cur = \App\Domain\Support\Money::currency();
+
+        return CsvDownload::make('courier-cash-owed', ['Courier', 'Parcel', 'Order', 'Delivered', "Cash ($cur)", "Not paid yet ($cur)"],
             $this->parcels()->with('order:id,order_number')->orderByRaw(CourierCash::DATE_SQL)->get(),
             fn (Shipment $s) => [$names[$s->courier] ?? $s->courier, $s->consignment_id, $s->order?->order_number, $s->delivered_at?->format('Y-m-d'),
                 CsvDownload::taka($s->cod_amount), CsvDownload::taka((int) $s->getAttribute('owed'))]);

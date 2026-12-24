@@ -171,7 +171,7 @@ class BkashGateway implements ConfirmsWebhookAddress, PaymentGateway
                 'payerReference' => $order->shipping_phone,
                 'callbackURL' => $returnUrl,
                 'amount' => Money::toDecimal($payment->amount),
-                'currency' => 'BDT',
+                'currency' => \App\Domain\Support\Money::currency(),
                 'intent' => 'sale',
                 'merchantInvoiceNumber' => $payment->attempt_id,
             ]);

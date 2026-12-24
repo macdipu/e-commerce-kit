@@ -176,7 +176,7 @@ it('lets staff with the discount permission change a product price for this orde
         ->and($order->subtotal)->toBe(2 * 45050 + 25000)
         ->and($order->total)->toBe($order->subtotal + $order->delivery_charge)
         ->and($this->honey->fresh()->price)->toBe(50000) // the shop price stays
-        ->and($order->history()->reorder()->latest('id')->first()->note)->toContain('৳450.50');
+        ->and($order->history()->reorder()->latest('id')->first()->note)->toContain('$450.50');
 });
 
 it('refuses a price change from staff without the discount permission', function () {

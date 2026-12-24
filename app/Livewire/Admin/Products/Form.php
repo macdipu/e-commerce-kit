@@ -709,11 +709,11 @@ class Form extends Component
     protected function messages(): array
     {
         return [
-            'price.regex' => 'Enter a price in taka, e.g. 850 or 850.50.',
+            'price.regex' => 'Enter a price, e.g. 850 or 850.50.',
             'deliveryCharge.required' => 'Enter the delivery charge for this product, e.g. 80.',
-            'deliveryCharge.regex' => 'Enter an amount in taka, e.g. 80.',
-            'variants.*.price.regex' => 'Enter a price in taka.',
-            'variants.*.costPrice.regex' => 'Enter the cost in taka.',
+            'deliveryCharge.regex' => 'Enter an amount, e.g. 80.',
+            'variants.*.price.regex' => 'Enter a price.',
+            'variants.*.costPrice.regex' => 'Enter the cost.',
             'variants.*.photo.in' => 'Choose one of this product’s photos.',
             'variants.required' => 'Add your variations, then click “Generate variations”.',
             'bundleItems.required' => 'Add at least one product to the bundle.',
@@ -828,10 +828,10 @@ class Form extends Component
         $this->redirectRoute('admin.products.edit', ['product' => $product->slug], navigate: true);
     }
 
-    /** Accept "1,250", "৳ 1250" and Bangla digits ("১২৫০") in price fields. */
+    /** Accept "1,250", "$ 1250", common currency symbols and Bangla digits ("১২৫০") in price fields. */
     private function normaliseMoneyInputs(): void
     {
-        $clean = fn ($v) => str_replace([',', ' ', '৳'], '', Money::normaliseDigits(trim((string) $v)));
+        $clean = fn ($v) => (string) preg_replace('/[,\s]/', '', Money::stripCurrency(Money::normaliseDigits(trim((string) $v))));
         foreach (['price', 'compareAtPrice', 'costPrice', 'deliveryCharge'] as $field) {
             $this->{$field} = $clean($this->{$field});
         }

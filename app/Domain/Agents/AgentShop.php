@@ -25,6 +25,7 @@ use App\Domain\Promotions\Quote;
 use App\Domain\Shipping\DeliveryCalculator;
 use App\Domain\Shipping\Models\District;
 use App\Domain\Shipping\Models\Thana;
+use App\Domain\Support\Money;
 use App\Domain\Support\Phone;
 use App\Http\Controllers\Storefront\SearchController;
 use Illuminate\Http\Request;
@@ -83,8 +84,8 @@ class AgentShop
             'about' => (string) settings('business.tagline', ''),
             'url' => url('/'),
             'phone' => settings('business.phone'),
-            'country' => 'BD',
-            'currency' => 'BDT',
+            'country' => (string) settings('business.country', config('ecom.business.country', 'US')),
+            'currency' => Money::currency(),
             'payment' => $this->payments->codEnabled() ? 'Cash on delivery: the customer pays the delivery person.' : 'Online payment on the shop website.',
             'ordering' => self::ordersEnabled()
                 ? 'An agent may place a cash-on-delivery order for a real person who asked for it. Read the final total to the person and get their yes first. The shop may phone the customer to confirm before sending the parcel.'
@@ -201,7 +202,7 @@ class AgentShop
         $requireThana = (bool) settings('checkout.require_thana', false);
         $validator = Validator::make(['customer' => $customer, 'customer_confirmed' => $in['customer_confirmed'] ?? null], [
             'customer.name' => ['required', 'string', 'min:2', 'max:120'],
-            'customer.phone' => ['required', 'string', fn ($attr, $value, $fail) => Phone::isValid($value) ? null : $fail('A valid Bangladeshi mobile number is needed, e.g. 01712345678.')],
+            'customer.phone' => ['required', 'string', fn ($attr, $value, $fail) => Phone::isValid($value) ? null : $fail('A valid phone number is needed.')],
             'customer.address' => ['required', 'string', 'min:5', 'max:500'],
             'customer.district_id' => [$requireDistrict ? 'required' : 'nullable', 'integer'],
             'customer.thana_id' => [$requireThana ? 'required' : 'nullable', 'integer'],
@@ -257,7 +258,7 @@ class AgentShop
         $subtotal = (int) collect($lines)->sum(fn (CartLine $l) => $l->total());
         $min = (int) settings('checkout.min_order_amount', 0);
         if ($min > 0 && $subtotal < $min) {
-            return [422, ['error' => 'below_minimum', 'message' => 'The minimum order amount is '.round($min / 100, 2).' BDT.']];
+            return [422, ['error' => 'below_minimum', 'message' => 'The minimum order amount is '.round($min / 100, 2).' '.Money::currency().'.']];
         }
         if (! $this->payments->codEnabled()) {
             return [409, ['error' => 'payment_required', 'message' => 'This shop takes online payment only. The person has to order on the website.', 'shop_url' => url('/')]];
@@ -397,11 +398,11 @@ class AgentShop
         return $this->pricing->quote(collect($lines), null, $phone, $zone, null);
     }
 
-    /** @return array<string, mixed> prices in taka (BDT) */
+    /** @return array<string, mixed> prices in the shop currency */
     private function totals(Quote $quote): array
     {
         return [
-            'currency' => 'BDT',
+            'currency' => Money::currency(),
             'items' => $quote->lines->map(fn (CartLine $l) => ['product' => $l->product->slug, 'name' => $l->name(), 'variant' => $l->variantTitle(), 'quantity' => $l->quantity, 'unit_price' => self::taka($l->unitPrice), 'line_total' => self::taka($l->total())])->values()->all(),
             'subtotal' => self::taka($quote->subtotal),
             'discount' => self::taka($quote->discountTotal),
@@ -421,7 +422,7 @@ class AgentShop
         return [
             'status' => 'placed',
             'order_number' => $order->order_number,
-            'currency' => 'BDT',
+            'currency' => Money::currency(),
             'items' => $order->items->map(fn ($i) => ['name' => $i->name, 'variant' => $i->variant_title, 'quantity' => $i->quantity, 'unit_price' => self::taka($i->unit_price)])->values()->all(),
             'subtotal' => self::taka((int) $order->subtotal),
             'delivery_charge' => self::taka((int) $order->delivery_charge),
@@ -449,7 +450,7 @@ class AgentShop
             'name' => $p->name,
             'brand' => $p->brand ?: null,
             'url' => $p->url(),
-            'currency' => 'BDT',
+            'currency' => Money::currency(),
             'price' => self::taka($min),
             'price_to' => $max > $min ? self::taka($max) : null,
             'compare_at_price' => ! $p->isVariable() && $p->compare_at_price > $p->price ? self::taka((int) $p->compare_at_price) : null,

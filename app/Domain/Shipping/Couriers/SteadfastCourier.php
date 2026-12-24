@@ -115,7 +115,7 @@ class SteadfastCourier implements CourierProvider
             throw new CourierException('Steadfast answered HTTP '.$response->status().'.');
         }
 
-        return 'Connected. Current balance: ৳'.number_format((float) $response->json('current_balance', 0), 2);
+        return 'Connected. Current balance: '.number_format((float) $response->json('current_balance', 0), 2);
     }
 
     public function book(Order $order): BookingResult

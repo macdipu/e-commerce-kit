@@ -12,8 +12,8 @@ it('suggests matching products while the shopper types', function () {
     $this->getJson(route('search.suggest', ['q' => 'hon']))->assertOk()
         ->assertJsonCount(1, 'items')
         ->assertJsonPath('items.0.name', 'Sundarban Honey 1kg')
-        ->assertJsonPath('items.0.price', '৳2,500')
-        ->assertJsonPath('items.0.compare', '৳2,800')
+        ->assertJsonPath('items.0.price', '$2,500')
+        ->assertJsonPath('items.0.compare', '$2,800')
         ->assertJsonPath('items.0.url', route('products.show', 'sundarban-honey'));
 
     $this->getJson(route('search.suggest', ['q' => 'h']))->assertJson(['items' => []]);

@@ -5,12 +5,24 @@ namespace App\Domain\Support;
 use InvalidArgumentException;
 
 /**
- * Money helpers. All amounts are integers in poisha (1 BDT = 100 poisha).
+ * Money helpers. All amounts are stored as integers in minor units (100 per currency unit).
  * Never use floats for prices.
  */
 final class Money
 {
-    /** Convert user input such as "1,250", "1250.50" or "১২৫০" to poisha. */
+    /** Configured shop currency code, e.g. "USD". */
+    public static function currency(): string
+    {
+        return (string) (settings('business.currency', config('ecom.business.currency', 'USD')) ?: 'USD');
+    }
+
+    /** Configured shop currency symbol, e.g. "$". */
+    public static function symbol(): string
+    {
+        return (string) (settings('business.currency_symbol', config('ecom.business.currency_symbol', '$')) ?: '$');
+    }
+
+    /** Convert user input such as "1,250", "1250.50", "$99" or "১২৫০" to minor units. */
     public static function toPoisha(string|int|float|null $taka): int
     {
         if ($taka === null || $taka === '') {
@@ -21,7 +33,7 @@ final class Money
         }
 
         $value = self::normaliseDigits((string) $taka);
-        $value = str_replace([',', ' ', '৳'], '', $value);
+        $value = preg_replace('/[^\d.]/', '', $value) ?? '';
 
         if (! preg_match('/^\d+(\.\d{1,2})?$/', $value)) {
             throw new InvalidArgumentException("\"{$taka}\" is not a valid amount.");
@@ -34,7 +46,7 @@ final class Money
 
     /**
      * Amount reported by a payment gateway ("1270", "1270.5", "1270.00", 1270.5)
-     * → poisha, using string maths (no float rounding). Null if unparseable.
+     * → minor units, using string maths (no float rounding). Null if unparseable.
      */
     public static function fromGateway(string|int|float|null $amount): ?int
     {
@@ -50,13 +62,13 @@ final class Money
         return (int) $m[1] * 100 + (int) $fraction;
     }
 
-    /** Poisha → "1270.00" for gateway APIs. */
+    /** Minor units → "1270.00" for gateway APIs. */
     public static function toDecimal(int $poisha): string
     {
         return sprintf('%d.%02d', intdiv($poisha, 100), $poisha % 100);
     }
 
-    /** Poisha → plain number string for form inputs, e.g. 125050 → "1250.50", 125000 → "1250". */
+    /** Minor units → plain number string for form inputs, e.g. 125050 → "1250.50", 125000 → "1250". */
     public static function toInput(?int $poisha): string
     {
         if ($poisha === null) {
@@ -68,16 +80,16 @@ final class Money
         return $rest === 0 ? (string) $taka : sprintf('%d.%02d', $taka, $rest);
     }
 
-    /** Poisha → display string, e.g. 125000 → "৳1,250". */
+    /** Minor units → display string, e.g. 125000 → "$1,250". */
     public static function format(?int $poisha, ?string $symbol = null): string
     {
         $poisha ??= 0;
-        $symbol ??= (string) settings('business.currency_symbol', '৳');
+        $symbol ??= self::symbol();
         $negative = $poisha < 0;
         $poisha = abs($poisha);
-        $taka = intdiv($poisha, 100);
+        $whole = intdiv($poisha, 100);
         $rest = $poisha % 100;
-        $out = $symbol.self::groupBangladeshi($taka).($rest ? sprintf('.%02d', $rest) : '');
+        $out = $symbol.number_format($whole).($rest ? sprintf('.%02d', $rest) : '');
 
         return $negative ? '-'.$out : $out;
     }
@@ -92,18 +104,27 @@ final class Money
         return (int) floor(($compareAt - $price) * 100 / $compareAt);
     }
 
-    /** Lakh/crore style grouping used in Bangladesh: 1250000 → "12,50,000". */
+    /** Remove the configured symbol, common currency symbols and currency codes from input text. */
+    public static function stripCurrency(string $value): string
+    {
+        $symbols = array_values(array_unique(array_filter([
+            self::symbol(), '৳', '$', '€', '£', '₹', '₨', '₦', '¥', '₩', '₺', '₽', 'C$', 'A$', 'R$',
+        ], fn ($s) => $s !== '')));
+        $value = str_replace($symbols, '', $value);
+
+        return (string) (preg_replace('/\b(?:tk|taka|bdt|usd|eur|gbp|inr|pkr|ngn|kes|zar|aed|sar|cad|aud|jpy|cny)\b\.?/iu', '', $value) ?? $value);
+    }
+
+    /** Standard thousands grouping: 1250000 → "1,250,000". */
+    public static function group(int $number): string
+    {
+        return number_format($number);
+    }
+
+    /** @deprecated Use group() for the general template; kept as a compatibility alias. */
     public static function groupBangladeshi(int $number): string
     {
-        $s = (string) $number;
-        if (strlen($s) <= 3) {
-            return $s;
-        }
-        $last3 = substr($s, -3);
-        $rest = substr($s, 0, -3);
-        $rest = preg_replace('/\B(?=(\d{2})+(?!\d))/', ',', $rest);
-
-        return $rest.','.$last3;
+        return self::group($number);
     }
 
     /** Convert Bangla digits (০-৯) to ASCII. */

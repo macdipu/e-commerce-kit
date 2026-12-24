@@ -100,7 +100,7 @@ class SteadfastAccount extends Model
         if ($this->isResting()) {
             return 0;
         }
-        $checkedToday = $this->last_checked_at?->copy()->timezone('Asia/Dhaka')->isSameDay(now('Asia/Dhaka')) ?? false;
+        $checkedToday = $this->last_checked_at?->copy()->timezone(config('app.timezone'))->isSameDay(now()) ?? false;
 
         return $checkedToday ? $this->remaining : null;
     }

@@ -51,7 +51,7 @@
                         </select>
                         @error('kind')<span class="err">{{ $message }}</span>@enderror
                     </label>
-                    <label class="field"><span>Amount (৳)</span>
+                    <label class="field"><span>Amount ({{ \App\Domain\Support\Money::symbol() }})</span>
                         <input id="ex-amount" class="input" type="text" inputmode="decimal" maxlength="11" wire:model="amount" @error('amount') aria-invalid="true" @enderror>
                         @error('amount')<span class="err">{{ $message }}</span>@enderror
                     </label>

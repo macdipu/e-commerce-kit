@@ -290,7 +290,7 @@ class LandingOrder extends Component
             'quantities' => ['array'],
             'quantities.*' => ['integer', 'min:0', 'max:'.CartService::MAX_QUANTITY],
             'name' => ['required', 'string', 'min:2', 'max:120'],
-            'phone' => ['required', 'string', fn ($a, $v, $fail) => Phone::isValid($v) ? null : $fail(__('Please enter a valid mobile number, e.g. 01712345678.'))],
+            'phone' => ['required', 'string', fn ($a, $v, $fail) => Phone::isValid($v) ? null : $fail(__('Please enter a valid phone number.'))],
             'address' => $fixed ? ['nullable', 'string', 'max:500'] : ['required', 'string', 'min:5', 'max:500'],
             'ageConfirmed' => [$this->minAge() ? 'accepted' : 'boolean'],
             'districtId' => [! $fixed && settings('checkout.require_district', true) ? 'required' : 'nullable', 'integer', Rule::exists('districts', 'id')->where('is_active', true)],
@@ -417,7 +417,7 @@ class LandingOrder extends Component
         abort_unless($page->setting('preorder_mode') === Product::PREORDER_WAITLIST, 404);
         $this->validate([
             'name' => ['nullable', 'string', 'max:120'],
-            'phone' => ['required', 'string', fn ($a, $v, $fail) => Phone::isValid($v) ? null : $fail(__('Please enter a valid mobile number, e.g. 01712345678.'))],
+            'phone' => ['required', 'string', fn ($a, $v, $fail) => Phone::isValid($v) ? null : $fail(__('Please enter a valid phone number.'))],
         ], [], ['phone' => __('mobile number')]);
         $key = 'product-alert:'.request()->ip();
         if (RateLimiter::tooManyAttempts($key, 10)) {

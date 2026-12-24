@@ -58,7 +58,7 @@ it('reads lists in many shapes', function (string $raw, array $expected) {
     'Bangla digits' => ['১১১ ১২০০ ৬০', [['111', 120000, 6000]]],
     'commas' => ["111,1200,60\n222, 900, 60", [['111', 120000, 6000], ['222', 90000, 6000]]],
     'pasted from Excel' => ["Consignment ID\tCustomer\tCollected Amount\tDelivery Charge\tCOD Charge\n111\tRahim\t1,200\t60\t12\nTotal\t\t1,200\t60\t12", [['111', 120000, 7200]]],
-    'title above the headings' => ["Payment Invoice 55,,,\nDate,Invoice,COD Amount,Charge\n2026-12-01,#HS111,\"৳1,200\",-60", [['HS111', 120000, 6000]]],
+    'title above the headings' => ["Payment Invoice 55,,,\nDate,Invoice,COD Amount,Charge\n2026-12-01,#HS111,\"$1,200\",-60", [['HS111', 120000, 6000]]],
     'collection date is not the cash' => ["Tracking,Collection Date,Collected\nT1,2026-12-01,500 Tk", [['T1', 50000, 0]]],
     'byte order mark' => ["\xEF\xBB\xBFParcel ID;Cash;Fee\n111;1200;60", [['111', 120000, 6000]]],
 ]);
@@ -209,7 +209,7 @@ it('shows what couriers owe and exports it', function () {
     ($this->parcel)('111', 1200, daysAgo: 20);
     ($this->parcel)('222', 800, courier: 'pathao');
     Livewire::actingAs($this->admin)->test(CourierRecords::class)->assertSee(route('admin.orders.show', 'HS111'), false);
-    Livewire::actingAs($this->admin)->test(Index::class)->assertSee(route('admin.orders.show', 'HS111'), false)->assertSee('111')->assertSee('222')->assertSee('৳2,000')
+    Livewire::actingAs($this->admin)->test(Index::class)->assertSee(route('admin.orders.show', 'HS111'), false)->assertSee('111')->assertSee('222')->assertSee('$2,000')
         ->set('late', true)->assertSee('111')->assertDontSee('HS222')
         ->call('export')->assertFileDownloaded()
         ->set('late', false)->set('countFrom', now()->subDays(5)->toDateString())->call('saveCountFrom')->assertHasNoErrors()->assertDontSee('HS111');

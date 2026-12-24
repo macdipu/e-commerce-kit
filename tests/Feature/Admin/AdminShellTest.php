@@ -13,17 +13,10 @@ it('shows the new admin shell with the menu, theme switch and alerts', function 
         ->assertSee('class="hs"', false)
         ->assertSee('Switch light or dark theme')
         ->assertSee('Needs your attention')
-        ->assertSee('Powered by HelloSquare');
+        ->assertDontSee('Powered by HelloSquare');
 });
 
-it('shows the Support HelloSquare link, and hides it when the address is empty', function () {
-    config(['ecom.support_url' => 'https://example.com/support/']);
-    $this->actingAs(staff(Role::Admin))->get(route('admin.dashboard'))
-        ->assertOk()
-        ->assertSee('Support HelloSquare')
-        ->assertSee('href="https://example.com/support/"', false);
-
-    config(['ecom.support_url' => '']);
+it('does not show the HelloSquare support link in the admin menu', function () {
     $this->actingAs(staff(Role::Admin))->get(route('admin.dashboard'))
         ->assertOk()
         ->assertDontSee('Support HelloSquare');

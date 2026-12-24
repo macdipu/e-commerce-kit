@@ -18,7 +18,7 @@
     // Product facts for search engines and AI assistants (schema.org). One Offer per option, so each
     // shows its own price and stock; only real reviews (sample reviews exist only in demo mode).
     $offer = fn (int $price, bool $inStock, string $url, ?string $sku = null, ?string $name = null) => array_filter([
-        '@type' => 'Offer', 'priceCurrency' => 'BDT', 'price' => $price / 100, 'url' => $url, 'sku' => $sku, 'name' => $name,
+        '@type' => 'Offer', 'priceCurrency' => \App\Domain\Support\Money::currency(), 'price' => $price / 100, 'url' => $url, 'sku' => $sku, 'name' => $name,
         'availability' => 'https://schema.org/'.($inStock ? 'InStock' : 'OutOfStock'),
         'itemCondition' => 'https://schema.org/NewCondition',
         'seller' => ['@type' => 'Organization', 'name' => settings('business.name')],

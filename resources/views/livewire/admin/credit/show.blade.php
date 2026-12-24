@@ -4,12 +4,12 @@
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;align-items:start">
         <form wire:submit="saveLimit" class="card" style="padding:20px;display:flex;flex-direction:column;gap:14px">
             <div><p class="sub">Owes now</p><p class="num" data-owed>{{ Money::format($owed) }}</p></div>
-            <label class="field"><span>May owe at most (৳)</span><input id="cr-limit" class="input" type="text" inputmode="decimal" wire:model="limit" maxlength="11"><span class="help">Empty: may not buy on account. What they already owe stays.</span>@error('limit')<span class="err">{{ $message }}</span>@enderror</label>
+            <label class="field"><span>May owe at most ({{ \App\Domain\Support\Money::symbol() }})</span><input id="cr-limit" class="input" type="text" inputmode="decimal" wire:model="limit" maxlength="11"><span class="help">Empty: may not buy on account. What they already owe stays.</span>@error('limit')<span class="err">{{ $message }}</span>@enderror</label>
             <button type="submit" class="btn btn-outline" style="align-self:flex-start">Save limit</button>
         </form>
         @if ($owed > 0)
             <form wire:submit="take" class="card" style="padding:20px;display:flex;flex-direction:column;gap:14px">
-                <label class="field"><span>Money that came in (৳)</span><input id="cr-amount" class="input" type="text" inputmode="decimal" wire:model="amount" maxlength="11">@error('amount')<span class="err">{{ $message }}</span>@enderror</label>
+                <label class="field"><span>Money that came in ({{ \App\Domain\Support\Money::symbol() }})</span><input id="cr-amount" class="input" type="text" inputmode="decimal" wire:model="amount" maxlength="11">@error('amount')<span class="err">{{ $message }}</span>@enderror</label>
                 <label class="field"><span>Paid by</span><select id="cr-method" class="input" wire:model="method">@foreach (CustomerCredit::METHODS as $key => $label)<option value="{{ $key }}">{{ $label }}</option>@endforeach</select></label>
                 <label class="field"><span>Reference <span class="help">(optional)</span></span><input class="input" type="text" wire:model="reference" maxlength="100" placeholder="Transaction ID or cheque number"></label>
                 <p class="help">It pays the oldest orders first. Keep this cash apart from a counter drawer: the drawer does not count it.</p>

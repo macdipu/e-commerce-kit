@@ -55,7 +55,7 @@ final class PrintSettings
     /**
      * Shop details for the printouts.
      *
-     * @return array{name: string, shop: string, tagline: string, logo: string|null, address: string, phone: string, email: string, website: string, facebook: string, bin: string, header: string, footer: string, shippingNote: string, credit: string}
+     * @return array{name: string, shop: string, tagline: string, logo: string|null, address: string, phone: string, email: string, website: string, facebook: string, bin: string, header: string, footer: string, shippingNote: string}
      */
     public static function shop(): array
     {
@@ -77,8 +77,6 @@ final class PrintSettings
             'header' => (string) settings('print.header_text', ''),
             'footer' => (string) settings('business.invoice_footer', ''),
             'shippingNote' => (string) settings('print.shipping_note', ''),
-            // NOTICE (AGPL-3.0 section 7(b)): keep this credit on invoices.
-            'credit' => 'Powered by HelloSquare',
         ];
     }
 

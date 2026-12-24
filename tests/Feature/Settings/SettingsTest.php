@@ -17,7 +17,7 @@ function repo(): SettingsRepository
 }
 
 it('falls back to config defaults', function () {
-    expect(repo()->get('business.currency'))->toBe('BDT')
+    expect(repo()->get('business.currency'))->toBe('USD')
         ->and(repo()->get('business.missing', 'x'))->toBe('x');
 });
 
@@ -79,9 +79,8 @@ it('validates business settings', function () {
         ->set('form.phone', 'abc')
         ->set('form.primary_color', 'red;}body{display:none')
         ->set('form.facebook_url', 'javascript:alert(1)')
-        ->set('form.attribution_placement', 'nowhere')
         ->call('save')
-        ->assertHasErrors(['form.name', 'form.phone', 'form.primary_color', 'form.facebook_url', 'form.attribution_placement']);
+        ->assertHasErrors(['form.name', 'form.phone', 'form.primary_color', 'form.facebook_url']);
 });
 
 it('stores an uploaded logo under a random name', function () {
@@ -139,18 +138,18 @@ it('forgets settings remembered from before the database was rebuilt when seedin
         ->and(repo()->get('business.phone'))->toBe('01700000000');
 });
 
-it('shows the licence attribution on the storefront', function () {
-    $this->get('/')->assertOk()->assertSeeInOrder(['Bazario, customised by Md. Asad Chowdhury Dipu', 'Powered by HelloSquare'])->assertSee('Jahid Ibna Sinha');
+it('does not show the HelloSquare attribution on the storefront', function () {
+    $this->get('/')->assertOk()->assertDontSee('Powered by HelloSquare')->assertDontSee('Jahid Ibna Sinha');
 });
 
-it('works in taka only, and puts a shop with another saved currency right', function () {
-    settings()->set('business.currency', 'USD');
-    settings()->set('business.currency_symbol', '$');
+it('supports multiple currencies and rejects unsupported currency codes', function () {
+    settings()->set('business.currency', 'EUR');
+    settings()->set('business.currency_symbol', '€');
 
     $page = Livewire::actingAs(staff(Role::SuperAdmin))->test(Business::class)
-        ->assertSet('form.currency', 'BDT')->assertSet('form.currency_symbol', '৳')->assertDontSee('US dollar');
-    $page->set('form.currency', 'USD')->set('form.phone', '01712345678')->call('save')->assertHasErrors('form.currency');
-    $page->set('form.currency', 'BDT')->call('save')->assertHasNoErrors();
+        ->assertSet('form.currency', 'EUR')->assertSet('form.currency_symbol', '€')->assertSee('US Dollar');
+    $page->set('form.currency', 'XYZ')->set('form.phone', '+1 555 123 4567')->call('save')->assertHasErrors('form.currency');
+    $page->set('form.currency', 'USD')->call('save')->assertHasNoErrors();
 
-    expect(settings('business.currency'))->toBe('BDT');
+    expect(settings('business.currency'))->toBe('USD');
 });

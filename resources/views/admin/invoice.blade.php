@@ -10,8 +10,7 @@
     $method = fn ($o) => strtolower((string) $o->payment_method) === 'cod' ? 'Cash on delivery' : $o->methodName();
     $area = fn ($o) => collect([$o->thana_name, $o->district_name])->filter()->implode(', ');
     $phoneOf = fn ($o) => $showPhone ? $o->shipping_phone : Phone::mask($o->shipping_phone);
-    // Always "Powered by HelloSquare" (NOTICE, AGPL-3.0 section 7(b)).
-    $footer = trim(($business['footer'] !== '' ? $business['footer'] : 'Thank you for shopping with '.$business['shop'].'.').' Powered by HelloSquare.');
+    $footer = $business['footer'] !== '' ? $business['footer'] : 'Thank you for shopping with '.$business['shop'].'.';
 @endphp
 <x-layouts::admin :title="$title">
     <nav class="crumb no-print" aria-label="Breadcrumb"><a href="{{ route('admin.orders.index') }}">Orders</a><x-admin.lucide name="chevron-right" class="i i-sm" width="16" height="16" />@if ($single)<a href="{{ route('admin.orders.show', $single) }}">{{ $single->order_number }}</a><x-admin.lucide name="chevron-right" class="i i-sm" width="16" height="16" />@endif<b>{{ $label ? 'Label' : 'Invoice' }}</b></nav>

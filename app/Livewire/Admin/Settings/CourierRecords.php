@@ -345,7 +345,7 @@ class CourierRecords extends Component
             [$status, $tone] = match (true) {
                 ! $acc->is_active => ['Paused', 'muted'],
                 $acc->last_error !== null => [$acc->last_error, 'bad'],
-                $acc->isResting() => ['Limit used up · used again '.$acc->exhausted_until->timezone('Asia/Dhaka')->format('j M, g:i A'), 'warn'],
+                $acc->isResting() => ['Limit used up · used again '.$acc->exhausted_until->copy()->timezone(config('app.timezone'))->format('j M, g:i A'), 'warn'],
                 $left !== null => ["{$left} of ".($acc->daily_limit ?? '?').' searches left today', 'good'],
                 default => ['Ready', 'good'],
             };

@@ -15,6 +15,6 @@
             @endforeach
             </tbody>
         </table>
-        <p style="margin-top:8mm;color:var(--mute);font-size:10px;text-align:center">{{ $gfO->number }} · {{ $shop['credit'] }}</p>
+        <p style="margin-top:8mm;color:var(--mute);font-size:10px;text-align:center">{{ $gfO->number }}</p>
     </article>
 @endforeach

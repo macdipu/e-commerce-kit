@@ -33,10 +33,6 @@ return [
     // (and a developer) can check moving between pages inside two drawers. Never set on a real shop.
     'test_menu' => (bool) env('HS_TEST_MENU', false),
 
-    // "Support HelloSquare" link at the bottom of the admin menu (opens the project's support page in a new tab).
-    // Set ECOM_SUPPORT_URL= (empty) in .env to hide it.
-    'support_url' => env('ECOM_SUPPORT_URL', 'https://jahidsinha.com/cha/'),
-
     // URL path of the admin panel, e.g. https://shop.com/admin
     'admin_path' => trim(env('ADMIN_PATH', 'admin'), '/') ?: 'admin',
 
@@ -52,16 +48,6 @@ return [
     'product_file_max_mb' => (int) env('PRODUCT_FILE_MAX_MB', 200),
 
     'landing_video_max_mb' => (int) env('LANDING_VIDEO_MAX_MB', 50),
-
-    // License attribution (NOTICE: AGPL-3.0 section 7(b) term). Placement can be changed in
-    // Settings ("footer" or "about"); the credit itself cannot be disabled.
-    'attribution' => [
-        'text' => 'Powered by HelloSquare',
-        'author' => 'Jahid Ibna Sinha',
-        'url' => 'https://github.com/Jahid15/hellosquare',
-        // Who changed this copy: an extra line above the credit, never instead of it. Empty = no line.
-        'customised_by' => 'Bazario, customised by Md. Asad Chowdhury Dipu',
-    ],
 
     // Add-ons (docs/ADDONS.md): folders searched for add-ons, and add-ons switched off (slugs).
     'addons' => [
@@ -86,15 +72,15 @@ return [
         'whatsapp' => '',
         'email' => '',
         'address' => '',
-        'currency' => 'BDT',
-        'currency_symbol' => '৳',
+        'currency' => env('SHOP_CURRENCY', 'USD'),
+        'currency_symbol' => env('SHOP_CURRENCY_SYMBOL', '$'),
+        'country' => env('SHOP_COUNTRY', 'US'),
         'primary_color' => '#0d5652',
         'accent_color' => '#f2852a',
         'facebook_url' => '',
         'instagram_url' => '',
         'youtube_url' => '',
         'tiktok_url' => '',
-        'attribution_placement' => 'footer',
         // Printed on invoices. Empty invoice name = the business name.
         'invoice_name' => '',
         'bin' => '',
@@ -160,7 +146,7 @@ return [
 
     // Orders
     'orders' => [
-        'number_prefix' => env('ORDER_NUMBER_PREFIX', 'HS'),
+        'number_prefix' => env('ORDER_NUMBER_PREFIX', 'BZ'),
     ],
 
     // Values from .env that override settings saved in the admin panel.

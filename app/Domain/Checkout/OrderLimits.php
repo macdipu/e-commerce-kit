@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\RateLimiter;
 final class OrderLimits
 {
     /**
-     * Starting values. Many Bangladeshi mobile users share one carrier IP address,
+     * Starting values. Many mobile users share one carrier IP address,
      * so the per-connection numbers are deliberately not lower than this.
      */
     public const DEFAULTS = [

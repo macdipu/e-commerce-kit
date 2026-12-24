@@ -8,10 +8,10 @@
     </div>
 
     <section style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px" aria-label="Customer numbers">
-        <div class="card" style="padding:16px 20px"><p class="sub">Total customers</p><p class="num">{{ Money::groupBangladeshi($stats['total']) }}</p></div>
-        <div class="card" style="padding:16px 20px"><p class="sub">New this month</p><p class="num">{{ Money::groupBangladeshi($stats['new']) }}</p></div>
+        <div class="card" style="padding:16px 20px"><p class="sub">Total customers</p><p class="num">{{ Money::group($stats['total']) }}</p></div>
+        <div class="card" style="padding:16px 20px"><p class="sub">New this month</p><p class="num">{{ Money::group($stats['new']) }}</p></div>
         <div class="card" style="padding:16px 20px" title="Of customers with at least one delivered order, how many have two or more"><p class="sub">Repeat buyers</p><p class="num">{{ $stats['repeat_percent'] === null ? '—' : $stats['repeat_percent'].'%' }}</p></div>
-        <div class="card" style="padding:16px 20px"><p class="sub">Blocked numbers</p><p class="num">{{ Money::groupBangladeshi($stats['blocked']) }}</p></div>
+        <div class="card" style="padding:16px 20px"><p class="sub">Blocked numbers</p><p class="num">{{ Money::group($stats['blocked']) }}</p></div>
     </section>
 
     <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center">

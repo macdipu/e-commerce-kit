@@ -21,12 +21,12 @@
                                             @error('zones.'.$i.'.name')<p class="err">{{ $message }}</p>@enderror
                                         </td>
                                         <td>
-                                            <input class="input" style="width:90px" type="text" inputmode="decimal" wire:model="zones.{{ $i }}.charge" aria-label="Charge (৳)" placeholder="৳">
+                                            <input class="input" style="width:90px" type="text" inputmode="decimal" wire:model="zones.{{ $i }}.charge" aria-label="Charge ({{ \App\Domain\Support\Money::symbol() }})" placeholder="{{ \App\Domain\Support\Money::symbol() }}">
                                             @error('zones.'.$i.'.charge')<p class="err">{{ $message }}</p>@enderror
                                         </td>
                                         <td><input class="input" style="width:110px" type="text" wire:model="zones.{{ $i }}.days" placeholder="1 to 2 days" aria-label="Delivery time"></td>
                                         <td>
-                                            <input class="input" style="width:100px" type="text" inputmode="decimal" wire:model="zones.{{ $i }}.free_over" placeholder="—" aria-label="Free delivery over (৳)">
+                                            <input class="input" style="width:100px" type="text" inputmode="decimal" wire:model="zones.{{ $i }}.free_over" placeholder="—" aria-label="Free delivery over ({{ \App\Domain\Support\Money::symbol() }})">
                                             @error('zones.'.$i.'.free_over')<p class="err">{{ $message }}</p>@enderror
                                         </td>
                                         <td>
@@ -75,7 +75,7 @@
                     <x-admin.settings-switch label="Allow a different billing address" wire:model="showBilling" />
                     <x-admin.settings-switch label="Offer gift wrap" help="Customers can add wrapping and a message. You print a gift slip without prices." wire:model.live="giftWrap" />
                     @if ($giftWrap)
-                        <x-admin.settings-field label="Gift wrap price (৳)" for="giftPrice" error="giftPrice" help="Added once per order. Leave empty for free.">
+                        <x-admin.settings-field label="Gift wrap price ({{ \App\Domain\Support\Money::symbol() }})" for="giftPrice" error="giftPrice" help="Added once per order. Leave empty for free.">
                             <input id="giftPrice" class="input" type="text" inputmode="decimal" wire:model="giftPrice" placeholder="Free">
                         </x-admin.settings-field>
                     @endif
@@ -97,12 +97,12 @@
                     </x-admin.settings-card>
                 @endif
                 <x-admin.settings-card title="Rules">
-                    <x-admin.settings-field label="Minimum order (৳)" for="minOrder" error="minOrder">
+                    <x-admin.settings-field label="Minimum order ({{ \App\Domain\Support\Money::symbol() }})" for="minOrder" error="minOrder">
                         <input id="minOrder" class="input" type="text" inputmode="numeric" wire:model="minOrder" placeholder="No minimum">
                     </x-admin.settings-field>
                     <x-admin.settings-switch label="Free delivery above a limit" wire:model.live="freeOverEnabled" />
                     @if ($freeOverEnabled)
-                        <x-admin.settings-field label="Free delivery over (৳)" for="freeOver" error="freeOver" help="For every area, on the products subtotal after discounts. Areas can also have their own lower limit.">
+                        <x-admin.settings-field label="Free delivery over ({{ \App\Domain\Support\Money::symbol() }})" for="freeOver" error="freeOver" help="For every area, on the products subtotal after discounts. Areas can also have their own lower limit.">
                             <input id="freeOver" class="input" type="text" inputmode="numeric" wire:model="freeOver" placeholder="2500">
                         </x-admin.settings-field>
                     @endif

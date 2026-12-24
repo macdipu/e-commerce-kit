@@ -55,9 +55,6 @@
             @endif
         </table>
         @if ($drawer->note)<hr><p>Note: {{ $drawer->note }}</p>@endif
-        <hr>
-        {{-- NOTICE (AGPL-3.0 section 7(b)): keep this credit. --}}
-        <p style="text-align:center;font-size:10px">{{ $shop['credit'] }}</p>
     </main>
 </body>
 </html>

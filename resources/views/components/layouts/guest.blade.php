@@ -34,8 +34,6 @@
             {{ $slot }}
         </div>
     </main>
-    {{-- Licence attribution (NOTICE, AGPL-3.0 section 7(b)): keep. --}}
-    <x-attribution class="k" style="text-align:center;padding:16px" />
 </div>
 {{-- Alpine (bundled with Livewire) for the theme switch, the two-step code boxes and the password strength bar. --}}
 @livewireScripts

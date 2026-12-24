@@ -113,11 +113,14 @@ class Index extends Component
         $list = in_array($this->kind, OrderQuestion::LISTS, true);
         $prices = [];
         $choices = [];
+        $symbols = preg_quote(implode('', array_unique(array_filter([
+            Money::symbol(), '৳', '$', '€', '£', '₹', '₨', '₦', '¥',
+        ], fn ($s) => $s !== ''))), '/');
         foreach ($list ? preg_split('/\R/u', $this->choices) ?: [] : [] as $line) {
             $choice = trim($line);
-            if ($this->place === 'product' && preg_match('/^(.+?)\s*=\s*৳?\s*([\d০-৯]{1,6}(?:\.[\d০-৯]{1,2})?)$/u', $choice, $m)) {
+            if ($this->place === 'product' && preg_match('/^(.+?)\s*=\s*['.$symbols.']?\s*([\d০-৯]{1,6}(?:\.[\d০-৯]{1,2})?)$/u', $choice, $m)) {
                 $choice = $m[1];
-                $prices[$choice] = Money::toPoisha(strtr($m[2], array_combine(['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'], range(0, 9))));
+                $prices[$choice] = Money::toPoisha(Money::normaliseDigits($m[2]));
             }
             if ($choice !== '' && ! in_array($choice, $choices, true)) {
                 $choices[] = $choice;

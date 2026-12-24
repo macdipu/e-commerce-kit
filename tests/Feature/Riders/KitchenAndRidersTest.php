@@ -83,7 +83,7 @@ it('keeps orders for later and old unfinished ones off the kitchen board', funct
 
 it('lets a delivery person bring an order and hold its cash until it is handed in', function () {
     $order = ($this->given)();
-    $page = Livewire::actingAs($this->rider)->test(MyDeliveries::class)->assertSee($order->shipping_phone)->assertSee('Take ৳350')
+    $page = Livewire::actingAs($this->rider)->test(MyDeliveries::class)->assertSee($order->shipping_phone)->assertSee('Take $350')
         ->call('deliver', $order->id, 35000)->assertSee('Picked up')->assertSet('error', 'Press “Picked up” first.')
         ->call('pickUp', $order->id)->assertSet('error', null)
         ->call('deliver', $order->id, 100)->assertSet('error', 'The amount to take has changed. Look at it again.')

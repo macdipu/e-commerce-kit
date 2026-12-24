@@ -31,9 +31,6 @@
 </main>
 <footer class="border-t border-stone-200 px-6 py-5 text-center text-stone-500">
     <p class="text-xs">© {{ date('Y') }} {{ settings('business.name') }}</p>
-    @if (settings('business.attribution_placement', 'footer') === 'footer')
-        <x-attribution class="mt-1 text-stone-400" />
-    @endif
 </footer>
 </body>
 </html>

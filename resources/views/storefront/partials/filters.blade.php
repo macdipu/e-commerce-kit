@@ -29,7 +29,7 @@
         <section x-data="{ open: true, lo: {{ $filters->min ?? $filters->bounds['min'] }}, hi: {{ $filters->max ?? $filters->bounds['max'] }}, min: {{ $filters->bounds['min'] }}, max: {{ $filters->bounds['max'] }} }" class="rounded-md bg-white px-3.5 py-4 shadow-[0_1px_4px_rgba(0,0,0,.05)]">
             <button type="button" x-on:click="open = !open" class="{{ $cardTitle }} w-full">{{ __('Price range') }}<span class="{{ $underline }} !w-[94px]"></span><span class="text-[18px] leading-none text-[#646464]" x-text="open ? '−' : '+'"></span></button>
             <div x-show="open">
-                <div class="flex justify-between px-1 text-[13px] text-[#232930]"><span>৳ <span x-text="lo"></span></span><span>৳ <span x-text="hi"></span></span></div>
+                <div class="flex justify-between px-1 text-[13px] text-[#232930]"><span>{{ \App\Domain\Support\Money::symbol() }} <span x-text="lo"></span></span><span>{{ \App\Domain\Support\Money::symbol() }} <span x-text="hi"></span></span></div>
                 <div class="relative mx-2 mt-3 h-5">
                     <div class="absolute top-1/2 h-1 w-full -translate-y-1/2 rounded bg-stone-200"></div>
                     <div class="absolute top-1/2 h-1 -translate-y-1/2 rounded bg-accent" :style="`left:${(lo - min) / (max - min) * 100}%;right:${100 - (hi - min) / (max - min) * 100}%`"></div>

@@ -3,15 +3,24 @@
 namespace App\Domain\Support;
 
 /**
- * Bangladeshi mobile numbers.
- * Canonical storage format: 11 digits "01XXXXXXXXX".
+ * Phone number helpers for a general-purpose shop.
+ *
+ * Accepts international numbers (+1 415 555 2671, +44 20 7946 0958, ...) and keeps
+ * the common Bangladeshi local format (01712345678) normalised for existing data.
+ * Canonical storage: digits only, no formatting.
  */
 final class Phone
 {
-    /** Valid operator prefixes: 013–019. */
+    /** Valid Bangladeshi operator prefixes: 013-019. */
     public const PATTERN = '/^01[3-9]\d{8}$/';
 
-    /** Normalise "+880 1712-345678", "8801712345678", "০১৭১২৩৪৫৬৭৮" → "01712345678"; null if invalid. */
+    /** International / general E.164-like digits: 7 to 15 digits, no leading zero. */
+    public const GENERIC_PATTERN = '/^[1-9]\d{6,14}$/';
+
+    /** Local numbers written with a trunk zero: 0 followed by 7 to 15 digits. */
+    public const LOCAL_PATTERN = '/^0\d{7,15}$/';
+
+    /** Normalise any common phone format to digits; null if invalid. */
     public static function normalize(?string $input): ?string
     {
         if ($input === null) {
@@ -19,21 +28,29 @@ final class Phone
         }
         $digits = preg_replace('/\D/', '', Money::normaliseDigits($input)) ?? '';
 
-        if (str_starts_with($digits, '880')) {
-            $digits = substr($digits, 2);
-        } elseif (str_starts_with($digits, '88') && strlen($digits) === 13) {
-            $digits = substr($digits, 2);
-        } elseif (strlen($digits) === 10 && str_starts_with($digits, '1')) {
-            $digits = '0'.$digits;
+        // Backward-compatible Bangladeshi normalisation.
+        $bd = $digits;
+        if (str_starts_with($bd, '880')) {
+            $bd = substr($bd, 2);
+        } elseif (str_starts_with($bd, '88') && strlen($bd) === 13) {
+            $bd = substr($bd, 2);
+        } elseif (strlen($bd) === 10 && str_starts_with($bd, '1')) {
+            $bd = '0'.$bd;
+        }
+        if (preg_match(self::PATTERN, $bd)) {
+            return $bd;
         }
 
-        return preg_match(self::PATTERN, $digits) ? $digits : null;
+        if (preg_match(self::GENERIC_PATTERN, $digits) || preg_match(self::LOCAL_PATTERN, $digits)) {
+            return $digits;
+        }
+
+        return null;
     }
 
     /**
-     * Find every mobile number in free text, such as a pasted address or chat message:
-     * "01 67622-5090", "+880 1712-345678", "8801712345678", Bangla digits. Other numbers
-     * (house numbers, postcodes, amounts) are skipped. Each number once, in the order found.
+     * Find every phone number in free text, such as a pasted address or chat message.
+     * Other numbers (house numbers, postcodes, amounts) are skipped. Each number once.
      *
      * @return list<string>
      */
@@ -52,6 +69,8 @@ final class Phone
                 array_push($found, ...$m[1]);
             } elseif (strlen($digits) === 10 && preg_match('/^1[3-9]/', $digits)) {
                 $found[] = '0'.$digits; // typed without the leading 0
+            } elseif (($normalized = self::normalize($run)) !== null) {
+                $found[] = $normalized; // international or other local number
             }
         }
 
@@ -63,10 +82,12 @@ final class Phone
         return self::normalize($input) !== null;
     }
 
-    /** "01712345678" → "8801712345678" (E.164 without "+", as Meta CAPI expects). */
+    /** Digits for Meta CAPI: country code + number, no "+". */
     public static function toE164Digits(string $normalized): string
     {
-        return '88'.$normalized;
+        return str_starts_with($normalized, '01') && strlen($normalized) === 11
+            ? '88'.$normalized
+            : $normalized;
     }
 
     /** Mask for staff without "view phone" permission: 01712345678 → "017•••••678". */

@@ -27,7 +27,7 @@
                     <livewire:admin.orders.product-picker />
                     @error('items')<p class="err">{{ $message }}</p>@enderror
                     <div class="scroll-x"><table class="tbl" style="min-width:560px">
-                        <thead><tr><th scope="col" style="width:46%">Product</th><th scope="col">Price (৳)</th><th scope="col">Qty</th><th scope="col">Total</th><th scope="col">Remove</th></tr></thead>
+                        <thead><tr><th scope="col" style="width:46%">Product</th><th scope="col">Price ({{ \App\Domain\Support\Money::symbol() }})</th><th scope="col">Qty</th><th scope="col">Total</th><th scope="col">Remove</th></tr></thead>
                         <tbody>
                             @forelse ($items as $i => $item)
                                 @php $prod = $products[$item['product_id']] ?? null; $own = $variants[$item['variant_id'] ?? 0] ?? null; $img = $own?->image ?? $prod?->primaryImage; $sku = $own?->sku ?: $prod?->sku; @endphp

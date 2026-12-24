@@ -63,13 +63,13 @@ class SslCommerzGateway implements PaymentGateway
             throw new PaymentException('SSLCommerz is not set up.');
         }
         if ($payment->amount < 1000) {
-            throw new PaymentException('SSLCommerz needs at least ৳10.');
+            throw new PaymentException('SSLCommerz needs at least '.Money::format(1000).'.');
         }
 
         try {
             $response = Http::asForm()->acceptJson()->timeout(30)->post($this->host().'/gwprocess/v4/api.php', $this->auth() + [
                 'total_amount' => Money::toDecimal($payment->amount),
-                'currency' => 'BDT',
+                'currency' => \App\Domain\Support\Money::currency(),
                 'tran_id' => $payment->attempt_id,
                 'success_url' => $returnUrl,
                 'fail_url' => $returnUrl,
@@ -78,9 +78,9 @@ class SslCommerzGateway implements PaymentGateway
                 'cus_name' => Str::limit($order->shipping_name, 50, ''),
                 'cus_email' => $order->customer_email ?: 'no-email@example.com',
                 'cus_add1' => Str::limit($order->shipping_address ?: 'Collects from the shop', 50, ''),
-                'cus_city' => $order->district_name ?: 'Dhaka',
-                'cus_postcode' => '1000',
-                'cus_country' => 'Bangladesh',
+                'cus_city' => $order->district_name ?: '',
+                'cus_postcode' => '',
+                'cus_country' => (string) settings('business.country', config('ecom.business.country', 'US')),
                 'cus_phone' => $order->shipping_phone,
                 'shipping_method' => 'NO',
                 'product_name' => Str::limit('Order '.$order->order_number, 250, ''),

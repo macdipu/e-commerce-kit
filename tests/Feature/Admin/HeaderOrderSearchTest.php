@@ -29,7 +29,7 @@ it('shows the 3 newest matches and how many match in all', function () {
         ->assertJsonPath('total', 5)
         ->assertJsonCount(3, 'items')
         ->assertJsonPath('items.0.number', 'HS-AAA1') // newest first
-        ->assertJsonPath('items.0.total', '৳1,500')
+        ->assertJsonPath('items.0.total', '$1,500')
         ->assertJsonPath('items.0.status', 'Pending')
         ->assertJsonPath('items.0.url', route('admin.orders.show', 'HS-AAA1'));
 });

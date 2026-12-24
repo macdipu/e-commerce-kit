@@ -75,14 +75,14 @@
                             @if ($type === 'free_delivery')
                                 <input class="input" type="text" value="" placeholder="Not needed" disabled>
                             @else
-                                <input id="value" class="input" type="text" inputmode="decimal" wire:model="value" placeholder="{{ $type === 'percent' ? '% off' : '৳ off' }}" @error('value') aria-invalid="true" @enderror>
+                                <input id="value" class="input" type="text" inputmode="decimal" wire:model="value" placeholder="{{ $type === 'percent' ? '% off' : \App\Domain\Support\Money::symbol().' off' }}" @error('value') aria-invalid="true" @enderror>
                             @endif
                             @error('value')<span class="err">{{ $message }}</span>@enderror
                         </label>
                     </div>
                     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px">
                         <label class="field">
-                            <span>Minimum order (৳)</span>
+                            <span>Minimum order ({{ \App\Domain\Support\Money::symbol() }})</span>
                             <input id="minSubtotal" class="input" type="text" inputmode="numeric" wire:model="minSubtotal" placeholder="No minimum">
                             @error('minSubtotal')<span class="err">{{ $message }}</span>@enderror
                         </label>
@@ -120,7 +120,7 @@
                     @endunless
                     @if ($type === 'percent')
                         <label class="field">
-                            <span>Largest discount (৳) <span class="muted">(optional)</span></span>
+                            <span>Largest discount ({{ \App\Domain\Support\Money::symbol() }}) <span class="muted">(optional)</span></span>
                             <input id="maxDiscount" type="text" inputmode="decimal" wire:model="maxDiscount" class="input" placeholder="No cap">
                             @error('maxDiscount')<span class="err">{{ $message }}</span>@enderror
                         </label>

@@ -38,7 +38,7 @@
                 <p class="help">Search or scan the products you bought, then enter how many and what one unit costs.</p>
             @else
                 <div class="scroll-x"><table class="tbl" style="min-width:640px">
-                    <thead><tr><th scope="col">Product</th><th scope="col">In stock</th><th scope="col" style="width:110px">Quantity</th><th scope="col" style="width:150px">Cost per unit (৳)</th><th scope="col">Line</th><th scope="col"><span class="sr-only">Remove</span></th></tr></thead>
+                    <thead><tr><th scope="col">Product</th><th scope="col">In stock</th><th scope="col" style="width:110px">Quantity</th><th scope="col" style="width:150px">Cost per unit ({{ \App\Domain\Support\Money::symbol() }})</th><th scope="col">Line</th><th scope="col"><span class="sr-only">Remove</span></th></tr></thead>
                     <tbody>
                         @foreach ($rows as $i => $r)
                             <tr wire:key="line-{{ $lines[$i]['product_id'] }}-{{ $lines[$i]['variant_id'] ?? 0 }}">

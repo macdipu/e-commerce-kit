@@ -100,7 +100,6 @@
 
 <footer class="mt-12 border-t border-stone-200 bg-stone-50 py-6 text-center text-xs text-stone-500">
     <p>© {{ date('Y') }} {{ settings('business.name') }} @if ($phone)· {{ $phone }}@endif</p>
-    <x-attribution class="mt-1 text-stone-400" />
 </footer>
 
 <div data-kb-hide class="fixed inset-x-0 bottom-0 z-30 flex gap-2 border-t border-stone-200 bg-white p-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom))] md:hidden">

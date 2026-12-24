@@ -12,7 +12,7 @@ use App\Domain\Payments\PaymentManager;
 use App\Domain\Support\Money;
 
 /**
- * Checkout risk assessment for Bangladeshi COD orders.
+ * Checkout risk assessment for cash-on-delivery orders.
  *
  * Each signal adds or removes points (0–100). The score is mapped to an
  * action through configurable bands (Admin → Fraud rules). Rules:

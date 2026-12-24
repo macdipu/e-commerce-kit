@@ -100,7 +100,7 @@ it('validates coupons', function (array $attrs, ?string $expectedError, ?string 
 
     $q = quote(lines([[$this->oil, 1]]), 'save', $phone);
 
-    expect($q->couponError === null ? null : $q->couponError)->toBe($expectedError === null ? null : __($expectedError, ['amount' => '৳500']));
+    expect($q->couponError === null ? null : $q->couponError)->toBe($expectedError === null ? null : __($expectedError, ['amount' => '$500']));
 })->with([
     'valid' => [[], null],
     'inactive' => [['is_active' => false], 'This coupon code is not valid.'],

@@ -36,7 +36,7 @@ use Livewire\Livewire;
 beforeEach(function () {
     settings()->set('modules.counter', true);
     $this->cashier = staff(Role::Sales);
-    $this->drawer = app(CashDrawer::class)->open($this->cashier, 100000); // ৳1,000 to give change
+    $this->drawer = app(CashDrawer::class)->open($this->cashier, 100000); // $1,000 to give change
     $this->honey = Product::query()->create(['type' => 'simple', 'name' => 'Honey', 'slug' => 'honey', 'sku' => 'HNY-1', 'price' => 50000, 'status' => 'active', 'published_at' => now()->subDay()]);
     $this->honey->forceFill(['stock' => 5])->save();
     $this->shirt = app(SaveProduct::class)->handle(null, [
@@ -71,8 +71,8 @@ it('sells, takes the stock from the website stock and records the cash', functio
     $page = Livewire::actingAs($this->cashier)->test(Sell::class)
         ->call('addItem', $this->honey->id)->call('addItem', $this->honey->id)->call('addItem', $this->shirt->id, $this->large->id)
         ->call('changeQuantity', 1, 1)
-        ->assertSee('৳1,000')->assertSee('৳2,600')
-        ->set('cashGiven', '3000')->assertSee('Change to give back: ৳400')
+        ->assertSee('$1,000')->assertSee('$2,600')
+        ->set('cashGiven', '3000')->assertSee('Change to give back: $400')
         ->call('sell')->assertHasNoErrors()->assertSet('items', [])->assertSet('error', null);
 
     $order = Order::query()->sole();
@@ -86,13 +86,13 @@ it('sells, takes the stock from the website stock and records the cash', functio
         ->and($this->honey->fresh()->sold_count)->toBe(2);
     $payment = Payment::query()->sole();
     expect([$payment->gateway, $payment->purpose, $payment->amount, $payment->status, $payment->payer_account])->toBe([Payment::COUNTER, 'counter_cash', 260000, 'paid', 'Cash'])
-        ->and($payment->note)->toContain('change ৳400');
-    $page->assertSet('lastOrder', $order->order_number)->assertSee('1 sale · cash ৳3,600');
+        ->and($payment->note)->toContain('change $400');
+    $page->assertSet('lastOrder', $order->order_number)->assertSee('1 sale · cash $3,600');
     expect($order->counter_drawer_id)->toBe($this->drawer->id);
 
     // The receipt, for the cashier and for order staff.
     $this->actingAs($this->cashier)->get(adminUrl('counter/receipt/'.$order->order_number))->assertOk()
-        ->assertSee('Receipt '.$order->order_number)->assertSee('Shirt')->assertSee('Paid by Cash')->assertSee('Powered by HelloSquare');
+        ->assertSee('Receipt '.$order->order_number)->assertSee('Shirt')->assertSee('Paid by Cash')->assertDontSee('Powered by HelloSquare');
     $this->actingAs(staff())->get(adminUrl('counter/receipt/'.$order->order_number))->assertForbidden();
 
     // Nothing is sent: no SMS now, nor when the sale is taken back later.
@@ -188,37 +188,37 @@ it('needs an open drawer and shows what is missing when it is closed', function 
     $totals = app(CashDrawer::class)->totals($this->drawer);
     expect($totals)->toBe(['sales' => 2, 'methods' => ['cash' => 100000, 'bkash' => 50000, 'nagad' => 0, 'card' => 0], 'cash' => 100000, 'returned' => ['cash' => 0, 'bkash' => 0, 'nagad' => 0, 'card' => 0], 'expected' => 200000]);
 
-    // ৳50 short: a note is needed, then the difference is kept.
+    // $50 short: a note is needed, then the difference is kept.
     $page = Livewire::actingAs($this->cashier)->test(Sell::class)->call('startClose')->assertSee('Cash that should be in the drawer')
-        ->set('countedCash', '1950')->assertSee('৳50 missing')->call('closeDrawer')->assertHasErrors('closeNote');
+        ->set('countedCash', '1950')->assertSee('$50 missing')->call('closeDrawer')->assertHasErrors('closeNote');
     expect($this->drawer->fresh()->isOpen())->toBeTrue();
-    $page->set('closeNote', 'Gave ৳50 change twice')->call('closeDrawer')->assertHasNoErrors()->assertRedirect();
+    $page->set('closeNote', 'Gave $50 change twice')->call('closeDrawer')->assertHasNoErrors()->assertRedirect();
     $closed = $this->drawer->fresh();
     expect([$closed->expected_cash, $closed->counted_cash, $closed->difference(), $closed->is_open])->toBe([200000, 195000, -5000, null])
         ->and(fn () => ($this->sale)([['product_id' => $this->honey->id, 'variant_id' => null, 'quantity' => 1]]))->toThrow(CounterException::class, 'Open your cash drawer first.');
 
     // The report: the cashier's own, and staff who see reports; the list for those only.
-    $this->actingAs($this->cashier)->get(adminUrl('counter/drawers/'.$closed->id))->assertOk()->assertSee('Missing')->assertSee('৳50')->assertSee('Gave ৳50 change twice');
+    $this->actingAs($this->cashier)->get(adminUrl('counter/drawers/'.$closed->id))->assertOk()->assertSee('Missing')->assertSee('$50')->assertSee('Gave $50 change twice');
     $this->actingAs($other)->get(adminUrl('counter/drawers/'.$closed->id))->assertForbidden();
     $this->actingAs($this->cashier)->get(adminUrl('counter/drawers'))->assertForbidden();
     $manager = staff(Role::Manager);
     $this->actingAs($manager)->get(adminUrl('counter/drawers/'.$closed->id))->assertOk();
-    Livewire::actingAs($manager)->test(Drawers::class)->assertSee('Missing in the last 30 days: ৳50')
-        ->set('show', 'short')->assertSee('− ৳50')->set('show', 'open')->assertDontSee('− ৳50');
+    Livewire::actingAs($manager)->test(Drawers::class)->assertSee('Missing in the last 30 days: $50')
+        ->set('show', 'short')->assertSee('− $50')->set('show', 'open')->assertDontSee('− $50');
     expect(CounterDrawer::query()->whereNull('closed_at')->count())->toBe(1);
 });
 
 it('takes part of a sale back, then the rest, with the money out of the drawer', function () {
-    // 3 honey (৳1,500) + 1 shirt (৳800) with a ৳230 discount: the buyer paid ৳2,070.
+    // 3 honey ($1,500) + 1 shirt ($800) with a $230 discount: the buyer paid $2,070.
     $order = ($this->sale)([['product_id' => $this->honey->id, 'variant_id' => null, 'quantity' => 3], ['product_id' => $this->shirt->id, 'variant_id' => $this->large->id, 'quantity' => 1]], ['staffDiscount' => 23000]);
     [$honeyLine, $shirtLine] = [$order->items->firstWhere('product_id', $this->honey->id), $order->items->firstWhere('product_id', $this->shirt->id)];
     expect([$order->total, $this->honey->fresh()->stock, $this->honey->fresh()->sold_count])->toBe([207000, 2, 3]);
 
-    // One honey back: its share of what was paid (৳500 × 2070/2300 = ৳450), as cash from the drawer.
+    // One honey back: its share of what was paid ($500 × 2070/2300 = $450), as cash from the drawer.
     $page = Livewire::actingAs($this->cashier)->test(Sell::class)->call('startReturn')
         ->set('returnNumber', 'nothing')->call('findSale')->assertHasErrors('returnNumber')
         ->set('returnNumber', strtolower($order->order_number))->call('findSale')->assertHasNoErrors()->assertSee('3 can come back')
-        ->set('returnUnits.'.$honeyLine->id, '1')->assertSee('Give back: ৳450')
+        ->set('returnUnits.'.$honeyLine->id, '1')->assertSee('Give back: $450')
         ->call('makeReturn')->assertHasErrors('returnReason')
         ->set('returnReason', 'Bottle cracked')->call('makeReturn')->assertHasNoErrors()->assertSet('returning', false);
     $order->refresh();
@@ -269,7 +269,7 @@ it('lets a manager close a drawer the cashier forgot', function () {
     ($this->sale)([['product_id' => $this->honey->id, 'variant_id' => null, 'quantity' => 1]]);
     $manager = staff(Role::Manager);
     Livewire::actingAs($manager)->test(Drawers::class)->assertSee('Close')
-        ->call('startClose', $this->drawer->id)->assertSee('Cash that should be in the drawer: ৳1,500')
+        ->call('startClose', $this->drawer->id)->assertSee('Cash that should be in the drawer: $1,500')
         ->set('countedCash', '1500')->call('closeFor')->assertHasErrors('closeNote')
         ->set('closeNote', 'Rina went home')->call('closeFor')->assertHasNoErrors()->assertSet('closingId', null);
     $closed = $this->drawer->fresh();

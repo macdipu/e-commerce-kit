@@ -179,7 +179,7 @@ class CourierCheck extends Component
         if (! $phone) {
             $this->addError('phone', trim($this->phone) === ''
                 ? 'Type or paste a mobile number, e.g. 01712345678.'
-                : 'No Bangladeshi mobile number found. Check the number, e.g. 01712345678.');
+                : 'No valid phone number found. Check the number.');
 
             return;
         }

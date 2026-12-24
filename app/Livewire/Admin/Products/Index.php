@@ -266,8 +266,10 @@ class Index extends Component
 
         $query = $this->filtered($this->tab)->withSoldUnits()->with('categories:id,name');
 
+        $cur = \App\Domain\Support\Money::currency();
+
         return CsvDownload::make('products', [
-            'Name', 'SKU', 'Type', 'Status', 'Visible in shop', 'Brand', 'Categories', 'Price (BDT)', 'Compare-at price (BDT)',
+            'Name', 'SKU', 'Type', 'Status', 'Visible in shop', 'Brand', 'Categories', "Price ($cur)", "Compare-at price ($cur)",
             'Stock', 'Low-stock alert at', 'Sold', 'Delivery charge', 'Link', 'Created',
         ], $query, fn (Product $p) => [
             $p->name, $p->sku, $p->type->value, $p->trashed() ? 'trash' : $p->status->value, $p->isVisible() && ! $p->trashed(),

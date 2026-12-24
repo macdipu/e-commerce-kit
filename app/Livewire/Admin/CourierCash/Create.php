@@ -64,7 +64,7 @@ class Create extends Component
             'columns.fee2' => $column,
         ], [
             'reference.unique' => 'This payout was already added for this courier.',
-            'received.regex' => 'Write the amount in taka, e.g. 12500 or 12500.50.',
+            'received.regex' => 'Write the amount, e.g. 12500 or 12500.50.',
             'text.required' => 'Paste the courier\'s list, or choose a file.',
         ], ['paidOn' => 'date', 'received' => 'amount', 'columns.parcel' => 'parcel number column', 'columns.collected' => 'cash column', 'columns.fee' => 'charge column', 'columns.fee2' => 'charge column']);
 

@@ -58,7 +58,7 @@ it('places a COD order through the checkout page', function () {
         ->set('address', 'House 12, Road 5')
         ->set('districtId', $this->dhaka->id)
         ->set('thanaId', $this->mirpur->id)
-        ->assertSee('৳1,700')
+        ->assertSee('$1,700')
         ->call('placeOrder')
         ->assertHasNoErrors();
 

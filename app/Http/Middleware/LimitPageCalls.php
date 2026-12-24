@@ -12,7 +12,7 @@ use Symfony\Component\HttpFoundation\Response;
  * Buttons and forms on shop pages (add to cart, quantity, checkout fields) all go through one address.
  * The important ones have their own, stricter limits; this is the ceiling for everything together, so a
  * script cannot keep the server busy or fill it with empty carts. It is high on purpose: many
- * Bangladeshi mobile users share one internet address. Signed-in staff are not counted.
+ * Mobile users may share one internet address. Signed-in staff are not counted.
  */
 class LimitPageCalls
 {

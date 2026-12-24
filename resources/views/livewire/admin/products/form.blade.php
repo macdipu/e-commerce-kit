@@ -268,12 +268,12 @@
                 <section id="price" class="card" style="scroll-margin-top:calc(var(--hs-topbar-h, 0px) + var(--hs-head-h, 0px) + 16px)"><div class="card-h">Pricing &amp; stock</div>
                     <div style="padding:20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px">
                         @if ($type !== 'variable')
-                            <label class="field"><span>Selling price (৳)</span><input id="price" class="input" type="text" inputmode="decimal" wire:model="price" placeholder="850" @error('price') aria-invalid="true" @enderror>@error('price')<span class="err">{{ $message }}</span>@enderror</label>
-                            <label class="field"><span>Compare-at price (৳)</span><input id="compareAtPrice" class="input" type="text" inputmode="decimal" wire:model="compareAtPrice" placeholder="Optional" @error('compareAtPrice') aria-invalid="true" @enderror><span class="help">Shown struck through</span>@error('compareAtPrice')<span class="err">{{ $message }}</span>@enderror</label>
+                            <label class="field"><span>Selling price ({{ \App\Domain\Support\Money::symbol() }})</span><input id="price" class="input" type="text" inputmode="decimal" wire:model="price" placeholder="850" @error('price') aria-invalid="true" @enderror>@error('price')<span class="err">{{ $message }}</span>@enderror</label>
+                            <label class="field"><span>Compare-at price ({{ \App\Domain\Support\Money::symbol() }})</span><input id="compareAtPrice" class="input" type="text" inputmode="decimal" wire:model="compareAtPrice" placeholder="Optional" @error('compareAtPrice') aria-invalid="true" @enderror><span class="help">Shown struck through</span>@error('compareAtPrice')<span class="err">{{ $message }}</span>@enderror</label>
                         @else
                             <p class="help" style="grid-column:1/-1">Each variation has its own price and stock (see Variations below).</p>
                         @endif
-                        <label class="field"><span>Cost per item (৳)</span><input id="costPrice" class="input" type="text" inputmode="decimal" wire:model="costPrice" placeholder="Only you see this">@error('costPrice')<span class="err">{{ $message }}</span>@enderror@if ($type === 'variable')<span class="help">For variations without their own cost.</span>@endif</label>
+                        <label class="field"><span>Cost per item ({{ \App\Domain\Support\Money::symbol() }})</span><input id="costPrice" class="input" type="text" inputmode="decimal" wire:model="costPrice" placeholder="Only you see this">@error('costPrice')<span class="err">{{ $message }}</span>@enderror@if ($type === 'variable')<span class="help">For variations without their own cost.</span>@endif</label>
                         <label class="field"><span>SKU</span><input id="sku" class="input" type="text" wire:model="sku" placeholder="Made for you if empty" @error('sku') aria-invalid="true" @enderror>@error('sku')<span class="err">{{ $message }}</span>@enderror</label>
                         @if ($trackStock && ($type === 'simple' || ($type === 'bundle' && $bundleStockMode === 'own')))
                             <label class="field"><span>Stock quantity</span><input id="stock" class="input" type="number" wire:model="stock" @disabled(! $canAdjustStock) @error('stock') aria-invalid="true" @enderror>
@@ -365,7 +365,7 @@
                                     <p class="help">{{ count($variants) }} {{ count($variants) === 1 ? 'combination' : 'combinations' }}. Set the price and stock for each one. Open “More” for its photo, cost, weight and low-stock alert.</p>
                                     <div class="scroll-x" style="border:1px solid var(--line);border-radius:8px">
                                         <table class="tbl">
-                                            <thead><tr><th>Variation</th><th>Price (৳)</th><th>Compare-at (৳)</th><th>Stock</th><th>SKU</th><th>On</th><th><span style="{{ $sr }}">Remove</span></th></tr></thead>
+                                            <thead><tr><th>Variation</th><th>Price ({{ \App\Domain\Support\Money::symbol() }})</th><th>Compare-at ({{ \App\Domain\Support\Money::symbol() }})</th><th>Stock</th><th>SKU</th><th>On</th><th><span style="{{ $sr }}">Remove</span></th></tr></thead>
                                                 @foreach ($variants as $i => $variant)
                                                     @php $photo = $photoChoices[(string) ($variant['photo'] ?? '')] ?? null; @endphp
                                             <tbody wire:key="var-{{ $i }}-{{ $variant['title'] }}" x-data="{ more: {{ $errors->hasAny(['variants.'.$i.'.costPrice', 'variants.'.$i.'.weight', 'variants.'.$i.'.lowStock', 'variants.'.$i.'.photo']) ? 'true' : 'false' }} }">
@@ -381,7 +381,7 @@
                                                     </tr>
                                                     <tr x-show="more" x-cloak><td colspan="7"><div style="display:flex;flex-wrap:wrap;gap:12px 16px">
                                                         <label class="field" style="width:150px"><span>Photo</span><select class="input input-sm" wire:model.live="variants.{{ $i }}.photo" @disabled($photoChoices->isEmpty())><option value="">Cover photo</option>@foreach ($photoChoices as $key => [$photoName])<option value="{{ $key }}">{{ $photoName }}</option>@endforeach</select></label>
-                                                        <label class="field" style="width:130px"><span>Cost (৳)</span><input type="text" inputmode="decimal" class="input input-sm" wire:model="variants.{{ $i }}.costPrice" placeholder="{{ $costPrice ?: 'Only you see this' }}"></label>
+                                                        <label class="field" style="width:130px"><span>Cost ({{ \App\Domain\Support\Money::symbol() }})</span><input type="text" inputmode="decimal" class="input input-sm" wire:model="variants.{{ $i }}.costPrice" placeholder="{{ $costPrice ?: 'Only you see this' }}"></label>
                                                         <label class="field" style="width:120px"><span>Weight (g)</span><input type="number" min="0" class="input input-sm" wire:model="variants.{{ $i }}.weight" placeholder="{{ $weightGrams }}"></label>
                                                         <label class="field" style="width:140px"><span>Low-stock alert at</span><input type="number" min="0" class="input input-sm" wire:model="variants.{{ $i }}.lowStock" placeholder="Not set"></label>
                                                     </div></td></tr>
@@ -440,7 +440,7 @@
                         @endforeach
                         @error('deliveryChargeMode')<p class="err" style="grid-column:1/-1">{{ $message }}</p>@enderror
                         @if ($deliveryChargeMode === 'fixed')
-                            <label class="field" style="max-width:16rem"><span>Delivery charge (৳)</span><input id="deliveryCharge" class="input" type="text" inputmode="decimal" wire:model="deliveryCharge" placeholder="80" @error('deliveryCharge') aria-invalid="true" @enderror>@error('deliveryCharge')<span class="err">{{ $message }}</span>@enderror</label>
+                            <label class="field" style="max-width:16rem"><span>Delivery charge ({{ \App\Domain\Support\Money::symbol() }})</span><input id="deliveryCharge" class="input" type="text" inputmode="decimal" wire:model="deliveryCharge" placeholder="80" @error('deliveryCharge') aria-invalid="true" @enderror>@error('deliveryCharge')<span class="err">{{ $message }}</span>@enderror</label>
                         @endif
                         <p class="help" style="grid-column:1/-1">An order is one parcel: it pays the highest delivery charge of its products once. A free-delivery coupon or landing page still makes the whole order free.</p>
                     </div></section>
@@ -517,7 +517,7 @@
 
             <div class="sticky-col at-1100" style="flex:0 1 280px;min-width:240px;display:flex;flex-direction:column;gap:20px">
                 <aside class="card" aria-label="Shop preview"
-                    x-data="{ taka(v) { const n = Number(String(v || '').replace(/[^0-9.]/g, '')); return n ? '৳' + n.toLocaleString('en-IN', { maximumFractionDigits: 2 }) : ''; } }">
+                    x-data="{ money(v) { const n = Number(String(v || '').replace(/[^0-9.]/g, '')); return n ? @js(\App\Domain\Support\Money::symbol()) + n.toLocaleString('en-US', { maximumFractionDigits: 2 }) : ''; } }">
                     <div class="card-h">Shop preview</div>
                     <div style="padding:16px;display:flex;flex-direction:column;gap:10px">
                         <div class="thumb" style="width:100%;height:200px;font-size:40px;background:var(--active);color:var(--ink)">
@@ -531,9 +531,9 @@
                         <span class="v" style="font-size:16px" x-text="$wire.name || 'Product title'">{{ $name ?: 'Product title' }}</span>
                         @if ($type === 'variable')
                             @php $vp = collect($variants)->pluck('price')->filter()->map(fn ($p) => (float) str_replace(',', '', $p)); @endphp
-                            <span><b style="font-size:18px">{{ $vp->isNotEmpty() ? Money::format((int) round($vp->min() * 100)) : '৳—' }}</b>@if ($vp->count() > 1 && $vp->max() > $vp->min()) <span class="k">to {{ Money::format((int) round($vp->max() * 100)) }}</span>@endif</span>
+                            <span><b style="font-size:18px">{{ $vp->isNotEmpty() ? Money::format((int) round($vp->min() * 100)) : Money::symbol().'—' }}</b>@if ($vp->count() > 1 && $vp->max() > $vp->min()) <span class="k">to {{ Money::format((int) round($vp->max() * 100)) }}</span>@endif</span>
                         @else
-                            <span><b style="font-size:18px" x-text="taka($wire.price) || '৳—'"></b> <span class="k" style="text-decoration:line-through" x-text="taka($wire.compareAtPrice)"></span></span>
+                            <span><b style="font-size:18px" x-text="money($wire.price) || @js(Money::symbol().'—')"></b> <span class="k" style="text-decoration:line-through" x-text="money($wire.compareAtPrice)"></span></span>
                         @endif
                         <span style="display:flex;gap:6px;flex-wrap:wrap">
                             @if ($preorderMode === 'preorder')<span class="chip c-info">Pre-order</span>

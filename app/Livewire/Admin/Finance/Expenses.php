@@ -151,7 +151,7 @@ class Expenses extends Component
         $month = $this->chosenMonth();
         $audit->log('expenses.exported', null, [], ['month' => $month->format('Y-m')]);
 
-        return CsvDownload::make('expenses-'.$month->format('Y-m'), ['Date', 'For', 'Amount (BDT)', 'Note', 'Added by'], $this->shown()->with('user:id,name')->orderBy('spent_on')->orderBy('id')->get(),
+        return CsvDownload::make('expenses-'.$month->format('Y-m'), ['Date', 'For', 'Amount ('.\App\Domain\Support\Money::currency().')', 'Note', 'Added by'], $this->shown()->with('user:id,name')->orderBy('spent_on')->orderBy('id')->get(),
             fn (Expense $e) => [$e->spent_on->toDateString(), $e->kindLabel(), CsvDownload::taka($e->amount), $e->note, $e->user?->name]);
     }
 

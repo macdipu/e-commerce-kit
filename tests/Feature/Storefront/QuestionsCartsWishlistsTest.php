@@ -109,7 +109,7 @@ it('links the cart to the signed-in shopper and shows it to staff', function () 
     expect($cart->fresh()->customer_id)->toBe($customer->id);
 
     Livewire::actingAs(staff(Role::Sales))->test(CartsWishlists::class)
-        ->assertSee('Rahima Akter')->assertSee('Clay Teapot x2')->assertSee('৳1,800');
+        ->assertSee('Rahima Akter')->assertSee('Clay Teapot x2')->assertSee('$1,800');
     Livewire::actingAs(staff(Role::Sales))->test(Show::class, ['customer' => $customer])->assertSee('Cart now')->assertSee('2 × Clay Teapot');
 });
 

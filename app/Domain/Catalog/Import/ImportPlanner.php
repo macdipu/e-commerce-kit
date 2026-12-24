@@ -432,9 +432,9 @@ class ImportPlanner
             if (! isset($row[$key])) {
                 continue;
             }
-            $text = (string) preg_replace('/৳|(?<![a-z])(tk|bdt|taka)\b\.?|[\s,]/iu', '', Money::normaliseDigits((string) $row[$key]));
+            $text = (string) preg_replace('/[\s,]/', '', Money::stripCurrency(Money::normaliseDigits((string) $row[$key])));
             if (preg_match('/^\d{1,9}(\.\d{1,2}0*)?$/', $text) !== 1) {
-                $fail('“'.mb_substr((string) $row[$key], 0, 30).'” is not a '.$word.' in taka.');
+                $fail('"'.mb_substr((string) $row[$key], 0, 30).'" is not a valid '.$word.'.');
 
                 continue;
             }
@@ -615,7 +615,7 @@ class ImportPlanner
         return $ids;
     }
 
-    /** 2027-03-12, 12/03/2027, 12-03-2027 or 12.03.2027 (day first, as in Bangladesh) → 2027-03-12, or null. */
+    /** 2027-03-12, 12/03/2027, 12-03-2027 or 12.03.2027 (day first) → 2027-03-12, or null. */
     public static function date(string $text): ?string
     {
         $text = trim($text);

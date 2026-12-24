@@ -47,7 +47,7 @@ class ReviewService
         if (! settings('reviews.enabled', true)) {
             throw new ReviewException(__('Reviews are switched off.'));
         }
-        $phone = Phone::normalize($phone) ?? throw new ReviewException(__('Please enter a valid Bangladeshi mobile number.'));
+        $phone = Phone::normalize($phone) ?? throw new ReviewException(__('Please enter a valid phone number.'));
 
         $key = 'review:'.$phone;
         if (RateLimiter::tooManyAttempts($key, 3) || ($ip && RateLimiter::tooManyAttempts('review-ip:'.$ip, 10))) {

@@ -22,9 +22,6 @@
     <main style="flex:1;display:grid;place-items:center;padding:24px 16px">
         {{ $slot }}
     </main>
-
-    {{-- Licence attribution (NOTICE, AGPL-3.0 section 7(b)): keep. --}}
-    <x-attribution class="k" style="text-align:center;padding:16px" />
 </div>
 </body>
 </html>

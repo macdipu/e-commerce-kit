@@ -27,13 +27,13 @@ final class OpenApi
     {
         return [
             'shop_info' => [
-                'description' => 'Who the shop is, how payment works (cash on delivery in Bangladesh, prices in BDT) and whether agents may place orders.',
+                'description' => 'Who the shop is, how payment works (cash on delivery or online payment, prices in the shop currency) and whether agents may place orders.',
                 'schema' => ['type' => 'object', 'properties' => (object) []],
             ],
             'search_products' => [
-                'description' => 'Search or list the shop\'s products with prices (BDT), stock and options. Without q it lists best sellers and the categories.',
+                'description' => 'Search or list the shop\'s products with prices, stock and options. Without q it lists best sellers and the categories.',
                 'schema' => ['type' => 'object', 'properties' => [
-                    'q' => ['type' => 'string', 'description' => 'Search words, Bengali or English.'],
+                    'q' => ['type' => 'string', 'description' => 'Search words.'],
                     'category' => ['type' => 'string', 'description' => 'A category slug.'],
                     'page' => ['type' => 'integer', 'minimum' => 1, 'default' => 1],
                 ]],
@@ -43,11 +43,11 @@ final class OpenApi
                 'schema' => ['type' => 'object', 'required' => ['product'], 'properties' => ['product' => ['type' => 'string', 'description' => 'The product slug.']]],
             ],
             'list_delivery_areas' => [
-                'description' => 'Districts of Bangladesh the shop delivers to, with the district_id an order needs. Send district_id to get that district\'s thanas.',
+                'description' => 'Delivery areas the shop serves, with the district_id an order needs. Send district_id to get that area\'s sub-areas.',
                 'schema' => ['type' => 'object', 'properties' => ['district_id' => ['type' => 'integer']]],
             ],
             'get_quote' => [
-                'description' => 'The exact cost of an order (items, discount, delivery charge, total in BDT). Saves nothing. Show this total to the person before ordering.',
+                'description' => 'The exact cost of an order (items, discount, delivery charge, total in the shop currency). Saves nothing. Show this total to the person before ordering.',
                 'schema' => ['type' => 'object', 'required' => ['items'], 'properties' => ['items' => self::ITEMS, 'district_id' => ['type' => 'integer'], 'thana_id' => ['type' => 'integer']]],
             ],
             'place_order' => [
@@ -56,7 +56,7 @@ final class OpenApi
                     'items' => self::ITEMS,
                     'customer' => ['type' => 'object', 'required' => ['name', 'phone', 'address'], 'properties' => [
                         'name' => ['type' => 'string', 'description' => 'Full name of the person receiving the parcel.'],
-                        'phone' => ['type' => 'string', 'description' => 'Their Bangladeshi mobile number, e.g. 01712345678. The shop calls this number.'],
+                        'phone' => ['type' => 'string', 'description' => 'Their phone number in international format, e.g. +1 555 123 4567. The shop calls this number.'],
                         'address' => ['type' => 'string', 'description' => 'House, road, area: the full delivery address.'],
                         'district_id' => ['type' => 'integer', 'description' => 'From list_delivery_areas.'],
                         'thana_id' => ['type' => 'integer'],
@@ -92,7 +92,7 @@ final class OpenApi
             'info' => [
                 'title' => settings('business.name', config('app.name')).' — ordering API for AI agents',
                 'version' => '1.0.0',
-                'description' => 'Read the catalogue and place cash-on-delivery orders for a real person in Bangladesh. Prices are in BDT (taka). No key is needed. The server decides every price, discount, delivery charge and stock level. Orders are checked for fraud and the shop may phone the customer before sending. Never order without the person\'s clear yes.',
+                'description' => 'Read the catalogue and place cash-on-delivery orders for a real person. Prices are in the shop currency. No key is needed. The server decides every price, discount, delivery charge and stock level. Orders are checked for fraud and the shop may phone the customer before sending. Never order without the person\'s clear yes.',
             ],
             'servers' => [['url' => url('/')]],
             'paths' => [

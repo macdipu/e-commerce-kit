@@ -68,7 +68,7 @@ class Storefront extends Component
     /** @var array<string, bool> product page blocks on/off (ProductPageOptions::PARTS) */
     public array $productParts = [];
 
-    /** Full footer, or only its bottom line (copyright and credit always stay). */
+    /** Full footer, or only its bottom line (copyright always stays). */
     public bool $footerFull = true;
 
     /** @var array<string, bool> footer columns on/off (ShopLayoutOptions::FOOTER_COLUMNS) */

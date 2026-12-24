@@ -46,7 +46,7 @@
                 <div style="padding:20px;display:flex;flex-direction:column;gap:16px">
                     <p class="help">Opened {{ $closing->opened_at->format('d M, h:i A') }}. Count the cash in the drawer, then close it.</p>
                     <p class="v">Cash that should be in the drawer: {{ Money::format($closingTotals['expected']) }}</p>
-                    <label class="field"><span>Cash you counted (৳)</span>
+                    <label class="field"><span>Cash you counted ({{ \App\Domain\Support\Money::symbol() }})</span>
                         <input id="cd-counted" class="input" type="text" inputmode="decimal" wire:model.live.debounce.300ms="countedCash" maxlength="10" @error('countedCash') aria-invalid="true" @enderror>
                         @error('countedCash')<span class="err">{{ $message }}</span>@enderror
                     </label>

@@ -92,9 +92,9 @@ class Profile extends Component
         $data = $this->validate([
             'name' => ['required', 'string', 'max:120'],
             'email' => ['required', 'email:rfc', 'max:190', Rule::unique('users', 'email')->ignore($user->id)],
-            'phone' => ['nullable', 'string', 'regex:/^(?:\+?88)?01[3-9]\d{8}$/'],
+            'phone' => ['nullable', 'string', 'max:20', fn ($attr, $value, $fail) => filled($value) && ! \App\Domain\Support\Phone::isValid((string) $value) ? $fail('Enter a valid phone number.') : null],
             'locale' => ['required', Rule::in(array_keys(SiteSettings::LOCALES))],
-        ], ['phone.regex' => 'Enter a valid Bangladeshi mobile number, e.g. 01712345678.']);
+        ]);
         // Demo accounts keep their demo address, so they stay blocked on a live shop.
         if ($user->isDemoAccount() && $data['email'] !== $user->email) {
             throw ValidationException::withMessages(['email' => 'The email of a demo account cannot be changed. Create your own employee account instead.']);

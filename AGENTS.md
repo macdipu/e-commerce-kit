@@ -1,6 +1,6 @@
-# HelloSquare — instructions for AI coding agents
+# Bazario - instructions for AI coding agents
 
-HelloSquare is an open-source Bangladeshi e-commerce starter kit (Laravel 13 modular monolith, Livewire 4, Tailwind 4, MariaDB). Many users are non-programmers working through AI agents: keep changes small, safe and explained in plain English.
+Bazario is an open-source e-commerce starter kit (Laravel 13 modular monolith, Livewire 4, Tailwind 4, MariaDB). Many users are non-programmers working through AI agents: keep changes small, safe and explained in plain English.
 
 ## Read first
 1. `docs/PROJECT_STATUS.md` — current phase and state.
@@ -25,6 +25,5 @@ vendor/bin/phpstan analyse          # static analysis
 - Every admin route/action checks a granular permission (`can:` + policies), including inside Livewire actions. Never hard-code role names in checks.
 - Secrets live in `.env` or encrypted settings; never commit them, never send them to the browser, never log them.
 - Purchase tracking events fire only for real orders/verified payments, never for incomplete checkouts.
-- Do not remove the "Powered by HelloSquare" credit (NOTICE, AGPL-3.0 section 7(b)).
 - Conventional Commits; small commits; update `docs/PROJECT_STATUS.md`, `docs/DEVELOPMENT_LOG.md` and `docs/NEXT_STEPS.md` at the end of each session.
 - A feature is done only with backend logic, validation, authorization, error handling, tests, responsive UI and docs.

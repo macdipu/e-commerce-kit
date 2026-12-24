@@ -33,7 +33,7 @@ test.afterAll(async () => {
     await page?.close();
 });
 
-/** "−৳1,234.50" → -123450 (poisha, like the server, so there is no rounding). */
+/** "−$1,234.50" → -123450 (poisha, like the server, so there is no rounding). */
 const poisha = (text) => {
     const amount = Math.round(Number(text.replace(/[^\d.]/g, '')) * 100);
     return /[−-]/.test(text) ? -amount : amount;
@@ -314,7 +314,7 @@ test('gift wrap is added to the total at checkout, and the slip has no prices', 
         await page.goto(`${ADMIN}/settings/delivery`);
         const box = page.getByLabel('Offer gift wrap');
         if ((await box.isChecked()) !== on) await box.locator('xpath=..').click();
-        if (on) await page.getByLabel('Gift wrap price (৳)').fill('50');
+        if (on) await page.getByLabel('Gift wrap price ($)').fill('50');
         await page.getByRole('button', { name: 'Save changes' }).click();
         await expect(page.getByText('Delivery & checkout settings saved.')).toBeVisible();
     };
@@ -346,7 +346,7 @@ test('gift wrap is added to the total at checkout, and the slip has no prices', 
         const slip = await page.getByRole('link', { name: 'Print gift slip' }).getAttribute('href');
         await page.goto(slip);
         await expect(page.locator('#pd-sheets')).toContainText('Happy birthday!');
-        await expect(page.locator('#pd-sheets')).not.toContainText('৳');
+        await expect(page.locator('#pd-sheets')).not.toContainText('$');
     } finally {
         await setting(false);
     }
@@ -402,13 +402,13 @@ test('add-ons with a price change the price on a phone and reach the cart', asyn
         await buyer.goto('/products/rolled-oats');
         const price = async () => poisha(await buyer.locator('#purchase span').first().innerText());
         const before = await price();
-        await buyer.getByLabel('Honey (+৳40)').check();
-        await buyer.getByLabel('Nuts (+৳25)').check();
+        await buyer.getByLabel('Honey (+$40)').check();
+        await buyer.getByLabel('Nuts (+$25)').check();
         await expect.poll(price).toBe(before + 6500);
         expect(await buyer.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
         await buyer.locator('#purchase').getByRole('button', { name: 'এখনই কিনুন' }).click();
         await buyer.waitForURL('**/checkout');
-        await expect(buyer.getByText('Honey (+৳40), Nuts (+৳25)').first()).toBeVisible();
+        await expect(buyer.getByText('Honey (+$40), Nuts (+$25)').first()).toBeVisible();
         await buyer.close();
     } finally {
         await page.goto(`${ADMIN}/settings/order-questions`);
@@ -474,7 +474,7 @@ test('a guest scans a table code, and an order is collected and paid in the shop
         await page.getByLabel('Mark as confirmed').check();
         await page.getByRole('button', { name: 'Create order' }).click();
         await page.waitForURL(/\/orders\/HS-\w+$/);
-        await page.getByRole('button', { name: /^Take ৳.* and hand over$/ }).click();
+        await page.getByRole('button', { name: /^Take $.* and hand over$/ }).click();
         await expect(page.getByText('Order handed over.')).toBeVisible();
         await expect(page.getByText('The customer has it.')).toBeVisible();
     } finally {

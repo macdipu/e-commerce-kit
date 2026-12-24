@@ -12,7 +12,7 @@ web
 - **Many owners are non-programmers** who install and customise the kit through AI agents.
 
 ## Product Purpose
-HelloSquare is an open-source Bangladeshi e-commerce starter kit: storefront, admin panel, COD checkout with fraud protection, courier booking (Steadfast, Pathao), local payment gateways, SMS, ad-pixel tracking and landing pages, installable in one or two steps. Success: an owner runs the whole shop from the admin, every day, without a developer.
+Bazario is an open-source e-commerce starter kit: storefront, admin panel, COD checkout with fraud protection, courier booking, payment gateways, SMS/e-mail, ad-pixel tracking and landing pages, installable in one or two steps. Success: an owner runs the whole shop from the admin, every day, without a developer.
 
 ## Positioning
 Built for how Bangladeshi online shops actually run: cash on delivery with a confirmation call, courier booking and return risk, phone-number customers, Bangla storefront, owner-set keys with nothing hard-coded. Self-serve: everything is configurable in admin; updates install from a ZIP in the panel.
@@ -32,7 +32,6 @@ Built for how Bangladeshi online shops actually run: cash on delivery with a con
 
 ## Brand Commitments
 - Admin look (owner's stated preference, 2026-12-06): minimal and calm, but information-rich: as much real business information as is useful, no decoration and no "AI-looking" filler; functional and responsive on phones.
-- Keep the "Powered by HelloSquare" credit.
 - Plain, friendly English in admin; Bangla on the storefront.
 - No business details, keys or brand assets built in.
 

@@ -7,7 +7,7 @@
             <div class="card-h" style="font-size:18px"><span id="pay-title">Pay {{ $supplier->name }}</span><button type="button" class="icon-btn sp" aria-label="Close" wire:click="cancelPay"><x-admin.lucide name="x" class="i" width="18" height="18" /></button></div>
             <div style="padding:20px;display:flex;flex-direction:column;gap:16px">
                 <p class="help">{{ $owed > 0 ? 'You owe '.Money::format($owed).' for goods that came in.' : ($owed < 0 ? 'You have paid '.Money::format(-$owed).' ahead.' : 'You owe nothing now.') }}@if ($payPurchaseId) This payment is for {{ \App\Domain\Purchasing\Models\Purchase::query()->whereKey($payPurchaseId)->value('number') }}.@endif</p>
-                <label class="field"><span>Amount paid (৳)</span>
+                <label class="field"><span>Amount paid ({{ \App\Domain\Support\Money::symbol() }})</span>
                     <input id="pay-amount" class="input" type="text" inputmode="decimal" wire:model="payAmount" maxlength="13" @error('payAmount') aria-invalid="true" @enderror>
                     @error('payAmount')<span class="err">{{ $message }}</span>@enderror
                 </label>

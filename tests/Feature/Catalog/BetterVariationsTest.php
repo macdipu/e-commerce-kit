@@ -46,7 +46,7 @@ it('saves photo, cost, weight and alert for each variation and keeps them on the
     ($this->form)()
         ->call('setPhotoFor', 0, 'Red', (string) $this->red->id)
         ->set('variants.2.photo', (string) $this->sunrise->id)
-        ->set('variants.0.costPrice', '৳ 300')->set('variants.0.weight', '250')->set('variants.0.lowStock', '3')
+        ->set('variants.0.costPrice', '$ 300')->set('variants.0.weight', '250')->set('variants.0.lowStock', '3')
         ->call('save')->assertHasNoErrors();
     ($this->form)()->assertSet('variants.0.costPrice', '300')->call('save')->assertHasNoErrors();
 

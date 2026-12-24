@@ -57,7 +57,7 @@
                         <x-admin.settings-field label="Block numbers with this many returned orders" for="fr-autoblock" error="autoBlockReturns" help="0 = off. When an order is marked Returned and the number reaches this, it is added to the blocklist; its next orders wait for review.">
                             <input id="fr-autoblock" type="text" inputmode="numeric" wire:model.blur="autoBlockReturns" class="input">
                         </x-admin.settings-field>
-                        <x-admin.settings-field label="High-value order starts at (৳)" for="fr-high" error="highValue">
+                        <x-admin.settings-field label="High-value order starts at ({{ \App\Domain\Support\Money::symbol() }})" for="fr-high" error="highValue">
                             <input id="fr-high" type="text" inputmode="decimal" wire:model="highValue" class="input">
                         </x-admin.settings-field>
                     </div>

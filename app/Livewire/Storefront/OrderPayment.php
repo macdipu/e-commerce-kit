@@ -97,8 +97,8 @@ class OrderPayment extends Component
     {
         $this->validate([
             'manualTrxId' => ['required', 'string', 'min:6', 'max:30', 'regex:/^[A-Za-z0-9]+$/'],
-            'manualSender' => ['required', 'string', 'regex:/^01[3-9]\d{8}$/'],
-        ], ['manualTrxId.regex' => __('Use only letters and numbers from the SMS.'), 'manualSender.regex' => __('Please enter a valid mobile number, e.g. 01712345678.')],
+            'manualSender' => ['required', 'string', 'max:20', fn ($a, $v, $fail) => \App\Domain\Support\Phone::isValid((string) $v) ? null : $fail(__('Please enter a valid mobile number.'))],
+        ], ['manualTrxId.regex' => __('Use only letters and numbers from the SMS.')],
             ['manualTrxId' => __('transaction ID'), 'manualSender' => __('sender number')]);
 
         if (RateLimiter::tooManyAttempts('pay-manual:'.$this->orderId, 5)) {

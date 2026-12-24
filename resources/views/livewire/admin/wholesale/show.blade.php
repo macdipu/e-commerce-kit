@@ -13,7 +13,7 @@
             @if ($product)
                 <form wire:submit="savePrice" style="display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start" class="banner-note">
                     <p class="v" style="flex:1 1 100%">{{ $product->name }}@if ($variant) — {{ $variant->title }}@endif <span class="help">usual price {{ Money::format($variant->price ?? $product->price) }}</span></p>
-                    <label class="field"><span>Price of one (৳)</span><input id="wg-price" class="input" type="text" inputmode="decimal" wire:model="price" maxlength="10">@error('price')<span class="err">{{ $message }}</span>@enderror</label>
+                    <label class="field"><span>Price of one ({{ \App\Domain\Support\Money::symbol() }})</span><input id="wg-price" class="input" type="text" inputmode="decimal" wire:model="price" maxlength="10">@error('price')<span class="err">{{ $message }}</span>@enderror</label>
                     <label class="field"><span>From how many</span><input id="wg-from" class="input" type="number" min="1" max="5000" wire:model="from">@error('from')<span class="err">{{ $message }}</span>@enderror</label>
                     <span style="margin-top:26px;display:flex;gap:8px"><button type="submit" class="btn btn-primary">Save price</button><button type="button" class="btn btn-ghost" wire:click="cancel">Cancel</button></span>
                 </form>

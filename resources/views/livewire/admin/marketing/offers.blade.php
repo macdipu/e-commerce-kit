@@ -5,7 +5,7 @@
         <section class="card" style="overflow:hidden;">
             <div class="card-h">Bundles</div>
             @if ($offers->isEmpty())
-                <div class="empty"><x-icon name="bag" class="i-lg" /><p>No offers yet. Make a combo like “Shirt + Belt for ৳1,600” or “Buy 3, save 10%”.</p></div>
+                <div class="empty"><x-icon name="bag" class="i-lg" /><p>No offers yet. Make a combo like “Shirt + Belt for {{ \App\Domain\Support\Money::symbol() }}1,600” or “Buy 3, save 10%”.</p></div>
             @else
                 <div class="scroll-x">
                     <table class="tbl" style="min-width:720px">
@@ -86,12 +86,12 @@
                     </fieldset>
                     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px">
                         <label class="field">
-                            <span>Bundle price (৳)</span>
+                            <span>Bundle price ({{ \App\Domain\Support\Money::symbol() }})</span>
                             <input id="comboPrice" class="input" type="text" inputmode="numeric" wire:model="comboPrice" placeholder="e.g. 2100" @error('comboPrice') aria-invalid="true" @enderror>
                             @error('comboPrice')<span class="err">{{ $message }}</span>@enderror
                         </label>
                         <label class="field">
-                            <span>Compare-at (৳)</span>
+                            <span>Compare-at ({{ \App\Domain\Support\Money::symbol() }})</span>
                             <input class="input" type="text" inputmode="numeric" value="{{ $promotionId && ($normal[$promotionId] ?? 0) ? number_format($normal[$promotionId] / 100) : '' }}" placeholder="Worked out automatically" disabled title="The normal price is worked out from today’s product prices">
                         </label>
                     </div>

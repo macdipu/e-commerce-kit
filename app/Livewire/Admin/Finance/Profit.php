@@ -50,7 +50,9 @@ class Profit extends Component
         $month = $this->chosenMonth();
         $audit->log('profit.exported', null, [], ['month' => $month->format('Y-m')]);
 
-        return CsvDownload::make('profit-'.$month->format('Y-m'), ['Order', 'Result', 'Ended', 'Sales (BDT)', 'VAT in it (BDT)', 'Goods (BDT)', 'Courier (BDT)', 'Damaged (BDT)', 'Left over (BDT)', 'Missing'],
+        $cur = \App\Domain\Support\Money::currency();
+
+        return CsvDownload::make('profit-'.$month->format('Y-m'), ['Order', 'Result', 'Ended', "Sales ($cur)", "VAT in it ($cur)", "Goods ($cur)", "Courier ($cur)", "Damaged ($cur)", "Left over ($cur)", 'Missing'],
             $report->orders($month), fn (array $o) => [$o['number'], OrderStatus::from($o['status'])->label(), substr($o['ended'], 0, 10), ...array_map(fn (string $k) => CsvDownload::taka($o[$k]), ['sales', 'vat', 'goods', 'courier', 'lost', 'profit']),
                 implode(', ', array_keys(array_filter(['cost price' => $o['no_cost'], 'courier charge' => $o['no_courier'], 'what came back' => $o['partly']])))]);
     }
