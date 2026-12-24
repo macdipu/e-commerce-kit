@@ -7,7 +7,7 @@
             <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2" fill="#fff"></rect><rect x="13" y="3" width="8" height="8" rx="2" fill="#fff" opacity=".6"></rect><rect x="3" y="13" width="8" height="8" rx="2" fill="#fff" opacity=".6"></rect><rect x="13" y="13" width="8" height="8" rx="2" fill="#fff"></rect></svg>
         @endif
     </a>
-    <a href="{{ route('admin.dashboard') }}" wire:navigate class="shop" style="font-size:17px;font-weight:600;color:var(--link);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ $shopName }}</a>
+    <a href="{{ route('admin.dashboard') }}" wire:navigate class="shop" style="font-size:16px;font-weight:600;color:var(--ink);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ $shopName }}</a>
     <button type="button" class="icon-btn collapse-btn" style="width:32px;height:32px;border:1px solid var(--line);border-radius:50%" aria-label="Collapse menu" title="Collapse menu" @click="toggleCol()"><x-admin.lucide name="chevrons-left" class="i i-sm" width="16" height="16" /></button>
     <button type="button" class="icon-btn" style="width:32px;height:32px" x-show="nav" x-cloak @click="nav = false" aria-label="Close menu"><x-admin.lucide name="x" /></button>
 </div>
@@ -34,5 +34,5 @@
 </nav>
 <div style="padding:12px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px">
     <a href="{{ route('admin.profile') }}" wire:navigate @class(['nav-i', 'on' => request()->routeIs('admin.profile')]) @if (request()->routeIs('admin.profile')) aria-current="page" @endif title="My profile"><x-admin.lucide name="user" /><span class="lbl">My profile</span></a>
-    <a href="{{ url('/') }}" target="_blank" rel="noopener" class="btn btn-primary" style="width:100%" title="View store"><x-admin.lucide name="store" /><span class="lbl">View store</span></a>
+    <a href="{{ url('/') }}" target="_blank" rel="noopener" class="btn btn-ghost" style="width:100%" title="View store"><x-admin.lucide name="store" /><span class="lbl">View store</span></a>
 </div>

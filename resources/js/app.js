@@ -134,8 +134,8 @@ window.hsCarousel = (autoplay = 0, step = 'page') => ({
     update() {
         const t = this.$refs.track;
         if (!t) return;
-        this.pages = Math.max(1, Math.ceil((t.scrollWidth - 4) / t.clientWidth));
-        this.page = Math.min(this.pages - 1, Math.round(t.scrollLeft / t.clientWidth));
+        this.pages = Math.max(1, Math.ceil((t.scrollWidth - 4) / (t.clientWidth || t.scrollWidth || 1)));
+        this.page = Math.min(this.pages - 1, Math.round(t.scrollLeft / (t.clientWidth || 1)));
     },
     atEnd() {
         const t = this.$refs.track;

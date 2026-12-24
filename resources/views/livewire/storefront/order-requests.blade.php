@@ -1,20 +1,20 @@
 <div>
-    @if ($message)<p class="mb-5 rounded-xl bg-brand-50 px-4 py-3 text-sm font-medium text-brand-700" role="status">{{ $message }}</p>@endif
+    @if ($message)<p class="mb-5 rounded-xl bg-brand-50 px-4 py-3 text-sm font-medium text-accent-ink" role="status">{{ $message }}</p>@endif
 
     @if ($requests->isNotEmpty())
-        <div class="mb-5 rounded-2xl border border-stone-200 p-4 sm:p-6">
-            <h2 class="font-semibold text-stone-900">{{ __('Your requests') }}</h2>
-            <ul class="mt-3 divide-y divide-stone-100 text-sm">
+        <div class="mb-5 rounded-2xl border border-line p-4 sm:p-6">
+            <h2 class="font-semibold text-ink">{{ __('Your requests') }}</h2>
+            <ul class="mt-3 divide-y divide-line text-sm">
                 @foreach ($requests as $r)
                     <li class="space-y-1 py-3" wire:key="request-{{ $r->id }}">
                         <div class="flex flex-wrap justify-between gap-x-3">
-                            <p class="font-medium text-stone-900">{{ $r->customerTitle() }}</p>
-                            <time class="text-stone-500">{{ $r->created_at->translatedFormat('j M, g:i a') }}</time>
+                            <p class="font-medium text-ink">{{ $r->customerTitle() }}</p>
+                            <time class="text-muted">{{ $r->created_at->translatedFormat('j M, g:i a') }}</time>
                         </div>
-                        @if ($r->items->isNotEmpty())<p class="text-stone-600">{{ $r->items->map(fn ($i) => $i->quantity.' × '.$i->orderItem?->name)->implode(', ') }}</p>@endif
-                        <p class="text-brand-700">{{ $r->customerStatus() }}</p>
-                        @if ($r->reply)<p class="whitespace-pre-line rounded-lg bg-stone-50 px-3 py-2 text-stone-800"><span class="font-semibold">{{ __('Shop') }}:</span> {{ $r->reply }}</p>@endif
-                        @if ($r->status === 'waiting')<button type="button" wire:click="withdraw({{ $r->id }})" wire:confirm="{{ __('Take this request back?') }}" class="text-stone-500 underline">{{ __('Take back') }}</button>@endif
+                        @if ($r->items->isNotEmpty())<p class="text-ink-2">{{ $r->items->map(fn ($i) => $i->quantity.' × '.$i->orderItem?->name)->implode(', ') }}</p>@endif
+                        <p class="text-accent-ink">{{ $r->customerStatus() }}</p>
+                        @if ($r->reply)<p class="whitespace-pre-line rounded-lg bg-wash px-3 py-2 text-ink"><span class="font-semibold">{{ __('Shop') }}:</span> {{ $r->reply }}</p>@endif
+                        @if ($r->status === 'waiting')<button type="button" wire:click="withdraw({{ $r->id }})" wire:confirm="{{ __('Take this request back?') }}" class="text-muted underline">{{ __('Take back') }}</button>@endif
                     </li>
                 @endforeach
             </ul>
@@ -27,20 +27,20 @@
             @if ($until)
                 <button type="button" wire:click="open('return')" class="hs-btn-secondary">{{ __('Return items') }}</button>
                 <button type="button" wire:click="open('exchange')" class="hs-btn-secondary">{{ __('Exchange items') }}</button>
-                <p class="w-full text-sm text-stone-500">{{ __('You can ask for a return or exchange until :date.', ['date' => $until->translatedFormat('j M Y')]) }}</p>
+                <p class="w-full text-sm text-muted">{{ __('You can ask for a return or exchange until :date.', ['date' => $until->translatedFormat('j M Y')]) }}</p>
             @endif
         </div>
     @elseif ($form !== '')
-        <form wire:submit="send" class="space-y-4 rounded-2xl border border-stone-200 p-4 sm:p-6">
-            <h2 class="font-semibold text-stone-900">{{ match ($form) { 'cancel' => $cancelMode === 'ask' ? __('Ask to cancel') : __('Cancel this order'), 'exchange' => __('Exchange items'), default => __('Return items') } }}</h2>
+        <form wire:submit="send" class="space-y-4 rounded-2xl border border-line p-4 sm:p-6">
+            <h2 class="font-semibold text-ink">{{ match ($form) { 'cancel' => $cancelMode === 'ask' ? __('Ask to cancel') : __('Cancel this order'), 'exchange' => __('Exchange items'), default => __('Return items') } }}</h2>
             @if ($form !== 'cancel')
                 <fieldset>
                     <legend class="hs-label">{{ __('How many do you want to send back?') }}</legend>
-                    <ul class="divide-y divide-stone-100">
+                    <ul class="divide-y divide-line">
                         @foreach ($order->items as $item)
                             @if (($left[$item->id] ?? 0) > 0)
                                 <li class="flex items-center justify-between gap-3 py-2 text-sm" wire:key="unit-{{ $item->id }}">
-                                    <label for="rq-{{ $item->id }}" class="text-stone-700">{{ $item->name }}@if ($item->variant_title) ({{ $item->variant_title }})@endif</label>
+                                    <label for="rq-{{ $item->id }}" class="text-ink-2">{{ $item->name }}@if ($item->variant_title) ({{ $item->variant_title }})@endif</label>
                                     <select id="rq-{{ $item->id }}" wire:model="units.{{ $item->id }}" class="hs-input w-20 shrink-0">@for ($n = 0; $n <= min(100, $left[$item->id]); $n++)<option value="{{ $n }}">{{ $n }}</option>@endfor</select>
                                 </li>
                             @endif
@@ -61,8 +61,8 @@
             @if ($form !== 'cancel')
                 <div>
                     <label for="rq-photos" class="hs-label">{{ __('Photos of the item (optional, up to :count)', ['count' => \App\Domain\Returns\CustomerRequests::MAX_PHOTOS]) }}</label>
-                    <input id="rq-photos" type="file" wire:model="photos" multiple accept="image/jpeg,image/png,image/webp" class="block w-full text-sm text-stone-600">
-                    <p wire:loading wire:target="photos" class="mt-1 text-sm text-stone-500">{{ __('Uploading…') }}</p>
+                    <input id="rq-photos" type="file" wire:model="photos" multiple accept="image/jpeg,image/png,image/webp" class="block w-full text-sm text-ink-2">
+                    <p wire:loading wire:target="photos" class="mt-1 text-sm text-muted">{{ __('Uploading…') }}</p>
                     @error('photos')<p class="hs-error">{{ $message }}</p>@enderror
                     @error('photos.*')<p class="hs-error">{{ $message }}</p>@enderror
                 </div>

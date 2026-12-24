@@ -12,24 +12,32 @@
             ['label' => 'Orders', 'icon' => 'cart', 'route' => 'admin.orders.index', 'match' => 'admin.orders.*', 'can' => P::ManageOrders, 'badge' => 'pending'],
             ['label' => 'Bookings', 'icon' => 'calendar', 'route' => 'admin.bookings', 'match' => 'admin.bookings', 'can' => P::ManageOrders, 'module' => 'bookings'],
             ['label' => 'Customer requests', 'icon' => 'undo', 'route' => 'admin.requests', 'can' => P::ManageOrders, 'badge' => 'requests'],
-            ['label' => 'Warranty check', 'icon' => 'shield-check', 'route' => 'admin.warranty', 'can' => P::ManageOrders],
             ['label' => 'Counter', 'icon' => 'bag', 'route' => 'admin.counter', 'match' => 'admin.counter*', 'can' => P::SellAtCounter, 'module' => 'counter'],
             ['label' => 'Kitchen', 'icon' => 'coffee', 'route' => 'admin.kitchen', 'can' => P::UseKitchen, 'module' => 'restaurant'],
-            ['label' => 'My deliveries', 'icon' => 'map-pin', 'route' => 'admin.my-deliveries', 'can' => P::DeliverOrders, 'module' => 'riders'],
-            ['label' => 'Delivery staff', 'icon' => 'truck', 'route' => 'admin.riders', 'can' => P::ManageRiders, 'module' => 'riders'],
             ['label' => 'Tables', 'icon' => 'layout', 'route' => 'admin.tables', 'can' => P::ManageSettings, 'module' => 'restaurant'],
-            ['label' => 'Courier cash', 'icon' => 'wallet', 'route' => 'admin.courier-cash.index', 'match' => 'admin.courier-cash.*', 'can' => P::ManageCourierPayouts],
-            ['label' => 'Profit', 'icon' => 'chart', 'route' => 'admin.profit', 'can' => P::ViewProfit],
-            ['label' => 'Expenses', 'icon' => 'banknote', 'route' => 'admin.expenses', 'can' => P::ManageExpenses],
-            ['label' => 'Fraud check', 'icon' => 'shield-check', 'route' => 'admin.customers.check', 'can' => P::CheckCourierRecords],
+        ]],
+        ['label' => 'Products', 'items' => [
             ['label' => 'Products', 'icon' => 'package', 'route' => 'admin.products.index', 'match' => 'admin.products.*', 'can' => P::ManageProducts],
             ['label' => 'Categories', 'icon' => 'folder', 'route' => 'admin.categories.index', 'can' => P::ManageCategories],
             ['label' => 'Specifications', 'icon' => 'info', 'route' => 'admin.details.index', 'can' => P::ManageCategories],
+        ]],
+        ['label' => 'Stock', 'items' => [
             ['label' => 'Stock history', 'icon' => 'clock', 'route' => 'admin.stock-history', 'can' => P::ManageInventory],
-            ['label' => 'Branches', 'icon' => 'store', 'route' => 'admin.branches', 'match' => 'admin.branches*', 'can' => P::ManageInventory, 'module' => 'branches'],
-            ['label' => 'Expiry dates', 'icon' => 'calendar', 'route' => 'admin.expiry', 'match' => 'admin.expiry', 'can' => P::ManageInventory, 'module' => 'expiry'],
             ['label' => 'Stock counts', 'icon' => 'check-circle', 'route' => 'admin.stock-counts', 'match' => 'admin.stock-counts*', 'can' => P::ManageInventory],
             ['label' => 'Purchases', 'icon' => 'truck', 'route' => 'admin.purchases', 'match' => ['admin.purchases*', 'admin.suppliers*'], 'can' => P::ManagePurchases],
+            ['label' => 'Branches', 'icon' => 'store', 'route' => 'admin.branches', 'match' => 'admin.branches*', 'can' => P::ManageInventory, 'module' => 'branches'],
+            ['label' => 'Expiry dates', 'icon' => 'calendar', 'route' => 'admin.expiry', 'match' => 'admin.expiry', 'can' => P::ManageInventory, 'module' => 'expiry'],
+        ]],
+        ['label' => 'Delivery', 'items' => [
+            ['label' => 'My deliveries', 'icon' => 'map-pin', 'route' => 'admin.my-deliveries', 'can' => P::DeliverOrders, 'module' => 'riders'],
+            ['label' => 'Delivery staff', 'icon' => 'truck', 'route' => 'admin.riders', 'can' => P::ManageRiders, 'module' => 'riders'],
+            ['label' => 'Courier cash', 'icon' => 'wallet', 'route' => 'admin.courier-cash.index', 'match' => 'admin.courier-cash.*', 'can' => P::ManageCourierPayouts],
+            ['label' => 'Fraud check', 'icon' => 'shield-check', 'route' => 'admin.customers.check', 'can' => P::CheckCourierRecords],
+            ['label' => 'Warranty check', 'icon' => 'shield-check', 'route' => 'admin.warranty', 'can' => P::ManageOrders],
+        ]],
+        ['label' => 'Money', 'items' => [
+            ['label' => 'Profit', 'icon' => 'chart', 'route' => 'admin.profit', 'can' => P::ViewProfit],
+            ['label' => 'Expenses', 'icon' => 'banknote', 'route' => 'admin.expenses', 'can' => P::ManageExpenses],
         ]],
         ['label' => 'Customers', 'items' => [
             ['label' => 'Customers', 'icon' => 'users', 'route' => 'admin.customers.index', 'match' => ['admin.customers.index', 'admin.customers.show'], 'can' => P::ManageCustomers],
@@ -237,7 +245,7 @@
                 <span style="width:1px;height:32px;background:var(--line);margin:0 8px" aria-hidden="true"></span>
 
                 <div style="position:relative" x-data="{ open: false }" @click.outside="open = false" @keydown.escape="open = false">
-                    <button type="button" style="display:flex;align-items:center;gap:10px;padding:4px 8px;border-radius:8px;text-align:left" aria-label="Account menu" @click="open = !open" :aria-expanded="open" aria-haspopup="menu">
+                    <button type="button" style="display:flex;align-items:center;gap:10px;padding:4px 8px;border-radius:999px;text-align:left" aria-label="Account menu" @click="open = !open" :aria-expanded="open" aria-haspopup="menu">
                         <span class="ava">@if ($user->avatar_url ?? false)<img src="{{ $user->avatar_url }}" alt="">@else{{ $initials ?: '?' }}@endif</span>
                         <span class="tb-user-txt" style="display:flex;flex-direction:column;line-height:1.2"><span class="v">{{ $user->name }}</span>@if ($roleName)<span class="k">{{ $roleName }}</span>@endif</span>
                     </button>

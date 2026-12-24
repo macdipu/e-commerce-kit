@@ -5,6 +5,8 @@ All notable changes are documented here. Format: [Keep a Changelog](https://keep
 ## [Unreleased]
 
 ### Changed
+- New look for the shop, like a real shopfront: a signboard header with a striped awning, products on shelves with price tags, order totals as a paper receipt, all in the shop's own two colours. Visible labels at checkout, easier menus on phones.
+- New look for the admin: calm teal, softer status labels, side menu in clear groups, "Needs your attention" first on the dashboard.
 - SMS and email: make your own list of SMS providers (any company with a web API, local or global) and email accounts. Put them in
   order, switch them on or off, and let the next one take over when one fails.
 - **Changed**: Bulk SMS BD is no longer built in and `BULKSMSBD_*` in `.env` is no longer read. Add your provider again in

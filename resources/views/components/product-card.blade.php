@@ -12,8 +12,8 @@
     $portrait = settings('storefront.image_shape', 'square') === 'portrait';
     $stockLeft = settings('storefront.show_stock_left', false) && $product->isLowStock() ? $product->availableStock() : null;
 @endphp
-<article {{ $attributes->merge(['class' => 'group relative flex min-h-full flex-col rounded-[4px] border border-[#ccc] bg-white p-2 transition hover:shadow-[0_4px_16px_rgba(0,0,0,.08)]']) }}>
-    <a href="{{ $product->url() }}" @class(['relative block overflow-hidden bg-white', 'aspect-[3/4]' => $portrait, 'aspect-square lg:aspect-[263/237]' => ! $portrait]) tabindex="-1" aria-hidden="true">
+<article {{ $attributes->merge(['class' => 'group relative flex min-h-full flex-col']) }}>
+    <a href="{{ $product->url() }}" @class(['relative block overflow-hidden rounded-t-2xl bg-wash', 'aspect-[3/4]' => $portrait, 'aspect-square' => ! $portrait]) tabindex="-1" aria-hidden="true">
         @if ($product->primaryImage)
             <img src="{{ $product->primaryImage->url('card') }}"
                  srcset="{{ $product->primaryImage->srcset() }}"
@@ -21,37 +21,35 @@
                  alt="{{ $product->primaryImage->alt ?: $product->name }}"
                  width="480" height="480"
                  loading="{{ $eager ? 'eager' : 'lazy' }}" decoding="async"
-                 class="size-full object-cover transition duration-300 group-hover:scale-[1.04]">
+                 @class(['size-full object-cover transition duration-500 group-hover:scale-[1.03]', 'opacity-60' => ! $inStock])>
         @endif
-        @if ($isBest || $isNew)
-            <span class="absolute top-1.5 left-1.5 rounded-[4px] bg-accent px-1.5 text-[10px] leading-5 text-white">{{ $isBest ? __('Best Selling') : __('New Arrival') }}</span>
-        @endif
-        @if ($savePercent > 0 && $inStock && settings('storefront.show_discount_badge', true))
-            <span class="absolute top-1.5 right-1.5 rounded-[4px] bg-[#32b97e] px-1.5 text-[10px] leading-5 text-white">{{ __('Save :percent%', ['percent' => $savePercent]) }}</span>
+        {{-- Best Selling sits top right. The other corners hold at most one label each, so nothing overlaps on a phone. --}}
+        @if ($isBest && $inStock && ! $product->isWaitlist() && ! $product->isPreorder())
+            <x-best-badge />
         @endif
         @if ($product->isWaitlist() || $product->isPreorder())
-            <span class="absolute inset-x-0 bottom-0 bg-amber-500/90 py-1.5 text-center text-xs font-semibold text-white">{{ $product->isWaitlist() ? __('Coming soon') : __('Pre-order') }}</span>
+            <span class="absolute top-2.5 left-2.5 rounded-full bg-white px-2.5 text-[12px] leading-6 font-semibold text-ink">{{ $product->isWaitlist() ? __('Coming soon') : __('Pre-order') }}</span>
         @elseif (! $inStock)
-            <span class="absolute inset-x-0 bottom-0 bg-stone-900/70 py-1.5 text-center text-xs font-semibold text-white">{{ __('Out of stock') }}</span>
+            <span class="absolute top-2.5 left-2.5 rounded-full bg-white px-2.5 text-[12px] leading-6 font-semibold text-ink">{{ __('Out of stock') }}</span>
+        @elseif ($savePercent > 0 && settings('storefront.show_discount_badge', true))
+            <span class="absolute bottom-2.5 left-2.5 rounded-full bg-ink px-2.5 text-[12px] leading-6 font-semibold text-white">{{ __('Save :percent%', ['percent' => $savePercent]) }}</span>
+        @elseif ($isNew && ! $isBest)
+            <span class="absolute top-2.5 left-2.5 rounded-full bg-white px-2.5 text-[12px] leading-6 font-semibold text-ink">{{ __('New Arrival') }}</span>
         @endif
     </a>
-    <div class="flex flex-1 flex-col pt-2.5">
-        <h3 class="line-clamp-2 text-[14px] leading-[18px] font-medium text-[#232930] lg:text-[16px] lg:leading-[22px]">
-            <a href="{{ $product->url() }}" class="hover:text-accent">{{ $product->name }}</a>
+    <div class="shop-board" aria-hidden="true"></div>
+    <div class="flex flex-1 flex-col">
+        <p @class(['shop-tag self-start', 'is-sale' => $save > 0])>{{ Money::format($min) }}@if ($max > $min)<span class="text-[15px]">+</span>@endif @if ($save > 0)<s>{{ Money::format((int) $old) }}</s>@endif</p>
+        <h3 class="mt-3 mb-auto line-clamp-2 text-[16px] leading-snug font-semibold text-ink lg:text-[17px]">
+            <a href="{{ $product->url() }}" class="hover:underline">{{ $product->name }}</a>
         </h3>
-        <div class="mt-auto flex flex-wrap items-baseline gap-x-2 pt-3">
-            <span class="text-[16px] font-semibold text-accent">{{ Money::format($min) }}@if ($max > $min)<span class="text-xs font-medium"> +</span>@endif</span>
-            @if ($save > 0)
-                <span class="text-[16px] text-[#aaa] line-through">{{ Money::format((int) $old) }}</span>
-            @endif
-        </div>
         @if ($stockLeft)
-            <p class="pt-1 text-xs font-semibold text-red-600">{{ __('Only :count left', ['count' => $stockLeft]) }}</p>
+            <p class="pt-1 text-[13px] font-medium text-red-700">{{ __('Only :count left', ['count' => $stockLeft]) }}</p>
         @endif
         @if (settings('storefront.quick_add', 'always') !== 'hide')
         <button type="button" x-data x-on:click="hsQuickAdd({{ $product->id }})" @disabled(! $inStock)
-                class="mt-[13px] inline-flex h-[34px] w-full items-center justify-center gap-1.5 rounded-[4px] border border-accent bg-white px-2 text-[12px] font-semibold text-accent transition hover:bg-accent hover:text-white disabled:cursor-not-allowed disabled:border-stone-300 disabled:text-stone-400 disabled:hover:bg-white lg:h-10 lg:text-[14px]">
-            <x-icon name="cart" class="size-4" /> {{ __('Add To Cart') }}
+                class="mt-3 inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-full border-2 border-brand px-2 text-[14px] font-bold text-ink transition hover:bg-brand hover:text-on-brand disabled:cursor-not-allowed disabled:border-line disabled:bg-white disabled:text-muted">
+            {{ __('Add To Cart') }}
         </button>
         @endif
     </div>

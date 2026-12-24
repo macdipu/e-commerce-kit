@@ -125,6 +125,12 @@ class Checkout extends Component
     }
 
     /** Times differ for delivery and pickup. */
+    /** A corrected field drops its old error straight away. */
+    public function updated(string $property): void
+    {
+        $this->resetErrorBag($property);
+    }
+
     public function updatedHandover(): void
     {
         $this->timeKey = '';

@@ -1,5 +1,6 @@
 @import 'tailwindcss';
 @import './admin.css';
+@import './shop.css';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
@@ -13,8 +14,9 @@
  * without rebuilding CSS. Shades are derived with color-mix().
  */
 @theme inline {
-    /* Open Sans for Latin text; Bangla characters fall through to Hind Siliguri. */
-    --font-sans: var(--font-open, 'Open Sans'), var(--font-hind, 'Hind Siliguri'), ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+    /* Figtree for Latin text; Bangla characters fall through to Hind Siliguri. */
+    --font-sign: var(--font-baloo, 'Baloo Da 2'), var(--font-figtree, 'Figtree'), var(--font-hind, 'Hind Siliguri'), ui-sans-serif, system-ui, sans-serif;
+    --font-sans: var(--font-figtree, 'Figtree'), var(--font-hind, 'Hind Siliguri'), ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
 
     --color-brand: var(--brand, #0d5652);
     --color-brand-50: color-mix(in oklab, var(--brand, #0d5652) 7%, white);
@@ -28,6 +30,20 @@
     --color-accent: var(--accent, #f2852a);
     --color-accent-50: color-mix(in oklab, var(--accent, #f2852a) 10%, white);
     --color-accent-700: color-mix(in oklab, var(--accent, #f2852a) 75%, black);
+    /* Text on an accent or brand button, and the accent used as text (components/brand-style.blade.php). */
+    --color-on-accent: var(--on-accent, #16181d);
+    --color-on-brand: var(--on-brand, #fff);
+    --color-accent-ink: var(--accent-ink, #a85c1d);
+}
+
+/* Not inline: a coloured area (header, footer) can give its own values to everything inside it. */
+@theme static {
+    /* Shop neutrals: use these, not hex values, in storefront views. */
+    --color-ink: #16181d;
+    --color-ink-2: #454a54;
+    --color-muted: #69707b;
+    --color-line: #e8eaed;
+    --color-wash: #f6f7f8;
 }
 
 @layer base {
@@ -157,12 +173,12 @@
 .hs-range::-webkit-slider-thumb {
     pointer-events: auto;
     appearance: none;
-    width: 18px;
-    height: 18px;
+    width: 20px;
+    height: 20px;
     border-radius: 9999px;
-    background: var(--accent, #f2852a);
+    background: var(--color-ink);
     border: 3px solid #fff;
-    box-shadow: 0 0 0 1px var(--accent, #f2852a);
+    box-shadow: 0 0 0 1px var(--color-ink);
     cursor: pointer;
 }
 .hs-range::-moz-range-thumb {
@@ -170,27 +186,10 @@
     width: 14px;
     height: 14px;
     border-radius: 9999px;
-    background: var(--accent, #f2852a);
+    background: var(--color-ink);
     border: 3px solid #fff;
-    box-shadow: 0 0 0 1px var(--accent, #f2852a);
+    box-shadow: 0 0 0 1px var(--color-ink);
     cursor: pointer;
-}
-
-/* Category bar pinned to the top while scrolling (desktop). */
-.hs-pinned {
-    position: fixed;
-    inset-inline: 0;
-    top: 0;
-    z-index: 45;
-    box-shadow: 0 0 10px 1px rgb(0 0 0 / 0.1);
-    animation: hs-pin-in 0.4s ease;
-}
-@keyframes hs-pin-in {
-    from { transform: translateY(-100%); }
-    to { transform: translateY(0); }
-}
-@media (prefers-reduced-motion: reduce) {
-    .hs-pinned { animation: none; }
 }
 
 /*
@@ -218,11 +217,11 @@
  * Shop colours by default; inside the admin kit (.hs) the admin tokens, so light and dark both work.
  */
 .fl {
-    --fl-accent: var(--color-accent);
-    --fl-line: #dcdcdc;
+    --fl-accent: var(--color-accent-ink);
+    --fl-line: #dfe2e6;
     --fl-bg: #fff;
-    --fl-ink: #232930;
-    --fl-muted: #8a8f98;
+    --fl-ink: #16181d;
+    --fl-muted: #69707b;
     --fl-bad: #dc2626;
     position: relative;
 }
@@ -306,7 +305,7 @@
 /* Dropdown list for every <select> (resources/js/app.js). Admin colours inside the admin
    (light and dark), the shop's accent colour on the shop. */
 .hs-sel-pop {
-    --sp-surface: var(--surface, #fff); --sp-line: var(--line, #e7e5e4); --sp-ink: var(--ink, #232930);
+    --sp-surface: var(--surface, #fff); --sp-line: var(--line, #e7e5e4); --sp-ink: var(--ink, #16181d);
     --sp-muted: var(--muted, #6b7280); --sp-hover: var(--hover, #f5f5f4);
     --sp-on: var(--active, color-mix(in oklab, var(--accent, #f2852a) 10%, white));
     --sp-on-ink: var(--link, color-mix(in oklab, var(--accent, #f2852a) 75%, black));

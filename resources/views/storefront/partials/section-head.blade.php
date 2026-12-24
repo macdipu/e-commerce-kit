@@ -1,7 +1,7 @@
-{{-- Section title (left, accent underline) with "View all items" (right). --}}
-<div class="flex items-end justify-between border-b border-[#ddd]">
-    <h2 id="{{ $id }}" class="relative pb-3 text-[16px] leading-[19px] font-semibold text-[#232930] after:absolute after:-bottom-[2px] after:left-0 after:h-1 after:w-10 after:bg-accent sm:text-[20px] sm:leading-6 sm:font-bold">{{ $title }}</h2>
+{{-- Section title (left) with "View all items" (right). --}}
+<div class="flex items-baseline justify-between gap-4">
+    <h2 id="{{ $id }}" class="shop-h2">{{ $title }}</h2>
     @if (! empty($href))
-        <a href="{{ $href }}" class="mb-3 inline-flex items-center gap-2 text-[12px] font-medium tracking-[.7px] text-accent uppercase hover:text-accent-700">{{ __('View all items') }} <x-icon name="arrow-right" class="size-4" /></a>
+        <a href="{{ $href }}" class="group/all inline-flex shrink-0 items-center gap-1.5 py-2 text-[15px] font-medium text-ink-2 hover:text-ink">{{ __('View all items') }} <x-icon name="arrow-right" class="size-4 transition-transform group-hover/all:translate-x-0.5" /></a>
     @endif
 </div>

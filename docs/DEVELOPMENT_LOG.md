@@ -2,6 +2,14 @@
 
 Newest entries at the top.
 
+## 2026-12-24 — New look for the shop and the admin (D-067)
+- Shop: new header, product cards, home sections, filters, product page, cart, checkout, account pages and phone bar.
+  Awning, shelf, price tag and receipt are plain CSS (`.shop-awning`, `.shop-board`, `.shop-tag`, `.shop-receipt`).
+  Shared classes in `resources/css/shop.css`, colour names in `resources/css/app.css`.
+- Admin: new values in `resources/css/admin.css`, side menu in groups, dashboard order changed.
+- Fixed on the way: a checkout field drops its error once corrected; the filter panel no longer flashes while a phone page loads.
+- The floating cart shows on computers only: on phones it covered the buttons.
+
 ## 2026-12-24 — Own list of SMS providers and email accounts (D-066)
 - Settings → SMS and Settings → Email: add any number of accounts (20 at most), order them, switch them, delete them; the next one
   takes over when one fails. No SMS company is built in any more: the Bulk SMS BD code and its .env keys are removed.

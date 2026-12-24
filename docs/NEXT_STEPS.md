@@ -1,6 +1,7 @@
 # Next Steps
 
 ## First (written 2026-12-24)
+- Look through the new design (D-067) and take new pictures for `docs/screenshots`.
 - Push the rename and licence credit to GitHub **before** installing on a server: the installer downloads the code from there.
 - Try `scripts/get.sh` on a fresh Debian 12 or 13 server (install without a release, SSH on another port): not tried on a real server yet.
 - Add your SMS providers and email accounts (Settings → SMS, Settings → Email) and send one real test through each.

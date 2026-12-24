@@ -1,7 +1,7 @@
 {{-- SMS code step shown when the fraud check asks for phone verification. --}}
 <div class="mt-5 rounded-2xl border-2 border-brand-200 bg-brand-50 p-4" role="region" aria-labelledby="otp-title">
-    <p id="otp-title" class="font-semibold text-stone-900">{{ __('Verify your mobile number') }}</p>
-    <p class="mt-1 text-sm text-stone-600">{{ $otpMessage ?? __('We need to confirm this number before placing the order.') }}</p>
+    <p id="otp-title" class="font-semibold text-ink">{{ __('Verify your mobile number') }}</p>
+    <p class="mt-1 text-sm text-ink-2">{{ $otpMessage ?? __('We need to confirm this number before placing the order.') }}</p>
     @if ($otpDemoCode)
         <p class="mt-2 rounded-lg bg-amber-100 px-3 py-2 text-sm text-amber-900">Demo mode — no real SMS is sent. Your code is <strong class="font-mono tracking-widest">{{ $otpDemoCode }}</strong></p>
     @endif
@@ -12,5 +12,5 @@
         <button type="button" wire:click="verifyOtp" wire:loading.attr="disabled" wire:target="verifyOtp" class="hs-btn-primary px-5">{{ __('Verify & order') }}</button>
     </div>
     @error('otpCode')<p class="hs-error">{{ $message }}</p>@enderror
-    <button type="button" wire:click="sendOtp" class="mt-2 text-sm font-medium text-brand-700 underline">{{ __('Send a new code') }}</button>
+    <button type="button" wire:click="sendOtp" class="mt-2 text-sm font-medium text-accent-ink underline">{{ __('Send a new code') }}</button>
 </div>

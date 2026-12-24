@@ -67,8 +67,18 @@ final class Hooks
             if (isset($item['show']) && $item['show'] instanceof Closure) {
                 $item['show'] = (bool) ($item['show'])();
             }
+            // The old long top group is now split up, so an item placed "after Products" goes where Products is.
+            $target = $entry['group'];
+            if ($target === null && $entry['after'] !== null) {
+                foreach ($groups as $group) {
+                    if (in_array($entry['after'], array_column($group['items'], 'label'), true)) {
+                        $target = $group['label'] ?? null;
+                        break;
+                    }
+                }
+            }
             foreach (array_keys($groups) as $g) {
-                if (($groups[$g]['label'] ?? null) !== $entry['group']) {
+                if (($groups[$g]['label'] ?? null) !== $target) {
                     continue;
                 }
                 $at = $entry['after'] === null ? false : array_search($entry['after'], array_column($groups[$g]['items'], 'label'), true);

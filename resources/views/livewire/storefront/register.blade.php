@@ -1,7 +1,7 @@
 <div>
     @if (! $open)
         <x-account.card :title="__('Create an account')" :subtitle="__('New accounts are not available right now.')">
-            <a href="{{ route('account') }}" class="flex h-12 w-full items-center justify-center rounded-lg bg-accent font-semibold text-white">{{ __('Back to sign in') }}</a>
+            <a href="{{ route('account') }}" class="flex h-12 w-full items-center justify-center rounded-full bg-accent font-semibold text-on-accent">{{ __('Back to sign in') }}</a>
         </x-account.card>
     @elseif ($stage === 'form')
         <x-account.card :title="__('Create an account')" :subtitle="__('It takes one minute. We will text you a code to confirm your number.')">
@@ -13,10 +13,10 @@
                 <x-account.button target="start">{{ __('Continue') }}</x-account.button>
             </form>
             @if ($googleOn)
-                <div class="my-5 flex items-center gap-3 text-[13px] text-[#999]"><span class="h-px flex-1 bg-[#e5e5e5]"></span>{{ __('or') }}<span class="h-px flex-1 bg-[#e5e5e5]"></span></div>
+                <div class="my-5 flex items-center gap-3 text-[13px] text-muted"><span class="h-px flex-1 bg-line"></span>{{ __('or') }}<span class="h-px flex-1 bg-line"></span></div>
                 <x-account.google />
             @endif
-            <p class="mt-6 text-center text-[14px] text-[#646464]">{{ __('Already have an account?') }} <a href="{{ route('account') }}" class="font-semibold text-accent">{{ __('Sign in') }}</a></p>
+            <p class="mt-6 text-center text-[14px] text-muted">{{ __('Already have an account?') }} <a href="{{ route('account') }}" class="font-semibold text-accent-ink">{{ __('Sign in') }}</a></p>
         </x-account.card>
     @else
         <x-account.card :title="__('Confirm your number')" :subtitle="__('We sent a 6-digit code to :phone.', ['phone' => $phone])" icon="chat">
@@ -25,11 +25,11 @@
                 <div>
                     <label for="reg-code" class="sr-only">{{ __('Code') }}</label>
                     <input id="reg-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" wire:model="code" autofocus placeholder="••••••"
-                           class="h-14 w-full rounded-lg border border-[#ddd] text-center font-mono text-[24px] tracking-[0.5em] text-[#232930] focus:border-accent focus:ring-2 focus:ring-accent/15 focus:outline-none">
+                           class="h-14 w-full rounded-lg border border-line text-center font-mono text-[24px] tracking-[0.5em] text-ink focus:border-accent focus:ring-2 focus:ring-accent/15 focus:outline-none">
                     @error('code')<p class="mt-1.5 text-[13px] text-red-600">{{ $message }}</p>@enderror
                 </div>
                 <x-account.button target="verify">{{ __('Create account') }}</x-account.button>
-                <button type="button" wire:click="back" class="w-full text-[14px] text-[#646464] underline">{{ __('Go back') }}</button>
+                <button type="button" wire:click="back" class="w-full text-[14px] text-muted underline">{{ __('Go back') }}</button>
             </form>
         </x-account.card>
     @endif

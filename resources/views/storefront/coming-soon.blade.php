@@ -22,17 +22,17 @@
     @else
         <span class="mb-6 grid size-14 place-items-center rounded-2xl bg-brand text-2xl font-bold text-white">{{ mb_substr($name, 0, 1) }}</span>
     @endif
-    <h1 class="text-3xl font-semibold text-stone-900">{{ $name }}</h1>
-    <p class="mt-2 max-w-md text-stone-600">{{ settings('business.tagline') }}</p>
-    <p class="mt-6 text-sm text-stone-500">{{ filled($message ?? null) ? $message : __('Our online store is opening soon.') }}</p>
+    <h1 class="text-3xl font-semibold text-ink">{{ $name }}</h1>
+    <p class="mt-2 max-w-md text-ink-2">{{ settings('business.tagline') }}</p>
+    <p class="mt-6 text-sm text-muted">{{ filled($message ?? null) ? $message : __('Our online store is opening soon.') }}</p>
     @if (settings('business.phone'))
         <a href="tel:{{ settings('business.phone') }}" class="hs-btn-primary mt-6"><x-icon name="phone" class="size-4" /> {{ settings('business.phone') }}</a>
     @endif
 </main>
-<footer class="border-t border-stone-200 px-6 py-5 text-center text-stone-500">
+<footer class="border-t border-line px-6 py-5 text-center text-muted">
     <p class="text-xs">© {{ date('Y') }} {{ settings('business.name') }}</p>
     {{-- Licence credit (NOTICE, AGPL-3.0 section 7(b)): keep. --}}
-    <x-attribution class="mt-1 text-stone-500" />
+    <x-attribution class="mt-1 text-muted" />
 </footer>
 </body>
 </html>

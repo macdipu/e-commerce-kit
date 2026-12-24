@@ -1,0 +1,94 @@
+/*
+ * Storefront look: white page, thin lines, large photos, the owner's accent colour only on main buttons.
+ * Scoped to .shop (body of components/layouts/store.blade.php), so the admin and landing pages are untouched.
+ * Neutral colours are the theme tokens in app.css: ink, ink-2, muted, line, wash.
+ */
+@layer components {
+    .shop-wrap { @apply mx-auto w-full max-w-[1360px] px-4 lg:px-8; }
+
+    /* Section heading: one style everywhere. */
+    .shop-h2 { @apply font-sign text-[28px] leading-[1.05] font-extrabold tracking-[-0.02em] text-ink sm:text-[42px]; }
+    .shop-h3 { @apply text-[17px] leading-snug font-semibold tracking-[-0.01em] text-ink; }
+
+    /* A group of things that belong together: a line around it, never a shadow. */
+    .shop-panel { @apply rounded-2xl border border-line bg-white; }
+
+    /* Buttons. One filled accent button per choice; everything else is quiet. */
+    .shop-btn, .shop-btn-brand, .shop-btn-line {
+        @apply inline-flex h-12 items-center justify-center gap-2 rounded-full px-6 text-[15px] font-semibold whitespace-nowrap transition
+            disabled:cursor-not-allowed disabled:opacity-50;
+    }
+    .shop-btn { @apply bg-accent text-on-accent; }
+    .shop-btn-brand { @apply bg-brand text-on-brand; }
+    .shop-btn:hover, .shop-btn-brand:hover { filter: brightness(0.94); }
+    .shop-btn-line { @apply border border-stone-300 bg-white text-ink hover:border-ink; }
+
+    /* Text boxes and lists */
+    .shop-label { @apply mb-1.5 block text-[14px] font-medium text-ink; }
+    .shop-input {
+        @apply h-12 w-full rounded-xl border border-stone-300 bg-white px-3.5 text-[15px] text-ink placeholder:text-muted
+            focus:border-ink focus:ring-1 focus:ring-ink focus:outline-none disabled:bg-wash disabled:text-muted;
+    }
+    .shop-input[aria-invalid='true'] { @apply border-red-500; }
+    textarea.shop-input { @apply h-auto py-3; }
+
+    /* Round icon button (header, sliders) */
+    .shop-icon { @apply relative grid size-11 shrink-0 place-items-center rounded-full text-ink transition hover:bg-wash; }
+    .shop-dot { @apply absolute top-0.5 right-0 grid min-w-[18px] place-items-center rounded-full bg-accent px-1 text-[11px] leading-[18px] font-bold text-on-accent; }
+
+    /* The shared hs-* controls follow the shop look on the storefront. */
+    .shop .hs-btn-primary { @apply rounded-full bg-accent px-6 text-on-accent shadow-none focus-visible:ring-accent/30; }
+    .shop .hs-btn-primary:hover { background: var(--color-accent); filter: brightness(0.94); }
+    .shop .hs-btn-secondary { @apply rounded-full border-stone-300 px-6 text-ink shadow-none hover:border-ink hover:bg-white; }
+    .shop .hs-btn-ghost { @apply rounded-full text-ink-2 hover:bg-wash; }
+    .shop .hs-input { @apply rounded-xl px-3.5 text-ink shadow-none focus:border-ink focus:ring-1 focus:ring-ink; }
+    .shop .hs-label { @apply text-ink; }
+    .shop .hs-checkbox { accent-color: var(--color-accent); }
+
+    .shop :focus-visible { outline: 2px solid var(--color-ink); outline-offset: 2px; }
+    .shop :is(input, select, textarea):focus-visible { outline: none; }
+    .shop ::selection { background: color-mix(in oklab, var(--accent) 28%, white); }
+}
+
+/*
+ * The shop as a shopfront: a signboard (header) with an awning, shelves with price tags, a paper receipt.
+ * All in the owner's two colours, so every shop gets its own front.
+ */
+.shop-sign { --color-ink: var(--on-brand); --color-ink-2: color-mix(in oklab, var(--on-brand) 84%, var(--brand)); --color-muted: color-mix(in oklab, var(--on-brand) 72%, var(--brand)); --color-line: color-mix(in oklab, var(--on-brand) 20%, var(--brand)); --color-wash: color-mix(in oklab, var(--on-brand) 13%, var(--brand)); background: var(--color-brand); }
+.shop-foot { --color-ink: #fff; --color-ink-2: rgb(255 255 255 / 0.82); --color-muted: rgb(255 255 255 / 0.68); --color-line: rgb(255 255 255 / 0.16); background: color-mix(in oklab, var(--color-brand) 62%, black); color: #fff; }
+:is(.shop-sign, .shop-foot) .bg-white { --color-ink: #16181d; --color-ink-2: #454a54; --color-muted: #69707b; --color-line: #e8eaed; --color-wash: #f6f7f8; color: #16181d; }
+.shop :is(.shop-sign, .shop-foot) :focus-visible { outline-color: currentColor; }
+
+/* Awning: two-colour stripes with round ends, hanging from the signboard. */
+.shop-awning { position: absolute; inset: 100% 0 auto; z-index: -1; height: 30px; pointer-events: none; filter: drop-shadow(0 3px 3px rgb(22 24 29 / 0.22)); }
+.shop-awning::before { content: ''; display: block; height: 100%; background: linear-gradient(rgb(22 24 29 / 0.28), transparent 45%), repeating-linear-gradient(90deg, var(--accent) 0 36px, #fff 36px 72px); -webkit-mask: linear-gradient(#000 0 0) top / 100% 13px no-repeat, radial-gradient(circle 18px at 18px 12px, #000 97%, transparent) 0 0 / 36px 100% repeat-x; mask: linear-gradient(#000 0 0) top / 100% 13px no-repeat, radial-gradient(circle 18px at 18px 12px, #000 97%, transparent) 0 0 / 36px 100% repeat-x; }
+.shop-under-awning { padding-top: 30px; }
+@media (max-width: 1023px) { .shop-awning { height: 22px; } .shop-awning::before { background: linear-gradient(rgb(22 24 29 / 0.28), transparent 45%), repeating-linear-gradient(90deg, var(--accent) 0 26px, #fff 26px 52px); -webkit-mask: linear-gradient(#000 0 0) top / 100% 10px no-repeat, radial-gradient(circle 13px at 13px 9px, #000 97%, transparent) 0 0 / 26px 100% repeat-x; mask: linear-gradient(#000 0 0) top / 100% 10px no-repeat, radial-gradient(circle 13px at 13px 9px, #000 97%, transparent) 0 0 / 26px 100% repeat-x; } .shop-under-awning { padding-top: 22px; } }
+
+/* Shelf: the board under a row of products runs on through the gaps; the list cuts it off at the end. */
+.shop-shelf { overflow-x: clip; }
+.shop-board { position: relative; z-index: 1; height: 12px; width: calc(100% + 32px); background: linear-gradient(var(--color-brand) 0 8px, var(--color-brand-800) 8px); box-shadow: 0 6px 8px -4px rgb(22 24 29 / 0.28); }
+
+/* Price tag hanging from the board on a short string. */
+.shop-tag { position: relative; z-index: 2; display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; margin: 9px 0 0 10px; padding: 5px 14px 3px 26px; background: #fff; color: #16181d; font-family: var(--font-sign); font-size: 20px; font-weight: 800; line-height: 1.25; border-radius: 6px; box-shadow: inset 0 0 0 1.5px #d9dce1, 0 3px 5px -2px rgb(22 24 29 / 0.25); transform: rotate(-2deg); transform-origin: 14px 0; transition: transform 0.25s; }
+.shop-tag::before { content: ''; position: absolute; left: 11px; top: 50%; width: 7px; height: 7px; margin-top: -4px; border-radius: 50%; background: #fff; box-shadow: inset 0 0 0 1.5px rgb(22 24 29 / 0.55); }
+.shop-tag::after { content: ''; position: absolute; left: 14px; top: -11px; width: 1.5px; height: calc(50% + 8px); background: rgb(22 24 29 / 0.45); }
+.shop-tag.is-sale { background: var(--accent); color: var(--on-accent); box-shadow: 0 3px 5px -2px rgb(22 24 29 / 0.3); }
+.shop-tag s { font-family: var(--font-sans); font-size: 13px; font-weight: 500; opacity: 0.85; }
+.group:hover .shop-tag { transform: rotate(1.5deg); }
+
+/* Receipt: torn paper edge, dashed lines, a big total. */
+.shop-receipt { --tear: 9px; background: color-mix(in oklab, var(--accent) 13%, white); padding: 30px 24px 34px; -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / calc(2 * var(--tear)) 100%; mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / calc(2 * var(--tear)) 100%; }
+.shop-receipt dl > div + div { border-top: 1.5px dashed rgb(22 24 29 / 0.22); padding-top: 11px; }
+.shop-receipt .is-total { font-family: var(--font-sign); font-weight: 800; }
+
+/* Colour bands that touch need no white gap between them (hero, then categories). */
+.shop-band + .shop-band { margin-top: 0; }
+
+/* Menu panel under the header */
+.shop-menu { box-shadow: 0 24px 48px -24px rgb(22 24 29 / 0.22); }
+
+@media (prefers-reduced-motion: reduce) {
+    .group:hover .shop-tag { transform: rotate(-2deg); }
+    .shop *, .shop *::before, .shop *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}

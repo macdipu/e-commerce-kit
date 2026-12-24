@@ -1,5 +1,5 @@
 @php
-    $swatches = ['#3B59E4', '#0E9F6E', '#E5484D', '#FE974A', '#7C3AED', '#02061D'];
+    $swatches = ['#0C6C7E', '#0E9F6E', '#E5484D', '#FE974A', '#7C3AED', '#02061D'];
     $tzHours = now()->getOffset() / 3600;
     $tzOffset = $tzHours == 0 ? '' : ($tzHours > 0 ? '+' : '-').rtrim(rtrim(number_format(abs($tzHours), 2), '0'), '.');
     $preview = preg_match('/^#[0-9a-fA-F]{6}$/', (string) ($form['primary_color'] ?? '')) ? $form['primary_color'] : null;

@@ -1,17 +1,17 @@
 # E-Commerce Kit admin design system
 
-Every admin screen follows the owner's design kit **exactly**: the design's colours, fonts, sizes and spacing.
+Every admin screen uses one clean and airy look (D-067, 2026-12-24): white cards, thin lines, one calm teal, round buttons.
 Use this guide for every new admin page or feature, so new pages look like they came from the same design.
 
-> **The one rule:** copy, don't interpret. If a board or template exists for what you build, mirror its markup
-> 1:1 (same elements, classes, inline sizes, wording, icons) and connect real data. If none exists, build it from
-> the patterns below. Ask the owner before you depart from the design.
+> **The one rule:** use the classes and tokens below, never your own colours. The old boards and templates still show
+> which parts a screen has and in what order, but their colours, corners and font are out of date.
+> `resources/css/admin.css` is the source of truth for how things look.
 
 ## 1. Where things are
 
 | What | Where |
 |---|---|
-| Kit CSS (source of truth for values) | `docs/design/admin/hs-admin.css` + `docs/design/admin/IMPLEMENTING.md` |
+| Original kit CSS (history, values replaced by D-067) | `docs/design/admin/hs-admin.css` + `docs/design/admin/IMPLEMENTING.md` |
 | Kit CSS in the app (kit + our additions) | `resources/css/admin.css` (scoped to `.hs`, dark mode = `.hs.dark`) |
 | Design templates, one per screen | `docs/design/admin/templates/<board>.html` (`_Sidebar.html`, `_Topbar.html` = the app shell) |
 | Design boards (how it must look, 1440 wide, dark) | `docs/design/admin/boards/<board>.jpg` |
@@ -30,22 +30,25 @@ storefront only (D-050).
 
 | Token | Light | Dark | Use |
 |---|---|---|---|
-| `--brand` | `#3B59E4` | same | primary buttons, active tab line, switches, focus ring |
-| `--accent` | `#FE974A` | same | pending chip, highlights |
+| `--brand` | `#0C6C7E` | `#14798C` | primary buttons, switches, focus ring |
+| `--accent` | `#F2994A` | same | pending chip, highlights |
 | `--good` / `--bad` | `#34BF87` / `#E5484D` | same | success / danger |
-| `--bg` | `#F1F3F8` | `#0C0D0F` | page background |
-| `--surface` / `--surface-2` | `#FFF` / `#F5F6FA` | `#1E2022` / `#282A2D` | cards / inputs, table heads |
-| `--line` | `#E3E6EE` | `#2F3235` | borders, dividers |
-| `--ink` / `--ink-2` / `--muted` | `#02061D` / `#444B5E` / `#636B7D` | `#F3F4F6` / `#C5C9D1` / `#9BA2AE` | text levels |
-| `--hover` / `--active` | `#EDEFF6` / `#E7ECFE` | `#292C2F` / `#303338` | row hover / selected |
-| `--link` | `#2D49CE` | `#8EA2FF` | links, outline buttons |
+| `--bg` | `#FAFBFB` | `#101213` | page background |
+| `--surface` / `--surface-2` | `#FFF` / `#F4F6F7` | `#191C1D` / `#232728` | cards, inputs / sidebar, quiet boxes |
+| `--line` | `#E6E9EB` | `#2C3132` | borders, dividers |
+| `--field` | `#CFD5D9` | `#434A4C` | edges of inputs, selects and outline buttons |
+| `--violet` | `#7565C9` | `#A99BEF` | third chart colour, "ready" |
+| `--ink` / `--ink-2` / `--muted` | `#16181D` / `#454A54` / `#646B76` | `#F3F4F6` / `#C5C9D1` / `#9BA2AE` | text levels |
+| `--hover` / `--active` | `#F1F4F5` / `#E3F1F3` | `#242829` / `#1D3A40` | row hover / selected |
+| `--link` | `#0A5F6F` | `#6CC9D9` | links, chosen tab and menu item |
 | `--good-ink` / `--bad-ink` | `#0B7A52` / `#C42B31` | `#4FD8A3` / `#FF8085` | coloured text |
-| `--navy` | brand mixed with ink | | hero stat card (`.navy`) |
+
+The main number on a page sits in `.navy` (old name): a light teal card. Status chips and icon tiles are soft tints.
 
 Write colours as `var(--muted)` etc. inside inline styles. Never use Tailwind greys (`text-stone-500`) or hex
 values in new pages: they break dark mode.
 
-**Type:** Inter (400/500/600), then Hind Siliguri for Bangla; self-hosted (no CDN). Base 14px / 1.45, numbers
+**Type:** Figtree (400/500/600; Inter only on printouts), then Hind Siliguri for Bangla; self-hosted (no CDN). Base 14px / 1.45, numbers
 tabular. `.h1` page title, `.h2` card title, `.sub` grey sub-line, `.k` small grey label, `.v` value text,
 `.num` big number, `.lbl-caps` group label.
 
@@ -71,7 +74,7 @@ A Livewire view has one root element. It reproduces the design's `<main>` spacin
 
 - `data-page-head` stops the layout from adding a second title.
 - Sub-pages put a breadcrumb above the title: `<nav class="crumb" aria-label="Breadcrumb"><a href="…">Home</a> (chevron svg) <a href="…">Orders</a> (chevron svg) <span>#HS-…</span></nav>`.
-- Layout `main` already has 24px padding; no max-width.
+- Layout `main` already has 28px padding; no max-width.
 
 ## 4. Building blocks (kit classes)
 

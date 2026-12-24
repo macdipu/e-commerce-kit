@@ -443,6 +443,16 @@ bKash, SSLCommerz and aamarPay are then hidden (`PaymentGateway::currencies()`),
 Phone numbers are Bangladeshi mobiles (01XXXXXXXXX), or numbers from abroad with their country code; one with a digit missing is refused.
 If a shop switches off all districts, checkout stops asking for one (`District::inUse()`). Amounts are grouped the Bangladeshi way: ৳1,25,000.
 
+**D-067 — Shopfront look for the shop, clean look for the admin** (2026-12-24, asked by owner; replaces the look in D-050)
+White pages, large photos, round buttons, font Figtree (self-hosted). The first version of the shop was plain and quiet; the owner
+said it looked like any other online shop, so it became a shopfront.
+- **Shop:** the header is a signboard in the brand colour with a striped awning, and stays at the top. Products stand on shelves with
+  hanging price tags (accent colour = on sale). Cart and checkout totals look like a paper receipt. Titles and prices use Baloo Da 2
+  (Latin and Bangla, self-hosted). Everything uses the owner's two colours, so each shop gets its own front. `ReadableColour` picks dark or white button text, so any owner colour stays readable.
+- **The red "Best Selling" badge with the flame stays** (`<x-best-badge>`, owner's wish).
+- **Admin:** fixed teal colours, soft status chips, pill tabs. The long top menu is split into Products, Stock, Delivery and Money.
+  An add-on item placed "after Products" follows Products into its group. The dashboard starts with "Needs your attention".
+
 **D-066 — The owner makes the list of SMS providers and email accounts** (2026-12-24, asked by owner)
 No SMS company is built in; one general gateway sends what the owner copied from any API page. The first account that is on is used,
 the next one takes over when it fails (can be switched off: after a lost answer the customer may get an SMS twice).

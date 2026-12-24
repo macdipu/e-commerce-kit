@@ -4,7 +4,7 @@
     $label = __(\App\Domain\Payments\PaymentBadges::ALL[$method] ?? $method);
     $logo = \App\Domain\Payments\PaymentBadges::LOGOS[$method] ?? null;
 @endphp
-<span {{ $attributes->merge(['class' => 'inline-flex h-8 items-center gap-1.5 rounded-md border border-stone-200 bg-white px-2.5 text-[12px] leading-none font-semibold whitespace-nowrap text-[#444] shadow-sm']) }} title="{{ $label }}">
+<span {{ $attributes->merge(['class' => 'inline-flex h-8 items-center gap-1.5 rounded-xl border border-line bg-white px-2.5 text-[12px] leading-none font-semibold whitespace-nowrap text-ink-2 shadow-sm']) }} title="{{ $label }}">
     @if ($logo)
         <img src="{{ asset('images/payments/'.$logo) }}" alt="{{ $label }}" loading="lazy" decoding="async"
              @class(['w-auto', 'h-5' => ! in_array($method, ['bangla_qr', 'upay', 'amex'], true), 'h-6' => in_array($method, ['bangla_qr', 'upay', 'amex'], true), 'h-4!' => $method === 'visa'])>

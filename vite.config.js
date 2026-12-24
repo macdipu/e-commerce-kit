@@ -10,15 +10,22 @@ export default defineConfig({
             refresh: true,
             // Fonts are downloaded at build time and self-hosted from /build,
             // so visitors never load anything from a third-party font CDN.
-            // Open Sans for Latin text, Hind Siliguri for Bangla.
+            // Figtree for Latin text (shop and admin), Hind Siliguri for Bangla.
             fonts: [
-                bunny('Open Sans', {
-                    variable: '--font-open',
+                bunny('Figtree', {
+                    variable: '--font-figtree',
                     weights: [400, 500, 600, 700],
                     subsets: ['latin'],
                     display: 'swap',
                 }),
-                // Inter for the admin panel.
+                // Shop-sign lettering for titles and prices: Latin and Bangla in one typeface.
+                bunny('Baloo Da 2', {
+                    variable: '--font-baloo',
+                    weights: [700, 800],
+                    subsets: ['bengali', 'latin'],
+                    display: 'swap',
+                }),
+                // Inter for printed invoices and stickers.
                 bunny('Inter', {
                     variable: '--font-inter',
                     weights: [400, 500, 600, 700],

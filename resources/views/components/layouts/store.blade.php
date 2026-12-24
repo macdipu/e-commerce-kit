@@ -85,7 +85,7 @@
     {{-- CSS of one page's own design (a product's "whole page CSS", D-060), after the shop's CSS. --}}
     @stack('page-css')
 </head>
-<body @class(["flex min-h-dvh flex-col text-[#232930]", "bg-white pb-16 lg:pb-0" => ! $phoneMinimal, "bg-[#f4f4f4] md:bg-white" => $phoneMinimal])>
+<body @class(["shop flex min-h-dvh flex-col bg-white text-ink", "max-lg:[&>footer]:pb-16" => ! $phoneMinimal])>
 <a href="#content" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded focus:bg-white focus:px-3 focus:py-2">{{ __('Skip to content') }}</a>
 
 {{-- Staff previewing unsaved storefront changes (Settings → Storefront → Preview); customers never see this. --}}
@@ -120,162 +120,38 @@
 @if (settings('storefront.announcement_enabled', true) && ($announcement = settings('storefront.announcement')))
     @php $announcementLink = settings('storefront.announcement_link'); @endphp
     @if (is_string($announcementLink) && preg_match('#^(/(?!/)|https?://)#i', $announcementLink))
-        <a href="{{ $announcementLink }}" class="block bg-accent px-4 py-1.5 text-center text-xs font-medium text-white hover:underline sm:text-[13px]">{{ $announcement }}</a>
+        <a href="{{ $announcementLink }}" class="block bg-brand px-4 py-2 text-center text-[13px] font-medium text-on-brand hover:underline">{{ $announcement }}</a>
     @else
-        <div class="bg-accent px-4 py-1.5 text-center text-xs font-medium text-white sm:text-[13px]">{{ $announcement }}</div>
+        <div class="bg-brand px-4 py-2 text-center text-[13px] font-medium text-on-brand">{{ $announcement }}</div>
     @endif
 @endif
 
-<header class="relative z-40 bg-white" x-data="{ drawer: false, search: false }" x-on:open-drawer.window="drawer = true" x-on:open-search.window="search = true; $nextTick(() => $refs.qm.focus())">
-    {{-- Top row --}}
-    <div class="relative z-[45] mx-auto flex h-[53px] max-w-[1512px] items-center gap-3 px-3 lg:h-[86px] lg:gap-0 lg:px-4">
-        <button type="button" class="-ml-[9px] grid size-10 place-items-center rounded-md text-[#232930] lg:hidden" x-on:click="drawer = true" aria-label="{{ __('Menu') }}">
-            <x-icon name="menu" class="size-[22px]" />
+<header class="shop-sign sticky top-0 z-40" x-data="{ drawer: false, search: false }" x-on:open-drawer.window="drawer = true" x-on:open-search.window="search = true; $nextTick(() => document.getElementById('q-mobile')?.focus())">
+    {{-- One slim row: logo, categories, search, account links and cart. It stays at the top while scrolling. --}}
+    <div class="shop-awning" aria-hidden="true"></div>
+    <div class="shop-wrap relative flex h-[64px] items-center gap-1 lg:h-[84px] lg:gap-5">
+        <button type="button" class="shop-icon -ml-2.5 lg:hidden" x-on:click="drawer = true" aria-label="{{ __('Menu') }}">
+            <x-icon name="menu" class="size-6" />
         </button>
-        {{-- Logo + search share the space left of the icons; the search is centred in what the logo leaves. --}}
-        <div class="flex min-w-0 flex-1 items-center">
-        <a href="{{ route('home') }}" class="absolute left-1/2 flex min-w-0 shrink-0 -translate-x-1/2 items-center gap-2 lg:static lg:mr-5 lg:w-[144px] lg:translate-x-0" aria-label="{{ $siteName }} — {{ __('Home') }}">
+        <a href="{{ route('home') }}" class="flex min-w-0 items-center" aria-label="{{ $siteName }} — {{ __('Home') }}">
             <x-logo />
         </a>
 
-        @if ($showSearch)
-        <form action="{{ route('search') }}" method="get" role="search" class="relative mx-auto hidden w-full max-w-[448px] flex-1 lg:block" x-data="hsLiveSearch(@js((string) request('q')))" x-on:submit="submit($event)" x-on:click.outside="open = false" x-on:keydown.escape="open = false">
-            <label for="q-desktop" class="sr-only">{{ __('Search products') }}</label>
-            <input id="q-desktop" name="q" type="search" x-model="q" x-on:input="type()" x-on:focus="if (items.length) open = true" x-on:keydown.arrow-down.prevent="move(1)" x-on:keydown.arrow-up.prevent="move(-1)" autocomplete="off" role="combobox" :aria-expanded="open" placeholder="{{ __('Search in...') }}"
-                   class="h-[46px] w-full rounded-lg border border-transparent bg-[#f4f4f4] py-2 pr-11 pl-4 text-sm text-[#232930] placeholder:text-[#232930] focus:border-accent focus:bg-white focus:outline-none">
-            <button type="submit" class="absolute top-1/2 right-3 -translate-y-1/2 text-[#232930]" aria-label="{{ __('Search') }}">
-                <x-icon name="search" class="size-6" />
+        {{-- Categories: the first few as links, everything in a panel under the header. --}}
+        <nav id="category-bar" aria-label="{{ __('Categories') }}" class="hidden shrink-0 items-center gap-1 lg:flex" x-data="{ open: false }" x-on:click.outside="open = false" x-on:keydown.escape="open = false; $refs.all.focus()">
+            <button type="button" x-ref="all" x-on:click="open = ! open" :aria-expanded="open" aria-expanded="false" aria-controls="category-panel" class="inline-flex h-11 items-center gap-2 rounded-full bg-wash px-4 text-[15px] font-semibold text-ink transition hover:bg-line">
+                <x-icon name="grid" class="size-[18px]" />{{ __('All categories') }}
+                <x-icon name="chevron-down" class="size-3.5 stroke-2 transition-transform" ::class="open && 'rotate-180'" />
             </button>
-            @include('storefront.partials.live-search-results')
-        </form>
-        @endif
-        </div>
-
-        <nav class="ml-auto flex items-center gap-1 lg:ml-5 lg:gap-[23px]" aria-label="{{ __('Shop links') }}">
-            <a href="{{ route('orders.track') }}" class="hidden flex-col items-center gap-1 text-[14px] text-[#232930] hover:text-accent lg:flex">
-                <x-icon name="map-pin" class="size-6" />{{ __('Track Order') }}
-            </a>
-            <a href="{{ route('account') }}" class="hidden flex-col items-center gap-1 text-[14px] text-[#232930] hover:text-accent lg:flex">
-                <x-icon name="user" class="size-6" />{{ auth('customer')->check() ? __('Account') : __('Sign In') }}
-            </a>
-            <a href="{{ route('wishlist') }}" x-data class="hidden flex-col items-center gap-1 text-[14px] text-[#232930] hover:text-accent lg:flex">
-                <span class="relative">
-                    <x-icon name="heart" class="size-6" />
-                    <span x-show="$store.wishlist.ids.length" x-cloak x-text="$store.wishlist.ids.length" class="absolute -top-1.5 -right-2 grid min-w-[17px] place-items-center rounded-full bg-accent px-1 text-[10px] leading-[17px] font-bold text-white"></span>
-                </span>{{ __('Wishlist') }}
-            </a>
-            <a href="{{ route('cart') }}" x-data="{ count: {{ $cartCount }} }" x-on:cart-updated.window="count = $event.detail.count" x-on:click.prevent="$dispatch('open-cart')"
-               class="relative flex flex-col items-center gap-1 py-2 pr-1.5 pl-2 text-[14px] text-[#232930] hover:text-accent lg:p-0" aria-label="{{ __('Cart') }}">
-                <span class="relative">
-                    <x-icon name="cart" class="size-[22px] lg:size-6" />
-                    <span x-text="count" class="absolute -top-1.5 -right-2 grid min-w-[17px] place-items-center rounded-full bg-accent px-1 text-[10px] leading-[17px] font-bold text-white">{{ $cartCount }}</span>
-                </span>
-                <span class="hidden lg:inline">{{ __('Cart') }}</span>
-            </a>
-            <div class="relative hidden lg:block" x-data="{ open: false }" x-on:click.outside="open = false" x-on:keydown.escape="open = false">
-                <button type="button" class="flex flex-col items-center gap-1 text-[14px] text-[#232930] hover:text-accent" x-on:click="open = !open" :aria-expanded="open">
-                    <x-icon name="more" class="size-6" />{{ __('More') }}
-                </button>
-                <div x-cloak x-show="open" x-transition.origin.top.right class="absolute top-full right-0 z-50 mt-3 w-60 rounded-md border border-stone-200 bg-white py-2 text-sm shadow-lg">
-                    @if ($phone)<a href="tel:{{ $phone }}" class="flex items-center gap-2 px-4 py-2 font-semibold text-[#232930] hover:bg-stone-50 hover:text-accent"><x-icon name="phone" class="size-4" />{{ __('Hotline') }}: {{ $phone }}</a>@endif
-                    @if ($waNumber)<a href="https://wa.me/{{ $waNumber }}" target="_blank" rel="noopener" class="flex items-center gap-2 px-4 py-2 text-[#232930] hover:bg-stone-50 hover:text-accent"><x-icon name="chat" class="size-4" />WhatsApp</a>@endif
-                    <a href="{{ route('orders.track') }}" class="block px-4 py-2 text-[#232930] hover:bg-stone-50 hover:text-accent">{{ __('Track Order') }}</a>
-                    <div class="my-1 border-t border-stone-100"></div>
-                    @foreach (array_merge($footerPages['help'] ?? [], $footerPages['policies'] ?? []) as $link)
-                        <a href="{{ route('pages.show', $link['slug']) }}" class="block px-4 py-2 text-[#232930] hover:bg-stone-50 hover:text-accent">{{ $link['title'] }}</a>
-                    @endforeach
-                </div>
-            </div>
-        </nav>
-    </div>
-
-    {{-- Mobile search (opened from the bottom bar): a panel drops from the top, the page behind is dimmed. --}}
-    <div x-cloak x-show="search" class="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-labelledby="search-title" x-on:keydown.escape.window="search = false">
-        <div class="absolute inset-0 bg-black/50" x-on:click="search = false" x-show="search" x-transition:enter="transition-opacity duration-300" x-transition:enter-start="opacity-0" x-transition:leave="transition-opacity duration-300" x-transition:leave-end="opacity-0"></div>
-        <div class="absolute inset-x-0 top-0 bg-white shadow-[0_4px_8px_rgba(0,0,0,.2)]" x-show="search" x-transition:enter="transition-transform duration-300" x-transition:enter-start="-translate-y-full" x-transition:leave="transition-transform duration-300" x-transition:leave-end="-translate-y-full">
-            <div class="flex h-[37px] items-center justify-between border-b border-[#ddd] px-4">
-                <p id="search-title" class="text-[14px] font-bold text-[#232930]">{{ __('Search Products') }}</p>
-                <button type="button" x-on:click="search = false" class="grid size-7 place-items-center rounded-full bg-[#ff1818]/[.07] text-[#ff1818]" aria-label="{{ __('Close') }}">
-                    <svg viewBox="0 0 10 10" class="size-2.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><path d="m1 1 8 8M9 1 1 9"/></svg>
-                </button>
-            </div>
-            <form action="{{ route('search') }}" method="get" role="search" class="relative mx-4 py-3" x-data="hsLiveSearch(@js((string) request('q')))" x-on:submit="submit($event)" x-on:click.outside="open = false" x-on:keydown.escape="open = false">
-                <label for="q-mobile" class="sr-only">{{ __('Search products') }}</label>
-                <input id="q-mobile" x-ref="qm" name="q" type="search" x-model="q" x-on:input="type()" x-on:focus="if (items.length) open = true" x-on:keydown.arrow-down.prevent="move(1)" x-on:keydown.arrow-up.prevent="move(-1)" autocomplete="off" role="combobox" :aria-expanded="open" placeholder="{{ __('Search in...') }}"
-                       class="h-[41px] w-full rounded-[5px] border border-[#ddd] bg-white py-3 pr-12 pl-3 text-[13px] text-[#232930] placeholder:text-[#646464] focus:border-accent focus:outline-none">
-                <button type="submit" class="absolute top-3 right-0 grid h-[41px] w-[49px] place-items-center rounded-r-[4px] bg-accent text-white" aria-label="{{ __('Search') }}"><x-icon name="search" class="size-4 stroke-2" /></button>
-                @include('storefront.partials.live-search-results')
-            </form>
-        </div>
-    </div>
-
-    {{-- Category bar (desktop) --}}
-    {{-- Desktop category bar: pins to the top (sliding in) once the page scrolls past it; the wrapper keeps its space. --}}
-    <div class="hidden h-[50px] lg:block" x-data="{ pinned: false }" x-init="pinned = window.scrollY > $el.offsetTop" x-on:scroll.window.passive="pinned = window.scrollY > $el.offsetTop">
-    <nav id="category-bar" aria-label="{{ __('Categories') }}" class="bg-brand-900" :class="pinned && 'hs-pinned'">
-        <ul class="mx-auto flex h-[50px] max-w-[1512px] items-center gap-[16px] px-4 text-[13px] whitespace-nowrap text-white xl:gap-[30px] xl:text-[14px]">
-            @foreach ($menu as $nav)
-                @php $kids = $nav['children']; @endphp
-                <li @if ($kids) class="group relative" @endif>
-                    <a href="{{ $nav['url'] }}" @class(['flex items-center gap-1 py-4 hover:text-accent', 'text-accent' => $nav['slug'] && $currentCategory === $nav['slug']])>
-                        {{ $nav['name'] }}@if ($kids)<svg viewBox="0 0 10 6" class="mt-px h-[6px] w-[10px]" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m1 1 4 4 4-4"/></svg>@endif
-                    </a>
-                    @if ($kids)
-                        <ul class="invisible absolute top-full left-0 z-40 w-56 rounded-b-md border border-stone-200 bg-white py-2 text-[#232930] opacity-0 shadow-lg transition group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100">
-                            @foreach ($kids as $kid)
-                                <li><a href="{{ $kid['url'] }}" class="block px-4 py-2 hover:bg-stone-50 hover:text-accent">{{ $kid['name'] }}</a></li>
-                            @endforeach
-                        </ul>
-                    @endif
-                </li>
-            @endforeach
-        </ul>
-    </nav>
-    </div>
-
-    {{-- Mobile drawer: a 296 px panel, the close cross floats on the dimmed page beside it. --}}
-    <div x-cloak x-show="drawer" class="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="{{ __('Menu') }}" x-on:keydown.escape.window="drawer = false">
-        <div class="absolute inset-0 bg-black/50" x-on:click="drawer = false" x-show="drawer" x-transition:enter="transition-opacity duration-400" x-transition:enter-start="opacity-0" x-transition:leave="transition-opacity duration-400" x-transition:leave-end="opacity-0"></div>
-        <button type="button" x-on:click="drawer = false" x-show="drawer" x-transition.opacity.duration.300ms
-                class="fixed top-[25px] left-[min(325px,calc(100%-35px))] z-10 size-[30px]" aria-label="{{ __('Close') }}">
-            <span class="relative block size-[30px] rotate-45" aria-hidden="true">
-                <span class="absolute top-[14px] left-0 h-[2px] w-[30px] bg-[#ccc]"></span>
-                <span class="absolute top-0 left-[14px] h-[30px] w-[2px] bg-[#ccc]"></span>
-            </span>
-        </button>
-        <div class="absolute inset-y-0 left-0 w-[296px] max-w-[calc(100%-44px)] overflow-y-auto bg-white px-[15px] pt-5 pb-20"
-             x-show="drawer" x-transition:enter="transition-transform duration-400" x-transition:enter-start="-translate-x-full" x-transition:leave="transition-transform duration-400" x-transition:leave-end="-translate-x-full">
-            {{-- Greeting card --}}
-            @php $signedIn = auth('customer')->check(); @endphp
-            <div class="mb-4 flex h-16 items-center gap-3 rounded-[11px] bg-accent p-3">
-                <span class="grid size-10 shrink-0 place-items-center overflow-hidden rounded-full bg-[#cfe3f7]" aria-hidden="true">
-                    <svg viewBox="0 0 40 40" class="size-10"><circle cx="20" cy="15" r="7" fill="#fff"/><path d="M6 38c1.5-8 7-12 14-12s12.5 4 14 12z" fill="#fff"/></svg>
-                </span>
-                <div class="min-w-0">
-                    <p class="truncate text-[15px] leading-[18px] font-medium text-white">{{ __('Hello there!') }}</p>
-                    <a href="{{ route('account') }}" class="block text-[14px] leading-[17px] text-[#f8f8f8]">{{ $signedIn ? __('My account') : __('Sign in') }}</a>
-                </div>
-            </div>
-
-            {{-- Categories --}}
-            <div class="py-[13px]">
-                <ul class="rounded-lg bg-[#f4f4f4] px-4 py-2 text-[12px] leading-[18px] text-[#232930]">
+            <div id="category-panel" x-cloak x-show="open" x-transition.opacity.duration.150ms class="shop-menu absolute inset-x-0 top-full max-h-[calc(100dvh-90px)] overflow-y-auto rounded-b-3xl border border-line bg-white p-8">
+                <ul class="grid grid-cols-4 gap-x-8 gap-y-7 xl:grid-cols-5">
                     @foreach ($menu as $nav)
-                        @php $kids = $nav['children']; @endphp
-                        <li class="border-b border-[#ddd] last:border-b-0" @if ($kids) x-data="{ open: false }" @endif>
-                            <div class="relative">
-                                <a href="{{ $nav['url'] }}" @class(['block py-2 pr-8', 'text-accent' => $nav['slug'] && $currentCategory === $nav['slug']]) @if ($kids) :class="open && 'text-accent'" @endif>{{ $nav['name'] }}</a>
-                                @if ($kids)
-                                    <button type="button" x-on:click="open = !open" :aria-expanded="open" aria-label="{{ __('Show more') }}"
-                                            class="absolute top-1/2 right-0 grid size-[26px] -translate-y-1/2 place-items-center opacity-60" :class="open && 'text-accent opacity-100'">
-                                        <x-icon name="chevron-right" class="size-[14px] stroke-2 transition-transform" ::class="open && '-rotate-90'" />
-                                    </button>
-                                @endif
-                            </div>
-                            @if ($kids)
-                                <ul x-cloak x-show="open">
-                                    @foreach ($kids as $kid)
-                                        <li><a href="{{ $kid['url'] }}" class="block py-2 pr-1.5 pl-6">{{ $kid['name'] }}</a></li>
+                        <li>
+                            <a href="{{ $nav['url'] }}" @class(['text-[16px] font-semibold hover:underline', 'text-accent-ink' => $nav['slug'] && $currentCategory === $nav['slug'], 'text-ink' => ! ($nav['slug'] && $currentCategory === $nav['slug'])]) @if ($nav['slug'] && $currentCategory === $nav['slug']) aria-current="page" @endif>{{ $nav['name'] }}</a>
+                            @if ($nav['children'])
+                                <ul class="mt-2 space-y-1">
+                                    @foreach ($nav['children'] as $kid)
+                                        <li><a href="{{ $kid['url'] }}" class="block py-1 text-[15px] text-ink-2 hover:text-ink hover:underline">{{ $kid['name'] }}</a></li>
                                     @endforeach
                                 </ul>
                             @endif
@@ -283,48 +159,149 @@
                     @endforeach
                 </ul>
             </div>
+            <ul class="hidden items-center xl:flex">
+                @foreach (array_slice($menu, 0, 3) as $nav)
+                    <li><a href="{{ $nav['url'] }}" class="block max-w-[140px] truncate rounded-full px-3 py-2.5 text-[15px] font-medium text-ink-2 transition hover:text-ink">{{ $nav['name'] }}</a></li>
+                @endforeach
+            </ul>
+        </nav>
 
-            {{-- Quick links --}}
+        @if ($showSearch)
+        <form action="{{ route('search') }}" method="get" role="search" class="relative hidden min-w-0 flex-1 lg:block" x-data="hsLiveSearch(@js((string) request('q')))" x-on:submit="submit($event)" x-on:click.outside="open = false" x-on:keydown.escape="open = false">
+            <label for="q-desktop" class="sr-only">{{ __('Search products') }}</label>
+            <button type="submit" class="absolute top-1/2 left-1 grid size-10 -translate-y-1/2 place-items-center rounded-full text-stone-500 hover:text-stone-900" aria-label="{{ __('Search') }}">
+                <x-icon name="search" class="size-5" />
+            </button>
+            <input id="q-desktop" name="q" type="search" x-model="q" x-on:input="type()" x-on:focus="if (items.length) open = true" x-on:keydown.arrow-down.prevent="move(1)" x-on:keydown.arrow-up.prevent="move(-1)" autocomplete="off" role="combobox" :aria-expanded="open" placeholder="{{ __('Search products') }}"
+                   class="h-12 w-full rounded-full border border-line bg-white pr-4 pl-11 text-[15px] text-ink placeholder:text-muted focus:border-ink focus:bg-white focus:outline-none">
+            @include('storefront.partials.live-search-results')
+        </form>
+        @endif
+
+        <nav class="ml-auto flex shrink-0 items-center" aria-label="{{ __('Shop links') }}">
+            @if ($showSearch)
+            <button type="button" class="shop-icon lg:hidden" x-on:click="$dispatch('open-search')" aria-label="{{ __('Search') }}"><x-icon name="search" class="size-6" /></button>
+            @endif
+            <a href="{{ route('orders.track') }}" class="hidden h-11 items-center gap-2 rounded-full px-3 text-[15px] font-medium text-ink-2 transition hover:bg-wash hover:text-ink lg:flex">
+                <x-icon name="truck" class="size-[22px]" />{{ __('Track Order') }}
+            </a>
+            <a href="{{ route('account') }}" class="hidden h-11 items-center gap-2 rounded-full px-3 text-[15px] font-medium text-ink-2 transition hover:bg-wash hover:text-ink lg:flex">
+                <x-icon name="user" class="size-[22px]" />{{ auth('customer')->check() ? __('Account') : __('Sign In') }}
+            </a>
+            <a href="{{ route('wishlist') }}" x-data class="shop-icon hidden! lg:grid!" aria-label="{{ __('Wishlist') }}" title="{{ __('Wishlist') }}">
+                <x-icon name="heart" class="size-[22px]" />
+                <span x-show="$store.wishlist.ids.length" x-cloak x-text="$store.wishlist.ids.length" class="shop-dot"></span>
+            </a>
+            <div class="relative hidden lg:block" x-data="{ open: false }" x-on:click.outside="open = false" x-on:keydown.escape="open = false">
+                <button type="button" class="shop-icon" x-on:click="open = !open" :aria-expanded="open" aria-label="{{ __('More') }}" title="{{ __('More') }}">
+                    <x-icon name="question" class="size-[22px]" />
+                </button>
+                <div x-cloak x-show="open" x-transition.opacity.duration.150ms class="shop-menu absolute top-full right-0 z-50 mt-2 w-64 rounded-2xl border border-line bg-white p-2 text-[15px]">
+                    @if ($phone)<a href="tel:{{ $phone }}" class="flex items-center gap-2.5 rounded-xl px-3 py-2.5 font-semibold text-ink hover:bg-wash"><x-icon name="phone" class="size-5" />{{ $phone }}</a>@endif
+                    @if ($waNumber)<a href="https://wa.me/{{ $waNumber }}" target="_blank" rel="noopener" class="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-ink hover:bg-wash"><x-icon name="chat" class="size-5" />WhatsApp</a>@endif
+                    @foreach (array_merge($footerPages['help'] ?? [], $footerPages['policies'] ?? []) as $link)
+                        <a href="{{ route('pages.show', $link['slug']) }}" class="block rounded-xl px-3 py-2 text-ink-2 hover:bg-wash hover:text-ink">{{ $link['title'] }}</a>
+                    @endforeach
+                </div>
+            </div>
+            <a href="{{ route('cart') }}" x-data="{ count: {{ $cartCount }} }" x-on:cart-updated.window="count = $event.detail.count" x-on:click.prevent="$dispatch('open-cart')"
+               class="shop-icon -mr-2.5" aria-label="{{ __('Cart') }}" title="{{ __('Cart') }}">
+                <x-icon name="bag" class="size-6 lg:size-[22px]" />
+                <span x-text="count" x-show="count > 0" @if (! $cartCount) x-cloak @endif class="shop-dot">{{ $cartCount }}</span>
+            </a>
+        </nav>
+    </div>
+
+    {{-- Phone search: a panel over the top of the page, the page behind is dimmed. --}}
+    <div x-cloak x-show="search" class="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="{{ __('Search products') }}" x-on:keydown.escape.window="search = false">
+        <div class="absolute inset-0 bg-ink/40" x-on:click="search = false" x-show="search" x-transition.opacity.duration.200ms></div>
+        <div class="absolute inset-x-0 top-0 rounded-b-3xl bg-white p-3" x-show="search" x-transition:enter="transition-transform duration-200" x-transition:enter-start="-translate-y-full" x-transition:leave="transition-transform duration-200" x-transition:leave-end="-translate-y-full">
+            <form action="{{ route('search') }}" method="get" role="search" class="relative flex items-center gap-1" x-data="hsLiveSearch(@js((string) request('q')))" x-on:submit="submit($event)" x-on:click.outside="open = false" x-on:keydown.escape="open = false">
+                <label for="q-mobile" class="sr-only">{{ __('Search products') }}</label>
+                <input id="q-mobile" x-ref="qm" name="q" type="search" x-model="q" x-on:input="type()" x-on:focus="if (items.length) open = true" x-on:keydown.arrow-down.prevent="move(1)" x-on:keydown.arrow-up.prevent="move(-1)" autocomplete="off" role="combobox" :aria-expanded="open" placeholder="{{ __('Search products') }}"
+                       class="h-12 min-w-0 flex-1 rounded-full border border-line bg-wash px-5 text-[16px] text-ink placeholder:text-muted focus:border-ink focus:bg-white focus:outline-none">
+                <button type="submit" class="grid size-12 shrink-0 place-items-center rounded-full bg-accent text-on-accent" aria-label="{{ __('Search') }}"><x-icon name="search" class="size-5 stroke-2" /></button>
+                <button type="button" x-on:click="search = false" class="shop-icon" aria-label="{{ __('Close') }}"><x-icon name="x" class="size-6" /></button>
+                @include('storefront.partials.live-search-results')
+            </form>
+        </div>
+    </div>
+
+    {{-- Phone menu --}}
+    <div x-cloak x-show="drawer" class="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="{{ __('Menu') }}" x-on:keydown.escape.window="drawer = false">
+        <div class="absolute inset-0 bg-ink/40" x-on:click="drawer = false" x-show="drawer" x-transition.opacity.duration.200ms></div>
+        <div class="absolute inset-y-0 left-0 flex w-[320px] max-w-[calc(100%-44px)] flex-col overflow-y-auto bg-white pb-10"
+             x-show="drawer" x-transition:enter="transition-transform duration-200" x-transition:enter-start="-translate-x-full" x-transition:leave="transition-transform duration-200" x-transition:leave-end="-translate-x-full">
+            @php $signedIn = auth('customer')->check(); @endphp
+            <div class="sticky top-0 z-10 flex h-[60px] shrink-0 items-center justify-between border-b border-line bg-white pr-2 pl-5">
+                <a href="{{ route('account') }}" class="inline-flex items-center gap-2.5 text-[16px] font-semibold text-ink"><x-icon name="user" class="size-6" />{{ $signedIn ? __('My account') : __('Sign in') }}</a>
+                <button type="button" x-on:click="drawer = false" class="shop-icon" aria-label="{{ __('Close') }}"><x-icon name="x" class="size-6" /></button>
+            </div>
+
+            <p class="px-5 pt-5 pb-1 text-[13px] font-medium text-muted">{{ __('Categories') }}</p>
+            <ul class="px-5 text-[17px] text-ink">
+                @foreach ($menu as $nav)
+                    @php $kids = $nav['children']; @endphp
+                    <li class="border-b border-line" @if ($kids) x-data="{ open: false }" @endif>
+                        <div class="flex items-center">
+                            <a href="{{ $nav['url'] }}" @class(['min-w-0 flex-1 py-3 font-medium', 'text-accent-ink' => $nav['slug'] && $currentCategory === $nav['slug']])>{{ $nav['name'] }}</a>
+                            @if ($kids)
+                                <button type="button" x-on:click="open = !open" :aria-expanded="open" aria-label="{{ __('Show more') }}: {{ $nav['name'] }}" class="shop-icon -mr-3">
+                                    <x-icon name="chevron-down" class="size-4 stroke-2 transition-transform" ::class="open && 'rotate-180'" />
+                                </button>
+                            @endif
+                        </div>
+                        @if ($kids)
+                            <ul x-cloak x-show="open" class="pb-3 pl-4 text-[16px] text-ink-2">
+                                @foreach ($kids as $kid)
+                                    <li><a href="{{ $kid['url'] }}" class="block py-2">{{ $kid['name'] }}</a></li>
+                                @endforeach
+                            </ul>
+                        @endif
+                    </li>
+                @endforeach
+            </ul>
+
             @php
                 $quickIcons = ['faq' => 'question', 'about' => 'info', 'contact' => 'phone'];
                 $quickLinks = array_merge(
-                    [['label' => __('Wishlists'), 'href' => route('wishlist'), 'icon' => 'heart'], ['label' => __('Track Order'), 'href' => route('orders.track'), 'icon' => 'map-pin']],
+                    [['label' => __('Track Order'), 'href' => route('orders.track'), 'icon' => 'truck'], ['label' => __('Wishlists'), 'href' => route('wishlist'), 'icon' => 'heart']],
                     array_map(fn ($l) => ['label' => $l['title'], 'href' => route('pages.show', $l['slug']), 'icon' => $quickIcons[$l['slug']] ?? 'info'], $footerPages['help'] ?? []),
                 );
             @endphp
-            <p class="relative mb-3 pb-2 text-[15px] leading-7 font-semibold text-[#646464] before:absolute before:bottom-0 before:left-0 before:h-[2px] before:w-8 before:bg-accent">{{ __('Quick Links') }}</p>
-            <ul class="rounded-lg bg-[#f4f4f4] p-3">
+            <p class="px-5 pt-6 pb-1 text-[13px] font-medium text-muted">{{ __('Quick Links') }}</p>
+            <ul class="px-5 text-[16px] text-ink-2">
                 @foreach ($quickLinks as $link)
-                    <li class="mb-3 last:mb-0"><a href="{{ $link['href'] }}" class="flex items-center gap-2 text-[14px] leading-[17px] text-[#232930] hover:text-accent"><x-icon :name="$link['icon']" class="size-6" />{{ $link['label'] }}</a></li>
+                    <li><a href="{{ $link['href'] }}" class="flex items-center gap-3 py-2.5"><x-icon :name="$link['icon']" class="size-[22px]" />{{ $link['label'] }}</a></li>
                 @endforeach
             </ul>
         </div>
     </div>
 </header>
 
-<main id="content" class="flex-1">
+<main id="content" @class(['flex-1', 'shop-under-awning' => ! request()->routeIs('home')])>
     {{ $slot }}
 </main>
 
-<footer @class(["border-t border-stone-100 bg-white text-[14px]", "hidden md:block" => $phoneMinimal])>
+<footer @class(["shop-foot mt-20 text-[15px]", "hidden md:block" => $phoneMinimal])>
     {{-- Columns the owner switched off (Settings → Storefront → Footer & buttons) are left out; the bottom line always stays. --}}
     @if (\App\Domain\Content\ShopLayoutOptions::anyColumn())
-    <div class="mx-auto grid max-w-[1512px] grid-cols-2 gap-x-3 gap-y-8 px-3 pt-4 pb-14 md:grid-cols-4 md:px-4 lg:grid-cols-[1.95fr_1fr_1fr_1fr_1fr] lg:gap-10 lg:pt-[72px] lg:pb-10">
+    <div class="shop-wrap grid grid-cols-2 gap-x-4 gap-y-10 pt-12 pb-12 md:grid-cols-4 lg:grid-cols-[1.95fr_1fr_1fr_1fr_1fr] lg:gap-10 lg:pt-16">
         @if (\App\Domain\Content\ShopLayoutOptions::column('about'))
         <div class="col-span-2 md:col-span-4 lg:col-span-1">
             <a href="{{ route('home') }}" class="inline-flex items-center gap-2">
                 <x-logo size="footer" />
             </a>
-            @if ($tagline = settings('business.tagline'))<p class="mt-4 max-w-md leading-relaxed text-[#646464]">{{ $tagline }}</p>@endif
-            <ul class="mt-5 space-y-2.5 text-[16px] text-[#444]">
-                @if ($address = settings('business.address'))<li class="flex items-start gap-2.5"><x-icon name="map-pin" class="mt-0.5 size-5 text-[#646464]" />{{ $address }}</li>@endif
-                @if ($phone)<li><a href="tel:{{ $phone }}" class="flex items-center gap-2.5 hover:text-accent"><x-icon name="phone" class="size-5 text-[#646464]" />{{ $phone }}</a></li>@endif
-                @if ($email = settings('business.email'))<li><a href="mailto:{{ $email }}" class="flex items-center gap-2.5 hover:text-accent"><x-icon name="envelope" class="size-5 text-[#646464]" />{{ $email }}</a></li>@endif
+            @if ($tagline = settings('business.tagline'))<p class="mt-4 max-w-md leading-relaxed text-ink-2">{{ $tagline }}</p>@endif
+            <ul class="mt-5 space-y-2.5 text-ink-2">
+                @if ($address = settings('business.address'))<li class="flex items-start gap-2.5"><x-icon name="map-pin" class="mt-0.5 size-5 text-muted" />{{ $address }}</li>@endif
+                @if ($phone)<li><a href="tel:{{ $phone }}" class="flex items-center gap-2.5 hover:text-ink hover:underline"><x-icon name="phone" class="size-5 text-muted" />{{ $phone }}</a></li>@endif
+                @if ($email = settings('business.email'))<li><a href="mailto:{{ $email }}" class="flex items-center gap-2.5 hover:text-ink hover:underline"><x-icon name="envelope" class="size-5 text-muted" />{{ $email }}</a></li>@endif
             </ul>
             <div class="mt-6 flex gap-3">
                 @foreach (['facebook_url' => 'F', 'instagram_url' => 'IG', 'youtube_url' => 'YT', 'tiktok_url' => 'TT'] as $key => $short)
                     @if ($url = settings('business.'.$key))
-                        <a href="{{ $url }}" target="_blank" rel="noopener" class="grid size-10 place-items-center rounded-full bg-accent-50 text-xs font-bold text-accent hover:bg-accent hover:text-white" aria-label="{{ Str::headline(Str::before($key, '_url')) }}">{{ $short }}</a>
+                        <a href="{{ $url }}" target="_blank" rel="noopener" class="grid size-10 place-items-center rounded-full border border-stone-300 bg-white text-xs font-bold text-ink transition hover:border-ink" aria-label="{{ Str::headline(Str::before($key, '_url')) }}">{{ $short }}</a>
                     @endif
                 @endforeach
             </div>
@@ -332,60 +309,60 @@
         @endif
         @if (\App\Domain\Content\ShopLayoutOptions::column('information'))
         <div>
-            <p class="text-[16px] font-medium text-[#232930] lg:text-[17px]">{{ __('Information') }}</p>
-            <ul class="mt-4 space-y-2 text-[#646464]">
+            <p class="font-semibold text-ink">{{ __('Information') }}</p>
+            <ul class="mt-3 space-y-1 text-ink-2 [&_a]:inline-block [&_a]:py-1">
                 @foreach ($footerPages['help'] ?? [] as $link)
-                    <li><a href="{{ route('pages.show', $link['slug']) }}" class="hover:text-accent">{{ $link['title'] }}</a></li>
+                    <li><a href="{{ route('pages.show', $link['slug']) }}" class="hover:text-ink hover:underline">{{ $link['title'] }}</a></li>
                 @endforeach
             </ul>
         </div>
         @endif
         @if (\App\Domain\Content\ShopLayoutOptions::column('shop_by'))
         <div>
-            <p class="text-[16px] font-medium text-[#232930] lg:text-[17px]">{{ __('Shop By') }}</p>
-            <ul class="mt-4 space-y-2 text-[#646464]">
+            <p class="font-semibold text-ink">{{ __('Shop By') }}</p>
+            <ul class="mt-3 space-y-1 text-ink-2 [&_a]:inline-block [&_a]:py-1">
                 @foreach ($navCategories->take(7) as $nav)
-                    <li><a href="{{ route('categories.show', $nav->slug) }}" class="hover:text-accent">{{ $nav->name }}</a></li>
+                    <li><a href="{{ route('categories.show', $nav->slug) }}" class="hover:text-ink hover:underline">{{ $nav->name }}</a></li>
                 @endforeach
             </ul>
         </div>
         @endif
         @if (\App\Domain\Content\ShopLayoutOptions::column('support'))
         <div>
-            <p class="text-[16px] font-medium text-[#232930] lg:text-[17px]">{{ __('Support') }}</p>
-            <ul class="mt-4 space-y-2 text-[#646464]">
-                <li><a href="{{ route('orders.track') }}" class="hover:text-accent">{{ __('Order Tracking') }}</a></li>
-                @if ($phone)<li><a href="tel:{{ $phone }}" class="hover:text-accent">{{ __('Call us') }}</a></li>@endif
-                @if ($waNumber)<li><a href="https://wa.me/{{ $waNumber }}" target="_blank" rel="noopener" class="hover:text-accent">WhatsApp</a></li>@endif
-                <li><a href="{{ route('cart') }}" class="hover:text-accent">{{ __('Cart') }}</a></li>
-                <li><a href="{{ route('shop', ['offers' => 1]) }}" class="hover:text-accent">{{ __('Offer Zone') }}</a></li>
+            <p class="font-semibold text-ink">{{ __('Support') }}</p>
+            <ul class="mt-3 space-y-1 text-ink-2 [&_a]:inline-block [&_a]:py-1">
+                <li><a href="{{ route('orders.track') }}" class="hover:text-ink hover:underline">{{ __('Order Tracking') }}</a></li>
+                @if ($phone)<li><a href="tel:{{ $phone }}" class="hover:text-ink hover:underline">{{ __('Call us') }}</a></li>@endif
+                @if ($waNumber)<li><a href="https://wa.me/{{ $waNumber }}" target="_blank" rel="noopener" class="hover:text-ink hover:underline">WhatsApp</a></li>@endif
+                <li><a href="{{ route('cart') }}" class="hover:text-ink hover:underline">{{ __('Cart') }}</a></li>
+                <li><a href="{{ route('shop', ['offers' => 1]) }}" class="hover:text-ink hover:underline">{{ __('Offer Zone') }}</a></li>
                 @stack('footer-links')
             </ul>
         </div>
         @endif
         @if (\App\Domain\Content\ShopLayoutOptions::column('policies'))
         <div>
-            <p class="text-[16px] font-medium text-[#232930] lg:text-[17px]">{{ __('Consumer Policy') }}</p>
-            <ul class="mt-4 space-y-2 text-[#646464]">
+            <p class="font-semibold text-ink">{{ __('Consumer Policy') }}</p>
+            <ul class="mt-3 space-y-1 text-ink-2 [&_a]:inline-block [&_a]:py-1">
                 @foreach ($footerPages['policies'] ?? [] as $link)
-                    <li><a href="{{ route('pages.show', $link['slug']) }}" class="hover:text-accent">{{ $link['title'] }}</a></li>
+                    <li><a href="{{ route('pages.show', $link['slug']) }}" class="hover:text-ink hover:underline">{{ $link['title'] }}</a></li>
                 @endforeach
             </ul>
         </div>
         @endif
     </div>
     @endif
-    <div class="mx-auto max-w-[1512px] px-4">
-        <div class="flex flex-col-reverse items-center justify-between gap-4 border-t border-stone-200 py-6 text-[#646464] lg:flex-row">
+    <div class="shop-wrap">
+        <div class="flex flex-col-reverse items-center justify-between gap-4 border-t border-line py-6 text-muted lg:flex-row">
             <div class="text-center lg:text-left">
                 <p>{{ __('Copyright') }} © {{ date('Y') }} {{ settings('business.name') }}</p>
                 {{-- Licence credit (NOTICE, AGPL-3.0 section 7(b)): keep. --}}
-                <x-attribution class="mt-1 text-xs text-stone-500" />
+                <x-attribution class="mt-1 text-xs text-muted" />
             </div>
             {{-- Marks the owner ticked in Settings → Payments (default: follows the methods switched on). --}}
             @if ($payWith = app(\App\Domain\Payments\PaymentBadges::class)->shown())
                 <div class="flex flex-wrap items-center justify-center gap-2">
-                    <span class="mr-1 font-semibold text-[#232930]">{{ __('Pay With') }}</span>
+                    <span class="mr-1 font-semibold text-ink">{{ __('Pay With') }}</span>
                     @foreach ($payWith as $method)
                         <x-payment-badge :method="$method" />
                     @endforeach
@@ -395,15 +372,13 @@
     </div>
 </footer>
 
-{{-- Floating cart (right edge) --}}
+{{-- Floating cart (right edge). Computers only: phones and tablets have the cart in the header, and it would cover the buttons. --}}
 @if (\App\Domain\Content\ShopLayoutOptions::button('floating_cart'))
 <a href="{{ route('cart') }}" x-on:click.prevent="$dispatch('open-cart')" x-data="{ count: {{ $cartCount }}, total: @js($cartTotal) }" x-on:cart-updated.window="count = $event.detail.count; if ($event.detail.subtotal) total = $event.detail.subtotal"
-   data-kb-hide class="fixed top-1/2 right-0 z-30 {{ $phoneMinimal ? 'hidden md:block' : 'block' }} w-[71px] -translate-y-1/2 overflow-hidden rounded-l-md text-center shadow-[0_12px_24px_rgba(34,87,122,.24)] lg:w-[66px]" aria-label="{{ __('Cart') }}">
-    <span class="block bg-accent px-1 pt-2 pb-1.5 text-white">
-        <x-icon name="bag" class="mx-auto size-5 lg:size-6" />
-        <span class="mt-1 block text-[12px] lg:text-[11px]"><span x-text="count">{{ $cartCount }}</span> {{ __('Items') }}</span>
-    </span>
-    <span class="block rounded-bl-[6px] bg-white px-1 py-1 text-[14px] font-semibold text-accent lg:py-1.5 lg:text-[13px] lg:font-bold" x-text="total">{{ $cartTotal }}</span>
+   data-kb-hide class="shop-menu fixed top-1/2 right-0 z-30 hidden lg:flex -translate-y-1/2 flex-col items-center gap-0.5 rounded-l-2xl border border-r-0 border-line bg-white px-2.5 py-3 text-ink transition hover:bg-wash" x-show="count > 0" @if (! $cartCount) x-cloak @endif aria-label="{{ __('Cart') }}">
+    <x-icon name="bag" class="size-5" />
+    <span class="text-[12px] text-muted"><span x-text="count">{{ $cartCount }}</span> {{ __('Items') }}</span>
+    <span class="text-[13px] font-semibold" x-text="total">{{ $cartTotal }}</span>
 </a>
 @endif
 
@@ -411,7 +386,7 @@
 @if (\App\Domain\Content\ShopLayoutOptions::button('back_to_top'))
 <button type="button" x-data="{ show: false }" x-on:scroll.window.throttle.200ms="show = window.scrollY > 600" x-show="show" x-cloak x-transition
         x-on:click="window.scrollTo({ top: 0, behavior: 'smooth' })"
-        data-kb-hide class="fixed right-5 bottom-36 z-30 grid size-10 place-items-center rounded-full bg-accent text-white shadow-lg ring-4 ring-accent/20 md:bottom-24" aria-label="{{ __('Back to top') }}">
+        data-kb-hide class="fixed right-4 bottom-36 z-30 grid size-12 place-items-center rounded-full border border-line bg-white text-ink transition hover:bg-wash lg:bottom-22" aria-label="{{ __('Back to top') }}">
     <x-icon name="chevron-up" class="size-5 stroke-2" />
 </button>
 @endif
@@ -420,8 +395,8 @@
 <div x-data="{ show: false, msg: '', error: false, t: null }"
      x-on:hs-toast.window="msg = $event.detail.message; error = !!$event.detail.error; show = true; clearTimeout(t); t = setTimeout(() => show = false, 2500)"
      x-show="show" x-cloak x-transition role="status" aria-live="polite"
-     class="fixed inset-x-0 top-4 z-50 mx-auto w-fit max-w-[90vw] rounded-md px-4 py-2.5 text-sm font-medium text-white shadow-lg"
-     :class="error ? 'bg-red-600' : 'bg-emerald-600'">
+     class="fixed inset-x-0 top-20 z-50 mx-auto w-fit max-w-[90vw] rounded-full px-5 py-3 text-[15px] font-medium text-white"
+     :class="error ? 'bg-red-700' : 'bg-ink'">
     <span x-text="msg"></span> <a x-show="!error" href="{{ route('cart') }}" class="ml-2 underline">{{ __('View cart') }}</a>
 </div>
 
@@ -429,22 +404,20 @@
 @if ($bottomBar)
     {{ $bottomBar }}
 @else
-    <nav data-kb-hide class="fixed inset-x-0 bottom-0 z-30 bg-accent pb-[env(safe-area-inset-bottom)] text-white lg:hidden" aria-label="{{ __('Quick links') }}">
-        <ul @class(['grid text-[10px] font-medium tracking-wide uppercase', 'grid-cols-5' => $showSearch, 'grid-cols-4' => ! $showSearch])>
-            <li><a href="{{ route('home') }}" class="flex flex-col items-center gap-0.5 pt-2 pb-1.5"><x-icon name="home" class="size-[22px]" />{{ __('Home') }}</a></li>
-            <li><button type="button" x-data x-on:click="$dispatch('open-drawer')" class="flex w-full flex-col items-center gap-0.5 pt-2 pb-1.5 uppercase"><x-icon name="grid" class="size-[22px]" />{{ __('Menu') }}</button></li>
+    @php $tab = fn (string ...$r) => request()->routeIs(...$r) ? 'text-ink font-semibold' : 'text-muted'; @endphp
+    <nav data-kb-hide class="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-white pb-[env(safe-area-inset-bottom)] lg:hidden" aria-label="{{ __('Quick links') }}">
+        <ul class="grid grid-cols-4 text-[12px] font-medium">
+            <li><a href="{{ route('home') }}" class="flex h-16 flex-col items-center justify-center gap-1 {{ $tab('home') }}" @if (request()->routeIs('home')) aria-current="page" @endif><x-icon name="home" class="size-6" />{{ __('Home') }}</a></li>
+            <li><button type="button" x-data x-on:click="$dispatch('open-drawer')" class="flex h-16 w-full flex-col items-center justify-center gap-1 {{ $tab('categories.show', 'shop') }}"><x-icon name="grid" class="size-6" />{{ __('Categories') }}</button></li>
             <li>@include('storefront.partials.cart-button', ['mobile' => true])</li>
-            @if ($showSearch)
-            <li><button type="button" x-data x-on:click="$dispatch('open-search')" class="flex w-full flex-col items-center gap-0.5 pt-2 pb-1.5 uppercase"><x-icon name="search" class="size-[22px]" />{{ __('Search') }}</button></li>
-            @endif
-            <li><a href="{{ route('account') }}" class="flex flex-col items-center gap-0.5 pt-2 pb-1.5"><x-icon name="user" class="size-[22px]" />{{ __('Account') }}</a></li>
+            <li><a href="{{ route('account') }}" class="flex h-16 flex-col items-center justify-center gap-1 {{ $tab('account*') }}"><x-icon name="user" class="size-6" />{{ __('Account') }}</a></li>
         </ul>
     </nav>
 @endif
 
 @if ($waNumber && settings('storefront.show_whatsapp_button', true))
     <a href="https://wa.me/{{ $waNumber }}?text={{ rawurlencode(__('Hello, I would like to order.')) }}" target="_blank" rel="noopener"
-       data-kb-hide class="fixed right-4 bottom-20 z-30 grid size-12 place-items-center rounded-full bg-accent text-white shadow-lg ring-4 ring-white transition hover:scale-105 lg:bottom-6"
+       data-kb-hide class="fixed right-4 bottom-20 z-30 grid size-12 place-items-center rounded-full bg-[#1c9d53] text-white transition hover:brightness-95 lg:bottom-6"
        aria-label="{{ __('Chat on WhatsApp') }}">
         <svg viewBox="0 0 24 24" class="size-7" fill="currentColor" aria-hidden="true"><path d="M17.47 14.38c-.3-.15-1.75-.86-2.02-.96-.27-.1-.47-.15-.67.15-.2.3-.77.96-.94 1.16-.17.2-.35.22-.64.07-.3-.15-1.25-.46-2.38-1.47-.88-.79-1.47-1.76-1.65-2.06-.17-.3-.02-.46.13-.6.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.03-.52-.07-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.06 2.88 1.21 3.08c.15.2 2.1 3.2 5.08 4.48.71.31 1.26.49 1.69.63.71.22 1.36.19 1.87.12.57-.09 1.75-.72 2-1.41.25-.7.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35M12.05 21.79h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.86 9.86 0 0 1-1.51-5.26c0-5.45 4.44-9.88 9.9-9.88a9.83 9.83 0 0 1 6.99 2.9 9.82 9.82 0 0 1 2.89 6.99c0 5.45-4.44 9.88-9.89 9.88m8.41-18.3A11.81 11.81 0 0 0 12.05 0C5.5 0 .16 5.34.16 11.89c0 2.1.55 4.14 1.59 5.94L.06 24l6.31-1.65a11.88 11.88 0 0 0 5.68 1.45h.01c6.55 0 11.89-5.34 11.89-11.89a11.82 11.82 0 0 0-3.48-8.41"/></svg>
     </a>

@@ -6,7 +6,7 @@
             'potentialAction' => ['@type' => 'SearchAction', 'target' => ['@type' => 'EntryPoint', 'urlTemplate' => route('search').'?q={search_term_string}'], 'query-input' => 'required name=search_term_string'],
         ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) !!}</script>
     </x-slot:head>
-    <div class="bg-[#faf8f3] pb-16">
+    <div>
         <h1 class="sr-only">{{ settings('storefront.hero_title') ?: settings('business.name') }}</h1>
 
         {{-- Sections in the owner's order (Settings → Storefront); each is a partial in storefront/home/.
@@ -18,7 +18,7 @@
 
         @if ($topSelling->isEmpty() && $more->isEmpty() && $rows->isEmpty() && in_array('best_sellers', $order, true) && in_array('all_products', $order, true))
             <section class="mx-auto max-w-3xl px-4 py-20 text-center">
-                <p class="text-lg text-[#646464]">{{ __('Our products will appear here soon.') }}</p>
+                <p class="text-lg text-muted">{{ __('Our products will appear here soon.') }}</p>
             </section>
         @endif
     </div>

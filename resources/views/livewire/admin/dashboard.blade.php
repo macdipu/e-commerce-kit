@@ -20,7 +20,7 @@
     $initials = fn (?string $name) => collect(preg_split('/\s+/', trim((string) $name)) ?: [])->filter()->take(2)->map(fn ($w) => mb_strtoupper(mb_substr($w, 0, 1)))->implode('') ?: '?';
     // 01711-223344, as the design writes phone numbers.
     $phone = fn (?string $p) => $can['phone'] ? (preg_match('/^\d{11}$/', (string) $p) ? substr($p, 0, 5).'-'.substr($p, 5) : (string) $p) : Phone::mask($p);
-    $toneVar = ['accent' => 'var(--accent)', 'brand' => 'var(--brand)', 'violet' => '#7C6CF0', 'good' => 'var(--good)', 'bad' => 'var(--bad)'];
+    $toneVar = ['accent' => 'var(--accent)', 'brand' => 'var(--brand)', 'violet' => 'var(--violet)', 'good' => 'var(--good)', 'bad' => 'var(--bad)'];
     $attIcon = ['cube' => 'package'];
     // Smooth line through points (Catmull-Rom as cubic curves).
     $curve = function (array $p, float $floor = INF): string {
@@ -53,6 +53,19 @@
         </div>
     </div>
 
+    {{-- Needs attention (Attention: only what this person may act on) --}}
+    @if ($attention)
+        <section class="card" style="overflow:hidden" aria-label="Needs your attention">
+            <div class="card-h">Needs your attention</div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))">
+                @foreach ($attention as $item)
+                    <a href="{{ route($item['route'], $item['params']) }}" wire:navigate style="padding:18px 20px;display:flex;flex-direction:column;gap:6px;box-shadow:0 0 0 1px var(--line)">
+                        <span class="k" style="display:flex;gap:6px;align-items:center"><x-admin.lucide :name="$attIcon[$item['icon']] ?? $item['icon']" class="i i-sm" width="16" height="16" /> {{ $item['label'] }}</span><span class="num" @if ($item['tone'] === 'bad') style="color:var(--bad-ink)" @endif>{{ number_format($item['count']) }}</span><span class="link v">{{ $item['hint'] }}</span></a>
+                @endforeach
+            </div>
+        </section>
+    @endif
+
     {{-- Row 1: today + status mix + two stats --}}
     @if ($strip && ($can['money'] || $can['orders']))
         <section class="dash-glance" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px" aria-label="At a glance, {{ $periodName }}">
@@ -63,10 +76,10 @@
                 <div class="navy" style="padding:20px;display:flex;flex-direction:column;gap:16px">
                     <div style="display:flex;justify-content:space-between;align-items:center">
                         <span class="tile t-green"><x-admin.lucide name="wallet" class="i i-lg" width="22" height="22" /></span>
-                        @if ($can['orders'])<a href="{{ route('admin.orders.index') }}" wire:navigate class="btn btn-sm" style="background:var(--brand);color:#fff">View orders</a>@endif
+                        @if ($can['orders'])<a href="{{ route('admin.orders.index') }}" wire:navigate class="btn btn-ghost btn-sm">View orders</a>@endif
                     </div>
-                    <div><p style="opacity:.85">Sales {{ $periodName }}</p><p class="num" style="font-size:34px">{{ Money::format($salesNow) }}</p></div>
-                    <div><p style="opacity:.85">Sales this month so far</p><p class="num">{{ Money::format($monthSales) }}</p></div>
+                    <div><p class="sub">Sales {{ $periodName }}</p><p class="num" style="font-size:40px">{{ Money::format($salesNow) }}</p></div>
+                    <div><p class="sub">Sales this month so far</p><p class="num">{{ Money::format($monthSales) }}</p></div>
                 </div>
             @endif
 
@@ -82,7 +95,7 @@
                     </div>
                     <div style="padding:16px 20px;display:flex;flex-direction:column;align-items:center;gap:14px">
                         <svg viewBox="0 0 200 200" width="168" height="168" role="img" aria-label="{{ number_format($mixData['total']) }} orders: {{ $mixData['delivered'] }} delivered, {{ $mixData['progress'] }} in progress, {{ $mixData['closed'] }} cancelled or returned">
-                            <g fill="none" stroke-width="26" transform="rotate(-90 100 100)">
+                            <g fill="none" stroke-width="18" transform="rotate(-90 100 100)">
                                 @if ($mixData['total'] === 0)<circle cx="100" cy="100" r="62" stroke="var(--surface-2)"></circle>@endif
                                 @foreach ($segments as [$label, $n, $color])
                                     @if ($n > 0)
@@ -144,19 +157,6 @@
                     </div>
                 </div>
             @endif
-        </section>
-    @endif
-
-    {{-- Needs attention (Attention: only what this person may act on) --}}
-    @if ($attention)
-        <section class="card" aria-label="Needs your attention">
-            <div class="card-h">Needs your attention</div>
-            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))">
-                @foreach ($attention as $item)
-                    <a href="{{ route($item['route'], $item['params']) }}" wire:navigate style="padding:18px 20px;display:flex;flex-direction:column;gap:6px;{{ $loop->last ? '' : 'border-right:1px solid var(--line);' }}border-bottom:1px solid var(--line)">
-                        <span class="k" style="display:flex;gap:6px;align-items:center"><x-admin.lucide :name="$attIcon[$item['icon']] ?? $item['icon']" class="i i-sm" width="16" height="16" /> {{ $item['label'] }}</span><span class="num" @if ($item['tone'] === 'bad') style="color:var(--bad-ink)" @endif>{{ number_format($item['count']) }}</span><span class="link v">{{ $item['hint'] }}</span></a>
-                @endforeach
-            </div>
         </section>
     @endif
 
@@ -233,7 +233,7 @@
             @endif
 
             @if ($can['orders'])
-                @php $barTone = ['web' => 'var(--brand)', 'landing' => 'var(--good)', 'phone' => 'var(--accent)', 'admin' => 'var(--link)', 'other' => '#7C6CF0']; @endphp
+                @php $barTone = ['web' => 'var(--brand)', 'landing' => 'var(--good)', 'phone' => 'var(--accent)', 'admin' => 'var(--link)', 'other' => 'var(--violet)']; @endphp
                 <div class="card" style="flex:1 1 300px;min-width:0">
                     <div class="card-h">Where orders come from</div>
                     <div style="padding:16px 20px;display:flex;flex-direction:column;gap:16px">
@@ -250,7 +250,7 @@
     {{-- Recent orders --}}
     @if ($can['orders'])
         <section class="card" aria-label="Recent orders">
-            <div class="card-h">Recent orders @if ($newLastHour)<span class="chip c-confirmed" style="margin-left:4px" title="Placed in the last hour">+{{ $newLastHour }} new</span>@endif<a href="{{ route('admin.orders.index') }}" wire:navigate class="btn btn-primary btn-sm sp">View all orders</a></div>
+            <div class="card-h">Recent orders @if ($newLastHour)<span class="chip c-confirmed" style="margin-left:4px" title="Placed in the last hour">+{{ $newLastHour }} new</span>@endif<a href="{{ route('admin.orders.index') }}" wire:navigate class="btn btn-ghost btn-sm sp">View all orders</a></div>
             @if ($recent->isEmpty())
                 <div class="empty"><x-admin.lucide name="cart" class="i i-lg" width="22" height="22" /><p>No orders yet. New orders show here as they come in.</p></div>
             @else
