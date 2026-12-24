@@ -32,6 +32,10 @@ trait GuardsCheckout
     /** Shown on screen in DEMO mode only, so the flow can be tried without SMS. */
     public ?string $otpDemoCode = null;
 
+    /** The number the code step was opened for. */
+    #[Locked]
+    public ?string $otpPhone = null;
+
     /**
      * Set when the fraud check does not allow cash on delivery for this number
      * (a RiskDecision that needs payment: advance_delivery, partial_payment, full_payment).
@@ -106,6 +110,7 @@ trait GuardsCheckout
 
         if ($risk->decision->needsOtp() && ! $this->phoneVerifiedThisSession($phone)) {
             $this->otpRequired = true;
+            $this->otpPhone = $phone;
             if (! $this->otpDemoCode && $this->otpMessage === null) {
                 $this->sendOtp();
             }
@@ -167,7 +172,12 @@ trait GuardsCheckout
         if (Phone::normalize($this->phone) !== $this->codCheckedPhone) {
             $this->codBlockedAction = $this->codCheckedPhone = null;
         }
+        // The phone box may send the same number again just after "Place order": keep the code step open then.
+        if ($this->otpRequired && Phone::normalize($this->phone) === $this->otpPhone) {
+            return;
+        }
         $this->otpRequired = false;
+        $this->otpPhone = null;
         $this->otpDemoCode = null;
         $this->otpMessage = null;
     }

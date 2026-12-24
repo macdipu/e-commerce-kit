@@ -54,7 +54,8 @@ it('copies the answers onto the order, so later changes never touch it', functio
     $gift->delete();
 
     $order = $order->fresh('items');
-    expect($order->items[0]->answers)->toBe([['id' => $name->id, 'question' => 'Name to print', 'answer' => 'Tuli']])
+    // toEqual: MySQL gives JSON keys back in its own order, MariaDB keeps ours.
+    expect($order->items[0]->answers)->toEqual([['id' => $name->id, 'question' => 'Name to print', 'answer' => 'Tuli']])
         ->and(OrderQuestions::text($order->answers))->toBe('Gift?: Yes; Birthday: 09 May 2020')->and($order->total)->toBeGreaterThan(0);
 
     $print = PrintableOrder::fromOrder($order, true);

@@ -60,7 +60,7 @@ it('places a cash on delivery order marked as from an AI agent, priced by the se
         ->and($order->source)->toBe('agent')
         ->and($order->payment_method)->toBe('cod')
         ->and((int) $order->subtotal)->toBe(100000)
-        ->and($order->tracking_context['agent'])->toBe(['name' => 'Claude', 'via' => 'api']);
+        ->and($order->tracking_context['agent'])->toEqual(['name' => 'Claude', 'via' => 'api']);
 
     $source = OrderSource::of($order);
     expect($source['key'])->toBe('agent')->and($source['label'])->toBe('AI agent · Claude');
@@ -128,7 +128,7 @@ it('speaks MCP: lists tools and places an order through place_order', function (
         'customer_confirmed' => true, 'agent' => ['name' => 'ChatGPT'], 'idempotency_key' => 'abc',
     ]]])->assertOk()->assertJsonPath('result.isError', false);
 
-    expect(Order::query()->sole()->tracking_context['agent'])->toBe(['name' => 'ChatGPT', 'via' => 'mcp']);
+    expect(Order::query()->sole()->tracking_context['agent'])->toEqual(['name' => 'ChatGPT', 'via' => 'mcp']);
     $this->postJson('/agent/mcp', ['jsonrpc' => '2.0', 'id' => 4, 'method' => 'tools/call', 'params' => ['name' => 'nope']])->assertJsonPath('error.code', -32602);
 });
 

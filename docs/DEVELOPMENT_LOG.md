@@ -9,6 +9,9 @@ Newest entries at the top.
 - Admin: new values in `resources/css/admin.css`, side menu in groups, dashboard order changed.
 - Fixed on the way: a checkout field drops its error once corrected; the filter panel no longer flashes while a phone page loads.
 - The floating cart shows on computers only: on phones it covered the buttons.
+- Checkout: the SMS code box no longer closes by itself (B16).
+- Tests also pass on MySQL (it returns JSON keys in its own order) and from a copy without `.git`. Running parts of the suite at the
+  same time needs a different `TEST_TOKEN` and database for each part, or they delete each other's fake files.
 
 ## 2026-12-24 — Own list of SMS providers and email accounts (D-066)
 - Settings → SMS and Settings → Email: add any number of accounts (20 at most), order them, switch them, delete them; the next one

@@ -1,6 +1,7 @@
 <?php
 
 use App\Domain\Access\Role;
+use App\Domain\Updates\Updater;
 use App\Domain\Updates\UpdateState;
 use App\Domain\Updates\Version;
 use App\Livewire\Admin\System\Updates;
@@ -15,6 +16,11 @@ beforeEach(function () {
 afterEach(fn () => @unlink($this->stateFile));
 
 it('shows the installed version, a newer release and why this copy cannot update itself', function () {
+    // A folder with .git stands for a developer copy, also when these tests run from a copy without it.
+    $root = sys_get_temp_dir().'/hs-git-'.uniqid();
+    mkdir($root.'/.git', 0755, true);
+    app()->when(Updater::class)->needs('$root')->give($root);
+
     Http::fake(['api.github.com/*' => Http::response([
         'tag_name' => 'v99.0.0', 'body' => "## New\n- Faster pages <script>alert(1)</script>", 'assets' => [
             ['name' => 'ecom-99.0.0.zip', 'browser_download_url' => 'https://dl/zip', 'url' => 'x'],
@@ -28,7 +34,10 @@ it('shows the installed version, a newer release and why this copy cannot update
         ->assertSee('Version 99.0.0 is available')
         ->assertSee('Faster pages')
         ->assertDontSee('<script>alert(1)</script>', false)
-        ->assertSee('installed with git'); // this repository is a developer copy
+        ->assertSee('installed with git');
+
+    rmdir($root.'/.git');
+    rmdir($root);
 });
 
 it('turns automatic small updates off and on', function () {

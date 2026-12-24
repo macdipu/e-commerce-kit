@@ -161,7 +161,8 @@ it('lets the owner make a size chart and shows it on the products of the categor
         ->call('removeColumn', 1)->set('tableNote', 'Measured flat')->set('nearSizes', true)
         ->set('categoryIds', [(string) $this->clothes->id])->call('save')->assertHasNoErrors();
     $chart = ProductDetail::query()->sole();
-    expect($chart->standard_table)->toBe(['columns' => ['Size', 'Sleeve'], 'rows' => [['S', '<b>27</b>'], ['M', '']], 'note' => 'Measured flat'])
+    // toEqual: MySQL gives JSON keys back in its own order, MariaDB keeps ours.
+    expect($chart->standard_table)->toEqual(['columns' => ['Size', 'Sleeve'], 'rows' => [['S', '<b>27</b>'], ['M', '']], 'note' => 'Measured flat'])
         ->and($chart->near_sizes)->toBeTrue()->and($chart->is_filter)->toBeFalse();
 
     // On the main category: its sub-category gets it too, behind the "Size chart" button, escaped.

@@ -28,7 +28,7 @@ link does that, so push your changes to that public repository, or set `ECOM_SOU
 - With a currency other than taka only cash on delivery and manual payment work. Changing the currency does not convert saved prices.
 
 ## Known bugs
-None open. The code scan of 2026-12-22 found B1–B10; B11 was found while checking them. All were fixed the same day. The scan of 2026-12-24 found B12–B15, fixed the same day.
+None open. The code scan of 2026-12-22 found B1–B10; B11 was found while checking them. All were fixed the same day. The scan of 2026-12-24 found B12–B15, fixed the same day. B16 came from a browser test the same day.
 
 | # | What was wrong | Now |
 |---|---|---|
@@ -47,6 +47,7 @@ None open. The code scan of 2026-12-22 found B1–B10; B11 was found while check
 | B13 | Receiving goods of a deleted variation added them, and their cost, to the product | They count as received (the shop still owes for them), but no stock or cost changes |
 | B14 | Saving a product put back the cost price from when the page was opened, losing the average cost of goods received meanwhile | The cost is saved only when staff changed it |
 | B15 | AI agents were told "Cash on delivery" for pre-orders, which wait for an advance payment | The product and quote say how much is paid in advance, and ordering answers `payment_required` with a link to the website |
+| B16 | The SMS code box at checkout closed by itself when "Place order" was pressed right after typing: the phone box sent the same number again | The code step closes only when the number really changes |
 
 Old data is left as it is: coupons of orders cancelled before the fix stay used, and earlier sales stay counted per order line.
 

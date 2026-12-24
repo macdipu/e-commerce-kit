@@ -146,6 +146,18 @@ it('rate-limits OTP sending per phone', function () {
     app(OtpService::class)->send('01712345678', 'checkout');
 })->throws(OtpException::class, 'Too many codes');
 
+it('closes the SMS code step when the phone number changes', function () {
+    $product = Product::query()->create(['type' => 'simple', 'name' => 'Oil', 'slug' => 'oil', 'price' => 50000, 'status' => 'active', 'published_at' => now()->subDay()]);
+    $product->forceFill(['stock' => 5])->save();
+    Livewire::test(ProductPurchase::class, ['productId' => $product->id])->call('addToCart');
+
+    Livewire::test(Checkout::class)
+        ->set('name', 'Risky Buyer')->set('phone', '01712345671')->set('address', 'Road 1, House 2')
+        ->set('districtId', District::query()->where('name', 'Dhaka')->value('id'))
+        ->call('placeOrder')->assertSet('otpRequired', true)
+        ->set('phone', '01712345679')->assertSet('otpRequired', false)->assertSet('otpDemoCode', null);
+});
+
 it('requires an SMS code at checkout for risky numbers, then places the order', function () {
     $product = Product::query()->create(['type' => 'simple', 'name' => 'Oil', 'slug' => 'oil', 'price' => 50000, 'status' => 'active', 'published_at' => now()->subDay()]);
     $product->forceFill(['stock' => 5])->save();
@@ -159,6 +171,9 @@ it('requires an SMS code at checkout for risky numbers, then places the order', 
 
     expect(Order::query()->count())->toBe(0);
     $code = $c->get('otpDemoCode');
+
+    // The phone box sends the same number again just after the button: the code step must stay.
+    $c->set('phone', '01712345671')->assertSet('otpRequired', true)->assertSet('otpDemoCode', $code);
 
     $c->set('otpCode', '111111')->call('verifyOtp')->assertHasErrors('otpCode');
     $c->set('otpCode', $code)->call('verifyOtp')->assertHasNoErrors();
