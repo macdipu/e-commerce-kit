@@ -462,6 +462,10 @@ class PaymentService
     /** @throws PaymentException */
     private function refundLocked(Payment $payment, int $amount, string $reason, User $by, bool $manual): Refund
     {
+        // Only a return at the counter (Counter\CounterReturns, always by hand) takes the money out of a cash drawer.
+        if ($payment->gateway === Payment::COUNTER && ! $manual) {
+            throw new PaymentException(Order::COUNTER_ONLY);
+        }
         $already = (int) $payment->refunds()->whereIn('status', ['refunded', 'processing', 'manual'])->sum('amount');
         if ($payment->status !== 'paid' || $amount < 1 || $amount + $already > $payment->amount) {
             if ($payment->refunds()->where('status', 'processing')->exists()) {

@@ -148,6 +148,15 @@ class Form extends Component
     #[Locked]
     public array $shownStock = [];
 
+    /**
+     * The cost prices this page showed (poisha), with the same keys. A cost staff did not change is not
+     * saved, so the average cost of goods received meanwhile stays.
+     *
+     * @var array<int|string, int|null>
+     */
+    #[Locked]
+    public array $shownCost = [];
+
     /** "Frequently bought together": up to 3 product ids shown with this one (empty = automatic). */
     public array $pairedIds = [];
 
@@ -320,6 +329,13 @@ class Form extends Component
     {
         $this->shownStock = ['own' => (int) $this->stock]
             + collect($this->variants)->filter(fn ($v) => ! empty($v['id']))->mapWithKeys(fn ($v) => [(int) $v['id'] => (int) $v['stock']])->all();
+        $this->shownCost = ['own' => self::poisha($this->costPrice)]
+            + collect($this->variants)->filter(fn ($v) => ! empty($v['id']))->mapWithKeys(fn ($v) => [(int) $v['id'] => self::poisha((string) ($v['costPrice'] ?? ''))])->all();
+    }
+
+    private static function poisha(string $taka): ?int
+    {
+        return $taka === '' ? null : Money::toPoisha($taka);
     }
 
     // ---- Category + sub category (the design's two selects) ------------------
@@ -829,7 +845,8 @@ class Form extends Component
     /** @return array<string, mixed> */
     private function payload(): array
     {
-        $poisha = fn (string $v) => $v === '' ? null : Money::toPoisha($v);
+        $poisha = self::poisha(...);
+        $keepCost = fn (int|string $key, string $typed): bool => array_key_exists($key, $this->shownCost) && $poisha($typed) === $this->shownCost[$key];
 
         // Stock: only staff with "Adjust stock" may set it from this form. For everyone
         // else the browser's stock values are ignored: the product keeps its stock, each
@@ -872,6 +889,7 @@ class Form extends Component
                 'seo_title' => trim($this->seoTitle) ?: null,
                 'seo_description' => trim($this->seoDescription) ?: null,
             ],
+            'keep_cost' => $keepCost('own', $this->costPrice),
             'category_ids' => array_map('intval', $this->categoryIds),
             'tags' => self::tagList($this->tags),
             // Only what the form asked for: details of a category the product has left are dropped.
@@ -891,6 +909,7 @@ class Form extends Component
                 'stock_change' => $change((int) ($v['id'] ?? 0), $v['stock'] ?? 0),
                 'is_active' => (bool) ($v['isActive'] ?? true),
                 'cost_price' => $poisha((string) ($v['costPrice'] ?? '')),
+                'keep_cost' => $keepCost((int) ($v['id'] ?? 0), (string) ($v['costPrice'] ?? '')),
                 'weight_grams' => ($v['weight'] ?? '') === '' ? null : (int) $v['weight'],
                 'low_stock_threshold' => ($v['lowStock'] ?? '') === '' ? null : (int) $v['lowStock'],
                 // A photo added just now has no id yet: linked in syncImages().

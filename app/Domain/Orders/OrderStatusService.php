@@ -21,6 +21,7 @@ use InvalidArgumentException;
  * The only way to change an order's status.
  *  - enforces the usual next steps (OrderStatus::transitions()); staff can
  *    pass $correction to fix a wrong status (it is only a record),
+ *  - refuses counter sales: they come back at the counter, where the money leaves a cash drawer,
  *  - "Scheduled" needs a follow-up date (stored in follow_up_at),
  *  - "Returned" asks whether the goods are fine (back to stock) or damaged
  *    (logged as a loss, stock unchanged),
@@ -54,6 +55,9 @@ class OrderStatusService
 
             if ($from === $to && $to !== OrderStatus::Scheduled) {
                 return [$locked, $from];
+            }
+            if ($from !== $to && $locked->isCounterSale()) {
+                throw new InvalidArgumentException(Order::COUNTER_ONLY);
             }
             // Orders run by EcomDrive (or another order management system) move only by its updates.
             $sync = app(OrderSync::class);

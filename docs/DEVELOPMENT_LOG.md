@@ -2,6 +2,13 @@
 
 Newest entries at the top.
 
+## 2026-12-24 — Four bugs from a code scan (B12–B15 in KNOWN_ISSUES)
+- Counter sales change only through `Counter\CounterReturns`: `OrderStatusService` and `PaymentService::refund` refuse them, `Order::nextSteps()` is empty.
+- `Purchasing::receive`: a line whose variation was deleted (its link is emptied, `variant_title` stays) no longer moves the product's stock or cost.
+- Product form: `shownCost` / `keep_cost`, like `shownStock` / `stock_change`, so an unchanged cost is not saved over a new average.
+- AI agents: pre-orders answer 409 `payment_required`, like products sent online; product and quote name the advance.
+- Tests in `CounterSalesTest`, `PurchasingTest`, `StockOnSaveTest` and `AgentShopTest`. Browser tests not run.
+
 ## 2026-12-23 — The small leftovers (all planned features are now built)
 - Count sheet on paper (`stock-counts.sheet`); it leaves the expected stock out on purpose.
 - Expenses: `monthly` and `copied_from` (migration `2027_01_17_000100`). Nothing is added by itself: the next month offers it and staff click.

@@ -27,6 +27,8 @@ use InvalidArgumentException;
  *   stock: int (simple products and bundles with their own stock)
  *   stock_change: int (optional) for a product that exists: units to add or take off instead of
  *     setting "stock", so units sold while the form was open stay sold. Also per variant.
+ *   keep_cost: bool (optional) for a product that exists: leave its cost price alone, so the average cost of goods
+ *     received while the form was open stays. Also per variant.
  *   category_ids: list<int>
  *   tags: list<string>
  *   options: array<int, array{name: string, values: array<int, string>, colours?: array<string, string>}> (colours: value => "#e02424")
@@ -50,8 +52,12 @@ class SaveProduct
                 Product::withTrashed()->whereKey($product->id)->lockForUpdate()->first();
             }
             $change = $product?->exists ? ($input['stock_change'] ?? null) : null;
+            $keepCost = $product?->exists && ($input['keep_cost'] ?? false);
             $product ??= new Product;
             $attributes = $input['attributes'];
+            if ($keepCost) {
+                unset($attributes['cost_price']);
+            }
             $type = ProductType::from($attributes['type']);
 
             $attributes['description'] = HtmlSanitizer::clean($attributes['description'] ?? null);
@@ -187,6 +193,9 @@ class SaveProduct
                 ? ProductVariant::query()->where('product_id', $product->id)->find($data['id'])
                 : null;
             $variant ??= new ProductVariant(['product_id' => $product->id]);
+            if ($variant->exists && ($data['keep_cost'] ?? false)) {
+                unset($data['cost_price']);
+            }
 
             $variant->fill([
                 'product_id' => $product->id,

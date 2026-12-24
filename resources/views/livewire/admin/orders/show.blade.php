@@ -239,7 +239,7 @@
                                             </div>
                                         @endif
                                     @endforeach
-                                    @if ($p->status === 'paid' && $canRefund)
+                                    @if ($p->status === 'paid' && $canRefund && $p->gateway !== \App\Domain\Payments\Models\Payment::COUNTER)
                                         <details>
                                             <summary class="k" style="cursor:pointer;font-weight:500">Refund</summary>
                                             <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">
@@ -360,7 +360,12 @@
                     </div>
                 </section>
 
-                @if ($canUpdate)
+                @if ($canUpdate && $order->isCounterSale())
+                    <section class="card" aria-label="Update status">
+                        <div class="card-h">Update status</div>
+                        <p class="sub" style="padding:20px">{{ \App\Domain\Orders\Models\Order::COUNTER_ONLY }}</p>
+                    </section>
+                @elseif ($canUpdate)
                     <section class="card" aria-label="Update status">
                         <div class="card-h">Update status</div>
                         <div style="padding:20px;display:flex;flex-direction:column;gap:12px">

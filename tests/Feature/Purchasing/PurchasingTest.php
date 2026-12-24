@@ -64,6 +64,26 @@ it('receives a purchase in parts: stock goes up, cost becomes the average, the s
     expect($this->supplier->fresh()->owed())->toBe(200000);
 });
 
+it('does not add goods of a deleted variation to the product or its other variations', function () {
+    $purchase = ($this->order)([['product_id' => $this->shirt->id, 'variant_id' => $this->large->id, 'quantity' => 6, 'unit_cost' => 50000]]);
+    app(SaveProduct::class)->handle($this->shirt->fresh(), [
+        'attributes' => ['type' => 'variable', 'name' => 'Shirt', 'slug' => 'shirt', 'status' => 'draft'],
+        'options' => [['name' => 'Size', 'values' => ['M']]],
+        'variants' => [['id' => $this->shirt->variants()->where('title', 'M')->value('id'), 'title' => 'M', 'values' => ['M'], 'sku' => 'SHIRT-M', 'price' => 80000, 'stock' => 3]],
+    ]);
+    $line = $purchase->items()->sole();
+    expect($line->product_variant_id)->toBeNull();
+
+    $after = app(Purchasing::class)->receive($purchase, [$line->id => 2], null, $this->manager);
+    expect([$after->status, $after->received_value])->toBe(['partly_received', 100000]) // the shop still owes for them
+        ->and([$this->shirt->fresh()->stock, $this->shirt->fresh()->cost_price])->toBe([3, null]);
+
+    // The same when the product no longer has variations at all.
+    app(SaveProduct::class)->handle($this->shirt->fresh(), ['attributes' => ['type' => 'simple', 'name' => 'Shirt', 'slug' => 'shirt', 'status' => 'draft', 'price' => 80000], 'stock' => 7]);
+    app(Purchasing::class)->receive($after, [$line->id => 4], null, $this->manager);
+    expect([$this->shirt->fresh()->stock, $this->shirt->fresh()->cost_price])->toBe([7, null]);
+});
+
 it('cancels a purchase when nothing came in, and refuses bad lines', function () {
     $purchase = ($this->order)([['product_id' => $this->honey->id, 'variant_id' => null, 'quantity' => 3, 'unit_cost' => 1000]]);
     expect(app(Purchasing::class)->close($purchase, $this->manager)->status)->toBe('cancelled');

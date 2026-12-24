@@ -15,7 +15,7 @@
 > **Step 8 part 1 is built** (customers cancel, return, exchange; items that came back). **Part 2 is built** (order e-mails,
 > order again). Before release: one real e-mail through SMTP. **Part 3 is built** (gift wrap,
 > message, slip without prices). **Part 4 is built** (warranty, serial numbers), so step 8 is done.
-> Owner's decision 2026-12-23: build all planned features first, release after. 10 (restaurant) and 11 (branches) are done. Step 12: done (no points or store credit: owner said not needed). VAT is built too (inside the prices; rates to check with an accountant). The small leftovers are built. **Next: release preparation** (practice update from the last release, code review, release notes).
+> Owner's decision 2026-12-23: build all planned features first, release after. 10 (restaurant) and 11 (branches) are done. Step 12: done (no points or store credit: owner said not needed). VAT is built too (inside the prices; rates to check with an accountant). The small leftovers are built. B12–B15 fixed 2026-12-24 (KNOWN_ISSUES.md); run the browser tests again before release. **Next: release preparation** (practice update from the last release, code review, release notes).
 > Bookings, not built: reminders by SMS, a choice of staff member, closed days (remove the times instead). Online products, not built: a different code for each buyer.
 > Buying on account, not built: SMS reminders, statements to print, and cash from these customers in a counter drawer.
 > Branches, not built: a transfer that waits until the other branch confirms it, and website orders sent from another branch.

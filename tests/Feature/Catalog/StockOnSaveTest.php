@@ -68,3 +68,33 @@ it('keeps sold units of variations and still sets the stock of a new one', funct
         ->and($shirt->variants()->where('title', 'XL')->value('stock'))->toBe(6)
         ->and($shirt->fresh()->stock)->toBe(20);
 });
+
+it('keeps the average cost of goods received while the page was open', function () {
+    $this->honey->update(['cost_price' => 30000]);
+    $page = Livewire::actingAs($this->admin)->test(Form::class, ['product' => $this->honey->fresh()]);
+    $this->honey->fresh()->update(['cost_price' => 35000]); // a purchase came in
+
+    $page->set('name', 'Forest Honey')->call('save')->assertHasNoErrors();
+    expect($this->honey->fresh())->name->toBe('Forest Honey')->cost_price->toBe(35000);
+
+    // A cost staff type is saved, also when it is emptied.
+    Livewire::actingAs($this->admin)->test(Form::class, ['product' => $this->honey->fresh()])->set('costPrice', '400')->call('save')->assertHasNoErrors();
+    expect($this->honey->fresh()->cost_price)->toBe(40000);
+    Livewire::actingAs($this->admin)->test(Form::class, ['product' => $this->honey->fresh()])->set('costPrice', '')->call('save')->assertHasNoErrors();
+    expect($this->honey->fresh()->cost_price)->toBeNull();
+});
+
+it('keeps the average cost of variations and saves the cost of a changed or new one', function () {
+    $shirt = ($this->shirt)();
+    [$m, $l] = $shirt->variants()->orderBy('position')->get()->all();
+    $page = Livewire::actingAs($this->admin)->test(Form::class, ['product' => $shirt]);
+    $m->update(['cost_price' => 20000]);
+    $l->update(['cost_price' => 21000]);
+
+    $page->set('variants.1.costPrice', '250')
+        ->set('options.0.values', 'M, L, XL')->call('generateVariants')->set('variants.2.costPrice', '260')
+        ->call('save')->assertHasNoErrors();
+
+    expect($m->fresh()->cost_price)->toBe(20000)->and($l->fresh()->cost_price)->toBe(25000)
+        ->and($shirt->variants()->where('title', 'XL')->value('cost_price'))->toBe(26000);
+});

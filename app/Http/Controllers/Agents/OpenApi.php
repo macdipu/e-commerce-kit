@@ -108,7 +108,7 @@ final class OpenApi
                     'responses' => [
                         '201' => ['description' => 'Order placed: order_number, total, order_page'],
                         '202' => ['description' => 'verification_required: an SMS code was sent to the customer; verify it, then send the order again'],
-                        '409' => ['description' => 'payment_required: cash on delivery is not possible, the person must order on the website'],
+                        '409' => ['description' => 'payment_required: cash on delivery is not possible (also for pre-orders), the person must order on the website'],
                         '422' => ['description' => 'Something is wrong with the order (message says what)'],
                         '429' => ['description' => 'Too many orders from this connection or phone number'],
                     ]]],

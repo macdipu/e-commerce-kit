@@ -42,7 +42,8 @@ use Illuminate\Support\Str;
  * Safety (the same rules as the checkout page, nothing is trusted from the agent):
  *  - prices, discounts, delivery charge, stock and totals come from the server (PlaceOrder),
  *  - the same fraud check runs; when it asks for an SMS code the person must read the code
- *    to their agent, and when it does not allow cash on delivery no order is made,
+ *    to their agent, and when it does not allow cash on delivery no order is made
+ *    (pre-orders neither: they need an advance payment on the website),
  *  - the same order limits per connection and per mobile number apply,
  *  - the order is saved as "from an AI agent" and waits for the shop's confirmation call like
  *    any other order.
@@ -228,6 +229,9 @@ class AgentShop
         if (Handover::forLines($lines) === Handover::ONLINE) {
             return [409, ['error' => 'payment_required', 'message' => 'This is sent online after payment. The person has to order and pay on the website.', 'shop_url' => url('/')]];
         }
+        if (PlaceOrder::preorderAdvance($lines) !== null) {
+            return [409, ['error' => 'payment_required', 'message' => 'This is a pre-order and needs an advance payment. The person has to order and pay on the website.', 'shop_url' => url('/')]];
+        }
         $age = collect($lines)->max(fn (CartLine $l) => $l->product->minAge());
         if ($age && ($in['age_confirmed'] ?? null) !== true) {
             return [422, ['error' => 'age_needed', 'message' => 'Ask the person whether they are at least '.$age.' years old. Send age_confirmed: true only when they say yes.']];
@@ -403,7 +407,9 @@ class AgentShop
             'discount' => self::taka($quote->discountTotal),
             'delivery_charge' => $quote->deliveryCharge === null ? null : self::taka($quote->deliveryCharge),
             'total' => self::taka($quote->total()),
-            'payment' => 'Cash on delivery',
+            'payment' => ($advance = PlaceOrder::preorderAdvance($quote->lines->all())) === null
+                ? 'Cash on delivery'
+                : 'Pre-order: '.$advance.'% of the total is paid in advance on the shop website. It cannot be ordered through an agent.',
         ];
     }
 
@@ -448,6 +454,7 @@ class AgentShop
             'price_to' => $max > $min ? self::taka($max) : null,
             'compare_at_price' => ! $p->isVariable() && $p->compare_at_price > $p->price ? self::taka((int) $p->compare_at_price) : null,
             'in_stock' => $p->inStock(),
+            'preorder' => $p->isPreorder() ? 'Pre-order: '.$p->advancePercent().'% is paid in advance. The person has to order on the website.' : null,
             'summary' => $text($p->short_description, 400) ?: null,
             'description' => $full ? ($text($p->description, 6000) ?: null) : null,
             'details' => $full ? ($p->detailRows() ?: null) : null,

@@ -94,6 +94,9 @@ class Order extends Model
     /** `source` of a sale at the shop's counter (App\Domain\Counter): paid and handed over at once, never sent. */
     public const COUNTER = 'counter';
 
+    /** Why the order page does not change a counter sale or give its money back. */
+    public const COUNTER_ONLY = 'This was sold at the counter. Take the goods back and return the money on the Counter page, so the cash drawer stays right.';
+
     protected $guarded = ['*'];
 
     protected function casts(): array
@@ -178,6 +181,9 @@ class Order extends Model
      */
     public function nextSteps(): array
     {
+        if ($this->isCounterSale()) {
+            return []; // only Counter\CounterReturns changes it
+        }
         $steps = $this->status->transitions();
         if ($this->isDelivery()) {
             return $steps;

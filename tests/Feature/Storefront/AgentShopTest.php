@@ -88,6 +88,16 @@ it('refuses an order the person did not approve, a bad phone, an unknown distric
     expect(Order::query()->count())->toBe(0);
 });
 
+it('sends the person to the website for a pre-order, which needs an advance payment', function () {
+    $this->product->update(['preorder_mode' => 'preorder', 'preorder_advance_percent' => 50]);
+
+    expect($this->getJson('/agent/v1/products/sundarban-honey')->assertOk()->json('preorder'))->toContain('50% is paid in advance');
+    $quote = $this->postJson('/agent/v1/quote', ['items' => [['product' => 'sundarban-honey']], 'district_id' => $this->dhakaId])->assertOk();
+    expect($quote->json('payment'))->toContain('50% of the total is paid in advance')->not->toContain('Cash on delivery');
+    agentOrder()->assertStatus(409)->assertJsonPath('error', 'payment_required');
+    expect(Order::query()->count())->toBe(0);
+});
+
 it('does not order more than the stock', function () {
     agentOrder(['items' => [['product' => 'sundarban-honey', 'quantity' => 21]]])->assertStatus(422);
     expect(Order::query()->count())->toBe(0);

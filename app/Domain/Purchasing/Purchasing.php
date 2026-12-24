@@ -125,7 +125,9 @@ class Purchasing
                     continue;
                 }
                 // A product or variation removed since: the goods still count as received, stock is not changed.
-                if ($item->product && ! $item->product->trashed() && ! ($item->product_variant_id && ! $item->variant)) {
+                // Deleting a variation empties the line's link to it, so its saved title tells the two apart.
+                $gone = ! $item->variant && ($item->product_variant_id || $item->variant_title !== null || $item->product?->type === ProductType::Variable);
+                if ($item->product && ! $item->product->trashed() && ! $gone) {
                     $this->inventory->adjust($item->product, $item->variant, $n, 'restock', $locked, trim('Purchase '.$locked->number.' '.($note ?? '')), branch: $branch);
                     $this->averageCost($item->variant ?? $item->product, Branches::everywhere($item->product, $item->variant) - $n, $n, $item->unit_cost);
                     if (($dates[$item->id]['on'] ?? '') !== '' && $item->product->track_stock) {

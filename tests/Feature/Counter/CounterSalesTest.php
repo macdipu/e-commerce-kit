@@ -25,6 +25,7 @@ use App\Domain\Shipping\Models\District;
 use App\Livewire\Admin\Counter\Drawers;
 use App\Livewire\Admin\Counter\Sell;
 use App\Livewire\Admin\Orders\ProductPicker;
+use App\Livewire\Admin\Orders\Show as OrderPage;
 use Database\Seeders\LocationSeeder;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
@@ -89,15 +90,15 @@ it('sells, takes the stock from the website stock and records the cash', functio
     $page->assertSet('lastOrder', $order->order_number)->assertSee('1 sale · cash ৳3,600');
     expect($order->counter_drawer_id)->toBe($this->drawer->id);
 
-    // Nothing is sent: no SMS now, nor when the sale is taken back later.
-    app(OrderStatusService::class)->transition($order, OrderStatus::Returned, $this->cashier, correction: true);
-    Queue::assertNotPushed(SendOrderSms::class);
-    expect($this->honey->fresh()->stock)->toBe(5);
-
     // The receipt, for the cashier and for order staff.
     $this->actingAs($this->cashier)->get(adminUrl('counter/receipt/'.$order->order_number))->assertOk()
         ->assertSee('Receipt '.$order->order_number)->assertSee('Shirt')->assertSee('Paid by Cash')->assertSee('Powered by HelloSquare');
     $this->actingAs(staff())->get(adminUrl('counter/receipt/'.$order->order_number))->assertForbidden();
+
+    // Nothing is sent: no SMS now, nor when the sale is taken back later.
+    app(CounterReturns::class)->handle($order, $order->items->pluck('quantity', 'id')->all(), 'cash', 'Changed mind', $this->cashier);
+    Queue::assertNotPushed(SendOrderSms::class);
+    expect($this->honey->fresh()->stock)->toBe(5);
 });
 
 it('makes one sale from one token and never sells more than the stock', function () {
@@ -144,8 +145,24 @@ it('shows counter sales in the orders list without a phone and never lets them b
     $this->actingAs($admin)->get(adminUrl('orders?status=delivered'))->assertOk()->assertSee($order->order_number)->assertSee('Walk-in customer');
     $this->actingAs($admin)->get(adminUrl('orders/'.$order->order_number))->assertOk()->assertSee('Counter sale')->assertSee('Cash at the counter');
     expect(OrderEditor::isEditable($order))->toBeFalse();
-    app(OrderStatusService::class)->transition($order, OrderStatus::Pending, $admin, correction: true);
-    expect(OrderEditor::isEditable($order->fresh()))->toBeFalse();
+});
+
+it('is taken back only at the counter, never on the order page or in the orders list', function () {
+    $order = ($this->sale)([['product_id' => $this->honey->id, 'variant_id' => null, 'quantity' => 3]]);
+    app(CounterReturns::class)->handle($order, [$order->items->first()->id => 1], 'cash', 'Cracked', $this->cashier);
+    $payment = Payment::query()->where('order_id', $order->id)->sole();
+    $books = fn () => [$order->fresh()->status, $order->fresh()->paid_amount, $this->honey->fresh()->stock, $this->honey->fresh()->sold_count, app(CashDrawer::class)->totals($this->drawer)['expected']];
+    $before = $books();
+    expect($before)->toBe([OrderStatus::Delivered, 100000, 3, 2, 200000]);
+
+    $admin = staff(Role::Admin);
+    expect($order->fresh()->nextSteps())->toBe([])
+        ->and(fn () => app(OrderStatusService::class)->transition($order, OrderStatus::Returned, $admin, correction: true))->toThrow(InvalidArgumentException::class, 'sold at the counter');
+    Livewire::actingAs($admin)->test(OrderPage::class, ['order' => $order])->assertSee(Order::COUNTER_ONLY)->assertDontSee('Refund reason')
+        ->call('changeStatus', 'returned')->call('changeStatus', 'returned')->assertHasErrors('status')
+        ->set('correctTo', 'pending')->call('correctStatus')->assertHasErrors('status')
+        ->set('refundAmount', '500')->set('refundReason', 'Cracked')->call('refundPayment', $payment->id)->assertHasErrors('payment');
+    expect($books())->toBe($before)->and(Refund::query()->count())->toBe(1);
 });
 
 it('adds the exact variation when its SKU is scanned', function () {

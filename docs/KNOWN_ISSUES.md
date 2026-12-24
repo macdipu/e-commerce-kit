@@ -18,7 +18,7 @@
 | R13 | Masking SMS sender ID needs registration (operators block unregistered IDs since 2025-09-08, per vendor guides) | SMS not delivered | Document requirement; non-masking default |
 
 ## Known bugs
-None open. The code scan of 2026-12-22 found B1–B10; B11 was found while checking them. All were fixed the same day.
+None open. The code scan of 2026-12-22 found B1–B10; B11 was found while checking them. All were fixed the same day. The scan of 2026-12-24 found B12–B15, fixed the same day.
 
 | # | What was wrong | Now |
 |---|---|---|
@@ -33,6 +33,10 @@ None open. The code scan of 2026-12-22 found B1–B10; B11 was found while check
 | B9 | Other currencies could be chosen but never worked | Only BDT is offered; a shop with another saved currency is put right with the next save of Business settings |
 | B10 | `league/commonmark` advisory GHSA-3jp3-hwvj-8g9p | Updated to 2.11.1 |
 | B11 | A refund the gateway never answered was taken off the order as if it was sent | The order keeps its paid amount until staff check the merchant panel and choose "Money was sent" or "Not sent" on the order page |
+| B12 | A counter sale could be marked returned or refunded on the order page, so the money never left the cash drawer's figures | The order page and list refuse it and point to the Counter page. A return there always adds the goods to stock: lower the stock by hand when they are damaged |
+| B13 | Receiving goods of a deleted variation added them, and their cost, to the product | They count as received (the shop still owes for them), but no stock or cost changes |
+| B14 | Saving a product put back the cost price from when the page was opened, losing the average cost of goods received meanwhile | The cost is saved only when staff changed it |
+| B15 | AI agents were told "Cash on delivery" for pre-orders, which wait for an advance payment | The product and quote say how much is paid in advance, and ordering answers `payment_required` with a link to the website |
 
 Old data is left as it is: coupons of orders cancelled before the fix stay used, and earlier sales stay counted per order line.
 
