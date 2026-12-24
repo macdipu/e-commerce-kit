@@ -1,4 +1,4 @@
-# HelloSquare documentation
+# Bazario documentation
 
 ## For shop owners
 

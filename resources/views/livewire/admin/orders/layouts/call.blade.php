@@ -7,7 +7,7 @@
                 <span class="sub sm ol-line">@include('livewire.admin.orders.row.check'){{ $r['name'] }}</span>
                 <span class="ol-phn">{{ $r['phone'] }}</span>
                 @if ($r['canContact'])
-                    @php $wa = '88'.$r['order']->shipping_phone; $waText = trim('Hello '.$r['name'].', about your order '.$r['number'].'.'); @endphp
+                    @php $wa = \App\Domain\Support\Phone::toE164Digits((string) $r['order']->shipping_phone); $waText = trim('Hello '.$r['name'].', about your order '.$r['number'].'.'); @endphp
                     <div class="ol-big">
                         <a href="tel:{{ $r['order']->shipping_phone }}" data-hs-call data-number="{{ $r['order']->shipping_phone }}" data-order="{{ $r['order']->id }}" data-name="{{ $r['name'] }}" class="c" aria-label="Call {{ $r['name'] }}"><x-admin.lucide name="phone" class="i i-sm" />Call</a>
                         <a href="https://wa.me/{{ $wa }}?text={{ rawurlencode($waText) }}" target="_blank" rel="noopener" class="w" aria-label="WhatsApp {{ $r['name'] }}"><x-admin.whatsapp-icon class="i-sm" />WhatsApp</a>

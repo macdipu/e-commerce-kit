@@ -3,11 +3,8 @@
 namespace App\Domain\Support;
 
 /**
- * Phone number helpers for a general-purpose shop.
- *
- * Accepts international numbers (+1 415 555 2671, +44 20 7946 0958, ...) and keeps
- * the common Bangladeshi local format (01712345678) normalised for existing data.
- * Canonical storage: digits only, no formatting.
+ * Phone numbers of a shop in Bangladesh. Mobile numbers are kept as 01XXXXXXXXX; numbers from abroad
+ * (+1 415 555 2671, family who order from there) as digits with the country code.
  */
 final class Phone
 {
@@ -17,10 +14,7 @@ final class Phone
     /** International / general E.164-like digits: 7 to 15 digits, no leading zero. */
     public const GENERIC_PATTERN = '/^[1-9]\d{6,14}$/';
 
-    /** Local numbers written with a trunk zero: 0 followed by 7 to 15 digits. */
-    public const LOCAL_PATTERN = '/^0\d{7,15}$/';
-
-    /** Normalise any common phone format to digits; null if invalid. */
+    /** Normalise a Bangladeshi number to 01XXXXXXXXX, or one from abroad to digits with its country code; null if invalid. */
     public static function normalize(?string $input): ?string
     {
         if ($input === null) {
@@ -28,7 +22,7 @@ final class Phone
         }
         $digits = preg_replace('/\D/', '', Money::normaliseDigits($input)) ?? '';
 
-        // Backward-compatible Bangladeshi normalisation.
+        // 880…, 88… or a missing leading 0.
         $bd = $digits;
         if (str_starts_with($bd, '880')) {
             $bd = substr($bd, 2);
@@ -41,11 +35,12 @@ final class Phone
             return $bd;
         }
 
-        if (preg_match(self::GENERIC_PATTERN, $digits) || preg_match(self::LOCAL_PATTERN, $digits)) {
-            return $digits;
+        // Text with words in it (a pasted address) is not a number, and 880 is only ever Bangladesh.
+        if (preg_match('/\p{L}/u', $input) || str_starts_with($digits, '880')) {
+            return null;
         }
 
-        return null;
+        return preg_match(self::GENERIC_PATTERN, $digits) ? $digits : null;
     }
 
     /**
@@ -60,7 +55,7 @@ final class Phone
             return [];
         }
         // Runs of digits that may be split by spaces, dashes, dots or brackets on one line.
-        preg_match_all('/\d(?:[ \t.\-()\x{00A0}]*\d)*/u', Money::normaliseDigits($text), $runs);
+        preg_match_all('/\+?\d(?:[ \t.\-()\x{00A0}]*\d)*/u', Money::normaliseDigits($text), $runs);
 
         $found = [];
         foreach ($runs[0] as $run) {
@@ -69,8 +64,8 @@ final class Phone
                 array_push($found, ...$m[1]);
             } elseif (strlen($digits) === 10 && preg_match('/^1[3-9]/', $digits)) {
                 $found[] = '0'.$digits; // typed without the leading 0
-            } elseif (($normalized = self::normalize($run)) !== null) {
-                $found[] = $normalized; // international or other local number
+            } elseif ((str_starts_with($run, '+') || strlen($digits) >= 10) && ($normalized = self::normalize($run)) !== null) {
+                $found[] = $normalized; // from abroad; shorter runs may be dates or postcodes
             }
         }
 

@@ -30,7 +30,7 @@ it('seeds demo products with real photos and home banners', function () {
     // A landing page built from blocks, and one drawn from an "own AI" design with its photo places filled.
     $own = LandingPage::query()->where('slug', 'sundarban-honey-own-design')->firstOrFail();
     expect($own->usesOwnDesign())->toBeTrue()->and($own->design->emptySlots())->toBe([]);
-    $this->get('/landing/sundarban-honey-own-design')->assertOk()->assertSee('shadowrootmode="open"', false)->assertSee('$600')->assertSeeLivewire('storefront.landing-order');
+    $this->get('/landing/sundarban-honey-own-design')->assertOk()->assertSee('shadowrootmode="open"', false)->assertSee('৳600')->assertSeeLivewire('storefront.landing-order');
     $this->get('/landing/mustard-oil-5-ltr-offer')->assertOk();
 
     // Running it again never duplicates banners.

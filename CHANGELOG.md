@@ -5,6 +5,8 @@ All notable changes are documented here. Format: [Keep a Changelog](https://keep
 ## [Unreleased]
 
 ### Changed
+- The currency can be changed in Settings → Business (13 to choose from; taka by default). bKash, SSLCommerz and aamarPay are offered only when the shop sells in taka.
+- Customers abroad can order with their own phone number, typed with the country code.
 - Admin "Product details" is now "Specifications", with a short note on what a specification is.
 - "Add specification" is a three-step dialog with a live preview: name, how it is answered (cards with examples), then choices or unit.
 - Size charts are now Table specifications. Each old chart is copied for the same categories and products, with the "Size chart" button kept. The separate Size charts page, its menu item and the size chart pickers in Categories and the product form are gone. The old `size_charts` table is kept, unused.

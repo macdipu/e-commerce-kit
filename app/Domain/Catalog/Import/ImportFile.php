@@ -3,6 +3,7 @@
 namespace App\Domain\Catalog\Import;
 
 use App\Domain\Catalog\Models\ProductDetail;
+use App\Domain\Support\Money;
 
 /**
  * Reads a product list saved as CSV. Columns are found by their heading, in any order, so the
@@ -18,9 +19,9 @@ class ImportFile
     private const HEADINGS = [
         'name' => ['name', 'product name', 'product', 'title', 'নাম', 'পণ্যের নাম'],
         'sku' => ['sku', 'product code', 'code', 'কোড'],
-        'price' => ['price', 'price bdt', 'selling price', 'sale price', 'দাম', 'মূল্য'],
-        'compare' => ['compare at price', 'compare at price bdt', 'regular price', 'old price', 'আগের দাম'],
-        'cost' => ['cost price', 'cost price bdt', 'cost', 'buying price', 'ক্রয়মূল্য'],
+        'price' => ['price', 'selling price', 'sale price', 'দাম', 'মূল্য'],
+        'compare' => ['compare at price', 'regular price', 'old price', 'আগের দাম'],
+        'cost' => ['cost price', 'cost', 'buying price', 'ক্রয়মূল্য'],
         'stock' => ['stock', 'quantity', 'qty', 'স্টক'],
         'low' => ['low stock alert', 'low stock alert at'],
         'categories' => ['categories', 'category', 'ক্যাটাগরি'],
@@ -123,6 +124,8 @@ class ImportFile
         $unused = [];
         foreach ($headings as $i => $heading) {
             $name = self::plain($heading);
+            // "Price (USD)", as the product export writes it, is the price in any shop currency.
+            $name = (string) preg_replace('/^((?:compare at |cost )?price) (?:'.strtolower(implode('|', array_keys(Money::SYMBOLS))).')$/', '$1', $name);
             $detail = str_starts_with($name, 'detail ') ? substr($name, 7) : $name; // "Detail: Brand" when a detail has a column's name
             $field = $fields[$name] ?? $details[$detail] ?? null;
             if ($field !== null && in_array($field, $columns, true)) {

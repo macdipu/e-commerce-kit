@@ -89,9 +89,11 @@
                     <label class="field"><span>Address</span><input class="input" type="text" wire:model="address" @error('address') aria-invalid="true" @enderror>@error('address')<span class="err">{{ $message }}</span>@enderror</label>
                     @endif
                     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px">
-                        @if ($handover === 'delivery')
+                        @if ($handover === 'delivery' && $districts->isNotEmpty())
                         <label class="field"><span>District</span><select class="input" wire:model.live="districtId"><option value="">Select…</option>@foreach ($districts as $d)<option value="{{ $d->id }}">{{ $d->name }}</option>@endforeach</select>@error('districtId')<span class="err">{{ $message }}</span>@enderror</label>
                         <label class="field"><span>Delivery area</span><select class="input" wire:model="thanaId" @disabled(! $districtId)><option value="">—</option>@foreach ($thanas as $t)<option value="{{ $t->id }}">{{ $t->name }}</option>@endforeach</select>@error('thanaId')<span class="err">{{ $message }}</span>@enderror</label>
+                        @endif
+                        @if ($handover === 'delivery')
                         <label class="field"><span>Courier</span><select class="input" disabled title="Coming soon: pick the courier here. For now book it from the order page."><option>Decide later</option></select></label>
                         @endif
                     </div>

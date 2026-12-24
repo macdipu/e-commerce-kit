@@ -3,7 +3,7 @@
 #  Bazario server installer — Debian 12 / 13, 1 GB RAM or more.
 #
 #  Easiest (one command, downloads the latest release and runs this file):
-#    curl -fsSL https://raw.githubusercontent.com/macdipu/GhorerBazar/main/scripts/get.sh | sudo bash
+#    curl -fsSL https://raw.githubusercontent.com/macdipu/Bazario/main/scripts/get.sh | sudo bash
 #
 #  Or from a copy you already have:  cd /var/www/ecom && sudo bash scripts/install.sh
 #

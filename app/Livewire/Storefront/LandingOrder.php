@@ -293,8 +293,8 @@ class LandingOrder extends Component
             'phone' => ['required', 'string', fn ($a, $v, $fail) => Phone::isValid($v) ? null : $fail(__('Please enter a valid phone number.'))],
             'address' => $fixed ? ['nullable', 'string', 'max:500'] : ['required', 'string', 'min:5', 'max:500'],
             'ageConfirmed' => [$this->minAge() ? 'accepted' : 'boolean'],
-            'districtId' => [! $fixed && settings('checkout.require_district', true) ? 'required' : 'nullable', 'integer', Rule::exists('districts', 'id')->where('is_active', true)],
-            'thanaId' => [! $fixed && settings('checkout.require_thana', false) ? 'required' : 'nullable', 'integer', Rule::exists('thanas', 'id')->where('district_id', $this->districtId)],
+            'districtId' => [! $fixed && settings('checkout.require_district', true) && District::inUse() ? 'required' : 'nullable', 'integer', Rule::exists('districts', 'id')->where('is_active', true)],
+            'thanaId' => [! $fixed && settings('checkout.require_thana', false) && District::inUse() ? 'required' : 'nullable', 'integer', Rule::exists('thanas', 'id')->where('district_id', $this->districtId)],
             'note' => ['nullable', 'string', 'max:500'],
             'gift' => ['boolean'],
             'giftMessage' => ['nullable', 'string', 'max:'.GiftWrap::MAX_MESSAGE],
@@ -457,7 +457,7 @@ class LandingOrder extends Component
     {
         $page = $this->page();
         $calculator = app(DeliveryCalculator::class);
-        $zone = $this->districtId ? $calculator->zoneFor($this->districtId, $this->thanaId) : null;
+        $zone = $calculator->zoneForChoice($this->districtId, $this->thanaId);
         $lines = $this->lines();
         $fixed = Handover::forLines($lines);
         $quote = app(PricingEngine::class)->quote($lines, null, Phone::normalize($this->phone), $zone, $page->isLive() ? $page : null, gift: $this->giftWrap(), delivers: ! $fixed);

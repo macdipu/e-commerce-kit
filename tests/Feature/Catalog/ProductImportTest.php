@@ -51,7 +51,7 @@ it('adds new products with categories, tags, details and stock', function () {
     Category::query()->create(['name' => 'Toys', 'slug' => 'toys', 'is_active' => true]);
 
     $import = importFile("\xEF\xBB\xBFName,SKU,Price,Compare-at price,Cost price,Stock,Categories,Tags,Age,Description,Whatever\n"
-        ."কাঠের ট্রেন,train-1,\"$1,250.50\",১৪৫০,800,২০,Toys > Trains,gift; wood,3–5 years; 6–8 years,\"Two\n\nparts <script>x</script>\",zzz\n"
+        ."কাঠের ট্রেন,train-1,\"৳1,250.50\",১৪৫০,800,২০,Toys > Trains,gift; wood,3–5 years; 6–8 years,\"Two\n\nparts <script>x</script>\",zzz\n"
         ."Ball,,250,,,,,,,,\n");
 
     expect($import->only(['status', 'created_count', 'failed_count', 'position', 'items']))->toBe(['status' => 'done', 'created_count' => 2, 'failed_count' => 0, 'position' => 2, 'items' => null]);

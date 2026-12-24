@@ -9,6 +9,7 @@ use App\Domain\Shipping\Cash\CourierCash;
 use App\Domain\Shipping\CourierManager;
 use App\Domain\Shipping\Models\CourierPayout;
 use App\Domain\Shipping\Models\Shipment;
+use App\Domain\Support\Money;
 use App\Support\Export\CsvDownload;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
@@ -65,7 +66,7 @@ class Index extends Component
         $audit->log('courier_payout.exported', null, [], ['courier' => $this->courier ?: 'all']);
         $names = self::names($couriers);
 
-        $cur = \App\Domain\Support\Money::currency();
+        $cur = Money::currency();
 
         return CsvDownload::make('courier-cash-owed', ['Courier', 'Parcel', 'Order', 'Delivered', "Cash ($cur)", "Not paid yet ($cur)"],
             $this->parcels()->with('order:id,order_number')->orderByRaw(CourierCash::DATE_SQL)->get(),

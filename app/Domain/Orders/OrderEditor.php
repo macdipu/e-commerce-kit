@@ -129,7 +129,7 @@ class OrderEditor
                     throw new InvalidArgumentException($e->getMessage());
                 }
             }
-            $district = $delivers ? District::query()->findOrFail($customer['district_id']) : null;
+            $district = $delivers && ($customer['district_id'] || District::inUse()) ? District::query()->findOrFail($customer['district_id']) : null;
             $thana = $district && $customer['thana_id'] ? Thana::query()->where('district_id', $district->id)->find($customer['thana_id']) : null;
             if ($phone !== $locked->shipping_phone) {
                 if ($locked->onAccount()) {
@@ -168,7 +168,7 @@ class OrderEditor
                 'thana_id' => $thana?->id,
                 'district_name' => $district?->name,
                 'thana_name' => $thana?->name,
-                'delivery_zone_id' => $district ? $this->delivery->zoneFor($district->id, $thana?->id)?->id : null,
+                'delivery_zone_id' => $delivers ? $this->delivery->zoneForChoice($district?->id, $thana?->id)?->id : null,
                 'customer_note' => $customer['note'] !== null && trim($customer['note']) !== '' ? trim($customer['note']) : null,
                 'answers' => OrderQuestions::correct($locked->answers, $customer['answers'] ?? []),
                 'subtotal' => $subtotal,

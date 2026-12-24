@@ -19,7 +19,7 @@ function product(array $attributes = [], int $stock = 10): Product
 it('renders the home page with products', function () {
     product(['is_featured' => true]);
 
-    $this->get('/')->assertOk()->assertSee('Mustard Oil')->assertSee('$850');
+    $this->get('/')->assertOk()->assertSee('Mustard Oil')->assertSee('৳850');
 });
 
 it('shows a visible product with structured data', function () {
@@ -29,7 +29,7 @@ it('shows a visible product with structured data', function () {
         ->assertOk()
         ->assertSee('Mustard Oil')
         ->assertSee('"@type":"Product"', false)
-        ->assertSee('"priceCurrency":"USD"', false);
+        ->assertSee('"priceCurrency":"BDT"', false);
 });
 
 it('hides draft, archived, future and deleted products', function (array $attributes) {

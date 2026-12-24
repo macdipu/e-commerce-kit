@@ -38,7 +38,7 @@ it('adds the shop price once at checkout and shows it before ordering', function
     Livewire::test(Checkout::class)->assertSee(__('This is a gift, please wrap it'))
         ->set('name', 'Rahima')->set('phone', '01712345675')->set('address', 'Road 1, House 2')->set('districtId', $this->dhaka)
         ->set('gift', true)->set('giftMessage', str_repeat('x', 301))->call('placeOrder')->assertHasErrors('giftMessage')
-        ->set('giftMessage', 'Eid Mubarak')->assertSee('$50')->call('placeOrder')->assertHasNoErrors();
+        ->set('giftMessage', 'Eid Mubarak')->assertSee('৳50')->call('placeOrder')->assertHasNoErrors();
 
     $order = Order::query()->sole();
     expect($order->is_gift)->toBeTrue()->and($order->gift_charge)->toBe(5000)->and($order->gift_message)->toBe('Eid Mubarak')
@@ -71,7 +71,7 @@ it('prints a gift slip with the message and items but no price, phone or payment
         ->assertDontSee('Powered by HelloSquare')
         ->assertDontSee('01712345678')->assertDontSee('House 4')->assertDontSee('Cash on delivery');
     $sheet = Str::before(Str::after($slip->getContent(), 'id="pd-sheets"'), '</main>');
-    expect($sheet)->not->toContain('$')->not->toContain('987')->not->toContain('1,974');
+    expect($sheet)->not->toContain('৳')->not->toContain('987')->not->toContain('1,974');
 
     $this->get(route('admin.orders.invoices', ['ids' => $order->id]))->assertOk()->assertSee('Gift wrap')->assertDontSee('Happy birthday!');
     $this->get(route('admin.orders.show', $order))->assertOk()->assertSee('This is a gift: wrap it.')->assertSee('Happy birthday!');

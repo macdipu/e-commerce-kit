@@ -9,7 +9,7 @@ test('customer places a cash-on-delivery order', async ({ page }) => {
 
     // Pick the 2 Ltr variation; the price must update.
     await page.getByRole('button', { name: '2 Ltr' }).click();
-    await expect(page.locator('#purchase')).toContainText('$620');
+    await expect(page.locator('#purchase')).toContainText('৳620');
 
     await page.locator('#purchase').getByRole('button', { name: 'এখনই কিনুন' }).click();
     await page.waitForURL('**/checkout');
@@ -23,8 +23,8 @@ test('customer places a cash-on-delivery order', async ({ page }) => {
     await page.fill('#address', 'House 1, Road 1, Section 2');
     await page.locator('#address').blur();
 
-    // Inside Dhaka delivery $70 → total $690
-    await expect(page.getByText('$690').first()).toBeVisible();
+    // Inside Dhaka delivery ৳70 → total ৳690
+    await expect(page.getByText('৳690').first()).toBeVisible();
     await page.getByRole('button', { name: /অর্ডার নিশ্চিত করুন/ }).click();
 
     await page.waitForURL('**/thank-you**');
@@ -51,7 +51,7 @@ test('cart page updates quantities', async ({ page }) => {
     await expect(page.locator('#purchase').getByRole('button', { name: /কার্ট থেকে সরান|Remove from cart/ })).toBeVisible();
     await page.goto('/cart');
     await page.getByRole('button', { name: 'পরিমাণ বাড়ান' }).first().click();
-    await expect(page.locator('main aside')).toContainText('$240');
+    await expect(page.locator('main aside')).toContainText('৳240');
 });
 
 test('risky number must verify an SMS code before ordering (demo mode)', async ({ page }) => {

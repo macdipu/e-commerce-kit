@@ -1,7 +1,7 @@
 # Plan: one system for any kind of shop
 
 Written 2026-12-22 from reading the code. **Built so far: steps 1 and 2.** It covers what a shop *sells* and how a shop is
-*run*. Gap numbers (G1–G8) are explained in [KNOWN_ISSUES.md](KNOWN_ISSUES.md#gaps-making-hellosquare-fit-any-kind-of-shop).
+*run*. Gap numbers (G1–G8) are explained in [KNOWN_ISSUES.md](KNOWN_ISSUES.md#gaps-making-bazario-fit-any-kind-of-shop).
 
 ## 1. How one system can cover everything and stay simple
 | Layer | What is in it | Who sees it |
@@ -76,8 +76,7 @@ copy from (tick what you want, nothing is ticked beforehand) and a switch per mo
 **4b. Make it your own** — ✅ built 2026-12-22, not released. Added 2026-12-22 on the owner's wish that everything can be customised. In this order:
 (1) own checkout questions, (2) questions on a product, such as a name to print or a gift message, (3) own words in the shop,
 in Bangla and English, (4) own order labels on top of the fixed order steps, (5) own cancel reasons, (6) own top menu,
-(7) own home page sections. Fixed on purpose: totals, stock, refunds, payment checks, the main order steps and the
-“Powered by HelloSquare” credit.
+(7) own home page sections. Fixed on purpose: totals, stock, refunds, payment checks and the main order steps.
 
 **5. Product import** ✅ built 2026-12-22 (G2) — CSV with a preview and errors per row, then in the background. Updates by SKU. Stock changes
 only if the file has a stock column. Photo addresses inside the network are refused.

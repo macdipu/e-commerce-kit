@@ -120,7 +120,7 @@ it('shows stats from real redemptions of this month', function () {
     expect(Coupons::stats())->toBe(['active' => 1, 'used_month' => 1, 'given_month' => 11000]);
 
     Livewire::actingAs(staff(Role::Manager))->test(Coupons::class)
-        ->assertSee('Active codes')->assertSee('Used up')->assertSee('Ended')->assertSee('$110');
+        ->assertSee('Active codes')->assertSee('Used up')->assertSee('Ended')->assertSee('৳110');
     expect($coupon->fresh()->state())->toBe('active');
 });
 
@@ -171,7 +171,7 @@ it('saves start and end dates, shows the scheduled state and the product-page ch
     expect($offer->state())->toBe('scheduled')
         ->and($offer->show_on_product_pages)->toBeTrue()
         ->and($offer->starts_at->isFuture())->toBeTrue();
-    $component->assertSee('Scheduled')->assertSee('$1,400')->assertSee('$1,600');
+    $component->assertSee('Scheduled')->assertSee('৳1,400')->assertSee('৳1,600');
 
     // Not running yet: the cart charges the normal price.
     $lines = collect([CartService::price($this->shirt, null, 1), CartService::price($this->wallet, null, 1)]);
@@ -199,7 +199,7 @@ it('shows a running bundle on its product pages and adds it to the cart at the b
     $this->get($this->wallet->url())->assertOk()->assertSee('Shirt + wallet combo');
 
     Livewire::test(ProductBundles::class, ['productId' => $this->shirt->id])
-        ->assertSee('$1,400')
+        ->assertSee('৳1,400')
         ->call('add', $offer->id)
         ->assertDispatched('cart-updated');
 

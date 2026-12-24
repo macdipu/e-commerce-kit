@@ -13,7 +13,7 @@ final class PrintKit
 
     public function __construct()
     {
-        $this->symbol = (string) \App\Domain\Support\Money::symbol();
+        $this->symbol = (string) Money::symbol();
     }
 
     /** "$1,850" */

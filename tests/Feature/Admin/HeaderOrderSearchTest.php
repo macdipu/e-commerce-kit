@@ -29,7 +29,7 @@ it('shows the 3 newest matches and how many match in all', function () {
         ->assertJsonPath('total', 5)
         ->assertJsonCount(3, 'items')
         ->assertJsonPath('items.0.number', 'HS-AAA1') // newest first
-        ->assertJsonPath('items.0.total', '$1,500')
+        ->assertJsonPath('items.0.total', '৳1,500')
         ->assertJsonPath('items.0.status', 'Pending')
         ->assertJsonPath('items.0.url', route('admin.orders.show', 'HS-AAA1'));
 });
@@ -88,8 +88,8 @@ it('shows the date with the day of the week in Bengali', function () {
 it('greets on the dashboard without the line under it', function () {
     $this->travelTo('2026-12-14 14:00:00');
 
-    $this->actingAs(staff(Role::Admin, ['name' => 'Jahid Sinha']))->get(route('admin.dashboard'))
-        ->assertOk()->assertSee('Good afternoon, Jahid')
+    $this->actingAs(staff(Role::Admin, ['name' => 'Karim Rahman']))->get(route('admin.dashboard'))
+        ->assertOk()->assertSee('Good afternoon, Karim')
         ->assertDontSee('and what needs you')->assertDontSee('Here is what needs you');
 });
 

@@ -13,7 +13,7 @@ window.hsTrack = function (name, data, eventId) {
     if (!cfg) return;
     data = data || {};
     const items = data.items || [];
-    const currency = cfg.currency || 'USD';
+    const currency = cfg.currency || 'BDT';
 
     const names = (cfg.events || {})[name];
     if (!names) return;

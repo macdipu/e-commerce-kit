@@ -22,7 +22,7 @@ vendor/bin/phpstan analyse          # static analysis
 - Code lives by business area in `app/Domain/<Module>`; external services go behind a contract + driver, each with a Mock driver.
 - Never trust browser values: recompute prices, discounts, delivery charges, stock and totals on the server.
 - Payment success only from server-to-server verification; callbacks are idempotent.
-- Money is integer poisha (`BIGINT UNSIGNED`), never float.
+- Money is integer minor units, called poisha in the code (`BIGINT UNSIGNED`), never float. Show it with `Money::format()`; never hard-code a currency.
 - Every admin route/action checks a granular permission (`can:` + policies), including inside Livewire actions. Never hard-code role names in checks.
 - Secrets live in `.env` or encrypted settings; never commit them, never send them to the browser, never log them.
 - Purchase tracking events fire only for real orders/verified payments, never for incomplete checkouts.

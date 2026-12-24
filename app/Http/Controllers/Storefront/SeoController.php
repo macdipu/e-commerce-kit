@@ -9,6 +9,7 @@ use App\Domain\Content\Models\Page;
 use App\Domain\Landing\Models\LandingPage;
 use App\Domain\Settings\AppMode;
 use App\Domain\Support\CanonicalUrl;
+use App\Domain\Support\Money;
 use App\Domain\Tracking\Tracking;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Response;
@@ -72,7 +73,7 @@ class SeoController extends Controller
                 $out[] = '> '.self::md((string) $tagline);
                 $out[] = '';
             }
-            $out[] = 'Online shop. Prices are in '.\App\Domain\Support\Money::currency().'. '
+            $out[] = 'Online shop. Prices are in '.Money::currency().'. '
                 .(settings('payments.cod_enabled', true) ? 'Payment is cash on delivery: the customer pays when the parcel arrives. ' : '')
                 .(filled($phone = settings('business.phone')) ? ' Phone: '.$phone.'.' : '');
             $out[] = '';
@@ -90,7 +91,7 @@ class SeoController extends Controller
                 $out[] = '## Products';
                 foreach ($products as $p) {
                     [$min, $max] = $p->priceRange();
-                    $out[] = $line($p->name, $p->url().'.md', ($max > $min ? 'from ' : '').self::taka($min).' '.\App\Domain\Support\Money::currency().($p->inStock() ? '' : ', out of stock'));
+                    $out[] = $line($p->name, $p->url().'.md', ($max > $min ? 'from ' : '').self::taka($min).' '.Money::currency().($p->inStock() ? '' : ', out of stock'));
                 }
                 $out[] = '';
             }
@@ -134,8 +135,8 @@ class SeoController extends Controller
         $plain = fn (?string $html) => trim((string) preg_replace('/[ \t]+/u', ' ', preg_replace('/\s*\n\s*/u', "\n\n", html_entity_decode(strip_tags(preg_replace('/<(br|\/p|\/li|\/h[1-6]|\/div)\b[^>]*>/i', "\n", (string) $html)), ENT_QUOTES | ENT_HTML5, 'UTF-8'))));
 
         $out = ['# '.self::md($product->name), ''];
-        $out[] = '- Price: '.($max > $min ? self::taka($min).' - '.self::taka($max) : self::taka($min)).' '.\App\Domain\Support\Money::currency()
-            .(! $product->isVariable() && $product->compare_at_price > $product->price ? ' (regular price '.self::taka((int) $product->compare_at_price).' '.\App\Domain\Support\Money::currency().')' : '');
+        $out[] = '- Price: '.($max > $min ? self::taka($min).' - '.self::taka($max) : self::taka($min)).' '.Money::currency()
+            .(! $product->isVariable() && $product->compare_at_price > $product->price ? ' (regular price '.self::taka((int) $product->compare_at_price).' '.Money::currency().')' : '');
         $out[] = '- Availability: '.($product->inStock() ? 'in stock' : 'out of stock');
         if (filled($product->brand)) {
             $out[] = '- Brand: '.self::md((string) $product->brand);
@@ -156,7 +157,7 @@ class SeoController extends Controller
         if ($product->isVariable() && $product->variants->isNotEmpty()) {
             $out[] = '## Options';
             $out[] = '';
-            $out[] = '| Option | Price ('.\App\Domain\Support\Money::currency().') | Availability |';
+            $out[] = '| Option | Price ('.Money::currency().') | Availability |';
             $out[] = '|---|---|---|';
             foreach ($product->variants as $v) {
                 $out[] = '| '.str_replace('|', '/', self::md((string) $v->title)).' | '.self::taka((int) $v->price).' | '.($product->hasVariantInStock($v) ? 'in stock' : 'out of stock').' |';
@@ -315,7 +316,7 @@ class SeoController extends Controller
 
     private function money(int $poisha): string
     {
-        return number_format($poisha / 100, 2, '.', '').' '.\App\Domain\Support\Money::currency();
+        return number_format($poisha / 100, 2, '.', '').' '.Money::currency();
     }
 
     private function x(?string $value): string

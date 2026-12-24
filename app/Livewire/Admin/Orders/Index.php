@@ -20,6 +20,7 @@ use App\Domain\Reports\DashboardStats;
 use App\Domain\Shipping\CourierManager;
 use App\Domain\Shipping\Couriers\CourierException;
 use App\Domain\Shipping\ShipmentService;
+use App\Domain\Support\Money;
 use App\Domain\Support\Phone;
 use App\Livewire\Admin\Customers\Concerns\SendsCustomerSms;
 use App\Models\User;
@@ -454,7 +455,7 @@ class Index extends Component
         ]);
 
         return CsvDownload::make('incomplete-checkouts', [
-            'Name', 'Phone', 'Address', 'Products', 'Items', 'Cart value (Tk)', 'Stopped at', 'Missing', 'Status', 'Order', 'Started', 'Last seen', 'Contacted at',
+            'Name', 'Phone', 'Address', 'Products', 'Items', 'Cart value ('.Money::currency().')', 'Stopped at', 'Missing', 'Status', 'Order', 'Started', 'Last seen', 'Contacted at',
         ], $query->lazy(500), fn (CheckoutSession $s) => [
             $s->name,
             $fullPhone ? $s->phone : Phone::mask($s->phone),

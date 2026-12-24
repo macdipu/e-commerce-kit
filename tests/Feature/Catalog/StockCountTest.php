@@ -134,7 +134,7 @@ it('counts and corrects from the admin pages', function () {
     $page = Livewire::actingAs($this->manager)->test(Show::class, ['stockCount' => $count])
         ->assertSee('0 of 4')
         ->call('record', $honey->id, '-3')->call('record', $honey->id, '2.5')->assertSee('0 of 4')
-        ->call('record', $honey->id, '7')->assertSee('1 of 4')->assertSee('−3')->assertSee('$900')->assertDontSee('without a cost price')
+        ->call('record', $honey->id, '7')->assertSee('1 of 4')->assertSee('−3')->assertSee('৳900')->assertDontSee('without a cost price')
         ->call('record', ($this->line)($count, 'SHIRT-L')->id, '1')->assertSee('1 without a cost price left out')
         ->call('record', ($this->line)($count, 'SHIRT-L')->id, '')
         ->call('scan', 'GHEE-1')->assertSee('Ghee: 1 counted')

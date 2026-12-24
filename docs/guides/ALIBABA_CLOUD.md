@@ -1,4 +1,4 @@
-# Install HelloSquare on Alibaba Cloud (step by step, for beginners)
+# Install Bazario on Alibaba Cloud (step by step, for beginners)
 
 This guide shows the whole path from an empty Alibaba Cloud account to a working shop with HTTPS.
 No programming knowledge is needed. Every step was done on a real server while writing this guide.
@@ -23,8 +23,8 @@ No programming knowledge is needed. Every step was done on a real server while w
    | Setting | Choose | Why |
    |---|---|---|
    | Region | **Singapore** or **Indonesia (Jakarta)** | Close to Bangladesh. **Do not choose a mainland China region**: websites there need a government licence (ICP). |
-   | Image | **OS image → Debian 12** | The HelloSquare installer supports Debian 12 and 13. |
-   | Plan | **1 GB RAM** or more (2 GB is more comfortable) | HelloSquare is tuned for 1 GB. |
+   | Image | **OS image → Debian 12** | The Bazario installer supports Debian 12 and 13. |
+   | Plan | **1 GB RAM** or more (2 GB is more comfortable) | Bazario is tuned for 1 GB. |
 
 4. Pay. After a minute, the server shows **Running** in *Simple Application Server → Servers*.
    Write down its **Public IP address** (for example `203.0.113.10`).
@@ -97,7 +97,7 @@ You are now typing commands **on the server** (the prompt changes to `root@...`)
 > **Command Assistant** with `ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub`. If it matches the one
 > in the warning, remove the old entry with `ssh-keygen -R 203.0.113.10` and connect again.
 
-## Part 6 — Get your copy of HelloSquare onto the server
+## Part 6 — Get your copy of Bazario onto the server
 
 First install git on the server:
 
@@ -105,10 +105,10 @@ First install git on the server:
 apt-get update && apt-get install -y git
 ```
 
-**If your copy of HelloSquare on GitHub is public:**
+**If your copy of Bazario on GitHub is public:**
 
 ```sh
-git clone https://github.com/YOUR-GITHUB-NAME/GhorerBazar.git /var/www/ecom
+git clone https://github.com/YOUR-GITHUB-NAME/Bazario.git /var/www/ecom
 ```
 
 **If your copy is private** (recommended for a real shop), give the server a read-only key:
@@ -123,7 +123,7 @@ leave **Allow write access** unticked, and save. Then on the server:
 
 ```sh
 export GIT_SSH_COMMAND="ssh -i /root/.ssh/ecom_deploy -o IdentitiesOnly=yes"
-git clone git@github.com:YOUR-GITHUB-NAME/GhorerBazar.git /var/www/ecom
+git clone git@github.com:YOUR-GITHUB-NAME/Bazario.git /var/www/ecom
 cd /var/www/ecom && git config core.sshCommand "$GIT_SSH_COMMAND"
 ```
 

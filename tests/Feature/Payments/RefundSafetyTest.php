@@ -10,6 +10,7 @@ use App\Domain\Payments\Models\Payment;
 use App\Domain\Payments\Models\Refund;
 use App\Domain\Payments\PaymentService;
 use App\Domain\Shipping\Models\District;
+use App\Domain\Support\Money;
 use App\Livewire\Admin\Orders\Show;
 use Database\Seeders\LocationSeeder;
 use Illuminate\Http\Client\ConnectionException;
@@ -39,7 +40,7 @@ beforeEach(function () {
     ));
     $this->payment = tap((new Payment)->forceFill([
         'order_id' => $this->order->id, 'gateway' => 'bkash', 'purpose' => 'full', 'attempt_id' => 'HSREFUND0001',
-        'gateway_payment_id' => 'PID1', 'gateway_trx_id' => 'TRX1', 'amount' => $this->order->total, 'currency' => \App\Domain\Support\Money::currency(), 'status' => 'paid', 'expires_at' => now()->addDay(),
+        'gateway_payment_id' => 'PID1', 'gateway_trx_id' => 'TRX1', 'amount' => $this->order->total, 'currency' => Money::currency(), 'status' => 'paid', 'expires_at' => now()->addDay(),
     ]))->save();
     $this->order->forceFill(['paid_amount' => $this->order->total, 'payment_status' => 'paid'])->save();
     $this->admin = staff(Role::Admin);
@@ -131,7 +132,7 @@ it('reads a bKash notice sent as plain text', function () {
     $this->order->forceFill(['paid_amount' => 0, 'payment_status' => 'unpaid'])->save();
     Http::fake($this->token + ['*/query/payment' => Http::response([
         'paymentId' => 'PID1', 'trxId' => 'TRX9', 'transactionStatus' => 'Completed', 'amount' => number_format($this->order->total / 100, 2, '.', ''),
-        'currency' => \App\Domain\Support\Money::currency(), 'merchantInvoiceNumber' => 'HSREFUND0001',
+        'currency' => Money::currency(), 'merchantInvoiceNumber' => 'HSREFUND0001',
     ])]);
     $body = (string) json_encode(['Type' => 'Notification', 'MessageId' => 'm1', 'Message' => json_encode(['merchantInvoiceNumber' => 'HSREFUND0001'])]);
     $send = fn () => $this->call('POST', route('webhooks.payment.ipn', 'bkash'), server: ['CONTENT_TYPE' => 'text/plain; charset=UTF-8'], content: $body);

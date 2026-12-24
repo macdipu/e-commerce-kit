@@ -1,4 +1,4 @@
-# HelloSquare admin design system
+# Bazario admin design system
 
 Every admin screen follows the owner's design kit **exactly**: the design's colours, fonts, sizes and spacing.
 Use this guide for every new admin page or feature, so new pages look like they came from the same design.
@@ -162,7 +162,6 @@ banknote) or `<x-icon name="…" class="i" />` (older Heroicon set).
    Long lists (devices, logs) show a few rows and a "Show all".
 11. **Photo uploads:** `accept="image/png,image/jpeg,image/webp"` + `UploadRules::photo()` on the server +
    `ImageProcessor` to store. The browser shrinks photos automatically. Never accept SVG.
-12. **Keep the credit:** the sidebar footer shows "Powered by HelloSquare" (licence).
 
 ## 8. Checking a new page
 

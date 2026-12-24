@@ -21,6 +21,9 @@ interface PaymentGateway
 
     public function isConfigured(): bool;
 
+    /** Currency codes this driver can take; empty = any. It is not offered in a shop with another currency. @return list<string> */
+    public function currencies(): array;
+
     /** Redirect gateways send the customer to a hosted page; manual ones show instructions. */
     public function isRedirect(): bool;
 

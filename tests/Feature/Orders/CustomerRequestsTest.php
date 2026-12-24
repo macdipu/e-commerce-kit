@@ -42,7 +42,7 @@ beforeEach(function () {
     }
     $this->requests = app(CustomerRequests::class);
     $this->goods = app(ReturnedGoods::class);
-    /** 2 ghee and 1 oil: $2,100 of goods, cost $1,200. */
+    /** 2 ghee and 1 oil: ৳2,100 of goods, cost ৳1,200. */
     $this->place = fn (): Order => app(PlaceOrder::class)->handle(new OrderRequest(
         checkoutToken: (string) Str::uuid(),
         items: [['product_id' => $this->ghee->id, 'variant_id' => null, 'quantity' => 2], ['product_id' => $this->oil->id, 'variant_id' => null, 'quantity' => 1]],
@@ -173,7 +173,7 @@ it('puts good items back, writes off damaged ones, and keeps the order delivered
 
     expect($order->fresh()->status)->toBe(OrderStatus::Delivered)->and(($this->stock)())->toBe([9, 9])
         ->and(($this->sold)())->toBe([$soldBefore[0] - 1, $soldBefore[1] - 1]);
-    // One ghee kept: total less $1,200; its cost $500; the damaged oil is lost.
+    // One ghee kept: total less ৳1,200; its cost ৳500; the damaged oil is lost.
     expect(($this->profit)($order))->toMatchArray(['sales' => $order->total - 120000, 'goods' => 50000, 'lost' => 20000]);
     $products = app(ProfitReport::class)->products(CarbonImmutable::now());
     expect($products->pluck('units', 'name')->all())->toBe(['Ghee' => 1])->and($products->first()->goods)->toBe(50000);
@@ -234,7 +234,7 @@ it('takes money given back off a recorded payment, and never gives back more tha
 
 it('suggests the share of the goods after discounts and without delivery', function () {
     $order = ($this->delivered)();
-    $order->forceFill(['total' => $order->total - 21000, 'discount_amount' => 21000])->save(); // 10% off $2,100
+    $order->forceFill(['total' => $order->total - 21000, 'discount_amount' => 21000])->save(); // 10% off ৳2,100
     expect(ReturnedGoods::worth($order->fresh('items'), [($this->item)($order, $this->ghee) => 1]))->toBe(81000);
 });
 

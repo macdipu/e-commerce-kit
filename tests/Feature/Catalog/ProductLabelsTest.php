@@ -21,7 +21,7 @@ it('prints a label per variation with its SKU, price and the copies asked for', 
     $url = adminUrl('products/labels?ids='.$honey->id.','.$nosku->id.','.$shirt->id.'&size=50x30&copies['.$shirt->id.'-'.$large.']=3&copies['.$honey->id.'-0]=0');
 
     $page = $this->actingAs(staff(Role::Manager))->get($url)->assertOk()
-        ->assertSee('Print 4 labels')->assertSee('No SKU')->assertSee('Shirt — L')->assertSee('$850')
+        ->assertSee('Print 4 labels')->assertSee('No SKU')->assertSee('Shirt — L')->assertSee('৳850')
         ->assertSee('Roll 50 × 30 mm', false);
     expect(substr_count($page->getContent(), 'aria-label="Barcode SHIRT-L"'))->toBe(3)
         ->and(substr_count($page->getContent(), 'aria-label="Barcode SHIRT-M"'))->toBe(1)

@@ -113,12 +113,10 @@ class Index extends Component
         $list = in_array($this->kind, OrderQuestion::LISTS, true);
         $prices = [];
         $choices = [];
-        $symbols = preg_quote(implode('', array_unique(array_filter([
-            Money::symbol(), '৳', '$', '€', '£', '₹', '₨', '₦', '¥',
-        ], fn ($s) => $s !== ''))), '/');
+        $symbol = Money::symbolPattern();
         foreach ($list ? preg_split('/\R/u', $this->choices) ?: [] : [] as $line) {
             $choice = trim($line);
-            if ($this->place === 'product' && preg_match('/^(.+?)\s*=\s*['.$symbols.']?\s*([\d০-৯]{1,6}(?:\.[\d০-৯]{1,2})?)$/u', $choice, $m)) {
+            if ($this->place === 'product' && preg_match('/^(.+?)\s*=\s*'.$symbol.'?\s*([\d০-৯]{1,6}(?:\.[\d০-৯]{1,2})?)$/u', $choice, $m)) {
                 $choice = $m[1];
                 $prices[$choice] = Money::toPoisha(Money::normaliseDigits($m[2]));
             }

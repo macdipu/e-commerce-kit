@@ -10,16 +10,22 @@ use InvalidArgumentException;
  */
 final class Money
 {
+    /** Currencies a shop can use (all with 100 minor units) and their usual symbol. */
+    public const SYMBOLS = [
+        'USD' => '$', 'EUR' => '€', 'GBP' => '£', 'BDT' => '৳', 'INR' => '₹', 'PKR' => '₨', 'NGN' => '₦',
+        'KES' => 'KSh', 'ZAR' => 'R', 'AED' => 'AED', 'SAR' => 'SAR', 'CAD' => 'C$', 'AUD' => 'A$',
+    ];
+
     /** Configured shop currency code, e.g. "USD". */
     public static function currency(): string
     {
-        return (string) (settings('business.currency', config('ecom.business.currency', 'USD')) ?: 'USD');
+        return (string) (settings('business.currency', config('ecom.business.currency', 'BDT')) ?: 'BDT');
     }
 
     /** Configured shop currency symbol, e.g. "$". */
     public static function symbol(): string
     {
-        return (string) (settings('business.currency_symbol', config('ecom.business.currency_symbol', '$')) ?: '$');
+        return (string) (settings('business.currency_symbol', config('ecom.business.currency_symbol', '৳')) ?: '৳');
     }
 
     /** Convert user input such as "1,250", "1250.50", "$99" or "১২৫০" to minor units. */
@@ -80,7 +86,7 @@ final class Money
         return $rest === 0 ? (string) $taka : sprintf('%d.%02d', $taka, $rest);
     }
 
-    /** Minor units → display string, e.g. 125000 → "$1,250". */
+    /** Minor units → display string, e.g. 12500000 → "৳1,25,000". */
     public static function format(?int $poisha, ?string $symbol = null): string
     {
         $poisha ??= 0;
@@ -89,7 +95,7 @@ final class Money
         $poisha = abs($poisha);
         $whole = intdiv($poisha, 100);
         $rest = $poisha % 100;
-        $out = $symbol.number_format($whole).($rest ? sprintf('.%02d', $rest) : '');
+        $out = $symbol.self::group($whole).($rest ? sprintf('.%02d', $rest) : '');
 
         return $negative ? '-'.$out : $out;
     }
@@ -107,24 +113,32 @@ final class Money
     /** Remove the configured symbol, common currency symbols and currency codes from input text. */
     public static function stripCurrency(string $value): string
     {
-        $symbols = array_values(array_unique(array_filter([
-            self::symbol(), '৳', '$', '€', '£', '₹', '₨', '₦', '¥', '₩', '₺', '₽', 'C$', 'A$', 'R$',
-        ], fn ($s) => $s !== '')));
-        $value = str_replace($symbols, '', $value);
+        // "1250Tk" and "Tk1250" count too, so letters (not digits) end a code.
+        $codes = implode('|', array_map(strtolower(...), ['tk', 'taka', ...array_keys(self::SYMBOLS)]));
 
-        return (string) (preg_replace('/\b(?:tk|taka|bdt|usd|eur|gbp|inr|pkr|ngn|kes|zar|aed|sar|cad|aud|jpy|cny)\b\.?/iu', '', $value) ?? $value);
+        return (string) preg_replace(['/'.self::symbolPattern().'/u', '/(?<!\p{L})(?:'.$codes.')(?!\p{L})\.?/iu'], '', $value);
     }
 
-    /** Standard thousands grouping: 1250000 → "1,250,000". */
+    /** Regex (without delimiters) for one currency symbol: the shop's own or a common one, longest first ("C$" before "$"). */
+    public static function symbolPattern(): string
+    {
+        $symbols = array_unique([self::symbol(), ...array_values(self::SYMBOLS), 'R$', '¥', '₩', '₺', '₽']);
+        usort($symbols, fn (string $a, string $b) => mb_strlen($b) <=> mb_strlen($a));
+
+        // Symbols made of letters (R, KSh) must not be cut out of a word.
+        return '(?:'.implode('|', array_map(fn (string $s) => preg_match('/^\p{L}+$/u', $s) === 1
+            ? '(?<!\p{L})'.preg_quote($s, '/').'(?!\p{L})' : preg_quote($s, '/'), $symbols)).')';
+    }
+
+    /** Bangladeshi grouping (thousand, lakh, crore): 1250000 → "12,50,000". */
     public static function group(int $number): string
     {
-        return number_format($number);
-    }
+        $digits = (string) abs($number);
+        if (strlen($digits) > 3) {
+            $digits = preg_replace('/\B(?=(\d{2})+$)/', ',', substr($digits, 0, -3)).','.substr($digits, -3);
+        }
 
-    /** @deprecated Use group() for the general template; kept as a compatibility alias. */
-    public static function groupBangladeshi(int $number): string
-    {
-        return self::group($number);
+        return ($number < 0 ? '-' : '').$digits;
     }
 
     /** Convert Bangla digits (০-৯) to ASCII. */

@@ -58,7 +58,7 @@ beforeEach(function () {
 });
 
 it('refuses a file that would break the shop, and says how to fix it (LND-100)', function () {
-    $bad = DesignChecker::check('<html><body><h1>Honey $900</h1><form><input name="phone"></form>{{order_form}} {{order_form}} {{discount}}</body></html>');
+    $bad = DesignChecker::check('<html><body><h1>Honey ৳900</h1><form><input name="phone"></form>{{order_form}} {{order_form}} {{discount}}</body></html>');
 
     expect($bad->ok())->toBeFalse()
         ->and(implode(' ', $bad->errors))->toContain('written 2 times')->toContain('{{discount}}')->toContain('no order button')
@@ -192,7 +192,7 @@ it('shows shoppers the design with the shop’s own order form, prices and photo
     $html = $this->get('/landing/'.$this->page->slug)->assertOk()
         ->assertSee('shadowrootmode="open"', false)
         ->assertSee('<h1>Sundarban honey</h1>', false)
-        ->assertSee('$750')->assertSee('<s>$900</s>', false)
+        ->assertSee('৳750')->assertSee('<s>৳900</s>', false)
         ->assertSee('href="tel:01700000000"', false)
         ->assertSee('id="order"', false)
         ->assertSee('youtube-nocookie.com/embed/dQw4w9WgXcQ', false)

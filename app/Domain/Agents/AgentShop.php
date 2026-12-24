@@ -84,7 +84,7 @@ class AgentShop
             'about' => (string) settings('business.tagline', ''),
             'url' => url('/'),
             'phone' => settings('business.phone'),
-            'country' => (string) settings('business.country', config('ecom.business.country', 'US')),
+            'country' => (string) config('ecom.business.country'),
             'currency' => Money::currency(),
             'payment' => $this->payments->codEnabled() ? 'Cash on delivery: the customer pays the delivery person.' : 'Online payment on the shop website.',
             'ordering' => self::ordersEnabled()
@@ -155,8 +155,8 @@ class AgentShop
         }
 
         return [200, [
-            'district_required' => (bool) settings('checkout.require_district', true),
-            'thana_required' => (bool) settings('checkout.require_thana', false),
+            'district_required' => settings('checkout.require_district', true) && District::inUse(),
+            'thana_required' => settings('checkout.require_thana', false) && District::inUse(),
             'districts' => District::query()->where('is_active', true)->orderBy('name')->get(['id', 'name', 'name_bn'])
                 ->map(fn ($d) => ['id' => $d->id, 'name' => $d->name, 'name_bn' => $d->name_bn])->all(),
         ]];
@@ -198,8 +198,8 @@ class AgentShop
         RateLimiter::hit('agent-order:'.$ip, 60);
 
         $customer = (array) ($in['customer'] ?? []);
-        $requireDistrict = (bool) settings('checkout.require_district', true);
-        $requireThana = (bool) settings('checkout.require_thana', false);
+        $requireDistrict = settings('checkout.require_district', true) && District::inUse();
+        $requireThana = settings('checkout.require_thana', false) && District::inUse();
         $validator = Validator::make(['customer' => $customer, 'customer_confirmed' => $in['customer_confirmed'] ?? null], [
             'customer.name' => ['required', 'string', 'min:2', 'max:120'],
             'customer.phone' => ['required', 'string', fn ($attr, $value, $fail) => Phone::isValid($value) ? null : $fail('A valid phone number is needed.')],
@@ -393,7 +393,7 @@ class AgentShop
     /** @param  list<CartLine>  $lines */
     private function price(array $lines, ?int $districtId, ?int $thanaId, ?string $phone = null): Quote
     {
-        $zone = $districtId || $thanaId ? $this->delivery->zoneFor($districtId, $thanaId) : null;
+        $zone = $districtId || $thanaId || ! District::inUse() ? $this->delivery->zoneFor($districtId, $thanaId) : null;
 
         return $this->pricing->quote(collect($lines), null, $phone, $zone, null);
     }

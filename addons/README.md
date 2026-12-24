@@ -1,6 +1,6 @@
 # Add-ons
 
-An add-on is a folder that plugs a feature into HelloSquare without changing core files. HelloSquare loads
+An add-on is a folder that plugs a feature into Bazario without changing core files. Bazario loads
 every add-on it finds here (shipped with the code) and in `storage/app/addons/` (installed later; kept
 across updates). Switch one off with `ECOM_ADDONS_DISABLED=slug,slug` in `.env`.
 

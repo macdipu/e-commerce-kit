@@ -10,7 +10,7 @@
             <x-admin.settings-card title="Order numbers">
                 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px">
                     <x-admin.settings-field label="Prefix" for="om-prefix" error="orderPrefix">
-                        <input id="om-prefix" class="input" type="text" wire:model.live.debounce.400ms="orderPrefix" maxlength="4" autocomplete="off" style="text-transform:uppercase" title="1–4 English letters. New orders get a number like {{ strtoupper($orderPrefix ?: 'HS') }}-7K3M9Q2X; old orders keep theirs.">
+                        <input id="om-prefix" class="input" type="text" wire:model.live.debounce.400ms="orderPrefix" maxlength="4" autocomplete="off" style="text-transform:uppercase" title="1–4 English letters. New orders get a number like {{ strtoupper($orderPrefix ?: 'BZ') }}-7K3M9Q2X; old orders keep theirs.">
                     </x-admin.settings-field>
                     <x-admin.settings-field label="Start from" for="om-start">
                         <input id="om-start" class="input" type="text" inputmode="numeric" value="" placeholder="Random" disabled title="Order numbers are random so nobody can guess other orders. A starting number is not used.">

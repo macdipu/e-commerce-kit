@@ -36,7 +36,7 @@ All versions were checked against Packagist / npm / MariaDB on 2026-12-01.
 ## 2. Architecture diagram
 
 ```
-                     Customers in Bangladesh (mobile, 3G/4G)
+                     Customers (mobile, 3G/4G)
                                    │ HTTPS
                      ┌─────────────▼──────────────┐
                      │  Cloudflare (free plan)    │  DNS, SSL, CDN for /build /storage,

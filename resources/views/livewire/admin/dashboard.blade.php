@@ -12,7 +12,7 @@
     $short = function (int $poisha): string {
         $t = $poisha / 100;
 
-        return $t >= 1000000 ? rtrim(rtrim(number_format($t / 1000000, 1), '0'), '.').'M' : ($t >= 1000 ? rtrim(rtrim(number_format($t / 1000, 1), '0'), '.').'k' : number_format($t));
+        return $t >= 100000 ? rtrim(rtrim(number_format($t / 100000, 1), '0'), '.').'L' : ($t >= 1000 ? rtrim(rtrim(number_format($t / 1000, 1), '0'), '.').'k' : number_format($t));
     };
     $payLabel = fn ($o) => strtolower((string) $o->payment_method) === 'cod'
         ? ($o->payment_status === 'paid' ? 'Cash on delivery (paid)' : 'Cash on delivery')

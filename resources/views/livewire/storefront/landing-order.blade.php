@@ -77,10 +77,11 @@
         </div>
         <div class="sm:col-span-2">
             <label for="lo-phone" class="hs-label">{{ __('Mobile number') }} *</label>
-            <input id="lo-phone" type="tel" inputmode="tel" wire:model.blur="phone" x-data="{ sent: '', full(v) { let d = v.replace(/[০-৯]/g, c => '০১২৩৪৫৬৭৮৯'.indexOf(c)).replace(/\D/g, ''); if (d.startsWith('880')) d = d.slice(2); else if (d.startsWith('88') && d.length === 13) d = d.slice(2); else if (d.length === 10 && d.startsWith('1')) d = '0' + d; return /^(01[3-9]\d{8}|[1-9]\d{6,14}|0\d{7,15})$/.test(d) ? d : ''; } }" x-on:input="const d = full($el.value); if (d && d !== sent) { sent = d; $wire.set('phone', $el.value); }" autocomplete="tel" placeholder="+1 555 123 4567" maxlength="24" class="hs-input py-3 text-lg" @error('phone') aria-invalid="true" @enderror>
+            <input id="lo-phone" type="tel" inputmode="tel" wire:model.blur="phone" x-data="{ sent: '', full(v) { let d = v.replace(/[০-৯]/g, c => '০১২৩৪৫৬৭৮৯'.indexOf(c)).replace(/\D/g, ''); if (d.startsWith('880')) d = d.slice(2); else if (d.startsWith('88') && d.length === 13) d = d.slice(2); else if (d.length === 10 && d.startsWith('1')) d = '0' + d; return /^(01[3-9]\d{8}|[1-9]\d{9,14})$/.test(d) && ! /^(01[3-9]\d{7}|880\d*)$/.test(d) ? d : ''; } }" x-on:input.debounce.600ms="const d = full($el.value); if (d && d !== sent) { sent = d; $wire.set('phone', $el.value); }" autocomplete="tel" placeholder="01712345678" maxlength="24" class="hs-input py-3 text-lg" @error('phone') aria-invalid="true" @enderror>
             @error('phone')<p class="hs-error">{{ $message }}</p>@enderror
         </div>
         @if (! $fixed)
+        @if ($districts->isNotEmpty())
         <div>
             <label for="lo-district" class="hs-label">{{ __('District') }} @if (settings('checkout.require_district', true))*@endif</label>
             <select id="lo-district" wire:model.live="districtId" class="hs-input py-3" @error('districtId') aria-invalid="true" @enderror>
@@ -97,6 +98,7 @@
             </select>
             @error('thanaId')<p class="hs-error">{{ $message }}</p>@enderror
         </div>
+        @endif
         <div class="sm:col-span-2">
             <label for="lo-address" class="hs-label">{{ __('Full address') }} *</label>
             <textarea id="lo-address" rows="2" wire:model.blur="address" placeholder="{{ __('House, road, area, landmark') }}" class="hs-input py-3" @error('address') aria-invalid="true" @enderror></textarea>

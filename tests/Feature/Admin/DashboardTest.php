@@ -34,7 +34,7 @@ it('shows the owner sales, the to-do list and money', function () {
     dashOrder('HS-NEW1', 'pending');
 
     Livewire::actingAs(staff(Role::Admin))->test(Dashboard::class)
-        ->assertSee('Sales')->assertSee('$1,500')
+        ->assertSee('Sales')->assertSee('৳1,500')
         ->assertSee('Sales growth')->assertSee('To confirm by call')
         ->assertSee('Courier performance')->assertSee('Inventory')
         ->assertDontSee('COD with couriers')->assertDontSeeHtml('<div class="card-h">Payments</div>');
@@ -61,7 +61,7 @@ it('shows parcels in transit, delivered and returning with their value', functio
         ->and($rows['returning'])->toMatchArray(['count' => 1, 'amount' => 39000]);
 
     Livewire::actingAs(staff(Role::Admin))->test(Dashboard::class)
-        ->assertSeeInOrder(['In transit', '2', '$1,500', 'Delivered', '1', '$2,600', 'Returning', '1', '$390']);
+        ->assertSeeInOrder(['In transit', '2', '৳1,500', 'Delivered', '1', '৳2,600', 'Returning', '1', '৳390']);
 
     // Sales staff see the counts but not the taka value.
     Livewire::actingAs(staff(Role::Sales))->test(Dashboard::class)
@@ -76,7 +76,7 @@ it('shows orders confirmed in the period with their value, instead of a second o
 
     Livewire::actingAs(staff(Role::Admin))->test(Dashboard::class)
         ->assertSee('Confirmed today')->assertDontSee('Orders today')
-        ->assertSeeInOrder(['data-card="confirmed"', '2', '$2,000', '2 waiting to ship'], false);
+        ->assertSeeInOrder(['data-card="confirmed"', '2', '৳2,000', '2 waiting to ship'], false);
 });
 
 it('counts every parcel coming back from a courier, with its value', function () {

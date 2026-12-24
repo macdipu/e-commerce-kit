@@ -192,7 +192,7 @@ class Coupons extends Component
 
         $given = CouponRedemption::query()->selectRaw('coupon_id, sum(discount_amount) as total')->groupBy('coupon_id')->pluck('total', 'coupon_id');
 
-        return CsvDownload::make('coupons', ['Code', 'Note', 'Discount', 'Minimum order (Tk)', 'Used', 'Usage limit', 'Uses per customer', 'Starts', 'Ends', 'Status', 'Discount given (Tk)'],
+        return CsvDownload::make('coupons', ['Code', 'Note', 'Discount', 'Minimum order ('.Money::currency().')', 'Used', 'Usage limit', 'Uses per customer', 'Starts', 'Ends', 'Status', 'Discount given ('.Money::currency().')'],
             Coupon::query()->orderBy('id'),
             fn (Coupon $c) => [$c->code, $c->description, $c->describe(), CsvDownload::taka($c->min_subtotal), $c->used_count, $c->usage_limit ?? 'No limit',
                 $c->per_phone_limit ?? 'No limit', $c->starts_at?->format('Y-m-d H:i'), $c->ends_at?->format('Y-m-d H:i'), str_replace('_', ' ', $c->state()),

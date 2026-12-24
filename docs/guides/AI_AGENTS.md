@@ -1,7 +1,7 @@
 # AI assistants and shopping agents
 
 People now ask ChatGPT, Claude, Gemini or Perplexity "find me a good honey shop" or "order a gift for my
-mother". This page explains what HelloSquare does so your shop can be found and used by those assistants, and
+mother". This page explains what Bazario does so your shop can be found and used by those assistants, and
 what it cannot do.
 
 Everything here is switched in **Settings → Website & domain → AI assistants and agents**.

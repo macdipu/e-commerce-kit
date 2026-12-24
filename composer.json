@@ -10,7 +10,6 @@
         "starter-kit",
         "online-shop"
     ],
-
     "require": {
         "php": "^8.3",
         "anthropic-ai/sdk": "^1.15",

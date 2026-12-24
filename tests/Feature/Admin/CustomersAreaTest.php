@@ -141,7 +141,7 @@ it('shows totals, orders and a real activity timeline on the customer page', fun
     Review::query()->forceCreate(['product_id' => $product->id, 'customer_id' => $c->id, 'name' => 'Nusrat', 'rating' => 5, 'body' => 'Lovely', 'status' => 'approved', 'created_at' => now()->subDays(5)]);
 
     Livewire::actingAs(staff(Role::Sales))->test(Show::class, ['customer' => $c])
-        ->assertSee('Customer details')->assertSee('$2,050')->assertSee('Low fraud risk')
+        ->assertSee('Customer details')->assertSee('৳2,050')->assertSee('Low fraud risk')
         ->assertSee('House 12, Road 5, Dhanmondi')->assertSee('Table lamp ×2')
         ->assertSeeInOrder(['Placed order #HS-PEND1', 'Reviewed Cotton panjabi (5 stars)', 'Order #HS-DONE1 delivered', 'Placed order #HS-DONE1']);
 });

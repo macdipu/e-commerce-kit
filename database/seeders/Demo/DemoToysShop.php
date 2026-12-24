@@ -2,7 +2,7 @@
 
 namespace Database\Seeders\Demo;
 
-/** DEMO_SHOP=toys. Names, brands, texts and drawings are made up for HelloSquare. */
+/** DEMO_SHOP=toys. Names, brands, texts and drawings are made up for this demo. */
 class DemoToysShop extends DemoShop
 {
     public function type(): string

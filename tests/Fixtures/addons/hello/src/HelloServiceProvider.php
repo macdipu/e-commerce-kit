@@ -1,6 +1,6 @@
 <?php
 
-namespace HelloSquare\Addons\Hello;
+namespace Bazario\Addons\Hello;
 
 use App\Addons\AddonServiceProvider;
 use App\Domain\Access\AddonPermission;

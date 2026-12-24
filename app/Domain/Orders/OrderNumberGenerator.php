@@ -6,7 +6,7 @@ use App\Domain\Orders\Models\Order;
 use Illuminate\Support\Str;
 
 /**
- * Random, non-sequential order numbers like "HS-7K3M9Q2X".
+ * Random, non-sequential order numbers like "BZ-7K3M9Q2X".
  * Random numbers stop people guessing other customers' orders and hide
  * how many orders the shop receives. Ambiguous characters (0/O, 1/I/L) are left out.
  */
@@ -16,7 +16,7 @@ class OrderNumberGenerator
 
     public function generate(): string
     {
-        $prefix = strtoupper(preg_replace('/[^A-Za-z]/', '', (string) settings('orders.number_prefix', 'HS')) ?: 'HS');
+        $prefix = strtoupper(preg_replace('/[^A-Za-z]/', '', (string) settings('orders.number_prefix', 'BZ')) ?: 'BZ');
 
         do {
             $code = '';

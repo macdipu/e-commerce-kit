@@ -1,53 +1,128 @@
 # Bazario
 
-**A free, open-source e-commerce starter kit built with Laravel 13, Livewire 4 and Tailwind CSS 4.**
+**A complete online shop for Bangladesh that you run yourself: storefront, admin panel, orders, stock and marketing in one place.**
 
-Run a complete online shop on a small VPS or shared hosting: storefront, admin panel, catalog, checkout,
-orders, inventory, staff roles, reports and optional integrations. Everything shop-specific — name, logo,
-currency, phone, colours, payment keys and tracking IDs — is configured from the admin panel.
+Bazario is an e-commerce starter kit built with Laravel, Livewire and Tailwind CSS. It is designed for a small server
+(1 GB RAM) or shared hosting. Your shop's name, logo, colours, currency, payment keys and tracking IDs are set in the
+admin panel or `.env`, not in the code.
+
+[Features](#features) · [Try it](#try-it-on-your-computer) · [Go live](#put-your-shop-online) · [Bangladesh](#ready-for-bangladesh) · [Documentation](#documentation)
 
 ## Features
 
-- **Storefront**: responsive layout, product search and filters, categories, brands, variations, reviews,
-  wishlist, coupons, offers, landing pages, SEO metadata, structured data, sitemap and product feed.
-- **Checkout**: guest checkout, configurable address fields, delivery zones, cash on delivery, online
-  payments behind a gateway contract with a Mock driver, order tracking and customer accounts.
-- **Admin panel**: dashboard, products, orders, customers, suppliers, purchases, stock, expenses, VAT,
-  profit reports, counter sales, staff roles and granular permissions, 2FA and audit log.
-- **Extensions**: add-ons folder, AI shopping assistant, multi-language storefront, SMS/e-mail drivers,
-  courier drivers, ad pixels and server-side conversion tracking. Each external service sits behind a
-  contract with a Mock driver for local development and tests.
-- **Operations**: web installer, demo mode, backup/restore docs, one-click update flow, queue/cron support
-  and deployment guides.
+| Area | What you get |
+|---|---|
+| **Shop** | Search and filters, categories, brands, variations, reviews, wishlists, bundle offers, coupons, English and Bangla |
+| **Checkout** | Guest checkout, delivery areas and charges, cash on delivery, online or manual payment, order tracking |
+| **Orders** | Phone orders, incomplete checkouts to follow up, returns and exchanges, invoices, fraud checks |
+| **Stock and money** | Suppliers, purchases, stock counts, product import from CSV, expenses, monthly profit |
+| **Marketing** | Drag-and-drop landing pages, banners, SEO, sitemap, product feed, Meta, Google and TikTok tracking |
+| **Team** | Staff accounts, a permission for every action, two-step sign-in, audit log |
 
-## Quick start
+### Switch on only what you need
+
+These are off until you turn them on in **Settings → Shop setup**:
+
+- **Selling in person:** counter sales, collect from the shop, restaurant tables and kitchen screen
+- **Delivery:** delivery and pickup times, own delivery staff, branches and warehouses
+- **Other things to sell:** digital products, bookings
+- **Business rules:** VAT, wholesale prices, buying on account, expiry dates, age limits
+
+### Built-in services
+
+| Service | Drivers |
+|---|---|
+| Payments | bKash, SSLCommerz, aamarPay, manual payment, cash on delivery |
+| Couriers | Steadfast, Pathao, Carrybee |
+| SMS | Bulk SMS BD |
+| AI shopping assistant | Claude or any OpenAI-compatible provider (optional) |
+
+Not every service has been tried with a live account. See [Known issues](docs/KNOWN_ISSUES.md) before you go live.
+
+## Try it on your computer
+
+### With Docker
+
+You need Docker and `make`:
 
 ```sh
-composer install && npm install
-cp .env.example .env
+git clone https://github.com/macdipu/Bazario.git && cd Bazario
+make up
+```
+
+The first start takes a few minutes. Then open <http://localhost:8000>.
+
+### Without Docker
+
+You need PHP 8.3+, Composer, Node.js 20+ and MariaDB with an empty database.
+
+```sh
+git clone https://github.com/macdipu/Bazario.git && cd Bazario
+composer install
+cp .env.example .env               # fill in DB_DATABASE, DB_USERNAME and DB_PASSWORD
 php artisan key:generate
-php artisan migrate --seed          # demo data only when APP_MODE=demo
-npm run build
+php artisan ecom:install --demo
+npm install && npm run build
 php artisan serve
 ```
 
-Use `php artisan ecom:install --demo` for a guided installation.
+Then open <http://127.0.0.1:8000>.
+
+### Demo sign-in
+
+| Page | Email | Password |
+|---|---|---|
+| `/admin` | `super-admin@demo.ecom.test` | `demo-password` |
+
+Demo mode (`APP_MODE=demo`) loads sample products and never sends real payments, SMS or tracking. To see another sample
+shop, set `DEMO_SHOP` to `food`, `toys` or `clothing` before installing. Never use demo mode for a real shop.
+
+## Put your shop online
+
+| You have | Guide |
+|---|---|
+| A server (VPS) with Debian 12 or 13 | [Installation](docs/INSTALLATION.md) |
+| Shared hosting with cPanel | [Shared hosting](docs/guides/SHARED_HOSTING.md) |
+| No server yet | [Alibaba Cloud, step by step](docs/guides/ALIBABA_CLOUD.md) |
+
+Afterwards, read about [backups](docs/BACKUP.md) and [updates](docs/DEPLOYMENT.md).
+
+## Ready for Bangladesh
+
+A new shop needs no country setup. It starts with:
+
+- Bangladeshi taka (৳) and Dhaka time
+- every division, district and thana
+- three delivery areas: Inside Dhaka, Dhaka suburbs and Outside Dhaka
+
+Next, set your delivery charges, shop details and payment accounts in the admin panel, as described in
+[Configuration](docs/CONFIGURATION.md).
 
 ## Documentation
 
-| Topic | Read |
+| For shop owners | For developers |
 |---|---|
-| Installation and deployment | [docs/INSTALLATION.md](docs/INSTALLATION.md), [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) |
-| Configuration and integrations | [docs/CONFIGURATION.md](docs/CONFIGURATION.md), [docs/INTEGRATIONS.md](docs/INTEGRATIONS.md) |
-| Architecture and decisions | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/DECISIONS.md](docs/DECISIONS.md) |
-| Backup, performance, troubleshooting | [docs/BACKUP.md](docs/BACKUP.md), [docs/PERFORMANCE.md](docs/PERFORMANCE.md), [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) |
-| Guidance for AI coding agents | [AGENTS.md](AGENTS.md) |
+| [Configuration](docs/CONFIGURATION.md) | [Architecture](docs/ARCHITECTURE.md) |
+| [Payments, couriers, SMS and tracking](docs/INTEGRATIONS.md) | [Decisions](docs/DECISIONS.md) |
+| [Troubleshooting](docs/TROUBLESHOOTING.md) | [Add-ons](docs/ADDONS.md) |
+| [Known issues](docs/KNOWN_ISSUES.md) | [Testing](docs/TESTING.md) |
+| [All guides](docs/README.md) | [Project status](docs/PROJECT_STATUS.md) |
 
-## Tech stack
+## Development
 
-Laravel 13 · Livewire 4 · Alpine.js · Tailwind CSS 4 · MariaDB · Pest · Playwright.
+**Stack:** PHP 8.3+, Laravel 13, Livewire 4, Alpine.js, Tailwind CSS 4, MariaDB, Pest and Playwright.
 
-## Contributing & security
+```sh
+npm run dev                    # rebuild CSS and JavaScript while you work
+php artisan test               # tests (uses the ecom_test database)
+vendor/bin/pint                # code style
+vendor/bin/phpstan analyse     # static analysis
+```
 
-- [CONTRIBUTING.md](CONTRIBUTING.md)
-- Report vulnerabilities privately: [SECURITY.md](SECURITY.md)
+Business code is in `app/Domain/<Module>`. To add a payment, courier or SMS service, write a driver for its contract.
+Working with an AI coding agent? Point it to [AGENTS.md](AGENTS.md).
+
+## Contributing and security
+
+Read [CONTRIBUTING.md](CONTRIBUTING.md) before sending a change. Please report security problems privately, as described
+in [SECURITY.md](SECURITY.md), not in a public issue.

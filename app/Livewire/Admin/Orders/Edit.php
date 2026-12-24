@@ -186,7 +186,7 @@ class Edit extends Component
     /** Use the delivery charge of the chosen area again. */
     public function autoDelivery(DeliveryCalculator $calculator): void
     {
-        $zone = $this->districtId ? $calculator->zoneFor($this->districtId, $this->thanaId) : null;
+        $zone = $calculator->zoneForChoice($this->districtId, $this->thanaId);
         if ($zone) {
             // Products with their own delivery setting (free / fixed) count here too.
             $products = Product::query()->whereIn('id', array_column($this->items, 'product_id'))->get();
@@ -217,7 +217,7 @@ class Edit extends Component
             'tableId' => [$this->handover === Handover::TABLE && $this->savedHandover() !== Handover::TABLE ? 'required' : 'nullable', 'integer', Rule::exists('dining_tables', 'id')],
             'timeKey' => ['nullable', 'string', 'max:30'],
             'address' => [$delivers ? 'required' : 'nullable', 'string', 'max:500'],
-            'districtId' => [$delivers ? 'required' : 'nullable', 'integer', Rule::exists('districts', 'id')],
+            'districtId' => [$delivers && District::inUse() ? 'required' : 'nullable', 'integer', Rule::exists('districts', 'id')],
             'thanaId' => ['nullable', 'integer', Rule::exists('thanas', 'id')->where('district_id', $this->districtId)],
             'note' => ['nullable', 'string', 'max:500'],
             'deliveryCharge' => $money,

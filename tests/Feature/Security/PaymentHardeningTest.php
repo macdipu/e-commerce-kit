@@ -17,6 +17,7 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 
 beforeEach(function () {
+    settings()->set('business.currency', 'BDT'); // bKash, SSLCommerz and aamarPay only take taka
     $this->seed(LocationSeeder::class);
     $this->product = Product::query()->create(['type' => 'simple', 'name' => 'Ghee', 'slug' => 'ghee', 'price' => 100000, 'status' => 'active', 'published_at' => now()->subDay()]);
     $this->product->forceFill(['stock' => 10])->save();
@@ -170,7 +171,7 @@ it('does not treat an SSLCommerz validation without a transaction reference as p
         }
 
         // VALID, right amount, but no tran_id: it could be someone else's payment.
-        return Http::response(['status' => 'VALID', 'amount' => Money::toDecimal($order->total), 'currency' => \App\Domain\Support\Money::currency(), 'bank_tran_id' => 'BANK1']);
+        return Http::response(['status' => 'VALID', 'amount' => Money::toDecimal($order->total), 'currency' => Money::currency(), 'bank_tran_id' => 'BANK1']);
     });
     $payment = app(PaymentService::class)->start($order, 'sslcommerz')['payment'];
 
@@ -192,7 +193,7 @@ it('does not treat an SSLCommerz validation with an empty transaction reference 
             return Http::response(['status' => 'SUCCESS', 'GatewayPageURL' => 'https://sandbox.sslcommerz.com/pay/x', 'sessionkey' => 'SK1']);
         }
 
-        return Http::response(['status' => 'VALIDATED', 'tran_id' => '', 'amount' => Money::toDecimal($order->total), 'currency' => \App\Domain\Support\Money::currency()]);
+        return Http::response(['status' => 'VALIDATED', 'tran_id' => '', 'amount' => Money::toDecimal($order->total), 'currency' => Money::currency()]);
     });
     $payment = app(PaymentService::class)->start($order, 'sslcommerz')['payment'];
 
@@ -212,7 +213,7 @@ it('still accepts an SSLCommerz validation that names our transaction', function
             return Http::response(['status' => 'SUCCESS', 'GatewayPageURL' => 'https://sandbox.sslcommerz.com/pay/x', 'sessionkey' => 'SK1']);
         }
 
-        return Http::response(['status' => 'VALID', 'tran_id' => Payment::query()->value('attempt_id'), 'amount' => Money::toDecimal($order->total), 'currency' => \App\Domain\Support\Money::currency(), 'bank_tran_id' => 'BANK1']);
+        return Http::response(['status' => 'VALID', 'tran_id' => Payment::query()->value('attempt_id'), 'amount' => Money::toDecimal($order->total), 'currency' => Money::currency(), 'bank_tran_id' => 'BANK1']);
     });
     $payment = app(PaymentService::class)->start($order, 'sslcommerz')['payment'];
 

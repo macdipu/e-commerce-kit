@@ -3,6 +3,7 @@
 namespace App\Domain\Checkout\Models;
 
 use App\Domain\Orders\Models\Order;
+use App\Domain\Shipping\Models\District;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -93,7 +94,7 @@ class CheckoutSession extends Model
         if ($this->status === 'converted') {
             return $this->recovered_at ? 'recovered' : 'ordered';
         }
-        if (trim((string) $this->address) !== '' && $this->district_id) {
+        if (trim((string) $this->address) !== '' && ($this->district_id || ! District::inUse())) {
             return 'payment';
         }
 
@@ -115,7 +116,7 @@ class CheckoutSession extends Model
         return array_keys(array_filter([
             'name' => trim((string) $this->name) === '',
             'address' => trim((string) $this->address) === '',
-            'district' => ! $this->district_id,
+            'district' => ! $this->district_id && District::inUse(),
             'products' => $this->itemCount() < 1,
         ]));
     }
@@ -141,7 +142,7 @@ class CheckoutSession extends Model
      */
     public function scopeStoppedAt(Builder $query, string $step): void
     {
-        $filled = fn ($q) => $q->whereNotNull('address')->where('address', '!=', '')->whereNotNull('district_id');
+        $filled = fn ($q) => $q->whereNotNull('address')->where('address', '!=', '')->when(District::inUse(), fn ($q) => $q->whereNotNull('district_id'));
 
         match ($step) {
             'recovered' => $query->whereNotNull('recovered_at'),

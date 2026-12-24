@@ -120,7 +120,7 @@ it('shows abandoned today with the cart value and filters by date', function () 
     expect($stats['abandoned_today'])->toBe(2)->and($stats['abandoned_today_value'])->toBe(370000);
 
     Livewire::actingAs(staff(Role::Sales))->withQueryParams(['status' => 'incomplete'])->test(Index::class)
-        ->assertSee('2 left today ($3,700)')->assertSee('Old Arif')
+        ->assertSee('2 left today (৳3,700)')->assertSee('Old Arif')
         ->set('range', '7d')->assertSee('Today Tania')->assertDontSee('Old Arif')
         ->set('search', 'sohel')->assertSee('Today Sohel')->assertDontSee('Today Tania');
 });
@@ -243,7 +243,7 @@ it('shows checkouts in the orders table columns, leaving what a checkout does no
     $rows = $page->viewData('leadRows');
     $tania = collect($rows)->firstWhere('name', 'Tania Akter');
     $rafiq = collect($rows)->firstWhere('name', 'Rafiq Hasan');
-    expect($tania['charge'])->toBeNull()->and($tania['address'])->toBe('')->and($tania['total'])->toBe('$2,450')
+    expect($tania['charge'])->toBeNull()->and($tania['address'])->toBe('')->and($tania['total'])->toBe('৳2,450')
         ->and($rafiq['charge'])->not->toBeNull();
 });
 

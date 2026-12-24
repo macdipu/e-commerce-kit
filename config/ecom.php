@@ -58,7 +58,7 @@ return [
     // In-app updates (Admin → System → Updates). Releases come from the official repository;
     // forks may point this at their own. The token is only needed while that repository is private.
     'updates' => [
-        'repo' => env('ECOM_UPDATE_REPO', 'macdipu/GhorerBazar'),
+        'repo' => env('ECOM_UPDATE_REPO', 'macdipu/Bazario'),
         'token' => env('ECOM_UPDATE_TOKEN'),
     ],
 
@@ -72,9 +72,9 @@ return [
         'whatsapp' => '',
         'email' => '',
         'address' => '',
-        'currency' => env('SHOP_CURRENCY', 'USD'),
-        'currency_symbol' => env('SHOP_CURRENCY_SYMBOL', '$'),
-        'country' => env('SHOP_COUNTRY', 'US'),
+        'currency' => 'BDT',
+        'currency_symbol' => '৳',
+        'country' => 'BD',
         'primary_color' => '#0d5652',
         'accent_color' => '#f2852a',
         'facebook_url' => '',
@@ -122,7 +122,7 @@ return [
         'allow_indexing' => true,
     ],
 
-    // Delivery defaults in poisha (Phase 4 adds full delivery zones).
+    // Starting delivery charges in minor units (LocationSeeder); the owner changes them in Settings → Delivery.
     'delivery' => [
         'inside_dhaka_charge' => 7000,
         'outside_dhaka_charge' => 13000,

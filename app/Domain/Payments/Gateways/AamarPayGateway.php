@@ -36,6 +36,11 @@ class AamarPayGateway implements PaymentGateway
         return filled($this->config['store_id'] ?? null) && filled($this->config['signature_key'] ?? null);
     }
 
+    public function currencies(): array
+    {
+        return ['BDT'];
+    }
+
     public function isRedirect(): bool
     {
         return true;
@@ -62,14 +67,14 @@ class AamarPayGateway implements PaymentGateway
                 'signature_key' => $this->config['signature_key'],
                 'tran_id' => $payment->attempt_id,
                 'amount' => Money::toDecimal($payment->amount),
-                'currency' => \App\Domain\Support\Money::currency(),
+                'currency' => $payment->currency,
                 'desc' => Str::limit('Order '.$order->order_number, 200, ''),
                 'cus_name' => Str::limit($order->shipping_name, 50, ''),
                 'cus_email' => $order->customer_email ?: 'no-email@example.com',
                 'cus_phone' => $order->shipping_phone,
                 'cus_add1' => Str::limit($order->shipping_address ?: 'Collects from the shop', 100, ''),
-                'cus_city' => $order->district_name ?: '',
-                'cus_country' => (string) settings('business.country', config('ecom.business.country', 'US')),
+                'cus_city' => $order->district_name ?: 'Dhaka',
+                'cus_country' => 'Bangladesh',
                 'success_url' => $returnUrl,
                 'fail_url' => $returnUrl,
                 'cancel_url' => $returnUrl,

@@ -1,10 +1,10 @@
 # SMS: Bulk SMS BD
 
-HelloSquare sends order SMS (order placed, confirmed, shipped, delivered, cancelled) and checkout
+Bazario sends order SMS (order placed, confirmed, shipped, delivered, cancelled) and checkout
 verification codes (OTP) through **[Bulk SMS BD](https://bulksmsbd.net/)**.
 
 > **Not sponsored.** We have no deal with Bulk SMS BD. It is the provider we have used ourselves and
-> tested end to end with HelloSquare, so it is the only one built in. If you use another provider, a
+> tested end to end with Bazario, so it is the only one built in. If you use another provider, a
 > developer can add it (see the end of this page). Bulk SMS BD prices and rules are theirs, so check their site.
 
 ## Set up (5 minutes)
@@ -16,14 +16,14 @@ verification codes (OTP) through **[Bulk SMS BD](https://bulksmsbd.net/)**.
      and masking SMS must be written in Bangla.
 3. In their dashboard, **whitelist your server's IP address** (the IP of your VPS or hosting). Without
    this, every SMS fails with code 1032.
-4. In HelloSquare go to **Admin → Settings → SMS**, paste the API key and sender ID, press **Save**, then
+4. In Bazario go to **Admin → Settings → SMS**, paste the API key and sender ID, press **Save**, then
    **Check balance** and **Send test**.
 5. Choose which customer messages to send and edit their text (Bangla and English).
 
 Your API key is stored encrypted in the database. It is never shown again, never sent to the browser
 and never written to logs. Do not paste it in chats, screenshots or GitHub.
 
-## What HelloSquare sends
+## What Bazario sends
 
 | Message | When | Can switch off |
 |---|---|---|
@@ -34,7 +34,7 @@ and never written to logs. Do not paste it in chats, screenshots or GitHub.
   Other wording for OTPs can be delayed or blocked by operators.
 - Bangla messages are sent as Unicode automatically (70 characters per SMS part; English 160).
 - Each message is sent once per order and event. If Bulk SMS BD has a temporary problem (code 1005 or a
-  network error) HelloSquare tries again; other errors are not retried.
+  network error) Bazario tries again; other errors are not retried.
 - Every message is listed under **Recent messages** on the same SMS settings page with its result. Verification codes are hidden there.
 
 ## Error codes
@@ -47,7 +47,7 @@ If an SMS fails, **Recent messages** on the SMS settings page shows the reason i
 | 1001 | Invalid number | Check the customer's phone number |
 | 1002 | Sender ID not correct or disabled | Copy the sender ID again from their dashboard |
 | 1003 | Required fields missing | Fill in API key and sender ID |
-| 1005 | Internal error at Bulk SMS BD | Nothing: HelloSquare retries |
+| 1005 | Internal error at Bulk SMS BD | Nothing: Bazario retries |
 | 1006 | Balance validity expired | Recharge to extend validity |
 | 1007 | Balance insufficient | Recharge |
 | 1011 | User/API key not found | Copy the API key again |
@@ -79,5 +79,5 @@ touching the rest of the shop:
    SMS settings page.
 3. Add tests with `Http::fake()` like `tests/Feature/Messaging/SmsNotificationTest.php`.
 
-Changing these core files can conflict with future HelloSquare updates. If you add a provider that works
+Changing these core files can conflict with future Bazario updates. If you add a provider that works
 well, please send it as a pull request so everyone gets it.

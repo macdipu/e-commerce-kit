@@ -39,6 +39,9 @@
                 @php $fields = $groups[$gateway]; @endphp
                 <x-admin.settings-card wire:key="gw-{{ $gateway }}">
                     <x-slot:head><span style="display:flex;gap:10px;align-items:center">{{ $titles[$gateway][0] }} @if ($drivers[$gateway]->isConfigured())<span class="chip c-delivered">Credentials set</span>@else<span class="chip c-draft">Not set up</span>@endif</span></x-slot:head>
+                    @unless (\App\Domain\Payments\PaymentManager::takesShopCurrency($drivers[$gateway]))
+                        <p class="help">Only for shops that sell in {{ implode(', ', $drivers[$gateway]->currencies()) }}. Your shop uses {{ \App\Domain\Support\Money::currency() }}, so customers do not see it.</p>
+                    @endunless
                     <div style="display:flex;justify-content:space-between;gap:12px;align-items:center"><span class="sub">{{ $titles[$gateway][1] }}</span><label class="swl"><input type="checkbox" wire:model="enabled.{{ $gateway }}" aria-label="Enable {{ $titles[$gateway][0] }}"><span class="sw"></span></label></div>
                     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px">
                         @foreach ($fields as $key => $f)

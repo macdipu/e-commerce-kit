@@ -284,7 +284,7 @@ class Create extends Component
             'tableId' => [$this->handover === Handover::TABLE ? 'required' : 'nullable', 'integer', Rule::exists('dining_tables', 'id')],
             'timeKey' => ['nullable', 'string', 'max:30'],
             'address' => [$delivers ? 'required' : 'nullable', 'string', 'max:500'],
-            'districtId' => [$delivers ? 'required' : 'nullable', 'integer', Rule::exists('districts', 'id')],
+            'districtId' => [$delivers && District::inUse() ? 'required' : 'nullable', 'integer', Rule::exists('districts', 'id')],
             'thanaId' => ['nullable', 'integer', Rule::exists('thanas', 'id')->where('district_id', $this->districtId)],
             'note' => ['nullable', 'string', 'max:500'],
             'source' => ['required', Rule::in(['phone', 'admin'])],
@@ -377,7 +377,7 @@ class Create extends Component
 
         $subtotal = (int) $lines->sum(fn ($l) => $l['line']->total());
         $calculator = app(DeliveryCalculator::class);
-        $zone = $this->districtId ? $calculator->zoneFor($this->districtId, $this->thanaId) : null;
+        $zone = $calculator->zoneForChoice($this->districtId, $this->thanaId);
         // Display only: the same PricingEngine runs again when the order is saved.
         $code = strtoupper(trim($this->couponCode));
         $quote = $lines->isNotEmpty() ? app(PricingEngine::class)->quote($lines->pluck('line')->values(), $code !== '' ? $code : null, Phone::normalize($this->phone), $zone, delivers: $this->handover === Handover::DELIVERY) : null;

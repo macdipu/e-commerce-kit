@@ -9,6 +9,7 @@ use App\Domain\Payments\Gateways\PaymentException;
 use App\Domain\Payments\Models\Payment;
 use App\Domain\Payments\PaymentManager;
 use App\Domain\Payments\PaymentService;
+use App\Domain\Support\Phone;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\RateLimiter;
 use Livewire\Attributes\Locked;
@@ -97,7 +98,7 @@ class OrderPayment extends Component
     {
         $this->validate([
             'manualTrxId' => ['required', 'string', 'min:6', 'max:30', 'regex:/^[A-Za-z0-9]+$/'],
-            'manualSender' => ['required', 'string', 'max:20', fn ($a, $v, $fail) => \App\Domain\Support\Phone::isValid((string) $v) ? null : $fail(__('Please enter a valid mobile number.'))],
+            'manualSender' => ['required', 'string', 'max:20', fn ($a, $v, $fail) => Phone::isValid((string) $v) ? null : $fail(__('Please enter a valid mobile number.'))],
         ], ['manualTrxId.regex' => __('Use only letters and numbers from the SMS.')],
             ['manualTrxId' => __('transaction ID'), 'manualSender' => __('sender number')]);
 

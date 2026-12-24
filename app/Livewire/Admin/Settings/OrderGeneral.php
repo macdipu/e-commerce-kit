@@ -16,7 +16,7 @@ use Livewire\Component;
  */
 class OrderGeneral extends Component
 {
-    public string $orderPrefix = 'HS';
+    public string $orderPrefix = 'BZ';
 
     /** @var array<int, mixed> own order labels (OrderWords) */
     public array $labels = [];
@@ -38,7 +38,7 @@ class OrderGeneral extends Component
     public function mount(SettingsRepository $settings): void
     {
         $this->authorize(P::ManageSettings->value);
-        $this->orderPrefix = (string) $settings->get('orders.number_prefix', 'HS');
+        $this->orderPrefix = (string) $settings->get('orders.number_prefix', 'BZ');
         $this->labels = OrderWords::labels();
         $this->reasons = OrderWords::reasons();
         $this->customerCancel = (bool) $settings->get('orders.customer_cancel', true);
@@ -85,7 +85,7 @@ class OrderGeneral extends Component
             return;
         }
 
-        $old = ['number_prefix' => (string) $settings->get('orders.number_prefix', 'HS'), 'labels' => OrderWords::labels(), 'cancel_reasons' => OrderWords::reasons(),
+        $old = ['number_prefix' => (string) $settings->get('orders.number_prefix', 'BZ'), 'labels' => OrderWords::labels(), 'cancel_reasons' => OrderWords::reasons(),
             'customer_cancel' => (bool) $settings->get('orders.customer_cancel', true), 'customer_returns' => (bool) $settings->get('orders.customer_returns', false), 'return_days' => CustomerRequests::returnDays()];
         $new = ['number_prefix' => $this->orderPrefix, 'labels' => OrderWords::clean($this->labels), 'cancel_reasons' => OrderWords::clean($this->reasons),
             'customer_cancel' => $this->customerCancel, 'customer_returns' => $this->customerReturns, 'return_days' => (int) $this->returnDays];

@@ -33,7 +33,7 @@ test.afterAll(async () => {
     await page?.close();
 });
 
-/** "−$1,234.50" → -123450 (poisha, like the server, so there is no rounding). */
+/** "−৳1,234.50" → -123450 (poisha, like the server, so there is no rounding). */
 const poisha = (text) => {
     const amount = Math.round(Number(text.replace(/[^\d.]/g, '')) * 100);
     return /[−-]/.test(text) ? -amount : amount;
@@ -116,7 +116,7 @@ test('a counter sale and a return move the stock and the cash drawer', async () 
     await expect(receipt.locator('main')).toContainText('Flax Seeds');
     await expect(receipt.locator('.big')).toContainText('300');
     await receipt.close();
-    const number = (await page.getByRole('link', { name: /^Receipt HS-/ }).innerText()).match(/HS-\w+/)[0];
+    const number = (await page.getByRole('link', { name: /^Receipt BZ-/ }).innerText()).match(/BZ-\w+/)[0];
     await expect.poll(cash).toBe(cashBefore + 30000);
     expect(await stockOf('SED-FLX-250')).toBe(before - 2);
 
@@ -251,7 +251,7 @@ test('a customer cancels a new order by themselves', async ({ browser }) => {
     await page.getByLabel('District').selectOption({ label: 'Dhaka' });
     await page.getByLabel('Address', { exact: true }).fill('House 7, Road 7');
     await page.getByRole('button', { name: 'Create order' }).click();
-    await page.waitForURL(/\/orders\/HS-\w+$/);
+    await page.waitForURL(/\/orders\/BZ-\w+$/);
     number = page.url().split('/').pop();
 
     // The customer finds it with the order number and their phone.
@@ -314,7 +314,7 @@ test('gift wrap is added to the total at checkout, and the slip has no prices', 
         await page.goto(`${ADMIN}/settings/delivery`);
         const box = page.getByLabel('Offer gift wrap');
         if ((await box.isChecked()) !== on) await box.locator('xpath=..').click();
-        if (on) await page.getByLabel('Gift wrap price ($)').fill('50');
+        if (on) await page.getByLabel('Gift wrap price (৳)').fill('50');
         await page.getByRole('button', { name: 'Save changes' }).click();
         await expect(page.getByText('Delivery & checkout settings saved.')).toBeVisible();
     };
@@ -342,11 +342,11 @@ test('gift wrap is added to the total at checkout, and the slip has no prices', 
         await page.getByLabel(/^Gift wrap/).check();
         await page.getByLabel('Gift message').fill('Happy birthday!');
         await page.getByRole('button', { name: 'Create order' }).click();
-        await page.waitForURL(/\/orders\/HS-\w+$/);
+        await page.waitForURL(/\/orders\/BZ-\w+$/);
         const slip = await page.getByRole('link', { name: 'Print gift slip' }).getAttribute('href');
         await page.goto(slip);
         await expect(page.locator('#pd-sheets')).toContainText('Happy birthday!');
-        await expect(page.locator('#pd-sheets')).not.toContainText('$');
+        await expect(page.locator('#pd-sheets')).not.toContainText('৳');
     } finally {
         await setting(false);
     }
@@ -371,7 +371,7 @@ test('a serial number saved on an order is found in the warranty check', async (
         await page.getByLabel('District').selectOption({ label: 'Dhaka' });
         await page.getByLabel('Address', { exact: true }).fill('House 8, Road 8');
         await page.getByRole('button', { name: 'Create order' }).click();
-        await page.waitForURL(/\/orders\/HS-\w+$/);
+        await page.waitForURL(/\/orders\/BZ-\w+$/);
         await page.getByLabel(/^Serial numbers of/).fill(serial);
         await page.getByRole('button', { name: 'Save serial numbers' }).click();
         await expect(page.getByText('Serial numbers saved.')).toBeVisible();
@@ -402,13 +402,13 @@ test('add-ons with a price change the price on a phone and reach the cart', asyn
         await buyer.goto('/products/rolled-oats');
         const price = async () => poisha(await buyer.locator('#purchase span').first().innerText());
         const before = await price();
-        await buyer.getByLabel('Honey (+$40)').check();
-        await buyer.getByLabel('Nuts (+$25)').check();
+        await buyer.getByLabel('Honey (+৳40)').check();
+        await buyer.getByLabel('Nuts (+৳25)').check();
         await expect.poll(price).toBe(before + 6500);
         expect(await buyer.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
         await buyer.locator('#purchase').getByRole('button', { name: 'এখনই কিনুন' }).click();
         await buyer.waitForURL('**/checkout');
-        await expect(buyer.getByText('Honey (+$40), Nuts (+$25)').first()).toBeVisible();
+        await expect(buyer.getByText('Honey (+৳40), Nuts (+৳25)').first()).toBeVisible();
         await buyer.close();
     } finally {
         await page.goto(`${ADMIN}/settings/order-questions`);
@@ -473,8 +473,8 @@ test('a guest scans a table code, and an order is collected and paid in the shop
         await expect(page.getByLabel('District')).toHaveCount(0);
         await page.getByLabel('Mark as confirmed').check();
         await page.getByRole('button', { name: 'Create order' }).click();
-        await page.waitForURL(/\/orders\/HS-\w+$/);
-        await page.getByRole('button', { name: /^Take $.* and hand over$/ }).click();
+        await page.waitForURL(/\/orders\/BZ-\w+$/);
+        await page.getByRole('button', { name: /^Take ৳.* and hand over$/ }).click();
         await expect(page.getByText('Order handed over.')).toBeVisible();
         await expect(page.getByText('The customer has it.')).toBeVisible();
     } finally {
@@ -494,7 +494,7 @@ test('an order goes from the kitchen to a delivery person, and the cash comes ba
         await page.getByLabel('District').selectOption({ label: 'Dhaka' });
         await page.getByLabel('Mark as confirmed').check();
         await page.getByRole('button', { name: 'Create order' }).click();
-        await page.waitForURL(/\/orders\/HS-\w+$/);
+        await page.waitForURL(/\/orders\/BZ-\w+$/);
         const order = page.url().split('/').pop();
 
         await page.goto(`${ADMIN}/kitchen`);
@@ -600,7 +600,7 @@ test('a reseller gets the wholesale price, buys on account and pays later', asyn
             await page.locator('#paymentMethod').selectOption('account');
         }
         await page.getByRole('button', { name: 'Create order' }).click();
-        await page.waitForURL(/\/orders\/HS-\w+$/);
+        await page.waitForURL(/\/orders\/BZ-\w+$/);
     };
     try {
         await order(false); // makes the customer

@@ -14,7 +14,7 @@
         'tiktok' => Tracking::enabled('tiktok'),
         'gads' => Tracking::enabled('gads') && settings('tracking.gads_purchase_label') ? settings('tracking.gads_conversion_id').'/'.settings('tracking.gads_purchase_label') : null,
         'ttPurchase' => (string) settings('tracking.tiktok_purchase_event', 'Purchase'),
-        'currency' => settings('business.currency', 'USD'),
+        'currency' => settings('business.currency', 'BDT'),
         // The shop's events and their name on each platform: [Meta, GA4, TikTok].
         'events' => Tracking::EVENTS,
         'metaStandard' => Tracking::META_STANDARD,

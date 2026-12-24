@@ -14,6 +14,7 @@ use App\Domain\Catalog\Models\ProductVariant;
 use App\Domain\Catalog\Services\InventoryService;
 use App\Domain\ShopTypes\Modules;
 use App\Domain\Support\Clock;
+use App\Domain\Support\Money;
 use App\Support\Export\CsvDownload;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
@@ -266,7 +267,7 @@ class Index extends Component
 
         $query = $this->filtered($this->tab)->withSoldUnits()->with('categories:id,name');
 
-        $cur = \App\Domain\Support\Money::currency();
+        $cur = Money::currency();
 
         return CsvDownload::make('products', [
             'Name', 'SKU', 'Type', 'Status', 'Visible in shop', 'Brand', 'Categories', "Price ($cur)", "Compare-at price ($cur)",

@@ -17,7 +17,7 @@ function repo(): SettingsRepository
 }
 
 it('falls back to config defaults', function () {
-    expect(repo()->get('business.currency'))->toBe('USD')
+    expect(repo()->get('business.currency'))->toBe('BDT')
         ->and(repo()->get('business.missing', 'x'))->toBe('x');
 });
 
@@ -149,6 +149,7 @@ it('supports multiple currencies and rejects unsupported currency codes', functi
     $page = Livewire::actingAs(staff(Role::SuperAdmin))->test(Business::class)
         ->assertSet('form.currency', 'EUR')->assertSet('form.currency_symbol', '€')->assertSee('US Dollar');
     $page->set('form.currency', 'XYZ')->set('form.phone', '+1 555 123 4567')->call('save')->assertHasErrors('form.currency');
+    $page->set('form.phone', '02-48112233'); // the shop's own number may be a landline
     $page->set('form.currency', 'USD')->call('save')->assertHasNoErrors();
 
     expect(settings('business.currency'))->toBe('USD');

@@ -54,7 +54,7 @@ class LeadRows
             ])->values()->all();
 
             // Delivery only once the customer picked a district: before that the charge is not known.
-            $zone = $s->district_id ? $calculator->zoneFor($s->district_id, $s->thana_id) : null;
+            $zone = $calculator->zoneForChoice($s->district_id, $s->thana_id);
             $charge = $zone ? $calculator->charge($zone, (int) $s->subtotal) : null;
 
             $customer = $customers->get($s->phone);

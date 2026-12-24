@@ -28,6 +28,7 @@ use Livewire\Livewire;
 */
 
 beforeEach(function () {
+    settings()->set('business.currency', 'BDT'); // bKash, SSLCommerz and aamarPay only take taka
     $this->seed(LocationSeeder::class);
     $this->product = Product::query()->create(['type' => 'simple', 'name' => 'Ghee', 'slug' => 'ghee', 'price' => 100000, 'status' => 'active', 'published_at' => now()->subDay()]);
     $this->product->forceFill(['stock' => 10])->save();
@@ -63,7 +64,7 @@ it('PAY-055 tries a gateway notice again when the first try could not confirm th
             return Http::response('Service unavailable', 503);
         }
 
-        return Http::response(['status' => 'VALID', 'tran_id' => Payment::query()->value('attempt_id'), 'amount' => Money::toDecimal($order->total), 'currency' => \App\Domain\Support\Money::currency(), 'bank_tran_id' => 'BANK1', 'risk_level' => '0']);
+        return Http::response(['status' => 'VALID', 'tran_id' => Payment::query()->value('attempt_id'), 'amount' => Money::toDecimal($order->total), 'currency' => Money::currency(), 'bank_tran_id' => 'BANK1', 'risk_level' => '0']);
     });
     $payment = app(PaymentService::class)->start($order, 'sslcommerz')['payment'];
     $notice = ['tran_id' => $payment->attempt_id, 'val_id' => 'VAL1', 'status' => 'VALID'];

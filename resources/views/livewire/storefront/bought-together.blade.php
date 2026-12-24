@@ -13,7 +13,7 @@
                  save: @js($suggestions->mapWithKeys(fn ($p) => [$p->id => $save($p)])),
                  mainPrice: {{ $price($product) }}, mainSave: {{ $save($product) }}, busy: false,
                  sum(map, base) { return this.picked.reduce((t, id) => t + (map[id] || 0), base) },
-                 money(poisha) { const t = poisha / 100; return @js((string) settings('business.currency_symbol', Money::symbol())) + t.toLocaleString('en-US', { minimumFractionDigits: t % 1 ? 2 : 0, maximumFractionDigits: 2 }) },
+                 money(poisha) { const t = poisha / 100; return @js((string) settings('business.currency_symbol', Money::symbol())) + t.toLocaleString('en-IN', { minimumFractionDigits: t % 1 ? 2 : 0, maximumFractionDigits: 2 }) },
                  async add() { if (! this.picked.length || this.busy) return; this.busy = true; try { await $wire.add(this.picked) } finally { this.busy = false } },
              }"
              class="-mx-1 mt-5 rounded-[8px] bg-white p-4 shadow-[0_2px_4px_rgba(0,0,0,.10)] sm:mx-0 md:p-6">

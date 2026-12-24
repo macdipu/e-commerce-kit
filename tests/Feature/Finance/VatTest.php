@@ -28,7 +28,7 @@ beforeEach(function () {
 
         return $product->fresh();
     };
-    $this->soap = ($this->make)('Soap', 11500);          // the shop's 15%: $15 of $115
+    $this->soap = ($this->make)('Soap', 11500);          // the shop's 15%: ৳15 of ৳115
     $this->book = ($this->make)('Book', 10000, 0);       // no VAT
     $this->order = fn (Product ...$products): Order => app(PlaceOrder::class)->handle(new OrderRequest(
         checkoutToken: (string) Str::uuid(), items: array_map(fn (Product $p) => ['product_id' => $p->id, 'variant_id' => null, 'quantity' => 1], $products),

@@ -11,6 +11,7 @@ use App\Domain\Access\Role as R;
 use App\Domain\Access\SignedInDevices;
 use App\Domain\Branches\Branches;
 use App\Domain\ShopTypes\Modules;
+use App\Domain\Support\Phone;
 use App\Models\User;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Contracts\View\View;
@@ -102,7 +103,7 @@ class Form extends Component
         return [
             'name' => ['required', 'string', 'max:120'],
             'email' => ['required', 'email:rfc', 'max:190', Rule::unique('users', 'email')->ignore($this->userId)],
-            'phone' => ['nullable', 'string', 'max:20', fn ($attr, $value, $fail) => filled($value) && ! \App\Domain\Support\Phone::isValid((string) $value) ? $fail('Enter a valid phone number.') : null],
+            'phone' => ['nullable', 'string', 'max:20', fn ($attr, $value, $fail) => filled($value) && ! Phone::isValid((string) $value) ? $fail('Enter a valid phone number.') : null],
             'password' => [$this->userId ? 'nullable' : 'required', 'string', 'confirmed', Password::defaults()],
             'roles' => ['array'],
             'roles.*' => ['string', Rule::exists('roles', 'name')],

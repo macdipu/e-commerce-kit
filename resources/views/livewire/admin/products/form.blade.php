@@ -517,7 +517,7 @@
 
             <div class="sticky-col at-1100" style="flex:0 1 280px;min-width:240px;display:flex;flex-direction:column;gap:20px">
                 <aside class="card" aria-label="Shop preview"
-                    x-data="{ money(v) { const n = Number(String(v || '').replace(/[^0-9.]/g, '')); return n ? @js(\App\Domain\Support\Money::symbol()) + n.toLocaleString('en-US', { maximumFractionDigits: 2 }) : ''; } }">
+                    x-data="{ money(v) { const n = Number(String(v || '').replace(/[^0-9.]/g, '')); return n ? @js(\App\Domain\Support\Money::symbol()) + n.toLocaleString('en-IN', { maximumFractionDigits: 2 }) : ''; } }">
                     <div class="card-h">Shop preview</div>
                     <div style="padding:16px;display:flex;flex-direction:column;gap:10px">
                         <div class="thumb" style="width:100%;height:200px;font-size:40px;background:var(--active);color:var(--ink)">

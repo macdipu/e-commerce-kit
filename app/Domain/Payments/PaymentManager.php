@@ -10,6 +10,7 @@ use App\Domain\Payments\Gateways\PaymentException;
 use App\Domain\Payments\Gateways\PaymentGateway;
 use App\Domain\Payments\Gateways\SslCommerzGateway;
 use App\Domain\Settings\AppMode;
+use App\Domain\Support\Money;
 
 /** Builds payment gateways from settings (Admin → Payments, or .env). */
 class PaymentManager
@@ -53,8 +54,14 @@ class PaymentManager
     /** Gateways the shop has switched on AND configured, in display order. @return array<string, PaymentGateway> */
     public function enabled(): array
     {
-        return array_filter($this->drivers(), fn (PaymentGateway $g, string $key) => $g->isConfigured()
+        return array_filter($this->drivers(), fn (PaymentGateway $g, string $key) => $g->isConfigured() && self::takesShopCurrency($g)
             && (bool) settings('payments.'.$key.'_enabled', $key === 'mock'), ARRAY_FILTER_USE_BOTH);
+    }
+
+    /** bKash and the other Bangladeshi gateways only take taka: charging $20 as ৳20 must never happen. */
+    public static function takesShopCurrency(PaymentGateway $gateway): bool
+    {
+        return $gateway->currencies() === [] || in_array(Money::currency(), $gateway->currencies(), true);
     }
 
     public function codEnabled(): bool

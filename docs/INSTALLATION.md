@@ -1,4 +1,4 @@
-# Install HelloSquare on your own server
+# Install Bazario on your own server
 
 Two ways, both without programming:
 
@@ -6,13 +6,13 @@ Two ways, both without programming:
 - **Shared hosting (cPanel)** — upload a ZIP and follow the setup page: [guides/SHARED_HOSTING.md](guides/SHARED_HOSTING.md).
 
 Everything business-specific (name, phone, payment, courier, SMS, pixels) is **yours**: you enter it
-in the admin panel after installing. Nothing from the HelloSquare author is built in.
+in the admin panel after installing. Nothing from the Bazario author is built in.
 
 ## What you need
 
 | Item | Notes |
 |---|---|
-| A VPS with **Debian 13** (or 12), **1 GB RAM** or more, 20 GB disk | Any provider. Choose a data centre close to Bangladesh (Singapore or Mumbai). |
+| A VPS with **Debian 13** (or 12), **1 GB RAM** or more, 20 GB disk | Any provider. Choose a data centre close to your customers. |
 | A domain name — optional at first | You can start without one and connect it later from the admin panel. |
 
 > New to servers? [guides/ALIBABA_CLOUD.md](guides/ALIBABA_CLOUD.md) walks through every click on
@@ -29,7 +29,7 @@ ssh root@YOUR_SERVER_IP
 ## 2. Run the one-line installer
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/macdipu/GhorerBazar/main/scripts/get.sh | sudo bash
+curl -fsSL https://raw.githubusercontent.com/macdipu/Bazario/main/scripts/get.sh | sudo bash
 ```
 
 It downloads the latest release, checks it is not damaged, and asks a few questions (press **Enter**
@@ -74,7 +74,7 @@ Your shop starts in **production mode**: no sample products, real payments only,
 ## For developers: install from a git copy
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/macdipu/GhorerBazar/main/scripts/get.sh | sudo ECOM_GIT=https://github.com/YOUR-NAME/GhorerBazar.git bash
+curl -fsSL https://raw.githubusercontent.com/macdipu/Bazario/main/scripts/get.sh | sudo ECOM_GIT=https://github.com/YOUR-NAME/Bazario.git bash
 ```
 
 A git copy builds the CSS/JS on the server and is updated with `scripts/deploy.sh` ([DEPLOYMENT.md](DEPLOYMENT.md)).
@@ -84,7 +84,7 @@ A git copy builds the CSS/JS on the server and is updated with `scripts/deploy.s
 For testing or development (Windows, Mac or Linux with PHP 8.3+, Composer, Node 20+, MariaDB):
 
 ```sh
-git clone https://github.com/YOUR-GITHUB-NAME/GhorerBazar.git && cd GhorerBazar
+git clone https://github.com/YOUR-GITHUB-NAME/Bazario.git && cd Bazario
 composer install
 cp .env.example .env          # set DB_DATABASE, DB_USERNAME, DB_PASSWORD
 php artisan key:generate

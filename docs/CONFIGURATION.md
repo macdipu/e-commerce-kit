@@ -1,6 +1,6 @@
 # Configure your shop
 
-Every shop uses **its own** accounts and details. HelloSquare ships with none: no phone numbers,
+Every shop uses **its own** accounts and details. Bazario ships with none: no phone numbers,
 no API keys, no pixel IDs. You can enter each value in **one of two places**:
 
 - **Admin panel** (easiest). Secret keys are stored encrypted with your `APP_KEY` and are never shown
@@ -17,6 +17,8 @@ Keep a private copy of `.env`: its `APP_KEY` is needed to read the keys saved in
 | What | Admin panel | `.env` |
 |---|---|---|
 | Shop name, phone, WhatsApp, email, address, logo, colours, social links | Settings → Business | `BUSINESS_NAME` (name only) |
+| Currency (starts as taka) | Settings → Business | — |
+| Time zone (starts as Asia/Dhaka) | — | `APP_TIMEZONE` |
 | Announcement bar, home headline/picture, WhatsApp button, order-tracking SMS code | Settings → Storefront | — |
 | Delivery zones and charges, checkout fields, minimum order | Settings → Delivery & checkout | — |
 | Order number prefix (e.g. `MS-…`) | — | `ORDER_NUMBER_PREFIX` |
@@ -27,6 +29,8 @@ Keep a private copy of `.env`: its `APP_KEY` is needed to read the keys saved in
 ## Integrations (your own accounts)
 
 How to get each key is in [INTEGRATIONS.md](INTEGRATIONS.md).
+
+bKash, SSLCommerz and aamarPay only take taka: they are offered only while the shop currency is BDT.
 
 | Service | Admin panel | `.env` variables |
 |---|---|---|
@@ -50,7 +54,7 @@ Pixels from `.env` still need their **On** switch in Settings → Tracking & pix
 
 - `production` (set by the installer): real customers. Sample data, demo staff logins, the demo
   payment gateway and the demo AI assistant are refused.
-- `demo`: for trying HelloSquare. Pixels are never loaded, server events are recorded as "skipped",
+- `demo`: for trying Bazario. Pixels are never loaded, server events are recorded as "skipped",
   SMS goes to the log, and search engines are told not to index the site.
 
 ## Who can change what

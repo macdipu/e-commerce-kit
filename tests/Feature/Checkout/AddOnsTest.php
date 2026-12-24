@@ -44,7 +44,7 @@ it('adds what was chosen to the price of each unit and keeps it on the order', f
     $order = ($this->place)([$this->tops->id => ['Olives', 'Cheese'], $this->size->id => 'Large'], 2);
     $item = $order->items[0];
     expect($item->unit_price)->toBe(78000)->and($order->subtotal)->toBe(156000)
-        ->and($item->answers[0]['answer'])->toBe('Cheese (+$50), Olives (+$30)')->and($item->answers[1]['answer'])->toBe('Large (+$200)');
+        ->and($item->answers[0]['answer'])->toBe('Cheese (+৳50), Olives (+৳30)')->and($item->answers[1]['answer'])->toBe('Large (+৳200)');
 
     // Another price later changes new orders only.
     $this->tops->update(['prices' => ['Cheese' => 9000]]);
@@ -66,7 +66,7 @@ it('asks for at least one when it must be answered', function () {
 });
 
 it('shows the new price on the product page and keeps two kinds apart in the cart', function () {
-    $this->get('/products/pizza')->assertOk()->assertSee('Cheese (+$50)');
+    $this->get('/products/pizza')->assertOk()->assertSee('Cheese (+৳50)');
     Livewire::test(ProductPurchase::class, ['productId' => $this->pizza->id])->assertViewHas('price', 50000)
         ->set('answers.'.$this->tops->id.'.0', true)->assertViewHas('price', 55000)->call('addToCart')->assertHasNoErrors()
         ->set('answers.'.$this->tops->id.'.0', false)->assertViewHas('price', 50000)->call('addToCart')->call('addToCart')
@@ -93,14 +93,14 @@ it('orders the same add-ons again at today\'s price', function () {
 });
 
 it('works on staff orders, when editing and at the counter', function () {
-    Livewire::actingAs($this->admin)->test(Create::class)->call('addItem', $this->pizza->id)->set('items.0.answers.'.$this->tops->id.'.0', true)->assertSee('$550')
+    Livewire::actingAs($this->admin)->test(Create::class)->call('addItem', $this->pizza->id)->set('items.0.answers.'.$this->tops->id.'.0', true)->assertSee('৳550')
         ->set('name', 'Rahim')->set('phone', '01712345678')->set('address', 'House 1')->set('districtId', $this->district)->call('save')->assertHasNoErrors();
     $order = Order::query()->with('items')->sole();
     expect($order->items[0]->unit_price)->toBe(55000);
 
     // Staff change the product's price on a new line: the add-ons still come on top.
     Livewire::test(Edit::class, ['order' => $order])->call('addItem', $this->pizza->id)->set('items.1.answers.'.$this->tops->id.'.1', true)
-        ->set('items.1.price', '400')->assertSee('$430')->call('save')->assertHasNoErrors()->assertSet('error', null);
+        ->set('items.1.price', '400')->assertSee('৳430')->call('save')->assertHasNoErrors()->assertSet('error', null);
     expect($order->items()->orderBy('id')->pluck('unit_price')->all())->toBe([55000, 43000])->and($order->fresh()->subtotal)->toBe(98000);
 
     app(SettingsRepository::class)->set('modules.counter', true);
@@ -126,7 +126,7 @@ it('starts every box unticked, so a second quick tick is not lost', function () 
 
 it('reads prices written after the choices in the admin, only on products', function () {
     $page = Livewire::actingAs($this->admin)->test(Index::class)->call('create')->set('label', 'Extras')->set('kind', 'multi')->set('place', 'product')
-        ->set('choices', "Egg = 20.50\nSauce=$১৫\nNo onion\nEgg = 30")->set('maxChoices', '2')->call('save')->assertHasNoErrors();
+        ->set('choices', "Egg = 20.50\nSauce=৳১৫\nNo onion\nEgg = 30")->set('maxChoices', '2')->call('save')->assertHasNoErrors();
     $q = OrderQuestion::query()->where('label', 'Extras')->sole();
     expect($q->choices)->toBe(['Egg', 'Sauce', 'No onion'])->and($q->prices)->toBe(['Egg' => 3000, 'Sauce' => 1500])->and($q->max_choices)->toBe(2);
     $page->call('edit', $q->id)->assertSet('choices', "Egg = 30\nSauce = 15\nNo onion")

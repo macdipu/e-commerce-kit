@@ -3,7 +3,7 @@
 namespace Database\Seeders\Demo;
 
 /**
- * Original drawings for the Toys and Clothing demo shops, made for HelloSquare from simple shapes.
+ * Original drawings for the Toys and Clothing demo shops, made from simple shapes.
  * Each method draws one thing in a 1000 × 1000 square in the given main and second colour.
  */
 class DemoDrawings

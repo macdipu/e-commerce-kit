@@ -119,7 +119,7 @@ final class MatrixRunner
 
         // ---- Shop setting: free delivery over a limit -------------------------------
         $shopFree = match ($c['shop_free']) {
-            'below' => 100,               // $1: almost every order is above it
+            'below' => 100,               // ৳1: almost every order is above it
             'above' => 100_000_000_000,   // far above any order here
             default => 0,
         };

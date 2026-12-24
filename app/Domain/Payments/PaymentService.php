@@ -49,7 +49,7 @@ class PaymentService
 
         return match ($purpose) {
             'advance_delivery' => min($due, max($order->delivery_charge, 0)) ?: min($due, 10000),
-            // Pre-order advance (50% or 100%), rounded up to a whole taka.
+            // Pre-order advance (50% or 100%), rounded up to a whole currency unit.
             'preorder' => min($due, (int) (ceil($order->total * max(1, min(100, (int) $order->advance_percent)) / 100 / 100) * 100)),
             'partial' => min($due, (int) (ceil($order->total * max(1, min(100, (int) settings('fraud.partial_payment_percent', 20))) / 100 / 100) * 100)),
             default => $due,
@@ -75,9 +75,9 @@ class PaymentService
             'order_id' => $order->id,
             'gateway' => $gateway->key(),
             'purpose' => $purpose,
-            'attempt_id' => 'HS'.$order->id.'T'.strtoupper(Str::random(10)),
+            'attempt_id' => 'BZ'.$order->id.'T'.strtoupper(Str::random(10)),
             'amount' => $amount,
-            'currency' => \App\Domain\Support\Money::currency(),
+            'currency' => Money::currency(),
             'status' => 'initiated',
             'expires_at' => now()->addDay(),
         ]);

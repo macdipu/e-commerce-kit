@@ -17,6 +17,14 @@
 | R12 | Non-programmer users running servers | Insecure deployments | Opinionated install script, `ecom:doctor` checks (APP_DEBUG off, HTTPS, permissions), clear docs |
 | R13 | Masking SMS sender ID needs registration (operators block unregistered IDs since 2025-09-08, per vendor guides) | SMS not delivered | Document requirement; non-masking default |
 
+## Licence: open question for the owner
+Bazario is built on HelloSquare (Copyright (C) 2026 Jahid Ibna Sinha), published under AGPL-3.0 with a section 7(b) term that asks
+for a visible credit. `LICENSE`, `NOTICE`, the licence field in `composer.json` and the credit were removed in commit 33abd9b.
+**Before publishing, sharing or running a public shop:** put them back, or have a commercial licence or written permission from the author.
+
+## Limits of other currencies
+- With a currency other than taka only cash on delivery and manual payment work. Changing the currency does not convert saved prices.
+
 ## Known bugs
 None open. The code scan of 2026-12-22 found B1–B10; B11 was found while checking them. All were fixed the same day. The scan of 2026-12-24 found B12–B15, fixed the same day.
 
@@ -69,9 +77,9 @@ remain the ones under Limitations, first of all unsigned updates and the shared-
 ## Unverified integrations (need owner accounts)
 - Meta CAPI, GA4 Measurement Protocol, TikTok Events API payloads are built from official docs but not tested against live accounts; TikTok's phone hashing format (E.164 with "+") is unverified. Use the platforms' test event codes first.
 
-## Gaps: making HelloSquare fit any kind of shop
+## Gaps: making Bazario fit any kind of shop
 
-Written 2026-12-22 from reading the code, settings, database and docs. Goal (owner): anyone can pick HelloSquare and
+Written 2026-12-22 from reading the code, settings, database and docs. Goal (owner): anyone can pick Bazario and
 start a shop, whether they sell food, clothes, electronics or run a restaurant. **Closed so far: G3 and G4** (2026-12-22, not released).
 
 The base suits any Bangladeshi shop that sends parcels by courier. Size and colour already work: a product can have up

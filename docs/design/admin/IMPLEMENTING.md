@@ -1,6 +1,6 @@
-# HelloSquare admin: new look, implementation notes
+# Bazario admin: new look, implementation notes
 
-Design lives in the Claude Design canvas "HelloSquare admin panel" (9 screens + Sidebar + Top bar).
+Design lives in the Claude Design canvas "Bazario admin panel" (9 screens + Sidebar + Top bar).
 `hs-admin.css` is the shared stylesheet used by every screen: copy it, it is the spec.
 
 ## 1. Drop-in
@@ -32,19 +32,19 @@ side (.col = collapsed), nav-i(.on), sub-nav, lbl-caps, topbar, ava, thumb, crum
 | Fraud check | livewire/admin/customers/courier-check |
 | Sidebar / Top bar | layouts/admin.blade.php + layouts/partials/admin-sidebar.blade.php |
 
-Sidebar nav is the real HelloSquare nav (same groups/labels), not the reference kit's. Keep filtering items with `@can`
-and keep the pending-orders count badge. Keep "Powered by HelloSquare".
+Sidebar nav is the real Bazario nav (same groups/labels), not the reference kit's. Keep filtering items with `@can`
+and keep the pending-orders count badge.
 
 ## 4. Rules to keep
 - Every block still needs its permission check; the dashboard "Needs your attention" cards must only show what the user can act on.
 - Phones: below ~1024px the sidebar becomes the existing drawer (the canvas stacks it only to stay simple). Tables get `.scroll-x`.
-- Money is integer poisha in the DB; format as ৳ with Indian grouping (1,25,000) in views.
+- Money is integer poisha in the DB; format with `Money::format()` (shop currency, 1,25,000) in views.
 - All numbers in the design are sample data.
 
 
 ## 5. All pages (added)
 Each page exists as desktop, tablet and phone on the canvas, in light and dark (sun/moon button).
-| Design board | HelloSquare view |
+| Design board | Bazario view |
 |---|---|
 | Login, Forgot password, Reset password, Two-step check, Confirm password | admin/auth/* |
 | Setup wizard | livewire/setup/wizard |

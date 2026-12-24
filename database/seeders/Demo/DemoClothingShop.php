@@ -2,7 +2,7 @@
 
 namespace Database\Seeders\Demo;
 
-/** DEMO_SHOP=clothing. Names, brands, texts and drawings are made up for HelloSquare. */
+/** DEMO_SHOP=clothing. Names, brands, texts and drawings are made up for this demo. */
 class DemoClothingShop extends DemoShop
 {
     private const SIZES = ['S', 'M', 'L', 'XL'];

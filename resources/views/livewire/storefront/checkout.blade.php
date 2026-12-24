@@ -113,8 +113,7 @@
                         <div class="col-span-2 lg:col-span-1">
                             <label for="phone" class="sr-only">{{ __('Mobile number') }}</label>
                             <div class="flex h-12 items-center gap-2 rounded-md border border-stone-300 bg-white px-1.5 focus-within:border-accent">
-                                <span class="rounded-[4px] bg-stone-100 px-2 py-1.5 text-[14px] font-semibold text-[#444]">88</span>
-                                <input id="phone" type="tel" inputmode="tel" wire:model.blur="phone" x-data="{ sent: '', full(v) { let d = v.replace(/[০-৯]/g, c => '০১২৩৪৫৬৭৮৯'.indexOf(c)).replace(/\D/g, ''); if (d.startsWith('880')) d = d.slice(2); else if (d.startsWith('88') && d.length === 13) d = d.slice(2); else if (d.length === 10 && d.startsWith('1')) d = '0' + d; return /^(01[3-9]\d{8}|[1-9]\d{6,14}|0\d{7,15})$/.test(d) ? d : ''; } }" x-on:input="const d = full($el.value); if (d && d !== sent) { sent = d; $wire.set('phone', $el.value); }" autocomplete="tel" placeholder="+1 555 123 4567" maxlength="24" class="h-full w-full bg-transparent text-[15px] tracking-wide text-[#232930] placeholder:text-[#888] focus:outline-none" @error('phone') aria-invalid="true" aria-describedby="phone-error" @enderror>
+                                <input id="phone" type="tel" inputmode="tel" wire:model.blur="phone" x-data="{ sent: '', full(v) { let d = v.replace(/[০-৯]/g, c => '০১২৩৪৫৬৭৮৯'.indexOf(c)).replace(/\D/g, ''); if (d.startsWith('880')) d = d.slice(2); else if (d.startsWith('88') && d.length === 13) d = d.slice(2); else if (d.length === 10 && d.startsWith('1')) d = '0' + d; return /^(01[3-9]\d{8}|[1-9]\d{9,14})$/.test(d) && ! /^(01[3-9]\d{7}|880\d*)$/.test(d) ? d : ''; } }" x-on:input.debounce.600ms="const d = full($el.value); if (d && d !== sent) { sent = d; $wire.set('phone', $el.value); }" autocomplete="tel" placeholder="01712345678" maxlength="24" class="h-full w-full bg-transparent text-[15px] tracking-wide text-[#232930] placeholder:text-[#888] focus:outline-none" @error('phone') aria-invalid="true" aria-describedby="phone-error" @enderror>
                             </div>
                             @error('phone')<p id="phone-error" class="hs-error">{{ $message }}</p>@enderror
                         </div>
@@ -131,6 +130,7 @@
                             <input id="address" type="text" wire:model.blur="address" autocomplete="street-address" placeholder="{{ __('ex: House no. / building / street / area') }}" class="{{ $field }}" @error('address') aria-invalid="true" @enderror>
                             @error('address')<p class="hs-error">{{ $message }}</p>@enderror
                         </div>
+                        @if ($districts->isNotEmpty())
                         <div>
                             <label for="district" class="sr-only">{{ __('District') }}</label>
                             <select id="district" wire:model.live="districtId" class="{{ $field }}" @error('districtId') aria-invalid="true" @enderror>
@@ -147,6 +147,7 @@
                             </select>
                             @error('thanaId')<p class="hs-error">{{ $message }}</p>@enderror
                         </div>
+                        @endif
                         @endif
                     </div>
                 </section>

@@ -9,7 +9,7 @@ use App\Models\User;
 use Illuminate\Database\Seeder;
 
 /**
- * Sample data for trying HelloSquare. Refuses to run in production.
+ * Sample data for trying Bazario. Refuses to run in production.
  * Demo staff accounts use the reserved "@demo.ecom.test" domain and
  * are blocked from signing in when APP_MODE=production.
  */

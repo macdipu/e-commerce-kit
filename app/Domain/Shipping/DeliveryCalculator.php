@@ -32,6 +32,12 @@ class DeliveryCalculator
             ?? DeliveryZone::query()->orderByDesc('charge')->first();
     }
 
+    /** The zone while an address is being filled in: null until a district is chosen, if the shop has districts. */
+    public function zoneForChoice(?int $districtId, ?int $thanaId): ?DeliveryZone
+    {
+        return $districtId || ! District::inUse() ? $this->zoneFor($districtId, $thanaId) : null;
+    }
+
     /**
      * Charge in poisha for this zone and cart subtotal: free above the area's own limit, and free above
      * the shop-wide limit (Settings → Delivery & checkout → "Free delivery above a limit") for every area.

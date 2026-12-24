@@ -7,6 +7,7 @@ use App\Domain\Access\Permission as P;
 use App\Domain\Landing\LandingPages;
 use App\Domain\Landing\Models\LandingPage;
 use App\Domain\Orders\Models\Order;
+use App\Domain\Support\Money;
 use App\Support\Export\CsvDownload;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Collection;
@@ -61,7 +62,7 @@ class Index extends Component
         $pages = LandingPage::query()->orderBy('id')->get();
         $stats = $this->orderStats($pages->pluck('id'));
 
-        return CsvDownload::make('landing-pages', ['Title', 'Link', 'Status', 'Visits', 'Orders', 'Order value (Tk)', 'Conversion %', 'Created'], $pages,
+        return CsvDownload::make('landing-pages', ['Title', 'Link', 'Status', 'Visits', 'Orders', 'Order value ('.Money::currency().')', 'Conversion %', 'Created'], $pages,
             function (LandingPage $p) use ($stats) {
                 $orders = (int) ($stats[$p->id]->c ?? 0);
 

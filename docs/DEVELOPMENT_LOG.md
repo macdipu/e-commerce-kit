@@ -2,6 +2,18 @@
 
 Newest entries at the top.
 
+## 2026-12-24 — Bangladesh by default (D-065), other currencies possible, rest of the rebrand
+- Currency: `Money::SYMBOLS` is the only list; CSV headings, print designs and gateways use the shop or payment currency.
+  bKash, SSLCommerz and aamarPay are offered only in a BDT shop (`PaymentGateway::currencies()`).
+- Fixed from the previous commit: "12 00" in a courier payout was read as 1200; "1250Tk" was refused; a pasted address or a date counted
+  as a phone number; checkout showed a fixed "88" and could save half a number while typing; WhatsApp links put 88 before every
+  number; the product export's "Price (USD)" could not be imported; choice prices with a symbol such as KSh were not read.
+- A more general version (country setting, US dollars, UTC) was built first and dropped the same day: the owner sells only in Bangladesh.
+- Order numbers start with BZ everywhere.
+- HelloSquare replaced by Bazario in guides, add-on docs, design templates and comments. Kept: history (this log, CHANGELOG, DECISIONS,
+  research) and the source notes of pictures and location data. `.github/FUNDING.yml` (the original author's page) removed.
+- Tests: `tests/Feature/Settings/CurrencyAndAreasTest.php`. Browser tests not run.
+
 ## 2026-12-24 — Shop name Bazario, `config/ecom.php`
 - `APP_NAME` and the demo shops are named Bazario. `ecom.attribution.customised_by` adds a line above the licence credit, which stays.
 - Technical names are now `ecom`: `config/ecom.php`, `ECOM_*` in `.env`, `php artisan ecom:…`, `/.well-known/ecom`, server files,

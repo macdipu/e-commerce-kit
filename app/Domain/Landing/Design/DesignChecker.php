@@ -2,6 +2,7 @@
 
 namespace App\Domain\Landing\Design;
 
+use App\Domain\Support\Money;
 use Symfony\Component\HtmlSanitizer\HtmlSanitizer;
 use Symfony\Component\HtmlSanitizer\HtmlSanitizerConfig;
 
@@ -242,7 +243,8 @@ final class DesignChecker
         if (trim($dom->text()) === '' && $slots === []) {
             $errors[] = 'The page is empty after cleaning. Ask your AI for the complete HTML file again.';
         }
-        if (preg_match('/(৳\s*[0-9০-৯]+|[0-9০-৯][0-9০-৯,]*\s*(টাকা|taka\b|tk\b|bdt\b))/iu', $dom->text(), $m)) {
+        $codes = implode('|', array_keys(Money::SYMBOLS));
+        if (preg_match('/('.Money::symbolPattern().'\s*[0-9০-৯]+|[0-9০-৯][0-9০-৯,]*\s*(টাকা|(taka|tk|'.$codes.')\b))/iu', $dom->text(), $m)) {
             $notes[] = 'An amount is typed by hand on the page (“'.trim($m[0]).'”). That is fine for a delivery charge, but the product price should be the marker {{price}} so it always matches your shop.';
         }
         if ($slots === [] && $errors === []) {

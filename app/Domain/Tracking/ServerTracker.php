@@ -3,6 +3,7 @@
 namespace App\Domain\Tracking;
 
 use App\Domain\Orders\Models\Order;
+use App\Domain\Support\Money;
 use App\Domain\Tracking\Jobs\SendMetaEvent;
 use App\Domain\Tracking\Jobs\SendTikTokEvent;
 use App\Domain\Tracking\Jobs\SendTrackingEvent;
@@ -53,7 +54,7 @@ class ServerTracker
                 'event_id' => 'refund.'.$refundRef,
                 'action_source' => 'system_generated',
                 'user_data' => MetaUserData::forOrder($order),
-                'custom_data' => ['currency' => \App\Domain\Support\Money::currency(), 'value' => round($amount / 100, 2), 'order_id' => $order->order_number],
+                'custom_data' => ['currency' => Money::currency(), 'value' => round($amount / 100, 2), 'order_id' => $order->order_number],
             ]));
         }
     }
@@ -88,7 +89,7 @@ class ServerTracker
             'referrer_url' => request()->isMethod('GET') ? mb_substr((string) request()->headers->get('referer'), 0, 1000) : null,
             'user_data' => MetaUserData::forVisitor(),
             'custom_data' => array_filter([
-                'currency' => \App\Domain\Support\Money::currency(),
+                'currency' => Money::currency(),
                 'value' => isset($data['value']) ? round((float) $data['value'], 2) : null,
                 'content_type' => $items !== [] ? 'product' : null,
                 'content_ids' => $items !== [] ? array_map(fn ($i) => (string) ($i['id'] ?? ''), $items) : null,
@@ -127,7 +128,7 @@ class ServerTracker
                 'referrer' => $get ? (mb_substr((string) request()->headers->get('referer'), 0, 1000) ?: null) : null,
             ]),
             'properties' => array_filter([
-                'currency' => \App\Domain\Support\Money::currency(),
+                'currency' => Money::currency(),
                 'value' => isset($data['value']) ? round((float) $data['value'], 2) : null,
                 'content_type' => $items !== [] ? 'product' : null,
                 'contents' => $items !== [] ? array_map(fn ($i) => array_filter(['content_id' => (string) ($i['id'] ?? ''), 'content_name' => $i['name'] ?? null, 'quantity' => (int) ($i['quantity'] ?? 1), 'price' => $i['price'] ?? null], fn ($v) => $v !== null), $items) : null,
@@ -177,7 +178,7 @@ class ServerTracker
             'event_source_url' => route('orders.thanks', ['order' => $order->order_number]),
             'user_data' => MetaUserData::forOrder($order),
             'custom_data' => array_filter([
-                'currency' => \App\Domain\Support\Money::currency(),
+                'currency' => Money::currency(),
                 'value' => round($order->total / 100, 2),
                 'order_id' => $order->order_number,
                 'content_type' => 'product',
@@ -232,7 +233,7 @@ class ServerTracker
                 'name' => $name,
                 'params' => array_filter([
                     'session_id' => $isPurchase && isset($ctx['ga_session']) && preg_match('/^\d{6,12}$/', (string) $ctx['ga_session']) ? (string) $ctx['ga_session'] : null,
-                    'currency' => \App\Domain\Support\Money::currency(),
+                    'currency' => Money::currency(),
                     'value' => round(($refundAmount ?? $order->total) / 100, 2),
                     'transaction_id' => $order->order_number,
                     'shipping' => $name === 'purchase' ? round($order->delivery_charge / 100, 2) : null,
@@ -277,7 +278,7 @@ class ServerTracker
                 ]),
                 'page' => ['url' => route('orders.thanks', ['order' => $order->order_number])],
                 'properties' => [
-                    'currency' => \App\Domain\Support\Money::currency(),
+                    'currency' => Money::currency(),
                     'value' => round($order->total / 100, 2),
                     'order_id' => $order->order_number,
                     'content_type' => 'product',

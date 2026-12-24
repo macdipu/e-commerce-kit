@@ -5,6 +5,7 @@ use App\Domain\Checkout\Actions\PlaceOrder;
 use App\Domain\Checkout\Data\OrderRequest;
 use App\Domain\Shipping\Models\District;
 use App\Domain\Shipping\Models\Thana;
+use App\Domain\Support\Money;
 use App\Domain\Tracking\MetaUserData;
 use App\Domain\Tracking\Models\TrackingEvent;
 use Database\Seeders\LocationSeeder;
@@ -112,7 +113,7 @@ it('copies ViewContent to the Conversions API with the browser event id and the 
         ->and($vc['user_data']['fbp'])->toBe('fb.1.1700000000000.5')
         ->and($vc['user_data']['external_id'])->toBe([hash('sha256', 'v:v1')])
         ->and($vc['custom_data']['content_ids'])->toBe(['HNY-1'])
-        ->and($vc['custom_data']['currency'])->toBe(\App\Domain\Support\Money::currency());
+        ->and($vc['custom_data']['currency'])->toBe(Money::currency());
 
     // The browser pixel gets the same details, hashed, for advanced matching.
     expect($page)->toContain(hash('sha256', '8801712345678'))->not->toContain('01712345678');

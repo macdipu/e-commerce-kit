@@ -3,7 +3,7 @@
      The Call button opens the staff member's own phone (tel:). Add-ons can take it over through its
      data-hs-call attributes (e.g. the office phone add-on dials through the PBX). --}}
 @php
-    $wa = '88'.$phone; // orders keep phones as 01XXXXXXXXX
+    $wa = \App\Domain\Support\Phone::toE164Digits((string) $phone);
     $text = trim('Hello '.($name ?? '').($order ? ', about your order '.$order : '').'.');
     [$box, $icon] = match ($size) {
         'lg' => ['width:40px;height:40px', 'i'],      // phone cards: easy to tap

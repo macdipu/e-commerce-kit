@@ -25,6 +25,12 @@ class District extends Model
         return ['is_active' => 'boolean'];
     }
 
+    /** Does this shop use a list of districts? Without one (any country but Bangladesh), nobody is asked for a district. */
+    public static function inUse(): bool
+    {
+        return once(fn (): bool => self::query()->where('is_active', true)->exists());
+    }
+
     /** @return BelongsTo<DeliveryZone, $this> */
     public function zone(): BelongsTo
     {

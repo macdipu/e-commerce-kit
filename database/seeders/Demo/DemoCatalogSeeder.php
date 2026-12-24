@@ -31,7 +31,7 @@ class DemoCatalogSeeder extends Seeder
             return;
         }
 
-        // [name, Bangla description, illustration (photos/categories/*.png, drawn for HelloSquare), parent, show on home]
+        // [name, Bangla description, illustration (photos/categories/*.png, see photos/CREDITS.md), parent, show on home]
         $categories = [];
         foreach ([
             ['Oil & Ghee', 'তেল ও ঘি', 'oil', null, true],

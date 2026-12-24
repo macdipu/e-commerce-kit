@@ -2,14 +2,14 @@
 # =============================================================================
 #  Bazario one-command install for a fresh Debian 12 / 13 server (1 GB RAM is enough):
 #
-#    curl -fsSL https://raw.githubusercontent.com/macdipu/GhorerBazar/main/scripts/get.sh | sudo bash
+#    curl -fsSL https://raw.githubusercontent.com/macdipu/Bazario/main/scripts/get.sh | sudo bash
 #
 #  Downloads the latest release (PHP packages and CSS/JS already built), checks its checksum,
 #  puts it in /var/www/ecom and runs scripts/install.sh. No domain needed: the shop starts
 #  at https://<server-ip>.sslip.io; connect your own domain later in the admin panel.
 #
 #  Optional settings (environment variables):
-#    ECOM_REPO=owner/repo   install from a fork's releases (default macdipu/GhorerBazar)
+#    ECOM_REPO=owner/repo   install from a fork's releases (default macdipu/Bazario)
 #    ECOM_GIT=<git url>     install from a git copy instead of a release (developers)
 #    GITHUB_TOKEN=...              only while the release repository is private
 #    APP_DIR=/var/www/ecom  where to install
@@ -17,7 +17,7 @@
 # =============================================================================
 set -Eeuo pipefail
 
-REPO="${ECOM_REPO:-macdipu/GhorerBazar}"
+REPO="${ECOM_REPO:-macdipu/Bazario}"
 APP_DIR="${APP_DIR:-/var/www/ecom}"
 c_red=$'\e[31m'; c_bold=$'\e[1m'; c_off=$'\e[0m'
 fail() { printf '\n%s✗ %s%s\n' "$c_red" "$*" "$c_off" >&2; exit 1; }

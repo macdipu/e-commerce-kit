@@ -6,6 +6,7 @@ use App\Domain\Access\AuditLogger;
 use App\Domain\Access\Permission as P;
 use App\Domain\Finance\ProfitReport;
 use App\Domain\Orders\Enums\OrderStatus;
+use App\Domain\Support\Money;
 use App\Support\Export\CsvDownload;
 use Illuminate\Contracts\View\View;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -50,7 +51,7 @@ class Profit extends Component
         $month = $this->chosenMonth();
         $audit->log('profit.exported', null, [], ['month' => $month->format('Y-m')]);
 
-        $cur = \App\Domain\Support\Money::currency();
+        $cur = Money::currency();
 
         return CsvDownload::make('profit-'.$month->format('Y-m'), ['Order', 'Result', 'Ended', "Sales ($cur)", "VAT in it ($cur)", "Goods ($cur)", "Courier ($cur)", "Damaged ($cur)", "Left over ($cur)", 'Missing'],
             $report->orders($month), fn (array $o) => [$o['number'], OrderStatus::from($o['status'])->label(), substr($o['ended'], 0, 10), ...array_map(fn (string $k) => CsvDownload::taka($o[$k]), ['sales', 'vat', 'goods', 'courier', 'lost', 'profit']),

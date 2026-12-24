@@ -1,5 +1,9 @@
 # Next Steps
 
+## First (written 2026-12-24)
+- **Owner:** settle the licence question in [KNOWN_ISSUES.md](KNOWN_ISSUES.md) before publishing or sharing this version.
+- Run the Playwright suite: checkout phone box, order numbers (BZ-) and delivery fields changed.
+
 ## Start here next session (written 2026-12-22)
 > 2026-12-23: Specifications reworked (see DEVELOPMENT_LOG) and upstream 1.3.0 merged on `main`, not pushed. Size charts
 > are Table specifications now. Later, once every shop has migrated: drop the unused `size_charts` table and the two

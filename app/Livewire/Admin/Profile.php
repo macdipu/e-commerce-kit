@@ -7,6 +7,7 @@ use App\Domain\Access\SignedInDevices;
 use App\Domain\Catalog\Services\ImageProcessor;
 use App\Domain\Media\UploadRules;
 use App\Domain\Settings\SiteSettings;
+use App\Domain\Support\Phone;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
@@ -92,7 +93,7 @@ class Profile extends Component
         $data = $this->validate([
             'name' => ['required', 'string', 'max:120'],
             'email' => ['required', 'email:rfc', 'max:190', Rule::unique('users', 'email')->ignore($user->id)],
-            'phone' => ['nullable', 'string', 'max:20', fn ($attr, $value, $fail) => filled($value) && ! \App\Domain\Support\Phone::isValid((string) $value) ? $fail('Enter a valid phone number.') : null],
+            'phone' => ['nullable', 'string', 'max:20', fn ($attr, $value, $fail) => filled($value) && ! Phone::isValid((string) $value) ? $fail('Enter a valid phone number.') : null],
             'locale' => ['required', Rule::in(array_keys(SiteSettings::LOCALES))],
         ]);
         // Demo accounts keep their demo address, so they stay blocked on a live shop.

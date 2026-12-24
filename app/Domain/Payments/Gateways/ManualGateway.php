@@ -29,6 +29,11 @@ class ManualGateway implements PaymentGateway
         return filled(settings('payments.manual_accounts'));
     }
 
+    public function currencies(): array
+    {
+        return [];
+    }
+
     public function isRedirect(): bool
     {
         return false;

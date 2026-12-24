@@ -6,6 +6,7 @@ use App\Domain\Access\AuditLogger;
 use App\Domain\Access\Permission as P;
 use App\Domain\Customers\CustomerDirectory;
 use App\Domain\Customers\Models\Customer;
+use App\Domain\Support\Money;
 use App\Domain\Support\Phone;
 use App\Support\Export\CsvDownload;
 use Illuminate\Contracts\View\View;
@@ -70,7 +71,7 @@ class Index extends Component
 
         return CsvDownload::make('customers', [
             'Name', 'Phone', 'Email', 'Joined', 'Orders', 'Delivered', 'Returned / failed', 'Cancelled',
-            'Return rate %', 'Spent (Tk, delivered)', 'Last order', 'Status', 'Blocked reason',
+            'Return rate %', 'Spent ('.Money::currency().', delivered)', 'Last order', 'Status', 'Blocked reason',
         ], $rows, fn (Customer $c) => [
             $c->name,
             $c->phone === null ? null : ($fullPhone ? $c->phone : Phone::mask($c->phone)),

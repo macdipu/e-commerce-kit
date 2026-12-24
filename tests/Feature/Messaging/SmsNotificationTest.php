@@ -31,7 +31,7 @@ it('sends a Bangla SMS when an order is placed', function () {
 
     $sms = SmsMessage::query()->where('event', 'order_placed')->firstOrFail();
     expect($sms->phone)->toBe('01712345675')
-        ->and($sms->body)->toContain('Ayesha')->toContain($order->order_number)->toContain('$')
+        ->and($sms->body)->toContain('Ayesha')->toContain($order->order_number)->toContain('৳')
         ->and($sms->status)->toBe('sent')
         ->and($sms->dedupe_key)->toBe('order.'.$order->id.'.order_placed');
 });

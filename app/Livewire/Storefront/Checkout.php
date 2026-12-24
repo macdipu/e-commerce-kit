@@ -202,8 +202,8 @@ class Checkout extends Component
     protected function rules(): array
     {
         $delivers = $this->handover === Handover::DELIVERY;
-        $requireDistrict = $delivers && (bool) settings('checkout.require_district', true);
-        $requireThana = $delivers && (bool) settings('checkout.require_thana', false);
+        $requireDistrict = $delivers && (bool) settings('checkout.require_district', true) && District::inUse();
+        $requireThana = $delivers && (bool) settings('checkout.require_thana', false) && District::inUse();
 
         return [
             'name' => ['required', 'string', 'min:2', 'max:120'],
@@ -512,7 +512,7 @@ class Checkout extends Component
         $calculator = app(DeliveryCalculator::class);
         $this->settleHandover();
         $delivers = $this->handover === Handover::DELIVERY;
-        $zone = $delivers && $this->districtId ? $calculator->zoneFor($this->districtId, $this->thanaId) : null;
+        $zone = $delivers ? $calculator->zoneForChoice($this->districtId, $this->thanaId) : null;
         $quote = app(PricingEngine::class)->quote($lines, $this->couponCode, Phone::normalize($this->phone), $zone, gift: $this->gift, delivers: $delivers);
         if ($this->couponCode && $quote->couponError) {
             // e.g. the cart changed and the coupon no longer applies

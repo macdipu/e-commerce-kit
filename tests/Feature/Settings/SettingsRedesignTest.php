@@ -248,7 +248,7 @@ it('asks for the free delivery amount when the limit is switched on', function (
 it('charges no delivery on a real order above the shop-wide limit', function () {
     settings()->set('checkout.free_delivery_over', 50000);
 
-    $order = redesignOrder(); // one item of $600
+    $order = redesignOrder(); // one item of ৳600
 
     expect($order->delivery_charge)->toBe(0);
 });

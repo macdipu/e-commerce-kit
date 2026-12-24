@@ -10,6 +10,8 @@ use App\Domain\Media\UploadRules;
 use App\Domain\Settings\SettingsRepository;
 use App\Domain\Settings\SiteSettings;
 use App\Domain\ShopTypes\Modules;
+use App\Domain\Support\Money;
+use App\Domain\Support\Phone;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Storage;
@@ -29,10 +31,10 @@ class Business extends Component
 
     /** Currencies offered in the admin panel (code => label). */
     public const CURRENCIES = [
+        'BDT' => 'Bangladeshi Taka (৳)',
         'USD' => 'US Dollar ($)',
         'EUR' => 'Euro (€)',
         'GBP' => 'British Pound (£)',
-        'BDT' => 'Bangladeshi Taka (৳)',
         'INR' => 'Indian Rupee (₹)',
         'PKR' => 'Pakistani Rupee (₨)',
         'NGN' => 'Nigerian Naira (₦)',
@@ -45,21 +47,7 @@ class Business extends Component
     ];
 
     /** Default symbol for each supported currency code. */
-    public const CURRENCY_SYMBOLS = [
-        'USD' => '$',
-        'EUR' => '€',
-        'GBP' => '£',
-        'BDT' => '৳',
-        'INR' => '₹',
-        'PKR' => '₨',
-        'NGN' => '₦',
-        'KES' => 'KSh',
-        'ZAR' => 'R',
-        'AED' => 'AED',
-        'SAR' => 'SAR',
-        'CAD' => 'C$',
-        'AUD' => 'A$',
-    ];
+    public const CURRENCY_SYMBOLS = Money::SYMBOLS;
 
     /** Text settings in the "business" group that this page edits. */
     private const FIELDS = [
@@ -100,8 +88,8 @@ class Business extends Component
             $this->form[$field] = (string) $settings->get('business.'.$field, '');
         }
         if (! isset(self::CURRENCIES[$this->form['currency'] ?? ''])) {
-            $this->form['currency'] = 'USD';
-            $this->form['currency_symbol'] = self::CURRENCY_SYMBOLS['USD'];
+            $this->form['currency'] = 'BDT';
+            $this->form['currency_symbol'] = self::CURRENCY_SYMBOLS['BDT'];
         }
         $this->vatRate = Vat::text((int) $settings->get('vat.rate', 0));
         $this->vatCharges = Vat::text((int) $settings->get('vat.charges_rate', 0));
@@ -126,8 +114,8 @@ class Business extends Component
             'form.name' => ['required', 'string', 'max:100'],
             'form.site_name' => ['required', 'string', 'max:100'],
             'form.tagline' => ['nullable', 'string', 'max:160'],
-            'form.phone' => ['required', 'string', 'max:20', fn ($attr, $value, $fail) => \App\Domain\Support\Phone::isValid((string) $value) ? null : $fail('Enter a valid phone number.')],
-            'form.whatsapp' => ['nullable', 'string', 'max:20', fn ($attr, $value, $fail) => filled($value) && ! \App\Domain\Support\Phone::isValid((string) $value) ? $fail('Enter a valid mobile number.') : null],
+            'form.phone' => ['required', 'string', 'max:20', fn ($attr, $value, $fail) => Phone::isValid((string) $value) || preg_match('/^(?:\+?88)?0\d{8,10}$/', preg_replace('/[\s-]/', '', (string) $value)) ? null : $fail('Enter a valid phone number, e.g. 01712345678.')],
+            'form.whatsapp' => ['nullable', 'string', 'max:20', fn ($attr, $value, $fail) => filled($value) && ! Phone::isValid((string) $value) ? $fail('Enter a valid mobile number.') : null],
             'form.email' => ['nullable', 'email:rfc', 'max:190'],
             'form.address' => ['nullable', 'string', 'max:300'],
             'form.currency' => ['required', Rule::in(array_keys(self::CURRENCIES))],

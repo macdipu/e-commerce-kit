@@ -435,3 +435,10 @@ refuses every action of it. What remains possible: a design can make its own two
 form still shows), and words on the page are the owner's responsibility. Animations and slideshows are run by the shop's own small
 script (`data-animate`), not by the design. A file with problems is not saved; the owner gets the list in plain words
 and a ready message to send to their AI.
+
+**D-065 — The shop is for Bangladesh, with nothing to set up** (2026-12-24, asked by owner)
+Taka, country BD, Asia/Dhaka and the list of divisions, districts and thanas are fixed starting values, not questions or `.env`
+settings. The owner can still pick another currency in Settings → Business (`Money::SYMBOLS`, only currencies with 100 minor units);
+bKash, SSLCommerz and aamarPay are then hidden (`PaymentGateway::currencies()`), so $20 is never charged as ৳20.
+Phone numbers are Bangladeshi mobiles (01XXXXXXXXX), or numbers from abroad with their country code; one with a digit missing is refused.
+If a shop switches off all districts, checkout stops asking for one (`District::inUse()`). Amounts are grouped the Bangladeshi way: ৳1,25,000.

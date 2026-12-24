@@ -25,6 +25,7 @@ use Illuminate\Support\Str;
 use Livewire\Livewire;
 
 beforeEach(function () {
+    settings()->set('business.currency', 'BDT'); // bKash, SSLCommerz and aamarPay only take taka
     $this->seed(LocationSeeder::class);
     $this->product = Product::query()->create(['type' => 'simple', 'name' => 'Ghee', 'slug' => 'ghee', 'price' => 100000, 'status' => 'active', 'published_at' => now()->subDay()]);
     $this->product->forceFill(['stock' => 10])->save();
@@ -133,7 +134,7 @@ it('holds a payment for review when the gateway reports a different amount', fun
     Http::fake([
         '*/auth/grant-token' => Http::response(['id_token' => 'tok', 'refresh_token' => 'r', 'expires_in' => 3600]),
         '*/payment/create' => Http::response(['paymentID' => 'PID1', 'bkashURL' => 'https://sandbox.bka.sh/pay', 'transactionStatus' => 'Initiated']),
-        '*/payment/execute' => Http::response(['paymentID' => 'PID1', 'trxID' => 'TRX1', 'transactionStatus' => 'Completed', 'amount' => '1.00', 'currency' => \App\Domain\Support\Money::currency(), 'merchantInvoiceNumber' => 'X']),
+        '*/payment/execute' => Http::response(['paymentID' => 'PID1', 'trxID' => 'TRX1', 'transactionStatus' => 'Completed', 'amount' => '1.00', 'currency' => Money::currency(), 'merchantInvoiceNumber' => 'X']),
     ]);
     $order = awaitingOrder();
     $payment = app(PaymentService::class)->start($order, 'bkash')['payment'];
@@ -164,7 +165,7 @@ it('falls back to bKash query when execute times out, and never executes twice',
         if (str_ends_with($url, '/query/payment')) {
             $attempt = Payment::query()->value('attempt_id');
 
-            return Http::response(['paymentID' => 'PID2', 'trxID' => 'TRX2', 'transactionStatus' => 'Completed', 'amount' => Money::toDecimal($order->total), 'currency' => \App\Domain\Support\Money::currency(), 'merchantInvoiceNumber' => $attempt]);
+            return Http::response(['paymentID' => 'PID2', 'trxID' => 'TRX2', 'transactionStatus' => 'Completed', 'amount' => Money::toDecimal($order->total), 'currency' => Money::currency(), 'merchantInvoiceNumber' => $attempt]);
         }
 
         return Http::response([], 404);
@@ -208,7 +209,7 @@ it('validates SSLCommerz returns server-side and flags risky payments', function
             return Http::response(['status' => 'SUCCESS', 'GatewayPageURL' => 'https://sandbox.sslcommerz.com/pay/x', 'sessionkey' => 'SK1']);
         }
 
-        return Http::response(['status' => 'VALID', 'tran_id' => Payment::query()->value('attempt_id'), 'amount' => Money::toDecimal($order->total), 'currency' => \App\Domain\Support\Money::currency(), 'bank_tran_id' => 'BANK1', 'risk_level' => '1']);
+        return Http::response(['status' => 'VALID', 'tran_id' => Payment::query()->value('attempt_id'), 'amount' => Money::toDecimal($order->total), 'currency' => Money::currency(), 'bank_tran_id' => 'BANK1', 'risk_level' => '1']);
     });
     $payment = app(PaymentService::class)->start($order, 'sslcommerz')['payment'];
 
@@ -228,7 +229,7 @@ it('confirms aamarPay with the search transaction API using our own id', functio
     $order = awaitingOrder();
     Http::fake(['sandbox.aamarpay.com/jsonpost.php' => Http::response(['result' => 'true', 'payment_url' => 'https://sandbox.aamarpay.com/paynow.php?track=1'])]);
     $payment = app(PaymentService::class)->start($order, 'aamarpay')['payment'];
-    Http::fake(['sandbox.aamarpay.com/api/v1/trxcheck/*' => Http::response(['mer_txnid' => $payment->attempt_id, 'pg_txnid' => 'PG1', 'pay_status' => 'Successful', 'status_code' => '2', 'amount' => Money::toDecimal($order->total), 'currency' => \App\Domain\Support\Money::currency()])]);
+    Http::fake(['sandbox.aamarpay.com/api/v1/trxcheck/*' => Http::response(['mer_txnid' => $payment->attempt_id, 'pg_txnid' => 'PG1', 'pay_status' => 'Successful', 'status_code' => '2', 'amount' => Money::toDecimal($order->total), 'currency' => Money::currency()])]);
 
     $this->post(route('payments.return', ['gateway' => 'aamarpay', 'attempt' => $payment->attempt_id]), ['mer_txnid' => 'SOMEONE-ELSE', 'pay_status' => 'Successful']);
 

@@ -78,6 +78,11 @@ class BkashGateway implements ConfirmsWebhookAddress, PaymentGateway
         return str_starts_with((string) $this->config['base_url'], 'https://');
     }
 
+    public function currencies(): array
+    {
+        return ['BDT'];
+    }
+
     public function isRedirect(): bool
     {
         return true;
@@ -171,7 +176,7 @@ class BkashGateway implements ConfirmsWebhookAddress, PaymentGateway
                 'payerReference' => $order->shipping_phone,
                 'callbackURL' => $returnUrl,
                 'amount' => Money::toDecimal($payment->amount),
-                'currency' => \App\Domain\Support\Money::currency(),
+                'currency' => $payment->currency,
                 'intent' => 'sale',
                 'merchantInvoiceNumber' => $payment->attempt_id,
             ]);
