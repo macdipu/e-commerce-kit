@@ -10,6 +10,8 @@ Newest entries at the top.
 - Fixed on the way: a checkout field drops its error once corrected; the filter panel no longer flashes while a phone page loads.
 - The floating cart shows on computers only: on phones it covered the buttons.
 - Checkout: the SMS code box no longer closes by itself (B16).
+- Home page: the banner "beside the slider" looked like a stuck slide. It is now a framed offer next to the headline (computers
+  only, as before), and the slider uses the full width.
 - Tests also pass on MySQL (it returns JSON keys in its own order) and from a copy without `.git`. Running parts of the suite at the
   same time needs a different `TEST_TOKEN` and database for each part, or they delete each other's fake files.
 

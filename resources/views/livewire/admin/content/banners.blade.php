@@ -1,7 +1,7 @@
 @php
     use App\Domain\Content\Models\Banner;
-    $tabs = ['home_hero' => 'Homepage slider', 'home_middle' => 'Wide banners', 'home_side' => 'Beside the slider'];
-    $short = ['home_hero' => 'Slider', 'home_middle' => 'Wide banner', 'home_side' => 'Beside the slider'];
+    $tabs = ['home_hero' => 'Homepage slider', 'home_middle' => 'Wide banners', 'home_side' => 'Offer next to the headline'];
+    $short = ['home_hero' => 'Slider', 'home_middle' => 'Wide banner', 'home_side' => 'Offer next to the headline'];
     $sizes = ['home_hero' => 'about 1600 × 600 px', 'home_side' => 'about 800 × 600 px', 'home_middle' => 'about 1600 × 400 px'];
 @endphp
 <div style="display:flex;flex-direction:column;gap:20px">

@@ -19,7 +19,7 @@ use Illuminate\Support\Facades\Storage;
  */
 class Banner extends Model
 {
-    public const PLACEMENTS = ['home_hero' => 'Home — top slider', 'home_side' => 'Home — beside the slider', 'home_middle' => 'Home — wide banner between sections'];
+    public const PLACEMENTS = ['home_hero' => 'Home — top slider', 'home_side' => 'Home — offer next to the headline', 'home_middle' => 'Home — wide banner between sections'];
 
     public const SIZES = ['card' => 800, 'large' => 1600];
 
