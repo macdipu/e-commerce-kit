@@ -74,8 +74,8 @@ Then open <http://127.0.0.1:8000>.
 |---|---|---|
 | `/admin` | `super-admin@demo.ecom.test` | `demo-password` |
 
-Demo mode (`APP_MODE=demo`) loads sample products and never sends real payments, SMS or tracking. To see another sample
-shop, set `DEMO_SHOP` to `food`, `toys` or `clothing` before installing. Never use demo mode for a real shop.
+Demo mode (`APP_MODE=demo`) loads a sample toy shop with products, orders and reviews, and never sends real payments, SMS
+or tracking. Never use demo mode for a real shop.
 
 ## Put your shop online
 

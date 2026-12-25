@@ -36,7 +36,7 @@ working, not a bug.
 ## Lots of sample data
 
 `php artisan ecom:demo-fill --products=300 --orders=1000 --reviews=600` adds products (reusing the
-demo photos), orders (through the real checkout rules) and reviews. It refuses to run unless
+demo pictures), orders (through the real checkout rules) and reviews. It refuses to run unless
 `APP_MODE=demo`. Use it before performance or load tests.
 
 ## Pricing matrix

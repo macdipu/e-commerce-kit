@@ -24,17 +24,8 @@ class DemoSeeder extends Seeder
         AppMode::assertDemo('Demo data');
 
         // Sample shop details. Real shops enter their own in Admin → Settings.
-        foreach ((Demo\DemoShop::current()?->settings() ?? []) + [
-            'business.name' => 'E-Commerce Kit Demo',
-            'business.site_name' => 'E-Commerce Kit Demo',
-            'business.tagline' => 'Fresh, trusted products delivered across Bangladesh',
-            'business.phone' => '01700000000',
-            'business.whatsapp' => '01700000000',
-            'business.address' => 'Dhaka, Bangladesh',
-            'storefront.hero_title' => 'Pure food, honestly sourced',
-            'storefront.hero_subtitle' => 'Oils, honey, ghee, rice and spices from trusted farms — delivered to your door.',
-        ] as $key => $value) {
-            if (blank(settings()->get($key))) {
+        foreach (Demo\DemoShop::settings() as $key => $value) {
+            if (! settings()->has($key) || blank(settings()->get($key))) {
                 settings()->set($key, $value);
             }
         }
@@ -64,6 +55,5 @@ class DemoSeeder extends Seeder
         $this->call(Demo\DemoMarketingSeeder::class);
         $this->call(Demo\DemoReviewSeeder::class);
         $this->call(Demo\DemoBannerSeeder::class);
-        // Orders, reviews, landing pages… are added by later phases.
     }
 }

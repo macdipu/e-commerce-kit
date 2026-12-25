@@ -37,18 +37,18 @@ class DemoFill extends Command
 {
     private Randomizer $rng;
 
-    private const PACKS = ['250 g', '500 g', '1 kg', '2 kg', '5 kg', 'Gift Box', 'Value Pack', 'Combo Pack', 'Trial Pack', 'Jar'];
+    private const PACKS = ['Mini', 'Small', 'Medium', 'Large', 'Jumbo', 'Gift Box', 'Value Pack', 'Combo Pack', 'Travel Pack', 'Set of 2'];
 
-    private const STYLES = ['', 'Premium', 'Organic', 'Classic', 'Gold', 'Select', 'Farm Fresh', 'Signature'];
+    private const STYLES = ['', 'Premium', 'Rainbow', 'Classic', 'Gold', 'Select', 'Junior', 'Signature'];
 
     private const FIRST = ['Ayesha', 'Tanvir', 'Nusrat', 'Rafiq', 'Sumaiya', 'Mahmud', 'Farhana', 'Imran', 'Shirin', 'Kamal', 'Rumana', 'Sabbir', 'Tania', 'Arif', 'Lima', 'Jahid', 'Mitu', 'Rakib', 'Sadia', 'Habib'];
 
     private const LAST = ['Rahman', 'Hasan', 'Jahan', 'Islam', 'Akter', 'Hossain', 'Ahmed', 'Chowdhury', 'Khatun', 'Uddin', 'Begum', 'Sarkar'];
 
     private const REVIEWS = [
-        'খুবই ভালো মানের পণ্য, আবার অর্ডার করব।', 'Fresh and well packed. Delivery was quick.', 'দাম অনুযায়ী মান চমৎকার।',
-        'Exactly as described, my family loved it.', 'প্যাকেজিং সুন্দর ছিল, সময়মতো পেয়েছি।', 'Good taste and aroma, will buy again.',
-        'ডেলিভারি একটু দেরি হলেও পণ্য খুব ভালো।', 'Great value for money, recommended.', 'স্বাদ একদম খাঁটি, ধন্যবাদ।',
+        'খুবই ভালো মানের পণ্য, আবার অর্ডার করব।', 'Well made and well packed. Delivery was quick.', 'দাম অনুযায়ী মান চমৎকার।',
+        'Exactly as described, my children loved it.', 'প্যাকেজিং সুন্দর ছিল, সময়মতো পেয়েছি।', 'Bright colours and good quality, will buy again.',
+        'ডেলিভারি একটু দেরি হলেও পণ্য খুব ভালো।', 'Great value for money, recommended.', 'বাচ্চারা খুব পছন্দ করেছে, ধন্যবাদ।',
     ];
 
     public function handle(PlaceOrder $placeOrder, OrderStatusService $status, ReviewService $reviews): int
@@ -60,7 +60,7 @@ class DemoFill extends Command
         }
 
         $this->rng = new Randomizer(new Mt19937((int) $this->option('seed')));
-        $templates = Product::query()->visible()->where('type', 'simple')->where('sku', 'not like', 'GEN-%')->where('name', 'not like', '%Family Pack%')
+        $templates = Product::query()->visible()->where('type', 'simple')->where('sku', 'not like', 'GEN-%')
             ->has('images')->with(['images', 'categories'])->orderBy('id')->get();
         if ($templates->isEmpty()) {
             $this->components->error('Load the demo first: php artisan db:seed --class="Database\Seeders\DemoSeeder"');

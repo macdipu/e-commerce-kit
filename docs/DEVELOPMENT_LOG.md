@@ -2,6 +2,14 @@
 
 Newest entries at the top.
 
+## 2026-12-25 — One demo shop, taken from Kiddoze (D-069)
+- The food, toys and clothing demo shops and their photos are gone, and so is `DEMO_SHOP`. The demo shop is now a small copy of the
+  live toy shop: 70 products with real names, codes and prices, 21 categories, 4 gift bundles, its name and colours.
+- Made up as before: customers, 28 orders over four weeks, courier parcels, reviews, a coupon, two offers, two landing pages, stock and cost prices.
+- No photos: 17 drawings (`DemoDrawings`; new: doll, book, robot, guitar, teapot, cube). Products with the same look share one picture.
+- All content is in `database/seeders/Demo/DemoShop.php`. Speed Cube and Fruit Cube join three live products each, so the demo also shows sizes and colours.
+- `ecom:demo-fill` uses toy words. The browser tests order toys instead of food.
+
 ## 2026-12-25 — Shop window on the home page (D-068)
 - Header: wide search box, and as many menu links as fit in their own row. Phones: a search box that is always there and stays while scrolling.
 - Home page: the headline is smaller; next to it four products stand on a shelf, in tabs (our picks, under a price, gift bundles).

@@ -71,7 +71,7 @@ weight and low-stock warning per variation, stock history page.
 
 **4. Shop setup guide and module switches** (G1) — ✅ built 2026-12-22, not released. Owner's decision: shops make their own
 categories, details and size charts, so nothing is added automatically. Settings → Shop setup guides them, with examples to
-copy from (tick what you want, nothing is ticked beforehand) and a switch per module. Demo shops for Food, Toys, Clothing.
+copy from (tick what you want, nothing is ticked beforehand) and a switch per module. Demo shops for Food, Toys, Clothing (one toy shop since 2026-12-25, D-069).
 
 **4b. Make it your own** — ✅ built 2026-12-22, not released. Added 2026-12-22 on the owner's wish that everything can be customised. In this order:
 (1) own checkout questions, (2) questions on a product, such as a name to print or a gift message, (3) own words in the shop,

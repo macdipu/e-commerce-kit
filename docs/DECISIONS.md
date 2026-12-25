@@ -135,7 +135,7 @@ Owners fork the repository, clone it on the server and run `scripts/install.sh` 
 The storefront uses the shopping layout Bangladeshi shoppers already know (centred search, dark category bar,
 slider + side banner, carousels, mobile bottom bar, floating cart, one-click Add To Cart / Buy now), so shoppers
 arriving from mobile ads order without learning a new layout. All text, logos and photos are HelloSquare's own; demo
-photos are CC0/public domain (database/seeders/Demo/photos/CREDITS.md). Colours and fonts are owner settings.
+pictures are drawn (D-069). Colours and fonts are owner settings.
 
 **D-045 — Courier records through the shop's own merchant login (owner's choice)** (2026-12-06, accepted by owner; updates D-012)
 Only Steadfast has an official history-by-phone API. On the owner's request, after reviewing the open-source checkers
@@ -442,6 +442,10 @@ settings. The owner can still pick another currency in Settings → Business (`M
 bKash, SSLCommerz and aamarPay are then hidden (`PaymentGateway::currencies()`), so $20 is never charged as ৳20.
 Phone numbers are Bangladeshi mobiles (01XXXXXXXXX), or numbers from abroad with their country code; one with a digit missing is refused.
 If a shop switches off all districts, checkout stops asking for one (`District::inUse()`). Amounts are grouped the Bangladeshi way: ৳1,25,000.
+
+**D-069 — One demo shop, a small copy of Kiddoze, without photos** (2026-12-25, asked by owner; replaces the demo photos in D-044)
+The repository is public, and many photos in the live shop came from other shops. So only names, codes, prices and categories are
+copied; the pictures are drawn. Orders, customers, reviews, stock and cost prices are made up. The live shop is not changed by this.
 
 **D-068 — Products in a shop window instead of a painted headline** (2026-12-25, asked by owner; changes the top of D-067)
 Visitors see things to buy, with prices, before they scroll. The window fills itself in (new every day, only products that can be bought,

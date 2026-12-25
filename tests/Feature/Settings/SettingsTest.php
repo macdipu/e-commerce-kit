@@ -134,7 +134,7 @@ it('forgets settings remembered from before the database was rebuilt when seedin
 
     $this->seed(DatabaseSeeder::class);
 
-    expect(repo()->get('business.tagline'))->toBe('Fresh, trusted products delivered across Bangladesh')
+    expect(repo()->get('business.tagline'))->toBe('Play. Learn. Grow.')
         ->and(repo()->get('business.phone'))->toBe('01700000000');
 });
 

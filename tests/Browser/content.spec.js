@@ -2,7 +2,7 @@
 import { test, expect } from '@playwright/test';
 
 test('product page shows sample reviews and asks a visitor to sign in to review', async ({ page }) => {
-    await page.goto('/products/sundarbans-wild-honey');
+    await page.goto('/products/tea-party-play-set');
     const reviews = page.locator('section[aria-labelledby="reviews-heading"]');
     await page.getByRole('tab', { name: /Customer Reviews|গ্রাহকের রিভিউ/ }).click();
     await expect(reviews).toContainText('নমুনা রিভিউ'); // "Sample review" badge in demo mode
@@ -21,7 +21,7 @@ test('footer links open information pages', async ({ page }) => {
 
 test('customer tracks an order with order number and phone', async ({ page }) => {
     const phone = '018' + String(Date.now()).slice(-7) + '5'; // demo courier: good record
-    await page.goto('/products/turmeric-powder');
+    await page.goto('/products/dinosaur-pop-it-fidget-toy');
     await page.locator('#purchase').getByRole('button', { name: 'এখনই কিনুন' }).click();
     await page.waitForURL('**/checkout');
     await page.fill('#name', 'Tracking Buyer');
@@ -43,5 +43,5 @@ test('customer tracks an order with order number and phone', async ({ page }) =>
     await page.fill('#tr-order', orderNumber.toLowerCase());
     await page.fill('#tr-phone', phone);
     await page.getByRole('button', { name: 'ট্র্যাক করুন' }).click();
-    await expect(page.locator('main')).toContainText('Turmeric');
+    await expect(page.locator('main')).toContainText('Dinosaur Pop-It');
 });

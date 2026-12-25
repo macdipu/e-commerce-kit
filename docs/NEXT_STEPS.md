@@ -1,6 +1,7 @@
 # Next Steps
 
 ## Now (written 2026-12-25)
+- The demo shop is new (D-069). Load it again on the public demo, and take new screenshots for the README.
 - The shop window (D-068) is live on store.macdipu.com, not released yet. Take new screenshots before a release.
 - Give the kitchen test that travels to 2026-12-24 a date that does not run out (`tests/Feature/Riders/KitchenAndRidersTest.php`).
 

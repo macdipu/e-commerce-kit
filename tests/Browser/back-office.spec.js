@@ -87,7 +87,7 @@ async function pick(sku) {
 
 test('a counter sale and a return move the stock and the cash drawer', async () => {
     counterWasOff = !(await switchCounter(true));
-    const before = await stockOf('SED-FLX-250');
+    const before = await stockOf('KDZ-N0303');
 
     await page.goto(`${ADMIN}/counter`);
     const opening = page.locator('#cs-opening');
@@ -102,35 +102,35 @@ test('a counter sale and a return move the stock and the cash drawer', async () 
     const cashBefore = await cash();
 
     // Two units, paid with a larger note.
-    await pick('SED-FLX-250');
-    await page.getByRole('button', { name: 'One more Flax Seeds' }).click();
-    await expect(page.getByLabel('Quantity of Flax Seeds')).toHaveValue('2');
+    await pick('KDZ-N0303');
+    await page.getByRole('button', { name: 'One more Stacking Learning Cups' }).click();
+    await expect(page.getByLabel('Quantity of Stacking Learning Cups')).toHaveValue('2');
     const complete = page.getByRole('button', { name: /^Complete sale/ });
-    await expect(complete).toContainText('300');
-    await page.fill('#cs-given', '500');
-    await expect(page.getByText(/^Change to give back:/)).toContainText('200');
+    await expect(complete).toContainText('700');
+    await page.fill('#cs-given', '1000');
+    await expect(page.getByText(/^Change to give back:/)).toContainText('300');
 
     const receiptOpens = page.waitForEvent('popup');
     await complete.click();
     const receipt = await receiptOpens;
-    await expect(receipt.locator('main')).toContainText('Flax Seeds');
-    await expect(receipt.locator('.big')).toContainText('300');
+    await expect(receipt.locator('main')).toContainText('Stacking Learning Cups');
+    await expect(receipt.locator('.big')).toContainText('700');
     await receipt.close();
     const number = (await page.getByRole('link', { name: /^Receipt EK-/ }).innerText()).match(/EK-\w+/)[0];
-    await expect.poll(cash).toBe(cashBefore + 30000);
-    expect(await stockOf('SED-FLX-250')).toBe(before - 2);
+    await expect.poll(cash).toBe(cashBefore + 70000);
+    expect(await stockOf('KDZ-N0303')).toBe(before - 2);
 
     // One of the two comes back.
     await page.goto(`${ADMIN}/counter`);
     await page.getByRole('button', { name: 'Return', exact: true }).click();
     await page.fill('#cs-return-number', number);
     await page.getByRole('button', { name: 'Find' }).click();
-    await page.getByLabel('Units of Flax Seeds coming back').fill('1');
+    await page.getByLabel('Units of Stacking Learning Cups coming back').fill('1');
     await page.fill('#cs-return-reason', 'Bought one too many');
-    await page.getByRole('button', { name: /^Take back and give .*150/ }).click();
+    await page.getByRole('button', { name: /^Take back and give .*350/ }).click();
     await expect(page.getByRole('dialog')).toHaveCount(0);
-    await expect.poll(cash).toBe(cashBefore + 15000);
-    expect(await stockOf('SED-FLX-250')).toBe(before - 1);
+    await expect.poll(cash).toBe(cashBefore + 35000);
+    expect(await stockOf('KDZ-N0303')).toBe(before - 1);
 
     // The drawer expects exactly the cash that is left.
     await page.goto(`${ADMIN}/counter`);
@@ -143,7 +143,7 @@ test('a counter sale and a return move the stock and the cash drawer', async () 
 });
 
 test('goods from a supplier go into stock only when they are received', async () => {
-    const before = await stockOf('BEV-GRT-100');
+    const before = await stockOf('KDZ-N0045');
     const supplier = `Browser Test Traders ${Date.now()}`;
 
     await page.goto(`${ADMIN}/suppliers`);
@@ -154,23 +154,23 @@ test('goods from a supplier go into stock only when they are received', async ()
 
     await page.goto(`${ADMIN}/purchases/create`);
     await page.selectOption('#po-supplier', { label: supplier });
-    await pick('BEV-GRT-100');
-    await page.getByLabel('Quantity of Green Tea').fill('10');
-    await page.getByLabel('Cost per unit of Green Tea').fill('180.50');
+    await pick('KDZ-N0045');
+    await page.getByLabel('Quantity of Bangla Alphabet Puzzle Board').fill('10');
+    await page.getByLabel('Cost per unit of Bangla Alphabet Puzzle Board').fill('180.50');
     await expect(page.getByText(/^Total:/)).toContainText('1,805');
     await page.getByRole('button', { name: 'Save purchase' }).click();
     await page.waitForURL(/\/purchases\/\d+$/);
     const purchase = page.url();
-    expect(await stockOf('BEV-GRT-100')).toBe(before);
+    expect(await stockOf('KDZ-N0045')).toBe(before);
 
     // Six come now, the other four later.
     for (const [units, total] of [[6, 6], [4, 10]]) {
         await page.goto(purchase);
         await page.getByRole('button', { name: 'Receive goods' }).click();
-        await page.getByLabel('Units of Green Tea that came in').fill(String(units));
+        await page.getByLabel('Units of Bangla Alphabet Puzzle Board that came in').fill(String(units));
         await page.getByRole('button', { name: 'Add to stock' }).click();
-        await expect(page.getByRole('row').filter({ hasText: 'Green Tea' }).getByRole('cell').nth(2)).toHaveText(String(total));
-        expect(await stockOf('BEV-GRT-100')).toBe(before + total);
+        await expect(page.getByRole('row').filter({ hasText: 'Bangla Alphabet Puzzle Board' }).getByRole('cell').nth(2)).toHaveText(String(total));
+        expect(await stockOf('KDZ-N0045')).toBe(before + total);
     }
     await page.goto(purchase);
     await expect(page.getByRole('button', { name: 'Receive goods' })).toHaveCount(0);
@@ -178,7 +178,7 @@ test('goods from a supplier go into stock only when they are received', async ()
 });
 
 test('a stock count corrects the stock to what was scanned', async () => {
-    const before = await stockOf('SPC-CIN-100');
+    const before = await stockOf('KDZ-N0384');
     const counted = before === 5 ? 6 : 5; // always a difference, also on a second run
 
     await page.goto(`${ADMIN}/stock-counts`);
@@ -190,20 +190,20 @@ test('a stock count corrects the stock to what was scanned', async () => {
     // A scanner types and presses Enter without waiting for the page.
     await page.locator('#sc-scan').focus();
     for (let i = 0; i < counted; i++) {
-        await page.keyboard.type('SPC-CIN-100');
+        await page.keyboard.type('KDZ-N0384');
         await page.keyboard.press('Enter');
     }
-    await expect(page.getByLabel('Units of Cinnamon Sticks counted')).toHaveValue(String(counted));
+    await expect(page.getByLabel('Units of Doctor Play Set counted')).toHaveValue(String(counted));
     const difference = counted - before;
-    await expect(page.getByRole('row').filter({ hasText: 'Cinnamon Sticks' }).getByRole('cell').nth(3))
+    await expect(page.getByRole('row').filter({ hasText: 'Doctor Play Set' }).getByRole('cell').nth(3))
         .toHaveText(`${difference > 0 ? '+' : '−'}${Math.abs(difference)}`);
     const sheet = page.url();
-    expect(await stockOf('SPC-CIN-100')).toBe(before); // nothing changes until it is applied
+    expect(await stockOf('KDZ-N0384')).toBe(before); // nothing changes until it is applied
 
     await page.goto(sheet);
     await page.getByRole('button', { name: 'Correct the stock' }).click();
     await expect(page.getByRole('heading', { level: 1 })).toContainText('Stock corrected');
-    expect(await stockOf('SPC-CIN-100')).toBe(counted);
+    expect(await stockOf('KDZ-N0384')).toBe(counted);
 });
 
 test('an expense lowers the profit of its month by the same amount', async () => {
@@ -241,11 +241,11 @@ async function openTracking() {
 }
 
 test('a customer cancels a new order by themselves', async ({ browser }) => {
-    const before = await stockOf('SED-OAT-500');
+    const before = await stockOf('KDZ-N0324');
     // Taken on the phone by staff: checkouts are limited to a few an hour from one connection, and the other tests use them.
     phone = '019' + String(Date.now()).slice(-7) + '6';
     await page.goto(`${ADMIN}/orders/create`);
-    await pick('SED-OAT-500');
+    await pick('KDZ-N0324');
     await page.getByLabel('Phone number').fill(phone);
     await page.getByLabel('Full name').fill('Return Flow Buyer');
     await page.getByLabel('District').selectOption({ label: 'Dhaka' });
@@ -258,7 +258,7 @@ test('a customer cancels a new order by themselves', async ({ browser }) => {
     shopper = await browser.newPage();
     shopper.on('dialog', (dialog) => dialog.accept());
     await openTracking();
-    expect(await stockOf('SED-OAT-500')).toBe(before - 1);
+    expect(await stockOf('KDZ-N0324')).toBe(before - 1);
 
     await shopper.setViewportSize({ width: 390, height: 844 });
     await shopper.getByRole('button', { name: 'অর্ডার বাতিল করুন' }).click();
@@ -267,18 +267,18 @@ test('a customer cancels a new order by themselves', async ({ browser }) => {
     await shopper.getByRole('button', { name: 'হ্যাঁ, আমার অর্ডার বাতিল করুন' }).click();
     await expect(shopper.getByText('আপনার অর্ডার বাতিল হয়েছে।')).toBeVisible();
     await expect(shopper.locator('p[role=status]').filter({ hasText: /^বাতিল/ })).toBeVisible(); // the order above follows
-    expect(await stockOf('SED-OAT-500')).toBe(before);
+    expect(await stockOf('KDZ-N0324')).toBe(before);
 
     // Changed their mind: the same items are in the cart again, and nothing is ordered yet.
     await shopper.getByRole('button', { name: 'আবার অর্ডার করুন' }).click();
     await shopper.waitForURL('**/cart');
-    await expect(shopper.getByText('Rolled Oats').first()).toBeVisible();
-    expect(await stockOf('SED-OAT-500')).toBe(before);
+    await expect(shopper.getByText('Tea Party Play Set').first()).toBeVisible();
+    expect(await stockOf('KDZ-N0324')).toBe(before);
 });
 
 test('a customer asks to return an item, staff accept it and take it back', async () => {
     returnsWereOff = !(await switchReturns(true));
-    const before = await stockOf('SED-OAT-500');
+    const before = await stockOf('KDZ-N0324');
 
     // The same order again (the shop allows few orders an hour from one connection): it was delivered after all.
     await page.goto(`${ADMIN}/orders/${number}`);
@@ -286,7 +286,7 @@ test('a customer asks to return an item, staff accept it and take it back', asyn
     await page.selectOption('#correctTo', 'delivered');
     await page.locator('details').filter({ has: page.locator('#correctTo') }).getByRole('button', { name: 'Save' }).click();
     await expect(page.getByRole('button', { name: 'Record items that came back' })).toBeVisible();
-    expect(await stockOf('SED-OAT-500')).toBe(before - 1);
+    expect(await stockOf('KDZ-N0324')).toBe(before - 1);
 
     await openTracking();
     await shopper.getByRole('button', { name: 'পণ্য ফেরত দিন' }).click();
@@ -300,10 +300,10 @@ test('a customer asks to return an item, staff accept it and take it back', asyn
     await page.getByLabel(/^Answer to the customer/).fill('Send it to our shop');
     await page.getByRole('button', { name: 'Accept' }).click();
     await page.getByRole('button', { name: 'The goods arrived' }).click();
-    await expect(page.getByLabel('Good units of Rolled Oats')).toHaveValue('1');
+    await expect(page.getByLabel('Good units of Tea Party Play Set')).toHaveValue('1');
     await page.getByRole('form', { name: 'Items that came back' }).getByRole('button', { name: 'Save' }).click();
     await expect(page.getByText('Everything of this order came back.')).toBeVisible();
-    expect(await stockOf('SED-OAT-500')).toBe(before);
+    expect(await stockOf('KDZ-N0324')).toBe(before);
 
     await openTracking();
     await expect(shopper.getByText('Send it to our shop')).toBeVisible();
@@ -322,7 +322,7 @@ test('gift wrap is added to the total at checkout, and the slip has no prices', 
     try {
         // The shopper sees the price before ordering (no order here: only a few an hour are allowed).
         const buyer = await browser.newPage({ viewport: { width: 390, height: 844 } });
-        await buyer.goto('/products/rolled-oats');
+        await buyer.goto('/products/tea-party-play-set');
         await buyer.locator('#purchase').getByRole('button', { name: 'এখনই কিনুন' }).click();
         await buyer.waitForURL('**/checkout');
         const total = async () => Number((await buyer.locator('section dl > div').last().locator('dd').innerText()).replace(/[^\d.]/g, ''));
@@ -334,7 +334,7 @@ test('gift wrap is added to the total at checkout, and the slip has no prices', 
         await buyer.close();
 
         await page.goto(`${ADMIN}/orders/create`);
-        await pick('SED-OAT-500');
+        await pick('KDZ-N0324');
         await page.getByLabel('Phone number').fill('019' + String(Date.now()).slice(-7) + '6');
         await page.getByLabel('Full name').fill('Gift Receiver');
         await page.getByLabel('District').selectOption({ label: 'Dhaka' });
@@ -354,7 +354,7 @@ test('gift wrap is added to the total at checkout, and the slip has no prices', 
 
 test('a serial number saved on an order is found in the warranty check', async () => {
     const product = async (months, serials) => {
-        await page.goto(`${ADMIN}/products?search=SED-OAT-500`);
+        await page.goto(`${ADMIN}/products?search=KDZ-N0324`);
         await page.locator('a[href*="/products/"][href$="/edit"]').first().click();
         await page.locator('#warrantyMonths').fill(months);
         await page.getByLabel(/^Has serial numbers/).setChecked(serials);
@@ -365,7 +365,7 @@ test('a serial number saved on an order is found in the warranty check', async (
     await product('12', true);
     try {
         await page.goto(`${ADMIN}/orders/create`);
-        await pick('SED-OAT-500');
+        await pick('KDZ-N0324');
         await page.getByLabel('Phone number').fill('019' + String(Date.now()).slice(-7) + '7');
         await page.getByLabel('Full name').fill('Warranty Buyer');
         await page.getByLabel('District').selectOption({ label: 'Dhaka' });
@@ -391,24 +391,24 @@ test('add-ons with a price change the price on a phone and reach the cart', asyn
     await page.getByLabel('Question', { exact: true }).fill('Test extras');
     await page.getByLabel('Where is it asked?').selectOption('product');
     await page.getByLabel('How is it answered?').selectOption('multi');
-    await page.getByLabel(/^Choices, one on each line/).fill('Honey = 40\nNuts = 25\nNo sugar');
+    await page.getByLabel(/^Choices, one on each line/).fill('Extra cups = 40\nTray = 25\nNo box');
     await page.getByLabel('Which products?').selectOption('some');
-    await page.getByLabel('Single products').fill('Rolled');
-    await page.getByRole('button', { name: '+ Rolled Oats' }).click();
+    await page.getByLabel('Single products').fill('Tea Party');
+    await page.getByRole('button', { name: '+ Tea Party Play Set' }).click();
     await page.getByRole('button', { name: 'Save changes' }).click();
     await expect(questions).toBeVisible();
     try {
         const buyer = await browser.newPage({ viewport: { width: 390, height: 844 } });
-        await buyer.goto('/products/rolled-oats');
+        await buyer.goto('/products/tea-party-play-set');
         const price = async () => poisha(await buyer.locator('#purchase span').first().innerText());
         const before = await price();
-        await buyer.getByLabel('Honey (+৳40)').check();
-        await buyer.getByLabel('Nuts (+৳25)').check();
+        await buyer.getByLabel('Extra cups (+৳40)').check();
+        await buyer.getByLabel('Tray (+৳25)').check();
         await expect.poll(price).toBe(before + 6500);
         expect(await buyer.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
         await buyer.locator('#purchase').getByRole('button', { name: 'এখনই কিনুন' }).click();
         await buyer.waitForURL('**/checkout');
-        await expect(buyer.getByText('Honey (+৳40), Nuts (+৳25)').first()).toBeVisible();
+        await expect(buyer.getByText('Extra cups (+৳40), Tray (+৳25)').first()).toBeVisible();
         await buyer.close();
     } finally {
         await page.goto(`${ADMIN}/settings/order-questions`);
@@ -453,7 +453,7 @@ test('a guest scans a table code, and an order is collected and paid in the shop
         const guest = await browser.newPage({ viewport: { width: 390, height: 844 } });
         await guest.goto(new URL(code).pathname);
         await expect(guest.locator('[data-table-bar]')).toContainText(table);
-        await guest.goto('/products/rolled-oats');
+        await guest.goto('/products/tea-party-play-set');
         await guest.locator('#purchase').getByRole('button', { name: 'এখনই কিনুন' }).click();
         await guest.waitForURL('**/checkout');
         await expect(guest.locator('#address')).toHaveCount(0); // at a table: no address asked
@@ -466,7 +466,7 @@ test('a guest scans a table code, and an order is collected and paid in the shop
         await row.getByRole('switch').click();
 
         await page.goto(`${ADMIN}/orders/create`);
-        await pick('SED-OAT-500');
+        await pick('KDZ-N0324');
         await page.getByLabel('Phone number').fill('019' + String(Date.now()).slice(-7) + '8');
         await page.getByLabel('Full name').fill('Pickup Buyer');
         await page.getByLabel('How does the customer get it?').selectOption('pickup');
@@ -487,7 +487,7 @@ test('an order goes from the kitchen to a delivery person, and the cash comes ba
     const were = await switchModules(parts, true);
     try {
         await page.goto(`${ADMIN}/orders/create`);
-        await pick('SED-OAT-500');
+        await pick('KDZ-N0324');
         await page.getByLabel('Phone number').fill('019' + String(Date.now()).slice(-7) + '7');
         await page.getByLabel('Full name').fill('Rider Buyer');
         await page.getByLabel('Address').fill('House 7, Road 2');
@@ -537,7 +537,7 @@ test('goods moved to another branch are sold there, and the website stock stays 
     if (!(await switchCounter(true))) counterWasOff = true;
     const name = `Branch ${String(Date.now()).slice(-6)}`;
     try {
-        const before = await stockOf('SED-OAT-500');
+        const before = await stockOf('KDZ-N0324');
         await page.goto(`${ADMIN}/branches`);
         await page.getByRole('button', { name: 'Add branch' }).click();
         await page.getByRole('dialog').getByLabel('Name').fill(name);
@@ -547,24 +547,24 @@ test('goods moved to another branch are sold there, and the website stock stays 
         await page.getByRole('link', { name: 'Move goods' }).click();
         await page.waitForURL(/transfer/);
         await page.locator('#bt-to').selectOption({ label: name });
-        await pick('SED-OAT-500');
+        await pick('KDZ-N0324');
         await page.getByLabel(/^How many of/).fill('2');
         await page.getByRole('button', { name: 'Move goods' }).click();
         await expect(page.getByText(/Goods moved: TR-/)).toBeVisible();
-        expect(await stockOf('SED-OAT-500')).toBe(before - 2);
+        expect(await stockOf('KDZ-N0324')).toBe(before - 2);
 
         await page.goto(`${ADMIN}/counter`);
         await page.fill('#cs-opening', '0');
         await page.locator('#cs-branch').selectOption({ label: name });
         await page.getByRole('button', { name: 'Open drawer' }).click();
         await expect(page.getByText(`You sell the stock of ${name}.`)).toBeVisible();
-        await pick('SED-OAT-500');
+        await pick('KDZ-N0324');
         const opens = page.waitForEvent('popup');
         await page.getByRole('button', { name: /^Complete sale/ }).click();
         const receipt = await opens;
         await expect(receipt.locator('h1')).toContainText(name);
         await receipt.close();
-        expect(await stockOf('SED-OAT-500')).toBe(before - 2);
+        expect(await stockOf('KDZ-N0324')).toBe(before - 2);
 
         await page.goto(`${ADMIN}/counter`);
         const cash = (await page.getByText(/^Drawer open since/).innerText()).split('cash')[1].replace(/[^\d.]/g, '');
@@ -577,7 +577,7 @@ test('goods moved to another branch are sold there, and the website stock stays 
         await page.goto(`${ADMIN}/branches`);
         expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
         await page.getByRole('link', { name }).click();
-        await expect(page.getByRole('row').filter({ hasText: 'SED-OAT-500' })).toContainText('1');
+        await expect(page.getByRole('row').filter({ hasText: 'KDZ-N0324' })).toContainText('1');
     } finally {
         await page.setViewportSize({ width: 1280, height: 720 });
         await switchModules(parts.filter((p) => !were.includes(p)), false);
@@ -590,7 +590,7 @@ test('a reseller gets the wholesale price, buys on account and pays later', asyn
     const buyer = '018' + String(Date.now()).slice(-7) + '3';
     const order = async (account) => {
         await page.goto(`${ADMIN}/orders/create`);
-        await pick('SED-OAT-500');
+        await pick('KDZ-N0324');
         await page.getByLabel('Phone number').fill(buyer);
         await page.getByLabel('Full name').fill('Reseller Buyer');
         await page.getByLabel('Address').fill('House 8, Road 3');
@@ -610,10 +610,10 @@ test('a reseller gets the wholesale price, buys on account and pays later', asyn
         await page.fill('#wg-percent', '10');
         await page.getByRole('button', { name: 'Add group' }).click();
         await page.waitForURL(/\/wholesale\/\d+$/);
-        await pick('SED-OAT-500');
+        await pick('KDZ-N0324');
         await page.fill('#wg-price', '100');
         await page.getByRole('button', { name: 'Save price' }).click();
-        await expect(page.getByRole('row').filter({ hasText: 'Rolled Oats' })).toContainText('100');
+        await expect(page.getByRole('row').filter({ hasText: 'Tea Party Play Set' })).toContainText('100');
         await page.fill('#wg-phone', buyer);
         await page.getByRole('button', { name: 'Add customer' }).click();
         await expect(page.getByRole('row').filter({ hasText: 'Reseller Buyer' })).toBeVisible();
@@ -675,11 +675,11 @@ test('an e-book is uploaded, paid for and downloaded; a haircut is booked', asyn
     const visitor = await browser.newContext();
     const shop = await visitor.newPage();
     try {
-        await kind('SED-OAT-500');
+        await kind('KDZ-N0324');
         await page.locator('#pk-kind').selectOption('online');
         await save();
-        await page.locator('#pk-file').setInputFiles({ name: 'Oat recipes.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4 recipes') });
-        await expect(page.getByText('Oat recipes.pdf')).toBeVisible();
+        await page.locator('#pk-file').setInputFiles({ name: 'Paper crafts.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4 crafts') });
+        await expect(page.getByText('Paper crafts.pdf')).toBeVisible();
         const slug = page.url().match(/products\/([^/]+)\/kind/)[1];
 
         await shop.goto(`/products/${slug}`);
@@ -693,9 +693,9 @@ test('an e-book is uploaded, paid for and downloaded; a haircut is booked', asyn
         await shop.locator('button[value="pay"]').click();
         await shop.waitForURL('**/thank-you**');
         const [download] = await Promise.all([shop.waitForEvent('download'), shop.locator('[data-online-goods] a').first().click()]);
-        expect(download.suggestedFilename()).toBe('Oat recipes.pdf');
+        expect(download.suggestedFilename()).toBe('Paper crafts.pdf');
 
-        await kind('SED-OAT-500');
+        await kind('KDZ-N0324');
         await page.locator('#pk-kind').selectOption('booking');
         await save();
         await page.fill('#pk-from', '10:00');
@@ -723,7 +723,7 @@ test('an e-book is uploaded, paid for and downloaded; a haircut is booked', asyn
     } finally {
         await visitor.close();
         await page.setViewportSize({ width: 1280, height: 720 });
-        await kind('SED-OAT-500');
+        await kind('KDZ-N0324');
         await page.locator('#pk-kind').selectOption('goods');
         await save();
         await switchModules(parts.filter((p) => !were.includes(p)), false);

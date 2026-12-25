@@ -89,7 +89,7 @@ git clone https://github.com/YOUR-GITHUB-NAME/e-commerce-kit.git && cd e-commerc
 composer install
 cp .env.example .env          # set DB_DATABASE, DB_USERNAME, DB_PASSWORD
 php artisan key:generate
-php artisan ecom:install --demo   # APP_MODE=demo adds sample products and staff; DEMO_SHOP=food, toys or clothing
+php artisan ecom:install --demo   # APP_MODE=demo adds a sample toy shop and staff
 npm install && npm run build
 php artisan serve             # open http://127.0.0.1:8000
 ```

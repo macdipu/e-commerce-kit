@@ -24,7 +24,7 @@ class DemoMarketingSeeder extends Seeder
             return;
         }
 
-        $offer = DemoShop::current()?->marketing() ?? $this->food();
+        $offer = DemoShop::marketing();
         [$main, $mainVariant] = $this->find($offer['main'][0], $offer['main'][1]);
         [$side, $sideVariant] = $this->find($offer['side'][0], $offer['side'][1]);
         if (! $main || ! $side) {
@@ -85,39 +85,6 @@ class DemoMarketingSeeder extends Seeder
         ]);
 
         $this->ownDesignPage($offer['own_design']);
-    }
-
-    /**
-     * Products are [sku, variation title or null, offer price in poisha].
-     *
-     * @return array<string, mixed>
-     */
-    private function food(): array
-    {
-        return [
-            'page' => [
-                'title' => 'খাঁটি সরিষার তেল ৫ লিটার — বিশেষ অফার',
-                'slug' => 'mustard-oil-5-ltr-offer',
-                'seo_title' => 'ঘানি ভাঙা খাঁটি সরিষার তেল ৫ লিটার — ফ্রি ডেলিভারি',
-                'seo_description' => 'কাঠের ঘানিতে ভাঙা সরিষার তেল। সারা দেশে ফ্রি ডেলিভারি, ক্যাশ অন ডেলিভারি।',
-            ],
-            'main' => ['OIL-MUS', '5 Ltr', 140000],
-            'side' => ['HON-SUN', '500 g', 60000],
-            'hero' => ['heading' => 'কাঠের ঘানিতে ভাঙা খাঁটি সরিষার তেল', 'subheading' => '৫ লিটার এখন মাত্র ৳১,৪০০ — সারা দেশে ফ্রি ডেলিভারি। পণ্য হাতে পেয়ে টাকা দিন।'],
-            'features' => ['heading' => 'কেন আমাদের তেল?', 'items' => [
-                ['title' => 'কোনো কেমিক্যাল নেই', 'text' => 'তাপ ছাড়া ধীরে ধীরে ভাঙানো, তাই ঝাঁঝ ও গন্ধ অটুট।'],
-                ['title' => 'ফুড-গ্রেড বোতল', 'text' => 'নিরাপদ প্যাকেজিং, ডেলিভারিতে লিক হয় না।'],
-                ['title' => 'ক্যাশ অন ডেলিভারি', 'text' => 'পণ্য দেখে তারপর টাকা দিন।'],
-                ['title' => 'রিটার্ন সুবিধা', 'text' => 'সমস্যা হলে আমরা বদলে দেব।'],
-            ]],
-            'combo' => ['Kitchen combo: oil 1 Ltr + honey 500 g', [['OIL-MUS', '1 Ltr'], ['HON-SUN', '500 g']], 90000],
-            'tier' => ['Buy 3+ spices: 10% off', 'SPC-%'], // which products: SKU pattern
-            'own_design' => [
-                'product' => ['HON-SUN', '500 g', 60000], 'slug' => 'sundarban-honey-own-design',
-                'title' => 'সুন্দরবনের খাঁটি মধু — নিজের AI দিয়ে ডিজাইন করা পেজ',
-                'words' => [], // texts of the sample file to change for another shop
-            ],
-        ];
     }
 
     /** @return array{0: Product|null, 1: ProductVariant|null} */

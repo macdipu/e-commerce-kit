@@ -14,33 +14,12 @@ use Illuminate\Database\Seeder;
  */
 class DemoReviewSeeder extends Seeder
 {
-    private const SAMPLES = [
-        'cold-pressed-mustard-oil' => [
-            ['Sample Customer A', 5, 'ঝাঁঝ একদম ঠিকঠাক, ভর্তা আর মাছ ভাজায় দারুণ লেগেছে। প্যাকেট ভালোভাবে এসেছে।', true],
-            ['Sample Customer B', 4, 'Good smell and colour. Delivery took one day longer than expected.', false],
-        ],
-        'sundarbans-wild-honey' => [
-            ['Sample Customer C', 5, 'ঘন মধু, চায়ে আর গরম পানিতে নিয়মিত খাচ্ছি। আবার অর্ডার করব।', true],
-            ['Sample Customer D', 4, 'Nice taste. I wish there was a larger jar option.', false],
-        ],
-        'pure-cow-ghee' => [
-            ['Sample Customer E', 5, 'Fresh aroma, perfect for polao. Packed carefully.', true],
-        ],
-        'premium-medjool-dates' => [
-            ['Sample Customer F', 5, 'খেজুরগুলো বড় আর নরম। ইফতারে সবার পছন্দ হয়েছে।', true],
-            ['Sample Customer G', 3, 'Good quality but a bit pricey for me.', false],
-        ],
-        'turmeric-powder' => [
-            ['Sample Customer H', 4, 'রং আর গন্ধ ভালো, রান্নায় অল্পতেই হয়।', false],
-        ],
-    ];
-
     public function run(ReviewService $reviews): void
     {
         AppMode::assertDemo('Demo reviews');
 
-        foreach (DemoShop::current()?->reviews() ?? self::SAMPLES as $slug => $items) {
-            $product = Product::query()->where('slug', $slug)->first();
+        foreach (DemoShop::reviews() as $sku => $items) {
+            $product = Product::query()->where('sku', $sku)->first();
             if (! $product || Review::query()->where('product_id', $product->id)->where('is_demo', true)->exists()) {
                 continue;
             }

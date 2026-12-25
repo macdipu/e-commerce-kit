@@ -22,7 +22,7 @@ async function expectOnScreen(page, box, pop) {
 }
 
 test('checkout district and area use the project list', async ({ page, isMobile }) => {
-    await page.goto('/products/cold-pressed-mustard-oil');
+    await page.goto('/products/happy-speed-cube');
     await page.locator('#purchase').getByRole('button', { name: /এখনই কিনুন|Buy now/ }).click();
     await page.waitForURL('**/checkout');
 
