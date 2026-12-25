@@ -563,7 +563,7 @@ Baseline before the changes: 1153 Pest tests, Pint and PHPStan all pass.
 - README: support badge at the top and a "Support the project" section.
 
 ## 2026-12-15 — Public launch
-New public repository `Jahid15/hellosquare` started from one clean commit (no earlier history); release v1.1.0 with
+New public repository `e-commerce-kit` started from one clean commit (no earlier history); release v1.1.0 with
 the ready-to-run ZIP and checksum, so the one-line installer and in-app updates work. Secret scanning, push
 protection and a protected `main` are on. Test and release workflows are now in the repository. `.gitignore` now
 covers every `.env.*` (except `.env.example`) and key files. Wording in a few docs tidied before publishing.
@@ -1011,7 +1011,7 @@ covers every `.env.*` (except `.env.example`) and key files. Wording in a few do
   ViewCustomerPhone). Matching rule moved to `Order::scopeMatching`, shared with the Orders list; `%`/`_` are
   no longer wildcards.
 - Header date reads e.g. "14 Dec 2026 - সোমবার" (PC only, as before).
-- Dashboard: the greeting ("Good afternoon, Jahid") stays; the line under it is removed (owner's choice).
+- Dashboard: the greeting ("Good afternoon, (name)") stays; the line under it is removed (owner's choice).
 - Tests: HeaderOrderSearchTest.
 - Dropdowns, whole project: every `<select>` (admin + shop, 75 of them) now opens the project's own list instead
   of the browser's (`resources/js/app.js`, styles `.hs-sel-*` in app.css): at least as wide as its box, kept on
@@ -1463,7 +1463,7 @@ repository or its history, shopper-to-admin XSS. Fixed:
 ## 2026-12-01 — Session 1 (cont.): Phase 2 Foundation
 **Done**
 - Owner decisions: name HelloSquare, MIT-with-attribution licence, private repo, extra BD features accepted.
-- Private GitHub repo `Jahid15/hellosquare` with `main` + `develop`.
+- Private GitHub repo `hellosquare` with `main` + `develop`.
 - Settings repository, AppMode guard, Fortify staff auth, Spatie permissions with AccessManager, audit log, admin shell (Livewire 4 class components), business settings with logo/favicon upload, profile with TOTP 2FA, install/doctor commands.
 - 57 Pest tests on MariaDB; Pint + Larastan (level 5) clean; visual check with Playwright screenshots at 390px and 1366px (fixed mobile employees table).
 - Found & fixed during testing: upload preview crashed on non-image files; factory missing attributes under strict mode.

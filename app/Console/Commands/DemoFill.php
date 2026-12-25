@@ -41,7 +41,7 @@ class DemoFill extends Command
 
     private const STYLES = ['', 'Premium', 'Rainbow', 'Classic', 'Gold', 'Select', 'Junior', 'Signature'];
 
-    private const FIRST = ['Ayesha', 'Tanvir', 'Nusrat', 'Rafiq', 'Sumaiya', 'Mahmud', 'Farhana', 'Imran', 'Shirin', 'Kamal', 'Rumana', 'Sabbir', 'Tania', 'Arif', 'Lima', 'Jahid', 'Mitu', 'Rakib', 'Sadia', 'Habib'];
+    private const FIRST = ['Ayesha', 'Tanvir', 'Nusrat', 'Rafiq', 'Sumaiya', 'Mahmud', 'Farhana', 'Imran', 'Shirin', 'Kamal', 'Rumana', 'Sabbir', 'Tania', 'Arif', 'Lima', 'Zahid', 'Mitu', 'Rakib', 'Sadia', 'Habib'];
 
     private const LAST = ['Rahman', 'Hasan', 'Jahan', 'Islam', 'Akter', 'Hossain', 'Ahmed', 'Chowdhury', 'Khatun', 'Uddin', 'Begum', 'Sarkar'];
 

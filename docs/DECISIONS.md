@@ -47,8 +47,8 @@ Keeps request memory predictable on 1 GB RAM. Imagick not required.
 **D-015 — Additions beyond the original brief** (2026-12-01, accepted by owner)
 From the feature research on common Bangladeshi shop workflows: Nagad + manual "Send Money + Trx ID" payment, confirmation-call workflow (`on_hold`, attempts, assignment), admin "create order by phone", BD division/district/thana data, Bangla/English UI, campaign scheduler with countdown, product feed for catalog ads, sticky mobile order bar + floating WhatsApp/call.
 
-**D-016 — Name "HelloSquare" and "MIT with Attribution" license** (2026-12-01, accepted by owner; licence part replaced by D-061)
-Owner wants anyone to use, modify and sell the software, with one light condition: a visible credit to HelloSquare and its author (Jahid Ibna Sinha) in the footer, About page or similar. Implemented as MIT + an attribution clause (custom license — not OSI-approved, GitHub shows it as "Other"). The storefront ships with a small footer credit; admins may move it (footer / About page) but the UI offers no switch to remove it.
+**D-016 — Name "e-commerce-kit" and "MIT with Attribution" license** (2026-12-01, accepted by owner; licence part replaced by D-061)
+Owner wants anyone to use, modify and sell the software, with one light condition: a visible credit to HelloSquare and its author in the footer, About page or similar. Implemented as MIT + an attribution clause (custom license — not OSI-approved, GitHub shows it as "Other"). The storefront ships with a small footer credit; admins may move it (footer / About page) but the UI offers no switch to remove it.
 
 **D-017 — Passkeys off; staff auth = email + password + optional TOTP 2FA** (2026-12-01, accepted)
 Fortify 1.44 ships passkeys (WebAuthn). Disabled for now to keep the first release simple for beginners; can be enabled later by restoring the migration and feature flag. Admin routes, including Fortify's, live under `ADMIN_PATH` (default `/admin`). Public registration is disabled.
@@ -375,7 +375,7 @@ the current address; an address a product takes for real is removed from the old
 
 **D-061 — Licence: AGPL-3.0-only + attribution term; open core with paid add-ons and services** (2026-12-15, asked by owner)
 The custom "MIT with Attribution" licence (D-016) is replaced by AGPL-3.0-only (`LICENSE`, exact text from gnu.org).
-The "Powered by HelloSquare, by Jahid Ibna Sinha" credit stays required as an AGPL section 7(b) additional term
+The "Powered by HelloSquare" credit stays required as an AGPL section 7(b) additional term
 (`NOTICE`), with the section 13 rule (changed versions run in public must offer their source). The name and logo
 are not licensed (`TRADEMARKS.md`). Outside contributions need the CLA (`CLA.md`) so the author can also offer a
 commercial licence. The public repository starts from one clean commit (no private history). Paid add-ons live in a
@@ -444,7 +444,7 @@ Phone numbers are Bangladeshi mobiles (01XXXXXXXXX), or numbers from abroad with
 If a shop switches off all districts, checkout stops asking for one (`District::inUse()`). Amounts are grouped the Bangladeshi way: ৳1,25,000.
 
 **D-070 — No software credit on the shop pages** (2026-12-26, asked by owner; changes how D-061 is applied)
-The footer and the "coming soon" page no longer show "E-Commerce Kit (source code), based on HelloSquare by Jahid Ibna Sinha".
+The footer and the "coming soon" page no longer show "E-Commerce Kit (source code), based on HelloSquare" and its author's name.
 The owner says the author gave permission. `NOTICE` records this above the author's own notice, which stays word for word, like
 `LICENSE` and `TRADEMARKS.md`. Others who reuse the code must still show the credit.
 

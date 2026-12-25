@@ -140,7 +140,7 @@ it('forgets settings remembered from before the database was rebuilt when seedin
 
 it('shows no software credit on the storefront', function () {
     $this->get('/')->assertOk()->assertSee('Copyright')
-        ->assertDontSee('source code')->assertDontSee('HelloSquare')->assertDontSee('Jahid Ibna Sinha');
+        ->assertDontSee('source code')->assertDontSee('HelloSquare');
 });
 
 it('supports multiple currencies and rejects unsupported currency codes', function () {

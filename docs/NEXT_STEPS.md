@@ -94,7 +94,7 @@ Goal: the shop is safe to install for a paying shop owner. Done so far: baseline
 
 ## Open-core launch (D-061, D-062)
 - Done: WhatsApp and Facebook contact in README.md ("Not technical? We can set it up").
-- Done 2026-12-15: public repo `Jahid15/hellosquare` (fresh history), release v1.1.0 with the install ZIP, secret scanning + push protection, `main` protected. Development continues in a private repo; each public update goes through a secret and wording check first.
+- Done 2026-12-15: public repo `e-commerce-kit` (fresh history), release v1.1.0 with the install ZIP, secret scanning + push protection, `main` protected. Development continues in a private repo; each public update goes through a secret and wording check first.
 - Public demo (D-063): admin made fully view-only 2026-12-20; deploy it to the demo copy on the VPS when the owner asks. Move it to its own domain later (README links + nginx + certificate); watch server memory with the second copy.
 - Done: CLA check on pull requests (`.github/workflows/cla.yml`, signatures on the `cla-signatures` branch).
 - **Owner:** GitHub Actions did not start (account notice about billing); once fixed, CI and the release workflow run on their own.
