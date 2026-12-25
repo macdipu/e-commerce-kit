@@ -367,8 +367,6 @@
         <div class="flex flex-col-reverse items-center justify-between gap-4 border-t border-line py-6 text-muted lg:flex-row">
             <div class="text-center lg:text-left">
                 <p>{{ __('Copyright') }} © {{ date('Y') }} {{ settings('business.name') }}</p>
-                {{-- Licence credit (NOTICE, AGPL-3.0 section 7(b)): keep. --}}
-                <x-attribution class="mt-1 text-xs text-muted" />
             </div>
             {{-- Marks the owner ticked in Settings → Payments (default: follows the methods switched on). --}}
             @if ($payWith = app(\App\Domain\Payments\PaymentBadges::class)->shown())

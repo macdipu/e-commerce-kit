@@ -2,6 +2,10 @@
 
 Newest entries at the top.
 
+## 2026-12-26 — Software credit removed from the shop pages (D-070)
+- Footer and "coming soon" page: the credit line and the source code link are gone, with `x-attribution`, `ecom.attribution` and `ECOM_SOURCE_URL`.
+- The owner reports the author's permission; `NOTICE` now says so. The author's own notice and `LICENSE` are unchanged.
+
 ## 2026-12-25 — One demo shop, taken from Kiddoze (D-069)
 - The food, toys and clothing demo shops and their photos are gone, and so is `DEMO_SHOP`. The demo shop is now a small copy of the
   live toy shop: 70 products with real names, codes and prices, 21 categories, 4 gift bundles, its name and colours.

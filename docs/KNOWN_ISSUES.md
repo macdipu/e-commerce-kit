@@ -19,10 +19,9 @@
 
 ## Licence
 E-Commerce Kit is a changed version of HelloSquare (Copyright (C) 2026 Jahid Ibna Sinha), under AGPL-3.0 with a section 7(b) term
-that asks for a visible credit. The original notice is in `NOTICE`, and the shop footer and the
-"coming soon" page say "based on HelloSquare by Jahid Ibna Sinha" (`config/ecom.php` → `attribution`). **Do not remove it** without a commercial
-licence or written permission from the author. Visitors must be able to get the source code of the running version: the "source code"
-link does that, so push your changes to that public repository, or set `ECOM_SOURCE_URL`.
+that asks for a visible credit, and section 13 asks for a source code link. The original notice stays in `NOTICE`.
+Neither is shown on the shop pages since 2026-12-26: the owner says the author gave permission (D-070). No written copy of the
+permission is in this repository; keep it safe. Other people who run this code still need the credit and the link.
 
 ## Limits of other currencies
 - With a currency other than taka only cash on delivery and manual payment work. Changing the currency does not convert saved prices.

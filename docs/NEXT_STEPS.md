@@ -10,7 +10,7 @@
 - Push the rename and licence credit to GitHub **before** installing on a server: the installer downloads the code from there.
 - Try `scripts/get.sh` on a fresh Debian 12 or 13 server (install without a release, SSH on another port): not tried on a real server yet.
 - Add your SMS providers and email accounts (Settings → SMS, Settings → Email) and send one real test through each.
-- Keep the licence credit and the source code link (see Licence in [KNOWN_ISSUES.md](KNOWN_ISSUES.md)).
+- Keep `LICENSE` and `NOTICE`. The credit on the shop pages was removed with the author's permission, as reported by the owner (D-070).
 - Run the Playwright suite: checkout phone box, order numbers (EK-) and delivery fields changed.
 
 ## Start here next session (written 2026-12-22)

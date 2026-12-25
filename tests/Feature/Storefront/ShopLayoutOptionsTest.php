@@ -27,7 +27,7 @@ it('keeps the bottom line with the simple footer', function () {
     expect(ShopLayoutOptions::anyColumn())->toBeFalse();
     $this->get('/shop')->assertOk()
         ->assertDontSee('Shop By')->assertDontSee('Order Tracking')->assertDontSee('Consumer Policy')
-        ->assertSee('Copyright')->assertSee('HelloSquare');
+        ->assertSee('Copyright')->assertDontSee('HelloSquare');
 });
 
 it('saves the footer and button choices', function () {

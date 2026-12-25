@@ -76,7 +76,7 @@ The code list comes from the `bulksmsbd` Dart package (pub.dev). `1003` and `101
 
 No primary BTRC text was found online. The following comes from aggregator and vendor guides and should be treated as **industry practice, partly UNVERIFIED**.
 
-- **Masking** = an alphanumeric brand name as the sender (e.g. `HELLOSQUARE`).
+- **Masking** = an alphanumeric brand name as the sender (e.g. `MYSHOP`).
   - It must be **registered and approved** via the aggregator for the operators. A bulksmsbd wrapper says you need an "approved Sender ID from your account dashboard".
   - Twilio says GrameenPhone, Robi/Axiata and Teletalk require Sender ID registration, and that **from 8 Sep 2025 messages with unregistered sender IDs to these networks are blocked**.
   - It is generally intended for transactional or service messages: OTPs, order confirmations, delivery updates.

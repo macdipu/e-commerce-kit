@@ -126,7 +126,7 @@ The shopping assistant retrieves up to 30 candidates with MariaDB FULLTEXT/LIKE 
 Every response sends `base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self' https:` (plus `upgrade-insecure-requests` over HTTPS). A script allow-list is not used: Google Tag Manager loads any tag the owner adds, and Livewire/Alpine need `eval`, so a list would break shops or need `unsafe-inline`/`unsafe-eval` and give false confidence. XSS defence relies on Blade escaping, the HTML sanitiser and validation (tested).
 
 **D-042 — Nothing business-specific is built in** (2026-12-10, accepted, owner requirement)
-HelloSquare is shared with many shop owners. Config defaults are empty or neutral ("My Shop"); pixels, API keys, courier/payment/SMS credentials, phone numbers and texts come from the admin panel (secrets encrypted with APP_KEY) or `.env` (which wins over the panel). Demo values are written only by the demo seeder. `OwnerConfigurationTest` guards this. The only fixed brand element is the license-required "Powered by HelloSquare" credit.
+E-Commerce Kit is shared with many shop owners. Config defaults are empty or neutral ("My Shop"); pixels, API keys, courier/payment/SMS credentials, phone numbers and texts come from the admin panel (secrets encrypted with APP_KEY) or `.env` (which wins over the panel). Demo values are written only by the demo seeder. `OwnerConfigurationTest` guards this. The only fixed brand element is the license-required "Powered by HelloSquare" credit.
 
 **D-043 — Install from a clone of the owner's own repository** (2026-12-11, accepted)
 Owners fork the repository, clone it on the server and run `scripts/install.sh` from inside it. No pre-built release archive: updates are `git` fast-forwards in `scripts/deploy.sh`, which refuses to run over hand-edited files. Node.js is installed only to build CSS/JS; nothing Node runs in production. PHP 8.4 (Debian 13 native; packages.sury.org on Debian 12), MariaDB tuned by RAM, PHP-FPM `ondemand`, OPcache with `validate_timestamps=0` (deploy reloads FPM), systemd queue worker, cron scheduler, nightly backup, ufw.
@@ -143,7 +143,7 @@ Only Steadfast has an official history-by-phone API. On the owner's request, aft
 Pathao, RedX, Paperfly and Carrybee can be read by signing in to the shop's OWN merchant account the way those
 couriers' websites do. Off by default, each courier separately, with an "I understand" tick (not public APIs, may
 change, courier terms may not allow it). Passwords encrypted; tokens encrypted in cache 50 min; answers cached
-(7 days; 10 days and no HelloSquare daily limit since D-046), failing courier paused 10 min (1 h on "too many"). Never blocks an order.
+(7 days; 10 days and no E-Commerce Kit daily limit since D-046), failing courier paused 10 min (1 h on "too many"). Never blocks an order.
 No logging into anyone else's account and no third-party data brokers.
 
 **D-046 — Steadfast through the shop's merchant accounts, several accounts, 10-day records** (2026-12-06, accepted by owner; extends D-045)
@@ -151,14 +151,14 @@ Both Steadfast mobile apps (React Native v2.1.7 and the Flutter app, read from t
 `POST https://packzy.com/api/post/fraud/search` after `POST /api/login` (email + password). One answer gives the
 delivery ratio, an approximate parcel count, every fraud report with the reporting merchant's note, and the
 account's own daily limit (`limit`/`current`/`remaining`; measured 2026-12-06: 14 a day per account, shared with
-the website; the official API key has its own 10 a day). HelloSquare uses this as the Steadfast source when the
+the website; the official API key has its own 10 a day). E-Commerce Kit uses this as the Steadfast source when the
 owner adds Steadfast accounts (Settings → Courier records); the owner may add several. Accounts answer in order;
 every answer carries the account's own limit (e.g. 10 of 10): an account whose limit is used up (HTTP 429,
 remaining 0, or used = limit) is not searched for 24 hours and the next one answers; when all rest, the official API answers if switched on. Exact counts are hidden by Steadfast,
 so counts are worked out from ratio × volume (lower end of a range). Passwords encrypted; adding an account only
 signs in (no check used). Courier answers are kept 10 days (shown from the database every time in that period)
 and then deleted by `ecom:prune`. Because a number uses a courier check at most once in 10 days,
-HelloSquare has no daily limit of its own on courier checks (the old 300-a-day setting is removed); the couriers'
+E-Commerce Kit has no daily limit of its own on courier checks (the old 300-a-day setting is removed); the couriers'
 own limits are the only ones. The Courier check page keeps a 30-a-minute guard per staff member against a stuck
 button or script.
 
@@ -191,11 +191,11 @@ button or script.
 RedX's customer search now answers HTTP 400 with the same placeholder (10 parcels, 6 delivered, "Normal
 Customer") for every phone, even with no phone: it gives no real record. Paperfly was never tested with a real
 login. Both are removed; Courier records offers Steadfast (accounts + official API), Pathao and Carrybee. Pathao
-hides counts from merchants (`show_count: false`) for most numbers and gives only a rating; HelloSquare shows the
+hides counts from merchants (`show_count: false`) for most numbers and gives only a rating; E-Commerce Kit shows the
 rating and never invents counts.
 
 **D-049 — Every feature works with EcomDrive; orders can be run there instead of here** (2026-12-09, owner's choice)
-Many shops run their orders in EcomDrive (a Bangladeshi order management system). HelloSquare stays the website
+Many shops run their orders in EcomDrive (a Bangladeshi order management system). E-Commerce Kit stays the website
 and can hand its orders to EcomDrive, or take them back, from one settings page (Settings → EcomDrive).
 - Connection behind a contract (`OrderManagementSystem`) with an EcomDrive driver and a demo driver, like couriers.
   Built from EcomDrive's own External API and "Order status webhooks" guides.
@@ -218,7 +218,7 @@ and can hand its orders to EcomDrive, or take them back, from one settings page 
 
 **D-050 — Admin redesign follows the owner's design kit; missing features are built for real** (2026-12-12, asked by owner)
 The owner supplied a full admin design (Claude Design export + handoff kit). Every admin screen now uses it
-(`resources/css/admin.css`, scoped under `.hs`, light and dark), and features the design showed that HelloSquare
+(`resources/css/admin.css`, scoped under `.hs`, light and dark), and features the design showed that E-Commerce Kit
 lacked were built with backend logic, permissions and tests rather than drawn as empty UI.
 - **Admin uses the design's own colours** (blue #3B59E4, orange #FE974A; owner asked for the exact design look on
   2026-12-12); the shop colour from Settings → Business drives the storefront only. Theme
@@ -310,7 +310,7 @@ Purchases otherwise wait for confirmation or EcomDrive's approval); the shared e
 
 **D-057 — Office phone (PBX): a browser phone for any standard PBX, every call saved on the order** (2026-12-14, asked by owner)
 Shops that call customers to confirm orders need calling inside the admin. Most hosted business PBXs (Asterisk/FreePBX)
-offer SIP over secure WebSocket, so HelloSquare talks to the PBX directly and needs no vendor API:
+offer SIP over secure WebSocket, so E-Commerce Kit talks to the PBX directly and needs no vendor API:
 `app/Domain/Telephony` with a `PhoneSystem` contract, a SIP-over-WSS driver (any WebRTC PBX)
 and a demo driver. The browser makes and answers the calls (SIP.js `SimpleUser`,
 lazy-loaded, `@persist` widget, one tab holds the line); the server only hands each staff member their own encrypted
@@ -442,6 +442,11 @@ settings. The owner can still pick another currency in Settings → Business (`M
 bKash, SSLCommerz and aamarPay are then hidden (`PaymentGateway::currencies()`), so $20 is never charged as ৳20.
 Phone numbers are Bangladeshi mobiles (01XXXXXXXXX), or numbers from abroad with their country code; one with a digit missing is refused.
 If a shop switches off all districts, checkout stops asking for one (`District::inUse()`). Amounts are grouped the Bangladeshi way: ৳1,25,000.
+
+**D-070 — No software credit on the shop pages** (2026-12-26, asked by owner; changes how D-061 is applied)
+The footer and the "coming soon" page no longer show "E-Commerce Kit (source code), based on HelloSquare by Jahid Ibna Sinha".
+The owner says the author gave permission. `NOTICE` records this above the author's own notice, which stays word for word, like
+`LICENSE` and `TRADEMARKS.md`. Others who reuse the code must still show the credit.
 
 **D-069 — One demo shop, a small copy of Kiddoze, without photos** (2026-12-25, asked by owner; replaces the demo photos in D-044)
 The repository is public, and many photos in the live shop came from other shops. So only names, codes, prices and categories are

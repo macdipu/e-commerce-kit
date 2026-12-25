@@ -5,6 +5,7 @@ All notable changes are documented here. Format: [Keep a Changelog](https://keep
 ## [Unreleased]
 
 ### Changed
+- The shop footer and the "coming soon" page no longer show the software credit and source code link (D-070).
 - The demo shop is now one toy shop with drawn pictures. The food, toys and clothing samples and the `DEMO_SHOP` setting are gone. Shops that already loaded a demo keep their data.
 - New look for the shop, like a real shopfront: a signboard header with a striped awning, products on shelves with price tags, order totals as a paper receipt, all in the shop's own two colours. Visible labels at checkout, easier menus on phones.
 - New look for the admin: calm teal, softer status labels, side menu in clear groups, "Needs your attention" first on the dashboard.
@@ -13,7 +14,6 @@ All notable changes are documented here. Format: [Keep a Changelog](https://keep
 - **Changed**: Bulk SMS BD is no longer built in and `BULKSMSBD_*` in `.env` is no longer read. Add your provider again in
   Settings → SMS ([guide](docs/guides/SMS.md)).
 - The software is now called E-Commerce Kit. New order numbers start with `EK-`.
-- The shop footer credits the original project and links to the source code (`ECOM_SOURCE_URL`), as the licence requires.
 - The one-line installer works without a published release, and keeps SSH open when it uses another port than 22.
 - The currency can be changed in Settings → Business (13 to choose from; taka by default). bKash, SSLCommerz and aamarPay are offered only when the shop sells in taka.
 - Customers abroad can order with their own phone number, typed with the country code.

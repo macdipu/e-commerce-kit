@@ -132,7 +132,10 @@ in [SECURITY.md](SECURITY.md), not in a public issue.
 E-Commerce Kit is a changed version of [HelloSquare](https://github.com/Jahid15/hellosquare) by Jahid Ibna Sinha. It is free
 software under the **GNU Affero General Public License v3.0** ([LICENSE](LICENSE)), with an additional term in [NOTICE](NOTICE):
 
-- Every public shop keeps the visible credit "based on HelloSquare by Jahid Ibna Sinha" (in the shop footer by default).
-- If you change the code and run it as a public website, offer visitors your changed source code (`ECOM_SOURCE_URL`).
+- Every public shop needs a visible credit to HelloSquare and its author, Jahid Ibna Sinha.
+- If you change the code and run it as a public website, offer visitors your changed source code.
+
+The shop pages do not show these by default: the owner of this repository reports having the author's permission to leave
+them out. That permission does not cover you. If you run your own shop, add both yourself, for example in the footer.
 
 Names and logos: [TRADEMARKS.md](TRADEMARKS.md).

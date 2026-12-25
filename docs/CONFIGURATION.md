@@ -23,7 +23,6 @@ Keep a private copy of `.env`: its `APP_KEY` is needed to read the keys saved in
 | Delivery zones and charges, checkout fields, minimum order | Settings → Delivery & checkout | — |
 | Order number prefix (e.g. `MS-…`) | — | `ORDER_NUMBER_PREFIX` |
 | Admin panel address | — | `ADMIN_PATH` |
-| "Source code" link in the footer (needed when you change the code) | — | `ECOM_SOURCE_URL` |
 | Banners, information pages, footer | Marketing → Banners / Pages | — |
 | Reviews (on/off, verified buyers only, auto-publish) | Marketing → Reviews | — |
 

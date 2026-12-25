@@ -46,16 +46,6 @@ return [
 
     'landing_video_max_mb' => (int) env('LANDING_VIDEO_MAX_MB', 50),
 
-    // Licence credit (NOTICE, AGPL-3.0 section 7(b)): names the project this one is built on. Required: do not remove.
-    // "source" is the code of this changed version, offered to visitors (AGPL-3.0 section 13). Point it at your own
-    // public repository when you change the code.
-    'attribution' => [
-        'project' => 'HelloSquare',
-        'author' => 'Jahid Ibna Sinha',
-        'url' => 'https://github.com/Jahid15/hellosquare',
-        'source' => env('ECOM_SOURCE_URL') ?: 'https://github.com/macdipu/e-commerce-kit',
-    ],
-
     // Add-ons (docs/ADDONS.md): folders searched for add-ons, and add-ons switched off (slugs).
     'addons' => [
         'paths' => [base_path('addons'), storage_path('app/addons')],

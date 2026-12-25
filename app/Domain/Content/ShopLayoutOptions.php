@@ -4,8 +4,7 @@ namespace App\Domain\Content;
 
 /**
  * Footer and floating buttons on every shop page (Settings → Storefront → Footer & buttons).
- * On/off settings with safe defaults (everything shown). The bottom line with the copyright
- * and the licence credit always stays (NOTICE, AGPL-3.0 section 7(b)).
+ * On/off settings with safe defaults (everything shown). The bottom line with the copyright always stays.
  */
 final class ShopLayoutOptions
 {

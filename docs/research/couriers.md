@@ -1,6 +1,6 @@
 # Bangladeshi courier merchant APIs: research notes
 
-Researched 2026-12-01 for the HelloSquare Laravel e-commerce platform.
+Researched 2026-12-01 for the E-Commerce Kit Laravel e-commerce platform.
 
 **Rules for these notes**
 - Only official documentation, courier-published SDKs/plugins, and well-known open-source packages were used.

@@ -138,9 +138,9 @@ it('forgets settings remembered from before the database was rebuilt when seedin
         ->and(repo()->get('business.phone'))->toBe('01700000000');
 });
 
-it('shows the licence credit and the source code link on the storefront', function () {
-    $this->get('/')->assertOk()->assertSee('E-Commerce Kit')->assertSee('HelloSquare')->assertSee('Jahid Ibna Sinha')
-        ->assertSee(config('ecom.attribution.source'));
+it('shows no software credit on the storefront', function () {
+    $this->get('/')->assertOk()->assertSee('Copyright')
+        ->assertDontSee('source code')->assertDontSee('HelloSquare')->assertDontSee('Jahid Ibna Sinha');
 });
 
 it('supports multiple currencies and rejects unsupported currency codes', function () {
