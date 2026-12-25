@@ -2,6 +2,13 @@
 
 Newest entries at the top.
 
+## 2026-12-25 — Shop window on the home page (D-068)
+- Header: wide search box, and as many menu links as fit in their own row. Phones: a search box that is always there and stays while scrolling.
+- Home page: the headline is smaller; next to it four products stand on a shelf, in tabs (our picks, under a price, gift bundles).
+  Logic in `app/Domain/Content/ShopWindow.php`, view in `storefront/home/window.blade.php`. It is a home section of its own (after the categories; the owner can move it), so the page opens with the banner slider.
+- Settings → Storefront: on/off and place in the list of sections; the products and the price under Shop window. The offer "beside the slider" now shows only when the window is off or empty.
+- Known: `KitchenAndRidersTest` ("keeps orders for later…") travels to 2026-12-24 and fails from 2026-12-25 on. Not touched here.
+
 ## 2026-12-24 — New look for the shop and the admin (D-067)
 - Shop: new header, product cards, home sections, filters, product page, cart, checkout, account pages and phone bar.
   Awning, shelf, price tag and receipt are plain CSS (`.shop-awning`, `.shop-board`, `.shop-tag`, `.shop-receipt`).

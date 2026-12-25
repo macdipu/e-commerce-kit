@@ -23,7 +23,7 @@ it('shows the unsaved choices to the staff member who previews, and saves nothin
     $admin = staff(Role::Admin);
 
     Livewire::actingAs($admin)->test(Storefront::class)
-        ->set('titles.all_products', 'Preview heading')->call('moveSection', 6, 0)
+        ->set('titles.all_products', 'Preview heading')->call('moveSection', array_search('all_products', array_keys(HomeLayout::SECTIONS), true), 0)
         ->call('preview')->assertHasNoErrors()->assertReturned(true);
 
     // Nothing saved.

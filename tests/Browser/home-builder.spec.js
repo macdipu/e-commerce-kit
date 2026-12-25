@@ -60,7 +60,7 @@ for (const [w, h] of [[390, 800], [1366, 900]]) {
         await page.goto(`${ADMIN}/settings/storefront`);
         page.once('dialog', (d) => d.accept());
         await page.getByRole('button', { name: 'Reset order' }).click();
-        await expect.poll(keys).toEqual(['hero', 'categories', 'best_sellers', 'assistant', 'category_rows', 'wide_banner', 'all_products', 'reviews']);
+        await expect.poll(keys).toEqual(['hero', 'categories', 'window', 'best_sellers', 'assistant', 'category_rows', 'wide_banner', 'all_products', 'reviews']);
 
         // Drag "Customer reviews" (last) above "Banner slider" (first).
         const handle = page.getByRole('button', { name: 'Drag to move Customer reviews' });
@@ -78,11 +78,11 @@ for (const [w, h] of [[390, 800], [1366, 900]]) {
         }
         await expect(target).toHaveClass(/drop-before/);
         await page.mouse.up();
-        await expect.poll(keys).toEqual(['reviews', 'hero', 'categories', 'best_sellers', 'assistant', 'category_rows', 'wide_banner', 'all_products']);
+        await expect.poll(keys).toEqual(['reviews', 'hero', 'categories', 'window', 'best_sellers', 'assistant', 'category_rows', 'wide_banner', 'all_products']);
 
         // Arrow: "All products" one up (above the wide banner).
         await page.getByRole('button', { name: 'Move All products up' }).click();
-        await expect.poll(keys).toEqual(['reviews', 'hero', 'categories', 'best_sellers', 'assistant', 'category_rows', 'all_products', 'wide_banner']);
+        await expect.poll(keys).toEqual(['reviews', 'hero', 'categories', 'window', 'best_sellers', 'assistant', 'category_rows', 'all_products', 'wide_banner']);
 
         // A heading of the owner's own, then save.
         await page.getByLabel('All products heading').fill('সব পণ্য');

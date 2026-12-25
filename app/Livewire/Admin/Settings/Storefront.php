@@ -14,6 +14,7 @@ use App\Domain\Content\StorefrontPreview;
 use App\Domain\Media\UploadRules;
 use App\Domain\Settings\SettingsRepository;
 use App\Livewire\Admin\Settings\Concerns\EditsHomeBlocks;
+use App\Livewire\Admin\Settings\Concerns\EditsShopWindow;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Attributes\Layout;
@@ -26,6 +27,7 @@ use Livewire\WithFileUploads;
 class Storefront extends Component
 {
     use EditsHomeBlocks;
+    use EditsShopWindow;
     use WithFileUploads;
 
     public string $announcement = '';
@@ -113,6 +115,7 @@ class Storefront extends Component
         foreach (HomeLayout::SECTIONS as $def) {
             $this->sections[$def['toggle']] = (bool) $s->get('storefront.'.$def['toggle'], true);
         }
+        $this->loadWindow();
         $this->blocks = HomeBlocks::all();
         $this->order = HomeLayout::order();
         $saved = HomeLayout::titles();
@@ -203,6 +206,7 @@ class Storefront extends Component
             'heroTitle' => ['nullable', 'string', 'max:120'],
             'heroSubtitle' => ['nullable', 'string', 'max:300'],
             'heroCta' => ['nullable', 'string', 'max:40'],
+            ...$this->windowRules(),
             'showWhatsappButton' => ['boolean'],
             'trackRequiresOtp' => ['boolean'],
             'showSearch' => ['boolean'],
@@ -228,7 +232,7 @@ class Storefront extends Component
             'showDiscountBadge' => ['boolean'],
             'showStockLeft' => ['boolean'],
             'heroImage' => UploadRules::photo(),
-        ]);
+        ], [], ['windowUnder' => 'price']);
     }
 
     /**
@@ -242,6 +246,7 @@ class Storefront extends Component
         $this->order = HomeLayout::sanitizeOrder($this->order, array_keys($this->blocks));
         $values = [
             HomeBlocks::KEY => $this->blocks ?: null,
+            ...$this->windowValues(),
             'storefront.announcement' => trim($this->announcement) ?: null,
             'storefront.hero_title' => trim($this->heroTitle),
             'storefront.hero_subtitle' => trim($this->heroSubtitle),
@@ -361,6 +366,7 @@ class Storefront extends Component
             'canEditCss' => auth()->user()?->can(P::ManageSettings->value) ?? false,
             'orderList' => HomeLayout::sanitizeOrder($this->order, array_keys($this->blocks)),
             ...$this->blockWindow(),
+            ...$this->windowLists(),
             'whatsappSet' => filled($s->get('business.whatsapp')),
         ]);
     }

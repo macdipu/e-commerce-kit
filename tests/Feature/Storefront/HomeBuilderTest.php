@@ -41,7 +41,7 @@ it('puts a section missing from the saved list back next to its default neighbou
     $saved = ['reviews', 'hero', 'categories', 'best_sellers', 'assistant', 'category_rows', 'all_products'];
 
     expect(HomeLayout::sanitizeOrder($saved))
-        ->toBe(['reviews', 'hero', 'categories', 'best_sellers', 'assistant', 'category_rows', 'wide_banner', 'all_products']);
+        ->toBe(['reviews', 'hero', 'categories', 'window', 'best_sellers', 'assistant', 'category_rows', 'wide_banner', 'all_products']);
 
     // Missing the first default section: it goes to the top.
     expect(HomeLayout::sanitizeOrder(['categories', 'reviews'])[0])->toBe('hero');
@@ -61,14 +61,14 @@ it('moves sections by drag or arrows and saves order, headings and counts', func
     $c = Livewire::actingAs(staff(Role::Admin))->test(Storefront::class)
         ->assertSet('order', array_keys(HomeLayout::SECTIONS));
 
-    $c->call('moveSection', 0, 7) // hero to the bottom (drag)
-        ->assertSet('order.7', 'hero')->assertSet('order.0', 'categories')
-        ->call('moveSection', 7, 6) // and one up (arrow)
-        ->assertSet('order.6', 'hero')
+    $c->call('moveSection', 0, 8) // hero to the bottom (drag)
+        ->assertSet('order.8', 'hero')->assertSet('order.0', 'categories')
+        ->call('moveSection', 8, 7) // and one up (arrow)
+        ->assertSet('order.7', 'hero')
         ->set('titles.categories', 'Shop by type')->set('counts.best_sellers', 2)->set('sections.home_assistant', false)
         ->call('save')->assertHasNoErrors();
 
-    expect(settings('storefront.home_order'))->toBe(['categories', 'best_sellers', 'assistant', 'category_rows', 'wide_banner', 'all_products', 'hero', 'reviews'])
+    expect(settings('storefront.home_order'))->toBe(['categories', 'window', 'best_sellers', 'assistant', 'category_rows', 'wide_banner', 'all_products', 'hero', 'reviews'])
         ->and(HomeLayout::title('categories'))->toBe('Shop by type')
         ->and(HomeLayout::count('best_sellers'))->toBe(2)
         ->and(HomeLayout::on('assistant'))->toBeFalse()
@@ -85,7 +85,7 @@ it('ignores moves that make no sense', function () {
         ->call('moveSection', 99, 0)->assertSet('order', $default)
         ->call('moveSection', 'x', 'y')->assertSet('order', $default)
         ->call('moveSection', 3, 3)->assertSet('order', $default)
-        ->call('moveSection', 0, 500)->assertSet('order.7', 'hero'); // past the end = last place
+        ->call('moveSection', 0, 500)->assertSet('order.8', 'hero'); // past the end = last place
 });
 
 it('rejects counts that are not on the list and saves nothing', function () {

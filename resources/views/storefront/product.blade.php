@@ -123,7 +123,7 @@
                 </div>
 
                 {{-- Details --}}
-                <div class="order-3 lg:sticky lg:top-32 lg:ml-4 lg:self-start lg:rounded-3xl lg:bg-brand-50 lg:p-9">
+                <div class="order-3 lg:sticky lg:top-44 lg:ml-4 lg:self-start lg:rounded-3xl lg:bg-brand-50 lg:p-9">
                     <h1 class="font-sign font-extrabold tracking-[-0.025em] text-ink text-[36px] leading-[0.98] lg:text-[50px]">{{ $product->name }}</h1>
                     @if ($showReviews && $product->review_count > 0)
                         <a href="#product-tabs" x-data x-on:click="$dispatch('show-tab', 'reviews')" class="mt-3 inline-flex items-center gap-2 text-[15px] text-ink-2 hover:text-ink hover:underline">

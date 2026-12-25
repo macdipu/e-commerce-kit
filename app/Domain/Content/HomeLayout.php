@@ -27,6 +27,7 @@ final class HomeLayout
     public const SECTIONS = [
         'hero' => ['label' => 'Banner slider', 'help' => 'Your top-slider banners (Marketing → Banners), or the headline below when there are none.', 'toggle' => 'home_slider'],
         'categories' => ['label' => 'Categories', 'help' => 'Round category pictures.', 'toggle' => 'home_categories', 'title' => 'Featured Categories'],
+        'window' => ['label' => 'Shop window', 'help' => 'The headline and products on a shelf, in tabs (choose them under “Shop window” below).', 'toggle' => 'window_on'],
         'best_sellers' => ['label' => 'Best sellers', 'help' => 'Your best-selling products as wide cards.', 'toggle' => 'home_best_sellers', 'title' => 'Top Selling Products', 'counts' => [2, 4, 6, 8], 'count' => 4],
         'assistant' => ['label' => 'Shopping assistant', 'help' => 'The "help me choose" box (only shows when it is set up).', 'toggle' => 'home_assistant'],
         'category_rows' => ['label' => 'Category rows', 'help' => 'One row of products for each category marked “Show on home page”.', 'toggle' => 'home_category_rows'],

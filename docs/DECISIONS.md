@@ -443,6 +443,12 @@ bKash, SSLCommerz and aamarPay are then hidden (`PaymentGateway::currencies()`),
 Phone numbers are Bangladeshi mobiles (01XXXXXXXXX), or numbers from abroad with their country code; one with a digit missing is refused.
 If a shop switches off all districts, checkout stops asking for one (`District::inUse()`). Amounts are grouped the Bangladeshi way: ৳1,25,000.
 
+**D-068 — Products in a shop window instead of a painted headline** (2026-12-25, asked by owner; changes the top of D-067)
+Visitors see things to buy, with prices, before they scroll. The window fills itself in (new every day, only products that can be bought,
+with a photo) and the owner can choose up to 12. White photo borders are left out by measuring each photo once (`ShopWindow::frame`, cached);
+the photo files do not change. It is a home section like the others: first above the slider, then moved below the categories (owner, same day). It holds the headline;
+the headline and the offer "beside the slider" show above the slider only when the window is off or empty.
+
 **D-067 — Shopfront look for the shop, clean look for the admin** (2026-12-24, asked by owner; replaces the look in D-050)
 White pages, large photos, round buttons, font Figtree (self-hosted). The first version of the shop was plain and quiet; the owner
 said it looked like any other online shop, so it became a shopfront.

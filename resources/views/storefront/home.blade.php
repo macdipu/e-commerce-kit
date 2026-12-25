@@ -11,7 +11,7 @@
 
         {{-- Sections in the owner's order (Settings → Storefront); each is a partial in storefront/home/.
              One that fails is left out (and logged) so the page still opens. --}}
-        @php($sectionData = compact('categories', 'topSelling', 'rows', 'more', 'heroBanners', 'sideBanner', 'wideBanner', 'testimonials', 'ownProducts'))
+        @php($sectionData = compact('categories', 'topSelling', 'rows', 'more', 'heroBanners', 'sideBanner', 'wideBanner', 'testimonials', 'ownProducts', 'window', 'showHero'))
         @foreach ($order as $key)
             {!! \App\Domain\Content\HomeLayout::render($key, $sectionData + ['first' => $loop->first]) !!}
         @endforeach

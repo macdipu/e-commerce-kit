@@ -7,6 +7,7 @@ use App\Domain\Catalog\Models\Product;
 use App\Domain\Content\HomeBlocks;
 use App\Domain\Content\HomeLayout;
 use App\Domain\Content\Models\Banner;
+use App\Domain\Content\ShopWindow;
 use App\Domain\Reviews\Models\Review;
 use App\Http\Controllers\Controller;
 use Closure;
@@ -57,6 +58,7 @@ class HomeController extends Controller
             ->load(Product::cardRelations()));
 
         $showHero = $on('hero');
+        $window = $on('window') ? rescue(ShopWindow::tabs(...), []) : [];
         $heroBanners = $section($showHero, fn () => Banner::query()->live('home_hero')->limit(6)->get());
         $sideBanner = $showHero ? rescue(fn () => Banner::query()->live('home_side')->first()) : null;
         $wideBanner = $on('wide_banner') ? rescue(fn () => Banner::query()->live('home_middle')->first()) : null;
@@ -64,6 +66,6 @@ class HomeController extends Controller
         $testimonials = $section($on('reviews'), fn () => Review::query()->published()->where('rating', '>=', 4)
             ->whereRaw('LENGTH(body) >= 20')->latest()->limit(9)->get(['id', 'name', 'avatar_path', 'rating', 'body', 'is_verified', 'source']));
 
-        return view('storefront.home', compact('order', 'categories', 'topSelling', 'rows', 'more', 'heroBanners', 'sideBanner', 'wideBanner', 'testimonials', 'showHero', 'ownProducts'));
+        return view('storefront.home', compact('order', 'categories', 'topSelling', 'rows', 'more', 'heroBanners', 'sideBanner', 'wideBanner', 'testimonials', 'showHero', 'ownProducts', 'window'));
     }
 }

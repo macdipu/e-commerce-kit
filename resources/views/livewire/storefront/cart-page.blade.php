@@ -47,7 +47,7 @@
                 @endforeach
             </ul>
 
-            <aside class="shop-receipt h-fit lg:sticky lg:top-32">
+            <aside class="shop-receipt h-fit lg:sticky lg:top-44">
                 <dl class="space-y-2.5 text-[15px]">
                     <div class="flex justify-between"><dt class="text-ink-2">{{ __('Subtotal') }}</dt><dd class="font-semibold">{{ Money::format($subtotal) }}</dd></div>
                     <div class="flex justify-between"><dt class="text-ink-2">{{ __('Delivery') }}</dt><dd class="text-muted">{{ __('Calculated at checkout') }}</dd></div>

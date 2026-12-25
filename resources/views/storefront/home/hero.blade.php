@@ -1,8 +1,10 @@
-{{-- Home section "hero" (App\Domain\Content\HomeLayout): headline (+ offer poster) and a full-width slider when the shop has banners, otherwise a text hero --}}
+{{-- Home section "hero" (App\Domain\Content\HomeLayout): a full-width slider when the shop has banners,
+     with the headline (+ offer poster) above it unless the shop window shows the headline. Without banners: a text hero. --}}
 @php($heroImage = settings('storefront.hero_image_path'))
 @if ($heroBanners->isNotEmpty())
     <section class="shop-band" aria-label="{{ __('Offers') }}">
         <div class="flex flex-col-reverse lg:flex-col">
+        @if ($window === [])
         {{-- What the shop stands for, painted large on the accent colour; the banners keep their own shape. --}}
         <div class="bg-accent text-on-accent">
             <div @class(['shop-wrap py-9 lg:pt-20 lg:pb-14', 'lg:grid lg:grid-cols-[1fr_400px] lg:items-center lg:gap-12 xl:grid-cols-[1fr_480px]' => $sideBanner])>
@@ -32,6 +34,7 @@
                 @endif
             </div>
         </div>
+        @endif
             <x-carousel :autoplay="7000" :dots="false" :dots-inside="true" :arrows="true" arrow-style="square" gap="gap-0" class="min-w-0 overflow-hidden bg-wash" :label="__('Offers')">
                 @foreach ($heroBanners as $k => $banner)
                     <a href="{{ $banner->link ?: route('shop') }}" class="relative block w-full shrink-0 snap-start">

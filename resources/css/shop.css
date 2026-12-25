@@ -77,6 +77,39 @@
 .shop-tag s { font-family: var(--font-sans); font-size: 13px; font-weight: 500; opacity: 0.85; }
 .group:hover .shop-tag { transform: rotate(1.5deg); }
 
+/* Shop window (home page): the headline is the door, next to it products stand on a shelf. */
+.shop-window { background: #fff; overflow-x: clip; }
+.shop-door { background: var(--accent); color: var(--on-accent); margin-inline: -16px; padding: 22px 16px 18px; }
+.shop-window.is-first .shop-door { padding-top: 36px; } /* room for the awning */
+.shop-door-title { font-weight: 800; font-size: 32px; line-height: 1; letter-spacing: -0.03em; overflow-wrap: break-word; }
+.shop-door-title.is-short { font-size: clamp(32px, 10.4vw, 60px); }
+.shop-door-title.is-long { font-size: 26px; }
+.shop-window-glass { margin-inline: -16px; }
+.shop-window-shelf { --h: 138px; display: flex; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; }
+.shop-window-shelf::-webkit-scrollbar { display: none; }
+.shop-window-item { display: flex; flex: 0 0 43%; flex-direction: column; min-width: 0; padding-top: 12px; scroll-snap-align: start; }
+.shop-window-item:focus-visible { outline-offset: -3px !important; }
+.shop-window-item .shop-board { width: 100%; }
+.shop-window-photo { display: flex; align-items: flex-end; justify-content: center; height: var(--h); padding-inline: 10px; }
+/* --r is the shape of the product without the white border of its photo (ShopWindow::frame). */
+.shop-window-cut { position: relative; display: block; width: min(100%, calc(var(--h) * var(--r))); aspect-ratio: var(--r); overflow: hidden; transform-origin: 50% 100%; transition: transform 0.25s; }
+.shop-window-cut img { position: absolute; inset: 0 auto auto 0; width: 100%; height: 100%; max-width: none; object-fit: contain; }
+.group:hover .shop-window-cut { transform: scale(1.05); }
+@media (min-width: 1024px) {
+    .shop-window-in { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); }
+    .shop-door { position: relative; z-index: 0; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; margin: 0; padding: 40px 32px 40px 0; }
+    .shop-window.is-first .shop-door { padding-top: 62px; }
+    .shop-window-glass { padding-top: 30px; }
+    .is-first .shop-window-glass { padding-top: 52px; }
+    .shop-door::before { content: ''; position: absolute; z-index: -1; inset: 0 0 0 auto; width: 100vw; background: inherit; }
+    .shop-door-title { max-width: 100%; font-size: 48px; line-height: 0.95; }
+    .shop-door-title.is-short { max-width: 7.5ch; font-size: clamp(56px, 6.3vw, 88px); line-height: 0.88; }
+    .shop-door-title.is-long { font-size: 34px; line-height: 1; }
+    .shop-window-glass { margin-inline: 0; }
+    .shop-window-shelf { --h: clamp(150px, 15.7vw, 214px); margin-top: auto; overflow: visible; }
+    .shop-window-item { flex: 0 1 25%; padding-top: 16px; }
+}
+
 /* Receipt: torn paper edge, dashed lines, a big total. */
 .shop-receipt { --tear: 9px; background: color-mix(in oklab, var(--accent) 13%, white); padding: 30px 24px 34px; -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / calc(2 * var(--tear)) 100%; mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / calc(2 * var(--tear)) 100%; }
 .shop-receipt dl > div + div { border-top: 1.5px dashed rgb(22 24 29 / 0.22); padding-top: 11px; }

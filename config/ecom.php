@@ -104,6 +104,10 @@ return [
         'hero_subtitle' => '',
         'hero_cta' => '',
         'hero_image_path' => null,
+        // Shop window on the home page: products on a shelf (App\Domain\Content\ShopWindow).
+        'window_on' => true,
+        'window_products' => null,        // chosen product ids; empty = filled in by itself
+        'window_under' => 50000,          // "Under ৳500" tab, in poisha; 0 = no such tab
         'show_whatsapp_button' => true,
         'show_search' => true,
         // Home page sections (switch each off in Settings → Storefront).

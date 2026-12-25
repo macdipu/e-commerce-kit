@@ -97,8 +97,20 @@
                     @endforeach
                 </x-admin.settings-card>
 
-                {{-- Extra: headline shown when no top-slider banner is active. --}}
-                <x-admin.settings-card title="Home page headline" sub="Shown when no top-slider banner is active (Marketing → Banners).">
+                {{-- The products on the shelf of the home page (ShopWindow). --}}
+                <x-admin.settings-card title="Shop window" sub="Products on a shelf on your home page. Move it or switch it off under Homepage sections. Hidden and sold-out products are left out by themselves.">
+                    <x-admin.settings-field label="Products" for="sw-search" error="windowSearch" :help="'Up to '.\App\Domain\Content\ShopWindow::MAX_PRODUCTS.'. The first '.\App\Domain\Content\ShopWindow::SHOWN.' that can be bought are “Our picks”. Cheaper products and bundles you choose also come first in their own tab. Empty: filled in by itself, new every day.'">
+                        <input id="sw-search" class="input" type="search" wire:model.live.debounce.300ms="windowSearch" placeholder="Type a product name" autocomplete="off">
+                        @foreach ($windowFound as $id => $name)<button type="button" class="pop-i" wire:key="swf-{{ $id }}" wire:click="addWindowProduct({{ $id }})">{{ $name }}</button>@endforeach
+                        @if ($windowChosen->isNotEmpty())<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px">@foreach ($windowChosen as $id => $name)<span class="tag" wire:key="swp-{{ $id }}">{{ $name }} <button type="button" wire:click="removeWindowProduct({{ $id }})" aria-label="Remove {{ $name }}" style="margin-left:4px">×</button></span>@endforeach</div>@endif
+                    </x-admin.settings-field>
+                    <x-admin.settings-field label="“Under” tab: price ({{ \App\Domain\Support\Money::symbol() }})" for="sw-under" error="windowUnder" help="Shows products cheaper than this. Empty: no such tab.">
+                        <input id="sw-under" class="input" type="text" inputmode="decimal" wire:model="windowUnder" maxlength="12">
+                    </x-admin.settings-field>
+                </x-admin.settings-card>
+
+                {{-- Headline: beside the shop window, or in the banner's place. --}}
+                <x-admin.settings-card title="Home page headline" sub="Shown beside the shop window. The picture is used only when no top-slider banner is active.">
                     <x-admin.settings-field label="Headline" for="sf-title" error="heroTitle">
                         <input id="sf-title" class="input" type="text" wire:model="heroTitle" maxlength="120">
                     </x-admin.settings-field>
