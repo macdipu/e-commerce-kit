@@ -2,6 +2,14 @@
 
 Newest entries at the top.
 
+## 2026-12-26 — REST API for a customer mobile app (D-071)
+- New: `/api/v1` (38 addresses, `routes/api.php`, `app/Http/Controllers/Api/V1`, `app/Domain/CustomerApi`), off until switched on in
+  Settings → Website & domain → Mobile app. Guide for app builders: `docs/guides/CUSTOMER_API.md`.
+- New package `laravel/sanctum`, new table `personal_access_tokens`. Expired tokens are removed by `ecom:prune`.
+- Orders from the app show "Mobile app". What to pay first (`purposeFor`) moved from the payment page to `PaymentService`, unchanged.
+- Tests: `tests/Feature/Api/CustomerApiTest.php` (26). Also tried over HTTP on a demo shop. Not tried: a real app, real payment companies.
+- Whole suite: only the known `KitchenAndRidersTest` date test fails.
+
 ## 2026-12-26 — Software credit removed from the shop pages (D-070)
 - Footer and "coming soon" page: the credit line and the source code link are gone, with `x-attribution`, `ecom.attribution` and `ECOM_SOURCE_URL`.
 - The owner reports the author's permission; `NOTICE` now says so. The author's own notice and `LICENSE` are unchanged.

@@ -782,5 +782,12 @@
     "Our picks": "আমাদের পছন্দ",
     "Under :price": ":price-এর কম",
     "Gift bundles": "উপহার প্যাকেজ",
-    "In the shop window": "দোকানের জানালায়"
+    "In the shop window": "দোকানের জানালায়",
+    "Please sign in.": "অনুগ্রহ করে সাইন ইন করুন।",
+    "Please sign in again.": "অনুগ্রহ করে আবার সাইন ইন করুন।",
+    "This way of signing in is switched off.": "এইভাবে সাইন ইন করা বন্ধ আছে।",
+    "You are signed out.": "আপনি সাইন আউট করেছেন।",
+    "This item is no longer in your cart.": "এই পণ্যটি আর আপনার কার্টে নেই।",
+    "Your wishlist is full.": "আপনার উইশলিস্ট পূর্ণ।",
+    "Order not found.": "অর্ডারটি পাওয়া যায়নি।"
 }

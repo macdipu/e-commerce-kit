@@ -34,7 +34,8 @@ enum Area: string
 
     public static function fromPath(string $path, bool $bot = false): self
     {
-        $path = trim($path, '/');
+        // The customer app asks for the same things under /api/v1.
+        $path = trim((string) preg_replace('~^api/v\d+(/|$)~', '', trim($path, '/')), '/');
         $first = explode('/', $path)[0];
         $admin = trim((string) config('ecom.admin_path', 'admin'), '/');
 
@@ -43,10 +44,10 @@ enum Area: string
             $first === 'webhooks' => self::Webhooks,
             $bot => self::Bots,
             $path === '' => self::Home,
-            in_array($first, ['products', 'shop', 'category', 'search', 'offers'], true) => self::Catalog,
+            in_array($first, ['products', 'shop', 'category', 'categories', 'search', 'offers'], true) => self::Catalog,
             $first === 'landing' => self::Landing,
             in_array($first, ['cart', 'checkout', 'pay', 'payments', 'orders', 'order'], true) => self::Checkout,
-            in_array($first, ['account', 'register', 'wishlist', 'track-order', 'forgot-password'], true) => self::Account,
+            in_array($first, ['account', 'register', 'wishlist', 'track-order', 'forgot-password', 'auth', 'me'], true) => self::Account,
             default => self::Other,
         };
     }

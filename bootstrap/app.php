@@ -3,6 +3,7 @@
 use App\Http\Controllers\AddonAssetController;
 use App\Http\Middleware\CaptureUtm;
 use App\Http\Middleware\CountStoreVisit;
+use App\Http\Middleware\CustomerApiDoor;
 use App\Http\Middleware\EnsureStaffIsActive;
 use App\Http\Middleware\KeepCustomerSignedIn;
 use App\Http\Middleware\LimitPageCalls;
@@ -39,6 +40,8 @@ return Application::configure(basePath: dirname(__DIR__))
                 ->name('addon-asset');
             // Ordering API and MCP endpoint for AI agents (no session, no CSRF token).
             Route::middleware('api')->group(base_path('routes/agents.php'));
+            // For a customer mobile app: bearer tokens, no session, no cookies.
+            Route::middleware(['api', CustomerApiDoor::class])->prefix('api/v1')->name('api.v1.')->group(base_path('routes/api.php'));
 
             Route::middleware(['web', UseAdminLocale::class, 'auth', 'staff.active'])
                 ->prefix(config('ecom.admin_path'))

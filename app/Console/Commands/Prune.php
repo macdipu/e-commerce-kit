@@ -17,6 +17,7 @@ use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
+use Laravel\Sanctum\PersonalAccessToken;
 use Livewire\Features\SupportFileUploads\FileUploadConfiguration;
 
 /**
@@ -52,6 +53,9 @@ class Prune extends Command
 
         // Carts past their 30 days: the shopper's browser has forgotten them too.
         Cart::query()->where('expires_at', '<', now()->subDay())->delete();
+
+        // Phones whose sign-in ran out.
+        PersonalAccessToken::query()->where('expires_at', '<', now()->subDay())->delete();
 
         // Photos picked in a form that was never sent.
         $temporary = FileUploadConfiguration::storage();

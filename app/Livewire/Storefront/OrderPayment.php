@@ -2,8 +2,6 @@
 
 namespace App\Livewire\Storefront;
 
-use App\Domain\Fraud\RiskDecision;
-use App\Domain\Handover\Handover;
 use App\Domain\Orders\Models\Order;
 use App\Domain\Payments\Gateways\PaymentException;
 use App\Domain\Payments\Models\Payment;
@@ -47,21 +45,7 @@ class OrderPayment extends Component
     /** What the customer must pay now: decided by the fraud check, or the full amount. */
     public static function purposeFor(Order $order): string
     {
-        // Sent online: nothing is left to collect at the door, so an advance would leave the customer without the goods.
-        if ($order->handover === Handover::ONLINE) {
-            return 'full';
-        }
-        // A pre-order paid by cash on delivery asks for its advance; with online payment chosen, all of it.
-        if ($order->is_preorder && $order->advance_percent) {
-            return $order->payment_method === 'cod' && $order->advance_percent < 100 ? 'preorder' : 'full';
-        }
-        $decision = RiskDecision::tryFrom((string) $order->risk_decision);
-
-        return match ($decision) {
-            RiskDecision::AdvanceDelivery => 'advance_delivery',
-            RiskDecision::PartialPayment => 'partial',
-            default => 'full',
-        };
+        return PaymentService::purposeFor($order);
     }
 
     public function pay(string $gateway, PaymentService $payments): void

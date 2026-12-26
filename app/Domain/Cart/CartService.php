@@ -33,9 +33,20 @@ class CartService
 
     private ?Cart $cart = null;
 
+    /** A mobile app names its cart in a header instead of a cookie: false = use the cookie. */
+    private string|false|null $given = false;
+
+    /** From now on this is the visitor's cart (null: they have none yet). */
+    public function useToken(?string $token): void
+    {
+        $this->given = $token;
+        $this->cart = null;
+    }
+
     public function token(): ?string
     {
-        $token = request()->cookie(self::COOKIE);
+        // An app's cart made in this same request is known before its header comes back.
+        $token = $this->given === false ? request()->cookie(self::COOKIE) : ($this->cart->token ?? $this->given);
 
         return is_string($token) && preg_match('/^[A-Za-z0-9]{40}$/', $token) ? $token : null;
     }

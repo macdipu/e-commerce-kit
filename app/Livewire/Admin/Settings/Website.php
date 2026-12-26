@@ -56,6 +56,9 @@ class Website extends Component
 
     public bool $agentOrders = true;
 
+    /** May a customer mobile app use the shop's REST API (/api/v1)? */
+    public bool $customerApi = false;
+
     /** Off = visitors see a "Coming soon" page (signed-in staff still see the shop). */
     public bool $shopOpen = true;
 
@@ -73,6 +76,7 @@ class Website extends Component
         $this->allowAiTraining = (bool) $s->get('seo.allow_ai_training', true);
         $this->agentsEnabled = (bool) $s->get('agents.enabled', true);
         $this->agentOrders = (bool) $s->get('agents.orders_enabled', true);
+        $this->customerApi = (bool) $s->get('customer_api.enabled', false);
         $this->shopOpen = (bool) $s->get('shop.open', true);
         $this->closedMessage = (string) $s->get('shop.closed_message', '');
     }
@@ -108,6 +112,7 @@ class Website extends Component
             'allowAiTraining' => ['boolean'],
             'agentsEnabled' => ['boolean'],
             'agentOrders' => ['boolean'],
+            'customerApi' => ['boolean'],
             'shopOpen' => ['boolean'],
             'closedMessage' => ['nullable', 'string', 'max:200'],
         ], [
@@ -137,9 +142,10 @@ class Website extends Component
         $s->setMany('site', ['url' => $url, 'admin_path' => $this->adminPath, 'locale' => $this->locale]);
         $s->setMany('seo', ['home_title' => trim($this->seoTitle), 'home_description' => trim($this->seoDescription), 'allow_indexing' => $this->allowIndexing, 'allow_ai_training' => $this->allowAiTraining]);
         $s->setMany('agents', ['enabled' => $this->agentsEnabled, 'orders_enabled' => $this->agentOrders]);
+        $s->set('customer_api.enabled', $this->customerApi);
         Cache::forget('seo.llms');
         $s->setMany('shop', ['open' => $this->shopOpen, 'closed_message' => trim($this->closedMessage)]);
-        $audit->log('settings.website_updated', null, $old, ['url' => $url, 'admin_path' => $this->adminPath, 'locale' => $this->locale, 'allow_indexing' => $this->allowIndexing, 'shop_open' => $this->shopOpen, 'ai_training' => $this->allowAiTraining, 'agents' => $this->agentsEnabled, 'agent_orders' => $this->agentOrders]);
+        $audit->log('settings.website_updated', null, $old, ['url' => $url, 'admin_path' => $this->adminPath, 'locale' => $this->locale, 'allow_indexing' => $this->allowIndexing, 'shop_open' => $this->shopOpen, 'ai_training' => $this->allowAiTraining, 'agents' => $this->agentsEnabled, 'agent_orders' => $this->agentOrders, 'customer_api' => $this->customerApi]);
 
         if ($this->adminPath !== $old['admin_path']) {
             if (app()->routesAreCached()) {

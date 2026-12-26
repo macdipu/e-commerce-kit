@@ -22,11 +22,11 @@ class OrderSource
 
     public const LABELS = [
         'facebook' => 'Facebook', 'instagram' => 'Instagram', 'google' => 'Google', 'youtube' => 'YouTube',
-        'tiktok' => 'TikTok', 'whatsapp' => 'WhatsApp', 'staff' => 'Staff', 'counter' => 'Counter', 'landing' => 'Landing page', 'web' => 'Website', 'agent' => 'AI agent',
+        'tiktok' => 'TikTok', 'whatsapp' => 'WhatsApp', 'staff' => 'Staff', 'counter' => 'Counter', 'landing' => 'Landing page', 'web' => 'Website', 'agent' => 'AI agent', 'app' => 'Mobile app',
     ];
 
     /**
-     * key: facebook, instagram, google, youtube, tiktok, whatsapp, staff, counter, agent, landing or web.
+     * key: facebook, instagram, google, youtube, tiktok, whatsapp, staff, counter, agent, app, landing or web.
      * kind: Paid, Organic, Staff, Phone order, Counter sale or AI agent.
      *
      * @return array{key: string, label: string, kind: string, title: string}
@@ -76,7 +76,7 @@ class OrderSource
             default => null,
         };
 
-        $key = $platform ?? ($order->source === 'landing' ? 'landing' : 'web');
+        $key = $platform ?? (in_array($order->source, ['landing', 'app'], true) ? $order->source : 'web');
         $kind = $paid ? 'Paid' : 'Organic';
         $label = self::LABELS[$key].($paid && $platform ? ' ad' : '');
         $campaign = is_string($utm['utm_campaign'] ?? null) && $utm['utm_campaign'] !== '' ? ' · '.$utm['utm_campaign'] : '';

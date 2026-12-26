@@ -10,6 +10,7 @@ use App\Domain\Access\Role;
 use App\Domain\Cart\CartService;
 use App\Domain\Checkout\OrderQuestions;
 use App\Domain\Content\ShopWords;
+use App\Domain\CustomerApi\AppTokens;
 use App\Domain\Digital\DigitalGoods;
 use App\Domain\Fraud\Listeners\AutoBlockReturners;
 use App\Domain\Landing\LandingOffers;
@@ -47,6 +48,7 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
+use Laravel\Sanctum\Sanctum;
 use Livewire\Livewire;
 
 use function Livewire\on;
@@ -100,6 +102,9 @@ class AppServiceProvider extends ServiceProvider
 
             return $user instanceof User && $user->hasRole(Role::SuperAdmin->value) ? true : null;
         });
+
+        // Customers signed in on a phone: signed out everywhere counts there too.
+        Sanctum::authenticateAccessTokensUsing(AppTokens::accepts(...));
 
         // Catch lazy-loading (N+1) and mass-assignment mistakes during development.
         Model::shouldBeStrict(! $this->app->isProduction());

@@ -443,6 +443,16 @@ bKash, SSLCommerz and aamarPay are then hidden (`PaymentGateway::currencies()`),
 Phone numbers are Bangladeshi mobiles (01XXXXXXXXX), or numbers from abroad with their country code; one with a digit missing is refused.
 If a shop switches off all districts, checkout stops asking for one (`District::inUse()`). Amounts are grouped the Bangladeshi way: ৳1,25,000.
 
+**D-071 — A REST API for a customer mobile app, beside the website** (2026-12-26, asked by owner)
+`/api/v1` lets a future app browse, sign in, order, pay and follow orders (guide: `docs/guides/CUSTOMER_API.md`). The website keeps its own
+pages. Off by default, because no shop has an app yet and an open sign-in address nobody uses is only a risk.
+- **Tokens:** Laravel Sanctum, bearer tokens only, never cookies. A token holds the account's fingerprint (`CustomerSecurity`), so "sign out
+  everywhere", a new password or a new number ends it exactly like a browser. Signing out on the website does so too.
+- **One set of rules:** prices, stock, fraud check, SMS codes, limits and payments are the website's own classes and counters.
+  `AppCheckout` follows `Livewire\Storefront\Checkout`: change a checkout rule in both.
+- **No second order:** an `Idempotency-Key` is required. A phone verified by SMS code counts for that cart only.
+- **Customers see simple statuses:** "fraud", "duplicate" or "call not received" are never sent. App orders have `source = app` and no ad tracking.
+
 **D-070 — No software credit on the shop pages** (2026-12-26, asked by owner; changes how D-061 is applied)
 The footer and the "coming soon" page no longer show "E-Commerce Kit (source code), based on HelloSquare" and its author's name.
 The owner says the author gave permission. `NOTICE` records this above the author's own notice, which stays word for word, like

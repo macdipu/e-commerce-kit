@@ -88,6 +88,14 @@
                     @endif
                 </x-admin.settings-card>
 
+                {{-- Extra: REST API for a customer mobile app (D-071). --}}
+                <x-admin.settings-card title="Mobile app" sub="Only needed when you have your own Android or iPhone app. Give the address below and docs/guides/CUSTOMER_API.md to the person who builds it.">
+                    <x-admin.settings-switch label="Let a customer app use this shop" help="Customers can browse, sign in, order, pay and follow their orders in the app. Same prices, fraud checks and limits as the website. Nothing from the admin panel can be reached." wire:model.live="customerApi" />
+                    @if ($customerApi)
+                        <p class="help">Address for the app: <span class="code">{{ rtrim($url ?: url('/'), '/') }}/api/v1</span></p>
+                    @endif
+                </x-admin.settings-card>
+
                 {{-- Extra: admin panel address. --}}
                 <x-admin.settings-card title="Admin panel address" sub="A word only your team knows makes the sign-in page harder to find. After saving, the panel moves at once: bookmark the new address.">
                     <x-admin.settings-field as="div" label="Address" for="ws-admin" error="adminPath">

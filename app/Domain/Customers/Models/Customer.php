@@ -10,6 +10,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
+use Laravel\Sanctum\HasApiTokens;
+use Laravel\Sanctum\PersonalAccessToken;
 
 /**
  * A shopper, identified by mobile number (guest checkout creates one automatically).
@@ -36,6 +38,9 @@ use Illuminate\Support\Facades\Storage;
  */
 class Customer extends Authenticatable
 {
+    /** @use HasApiTokens<PersonalAccessToken> */
+    use HasApiTokens; // signed-in phones (App\Domain\CustomerApi\AppTokens)
+
     protected $fillable = ['phone', 'name', 'email'];
 
     protected $hidden = ['password', 'remember_token', 'google_id'];

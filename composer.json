@@ -17,6 +17,7 @@
         "intervention/image": "^4.4",
         "laravel/fortify": "^1.44",
         "laravel/framework": "^13.17",
+        "laravel/sanctum": "^4.5",
         "laravel/socialite": "^5.33",
         "laravel/tinker": "^3.0",
         "livewire/livewire": "^4.4",

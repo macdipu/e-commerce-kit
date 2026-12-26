@@ -133,6 +133,7 @@ class CustomerSecurity
             DB::table('customer_addresses')->where('customer_id', $customer->id)->delete();
             DB::table('wishlist_items')->where('customer_id', $customer->id)->delete();
             DB::table('product_alerts')->where('customer_id', $customer->id)->delete();
+            $customer->tokens()->delete();
             DB::table('carts')->where('customer_id', $customer->id)->update(['customer_id' => null]);
 
             if ($customer->is_blocked || $customer->orders()->exists()) {
@@ -191,7 +192,8 @@ class CustomerSecurity
         $customer->save();
     }
 
-    private function fingerprint(Customer $customer): string
+    /** Changes whenever the account is signed out everywhere. Also kept with the tokens of a mobile app (AppTokens). */
+    public function fingerprint(Customer $customer): string
     {
         return hash_hmac('sha256', (string) $customer->getRememberToken().'|'.$customer->id, (string) config('app.key'));
     }
