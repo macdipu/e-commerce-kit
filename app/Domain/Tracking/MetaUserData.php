@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\DB;
 /**
  * Customer details for Meta matching ("user_data"), normalised the way Meta asks
  * (docs: Conversions API → Customer information parameters) and SHA-256 hashed:
- *  - phone with the country code, digits only: 8801712345678,
+ *  - phone with the country code, digits only: 8801XXXXXXXXX,
  *  - names / city / division lowercase without spaces or punctuation; Bengali names stay UTF-8,
  *  - country "bd" always; external_id = our customer id and this browser's visitor id,
  *  - IP, browser, fbp and fbc are sent as they are (never hashed).

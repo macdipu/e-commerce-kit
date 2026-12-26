@@ -215,7 +215,7 @@ class Checkout extends Component
             'name' => ['required', 'string', 'min:2', 'max:120'],
             'phone' => ['required', 'string', function ($attr, $value, $fail) {
                 if (! Phone::isValid($value)) {
-                    $fail(__('Please enter a valid mobile number, e.g. 01712345678.'));
+                    $fail(__('Please enter a valid mobile number, e.g. 01XXXXXXXXX.'));
                 }
             }],
             'email' => ['nullable', 'email:rfc', 'max:190'],

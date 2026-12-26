@@ -16,13 +16,13 @@
                             <input id="f-name" class="input" type="text" wire:model="form.name" @error('form.name') aria-invalid="true" @enderror>
                         </x-admin.settings-field>
                         <x-admin.settings-field label="Phone" for="f-phone" error="form.phone">
-                            <input id="f-phone" class="input" type="text" inputmode="tel" wire:model="form.phone" placeholder="01712345678" @error('form.phone') aria-invalid="true" @enderror>
+                            <input id="f-phone" class="input" type="text" inputmode="tel" wire:model="form.phone" placeholder="01XXXXXXXXX" @error('form.phone') aria-invalid="true" @enderror>
                         </x-admin.settings-field>
                         <x-admin.settings-field label="Email" for="f-email" error="form.email">
                             <input id="f-email" class="input" type="email" wire:model="form.email" @error('form.email') aria-invalid="true" @enderror>
                         </x-admin.settings-field>
                         <x-admin.settings-field label="WhatsApp number" for="f-whatsapp" error="form.whatsapp">
-                            <input id="f-whatsapp" class="input" type="text" inputmode="tel" wire:model="form.whatsapp" placeholder="01712345678" @error('form.whatsapp') aria-invalid="true" @enderror>
+                            <input id="f-whatsapp" class="input" type="text" inputmode="tel" wire:model="form.whatsapp" placeholder="01XXXXXXXXX" @error('form.whatsapp') aria-invalid="true" @enderror>
                         </x-admin.settings-field>
                     </div>
                     <x-admin.settings-field label="Address" for="f-address" error="form.address">

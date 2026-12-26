@@ -81,7 +81,7 @@ POST /api/v1/checkout/orders
 X-Cart-Token: <cart_token>
 Idempotency-Key: 6f0c1c1e-8a52-4a43-9d58-0a5a7c0f9b11
 
-{"name": "Rahim Uddin", "phone": "01712345678", "address": "House 1, Road 1", "district_id": 1, "payment_method": "cod"}
+{"name": "Rahim Uddin", "phone": "01XXXXXXXXX", "address": "House 1, Road 1", "district_id": 1, "payment_method": "cod"}
 ```
 
    Also possible: `thana_id`, `email`, `note`, `coupon`, `gift`, `gift_message`, `handover`, `time`, `age_confirmed`, `answers`.

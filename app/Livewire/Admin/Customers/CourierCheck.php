@@ -178,7 +178,7 @@ class CourierCheck extends Component
         }
         if (! $phone) {
             $this->addError('phone', trim($this->phone) === ''
-                ? 'Type or paste a mobile number, e.g. 01712345678.'
+                ? 'Type or paste a mobile number, e.g. 01XXXXXXXXX.'
                 : 'No valid phone number found. Check the number.');
 
             return;

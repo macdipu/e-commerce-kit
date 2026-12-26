@@ -46,7 +46,7 @@ class ProductAlerts
     /** @throws InvalidArgumentException when the mobile number is not valid */
     public function subscribe(Product $product, string $phone, string $kind, ?string $name = null, ?Customer $customer = null, ?LandingPage $page = null): ProductAlert
     {
-        $phone = Phone::normalize($phone) ?? throw new InvalidArgumentException(__('Please enter a valid mobile number, e.g. 01712345678.'));
+        $phone = Phone::normalize($phone) ?? throw new InvalidArgumentException(__('Please enter a valid mobile number, e.g. 01XXXXXXXXX.'));
         abort_unless(in_array($kind, [ProductAlert::BACK_IN_STOCK, ProductAlert::WAITLIST], true), 422);
 
         $alert = ProductAlert::query()->where('product_id', $product->id)->where('phone', $phone)->whereNull('notified_at')->first();

@@ -85,7 +85,7 @@ final class Phone
             : $normalized;
     }
 
-    /** Mask for staff without "view phone" permission: 01712345678 → "017•••••678". */
+    /** Mask for staff without "view phone" permission: 01XXXXXX123 → "01X•••••123". */
     public static function mask(?string $phone): string
     {
         if (! $phone || strlen($phone) < 6) {

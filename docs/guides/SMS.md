@@ -33,7 +33,7 @@ Open the provider's API page and look for the example of **sending one SMS**. Th
 
 | Tag | Becomes |
 |---|---|
-| `{phone}` `{phone88}` `{phoneplus}` | `01712345678`, `8801712345678`, `+8801712345678` |
+| `{phone}` `{phone88}` `{phoneplus}` | `01XXXXXXXXX`, `8801XXXXXXXXX`, `+8801XXXXXXXXX` |
 | `{message}` | The text |
 | `{type}` | `text`, or `unicode` when the text has Bangla letters |
 | `{sender}` | The sender ID |

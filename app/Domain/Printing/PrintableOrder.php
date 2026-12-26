@@ -135,7 +135,7 @@ final class PrintableOrder
             number: 'HS-7K3M9Q2X',
             date: Carbon::create(2026, 12, 14, 11, 30),
             name: 'Rahima Akter',
-            phone: '01712345678',
+            phone: '01XXXXXXXXX',
             address: 'House 12, Road 5, Block C, Mirpur 10',
             area: 'Mirpur, Dhaka',
             items: $items,

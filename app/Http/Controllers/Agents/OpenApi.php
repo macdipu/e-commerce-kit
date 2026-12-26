@@ -56,7 +56,7 @@ final class OpenApi
                     'items' => self::ITEMS,
                     'customer' => ['type' => 'object', 'required' => ['name', 'phone', 'address'], 'properties' => [
                         'name' => ['type' => 'string', 'description' => 'Full name of the person receiving the parcel.'],
-                        'phone' => ['type' => 'string', 'description' => 'Their mobile number, e.g. 01712345678 (from abroad: with the country code). The shop calls this number.'],
+                        'phone' => ['type' => 'string', 'description' => 'Their mobile number, e.g. 01XXXXXXXXX (from abroad: with the country code). The shop calls this number.'],
                         'address' => ['type' => 'string', 'description' => 'House, road, area: the full delivery address.'],
                         'district_id' => ['type' => 'integer', 'description' => 'From list_delivery_areas.'],
                         'thana_id' => ['type' => 'integer'],

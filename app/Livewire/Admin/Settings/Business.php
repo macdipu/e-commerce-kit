@@ -114,7 +114,7 @@ class Business extends Component
             'form.name' => ['required', 'string', 'max:100'],
             'form.site_name' => ['required', 'string', 'max:100'],
             'form.tagline' => ['nullable', 'string', 'max:160'],
-            'form.phone' => ['required', 'string', 'max:20', fn ($attr, $value, $fail) => Phone::isValid((string) $value) || preg_match('/^(?:\+?88)?0\d{8,10}$/', preg_replace('/[\s-]/', '', (string) $value)) ? null : $fail('Enter a valid phone number, e.g. 01712345678.')],
+            'form.phone' => ['required', 'string', 'max:20', fn ($attr, $value, $fail) => Phone::isValid((string) $value) || preg_match('/^(?:\+?88)?0\d{8,10}$/', preg_replace('/[\s-]/', '', (string) $value)) ? null : $fail('Enter a valid phone number, e.g. 01XXXXXXXXX.')],
             'form.whatsapp' => ['nullable', 'string', 'max:20', fn ($attr, $value, $fail) => filled($value) && ! Phone::isValid((string) $value) ? $fail('Enter a valid mobile number.') : null],
             'form.email' => ['nullable', 'email:rfc', 'max:190'],
             'form.address' => ['nullable', 'string', 'max:300'],

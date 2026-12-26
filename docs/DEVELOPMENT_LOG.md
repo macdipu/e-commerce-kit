@@ -2,6 +2,9 @@
 
 Newest entries at the top.
 
+## 2026-12-26 — Example phone number
+- Hints, messages and guides show `01XXXXXXXXX` instead of a number that could belong to a real person. Tests keep valid numbers.
+
 ## 2026-12-26 — REST API for a customer mobile app (D-071)
 - New: `/api/v1` (38 addresses, `routes/api.php`, `app/Http/Controllers/Api/V1`, `app/Domain/CustomerApi`), off until switched on in
   Settings → Website & domain → Mobile app. Guide for app builders: `docs/guides/CUSTOMER_API.md`.

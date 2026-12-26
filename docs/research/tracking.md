@@ -38,7 +38,7 @@ Sources are official vendor docs unless marked otherwise. Anything not confirmed
     "event_source_url": "https://shop.example.com/checkout/thank-you",
     "action_source": "website",
     "user_data": {
-      "em": ["<sha256>"], "ph": ["<sha256 of 8801712345678>"],
+      "em": ["<sha256>"], "ph": ["<sha256 of 8801XXXXXXXXX>"],
       "fn": ["<sha256>"], "ln": ["<sha256>"], "ct": ["<sha256 of dhaka>"],
       "country": ["<sha256 of bd>"], "external_id": ["<sha256 of customer id>"],
       "client_ip_address": "203.0.113.5", "client_user_agent": "Mozilla/5.0 ...",
@@ -72,7 +72,7 @@ Source: https://developers.facebook.com/docs/marketing-api/conversions-api/param
 | Key | Normalise before hashing |
 |---|---|
 | `em` | Trim, then lowercase. |
-| `ph` | Strip symbols, letters and leading zeros. **Must include the country code** ("even if all your customers are in one country"). For BD: `01712-345678` → `8801712345678`, then SHA-256. No `+`. |
+| `ph` | Strip symbols, letters and leading zeros. **Must include the country code** ("even if all your customers are in one country"). For BD: `01XXX-XXXXXX` → `8801XXXXXXXXX`, then SHA-256. No `+`. |
 | `fn`, `ln` | Lowercase, no punctuation, UTF-8. Bangla names are allowed as UTF-8, but Roman a–z is preferred where possible. |
 | `ct` | Lowercase, no spaces or punctuation (`dhaka`, `chattogram`). |
 | `st` | Non-US: lowercase, no spaces or punctuation. |
@@ -170,7 +170,7 @@ Source: https://support.google.com/google-ads/answer/13258081
   ```js
   gtag('set', 'user_data', {
     email: 'user@example.com',
-    phone_number: '+8801712345678',
+    phone_number: '+8801XXXXXXXXX',
     address: { first_name, last_name, street, city, region, postal_code, country: 'BD' }
   });
   ```

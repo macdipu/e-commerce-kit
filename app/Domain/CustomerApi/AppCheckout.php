@@ -229,7 +229,7 @@ class AppCheckout
 
         return Validator::make($in, [
             'name' => ['required', 'string', 'min:2', 'max:120'],
-            'phone' => ['bail', 'required', 'string', fn ($attr, $value, $fail) => Phone::isValid($value) ? null : $fail(__('Please enter a valid mobile number, e.g. 01712345678.'))],
+            'phone' => ['bail', 'required', 'string', fn ($attr, $value, $fail) => Phone::isValid($value) ? null : $fail(__('Please enter a valid mobile number, e.g. 01XXXXXXXXX.'))],
             'email' => ['nullable', 'string', 'email:rfc', 'max:190'],
             'handover' => ['required', 'string', Rule::in($fixed ? [$fixed] : array_keys(Handover::shopperOptions()))],
             'time' => [! $fixed && ! TimeSlots::asapAllowed() && TimeSlots::enabled($in['handover']) ? 'required' : 'nullable', 'string', 'max:30'],
