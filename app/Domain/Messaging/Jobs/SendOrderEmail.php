@@ -6,6 +6,7 @@ use App\Domain\Messaging\Mail\OrderMail;
 use App\Domain\Messaging\MailAccounts;
 use App\Domain\Messaging\Models\EmailMessage;
 use App\Domain\Messaging\OrderEmails;
+use App\Domain\Messaging\SendingLimits;
 use App\Domain\Orders\Models\Order;
 use App\Domain\Returns\Models\CustomerRequest;
 use App\Domain\Settings\SettingsRepository;
@@ -30,6 +31,14 @@ class SendOrderEmail implements ShouldQueue
     public int $tries = 4;
 
     public function __construct(public int $orderId, public string $event, public ?int $requestId = null, public ?string $answer = null) {}
+
+    /** The same job again for an e-mail that waited (its unique key says which one it is). */
+    public static function fromKey(string $key): ?self
+    {
+        return preg_match('/^order\.(\d+)\.([a-z_]+)(?:\.(\d+)\.(.*))?$/', $key, $m) === 1
+            ? new self((int) $m[1], $m[2], isset($m[3]) ? (int) $m[3] : null, $m[4] ?? null)
+            : null;
+    }
 
     /** @return list<int> */
     public function backoff(): array
@@ -62,11 +71,21 @@ class SendOrderEmail implements ShouldQueue
         if (! $message) {
             return;
         }
+        if (! MailAccounts::hasRoom()) {
+            $this->full($message);
+
+            return;
+        }
         try {
             $this->useSavedMailServer();
-            CanonicalUrl::during(fn () => Mail::to($address)->locale(SiteSettings::shopLocale())->send(new OrderMail($order, $this->event, $request)));
+            MailAccounts::ordinary(fn () => CanonicalUrl::during(fn () => Mail::to($address)->locale(SiteSettings::shopLocale())->send(new OrderMail($order, $this->event, $request))));
             $message->forceFill(['status' => 'sent', 'sent_at' => now(), 'error' => null])->save();
         } catch (Throwable $e) {
+            if (! MailAccounts::hasRoom()) {
+                $this->full($message); // another e-mail took the last place
+
+                return;
+            }
             // The address may be inside the mail server's answer: keep it out of the log.
             $error = mb_substr(str_ireplace($address, '(customer)', MailAccounts::reason($e->getMessage())), 0, 300);
             $message->forceFill(['status' => 'failed', 'error' => $error])->save();
@@ -77,6 +96,12 @@ class SendOrderEmail implements ShouldQueue
         }
     }
 
+    /** Every account is full: wait for the next free place (ecom:send-waiting), or leave it, as the owner chose. */
+    private function full(EmailMessage $message): void
+    {
+        $message->forceFill(['status' => SendingLimits::mail()->waits() ? 'waiting' : 'limited', 'error' => MailAccounts::FULL])->save();
+    }
+
     /** The row that allows sending, or null: already sent (or being sent), or a daily limit is reached. */
     private function claim(Order $order, string $address): ?EmailMessage
     {
@@ -84,7 +109,7 @@ class SendOrderEmail implements ShouldQueue
         $existing = EmailMessage::query()->where('dedupe_key', $key)->first();
         if ($existing) {
             // Only one worker wins this update.
-            $won = EmailMessage::query()->whereKey($existing->id)->where('status', 'failed')
+            $won = EmailMessage::query()->whereKey($existing->id)->whereIn('status', ['failed', 'waiting'])
                 ->update(['status' => 'sending', 'attempts' => $existing->attempts + 1, 'updated_at' => now()]);
 
             return $won === 1 ? $existing->refresh() : null;

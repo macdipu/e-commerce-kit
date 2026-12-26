@@ -47,6 +47,24 @@ class SmsService
         return ($this->gateways()[0] ?? null)?->isConfigured() ?? false;
     }
 
+    /** Can a verification code be sent now: a provider is ready and its limits and the budget have room? */
+    public function canSendCodes(): bool
+    {
+        return $this->isAvailable() && $this->hasRoom('', urgent: true);
+    }
+
+    /** Has one of the providers room for this text? */
+    public function hasRoom(string $text, bool $urgent = false): bool
+    {
+        $gateways = $this->gateways();
+
+        return $gateways === [] || array_any($gateways, function (SmsGateway $gateway) use ($text, $urgent) {
+            $row = AccountList::sms()->find($gateway->key());
+
+            return $row === null || SendingLimits::sms()->fits($row, SmsParts::count($text), $urgent);
+        });
+    }
+
     /**
      * Send now (used for OTP). Returns the logged message, or null if a message
      * with the same dedupe key was already sent. `only` = just this provider (the owner's test message).
@@ -87,10 +105,20 @@ class SmsService
         $message->attempts++;
         $result = SmsResult::fail('No SMS provider is switched on (Settings → SMS).');
         $used = null;
-        $failed = [];
+        $failed = $full = [];
         $retry = false;
+        $limits = SendingLimits::sms();
+        // Codes, and the owner's own test, may use the part of the limits that is kept back.
+        $urgent = in_array($message->event, ['otp', 'test'], true);
 
         foreach ($gateways as $gateway) {
+            $row = AccountList::sms()->find($gateway->key());
+            $place = $row === null ? null : $limits->take($row, SmsParts::count($text), $urgent);
+            if ($row !== null && $place === null) {
+                $full[$gateway->key()] = 'limit reached';
+
+                continue;
+            }
             $used = $gateway->key();
             try {
                 $result = $gateway->send($message->phone, $text);
@@ -101,6 +129,9 @@ class SmsService
                 SmsProviders::resume($used);
                 break;
             }
+            if ($place) {
+                $limits->giveBack($place);
+            }
             $failed[$used] = (string) $result->error;
             if ($result->retryable) {
                 $retry = true;
@@ -108,9 +139,21 @@ class SmsService
             }
         }
 
+        if ($used === null && $full !== []) {
+            // Nobody has room. Order messages wait or are skipped, as the owner chose; a code or a staff message never comes late.
+            $message->forceFill([
+                'provider' => (string) array_key_first($full),
+                'status' => $limits->waits() && isset(SmsTemplates::events()[$message->event]) ? 'waiting' : 'limited',
+                'error' => 'Sending limit reached (Settings → SMS).',
+            ])->save();
+
+            return $message;
+        }
+
         // One provider: its own reason. Several: who said what.
-        $error = count($failed) > 1
-            ? implode('; ', array_map(fn (string $key, string $why) => SmsProviders::label($key).': '.$why, array_keys($failed), $failed))
+        $why = $failed + $full;
+        $error = count($why) > 1
+            ? implode('; ', array_map(fn (string $key, string $text) => SmsProviders::label($key).': '.$text, array_keys($why), $why))
             : (string) $result->error;
 
         $message->forceFill([

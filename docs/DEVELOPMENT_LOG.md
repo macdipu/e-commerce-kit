@@ -2,6 +2,17 @@
 
 Newest entries at the top.
 
+## 2026-12-26 — Guided setup for SMS and email companies (D-073)
+- New: `SendingCompanies` (the list), `HasCompanies` (the drop-down), components `company-steps` and `technical-details`.
+- Tests: `tests/Feature/Settings/SendingCompaniesTest.php`. Not tried: a real account at any of the companies.
+
+## 2026-12-26 — Sending limits and SMS budget (D-072)
+- New: `SendingLimits`, `LimitedTransport`, `SmsParts`, `ecom:send-waiting` (every 5 minutes), tables `sending_usage` and
+  `sending_alerts`. Settings → SMS and Email have the fields, the use of each account and, for SMS, "Suggested savings".
+- Message statuses `waiting` and `limited` are new. English SMS write "Tk" instead of "৳".
+- Tests: `tests/Feature/Messaging/SendingLimitsTest.php` (28). Also 8 processes at once against a limit of 50: exactly 50 passed.
+- Not tried: real Brevo, Resend or Green Web accounts. Whole suite: only the known `KitchenAndRidersTest` date test fails.
+
 ## 2026-12-26 — Example phone number
 - Hints, messages and guides show `01XXXXXXXXX` instead of a number that could belong to a real person. Tests keep valid numbers.
 

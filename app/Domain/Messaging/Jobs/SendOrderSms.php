@@ -6,6 +6,7 @@ use App\Domain\Messaging\Models\SmsMessage;
 use App\Domain\Messaging\SmsService;
 use App\Domain\Messaging\SmsTemplates;
 use App\Domain\Orders\Models\Order;
+use App\Domain\Settings\SettingsRepository;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
@@ -45,6 +46,7 @@ class SendOrderSms implements ShouldQueue
 
     public function handle(SmsService $sms): void
     {
+        app(SettingsRepository::class)->refresh(); // a worker runs for hours: use the limits and texts as they are saved now
         if (! SmsTemplates::isEnabled($this->event) || ! $sms->isAvailable()) {
             return;
         }
@@ -100,7 +102,7 @@ class SendOrderSms implements ShouldQueue
     public static function automaticSentToday(): int
     {
         return SmsMessage::query()->where('created_at', '>=', now()->startOfDay())
-            ->whereNotIn('event', self::NOT_COUNTED)->count();
+            ->whereNotIn('event', self::NOT_COUNTED)->where('status', '!=', 'limited')->count();
     }
 
     /** How many more automatic SMS may go out today. */

@@ -1,6 +1,8 @@
 # Next Steps
 
 ## Now (written 2026-12-25)
+- Sending limits (D-072): run `php artisan migrate` after updating. Add the real accounts, set their limits, send one test through each and
+  compare the count with the company's own page after a few days.
 - Customer app API (D-071) is built, not released: run `composer install` and `php artisan migrate` after updating. When an app is
   planned, decide first: Google sign-in, push messages, returns and home page banners are not in it. Try one real bKash payment through it.
 - The demo shop is new (D-069). Load it again on the public demo, and take new screenshots for the README.

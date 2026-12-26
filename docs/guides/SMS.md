@@ -1,23 +1,31 @@
 # SMS
 
 E-Commerce Kit sends order SMS (order placed, confirmed, shipped, delivered, cancelled) and checkout verification codes (OTP).
-**No SMS company is built in.** In **Admin → Settings → SMS** you make your own list: add any company that has a web API, from
-Bangladesh or global, and as many as you like (up to 20).
+In **Admin → Settings → SMS** you make your own list, up to 20 companies. Choose Green Web, Alpha SMS, Bulk SMS BD or Twilio and
+follow the steps on the page, or choose **Custom** for any other company with a web API, from Bangladesh or global.
 
 ## Your list
 
 - **Order**: the first provider that is on is used. Move them with the arrows.
 - **On / off**: the switch on each line. It works at once.
-- **If one fails, use the next provider**: on by default. When a provider refuses a message or does not answer, the next one gets
-  it. A provider that does not answer is tried last for 5 minutes.
+- **If one fails or is full, use the next provider**: on by default. When a provider refuses a message, does not answer or has
+  reached its limit, the next one gets it. A provider that does not answer is tried last for 5 minutes.
 - **Delete** also deletes the saved key.
+- **Limits, price and monthly budget**: see [Sending limits](SENDING_LIMITS.md).
 
 If a provider sent an SMS but its answer got lost on the way, the next provider sends it again: the customer may get it twice.
 Switch "use the next provider" off if you do not want that.
 
 ## Add a provider
 
-Open the provider's API page and look for the example of **sending one SMS**. Then **Settings → SMS → Add provider**:
+**Settings → SMS → Add provider → Which company?** For a company in the list, follow the numbered steps: the technical boxes are
+filled in, and you paste only the key (and the sender ID, if it needs one). Then Save and Send test. We could not compare
+Green Web and Bulk SMS BD with a public page; if a test fails, compare "Technical details" with the API page in their panel.
+We have no contract with any of these companies.
+
+### Custom
+
+Open the provider's API page and look for the example of **sending one SMS**. Then choose **Custom** and fill in:
 
 | Box | What to write | Example |
 |---|---|---|
@@ -97,6 +105,7 @@ GitHub.
 
 ## For developers
 
+- `SendingCompanies` holds the drop-down: what a company fills in, and its steps. To add one, copy an entry; the last one is always Custom.
 - `AccountList` keeps the list, `SmsProviders` decides the order, `HttpSmsGateway` sends, `SmsService` tries one after the other.
 - For a provider the form does not fit, write a class with the `SmsGateway` contract and return it from `SmsProviders::gateway()`.
   Return a failed `SmsResult` instead of throwing, mark only temporary errors as retryable, and clean the answer (`CleansAnswers`):

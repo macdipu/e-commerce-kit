@@ -5,6 +5,7 @@ All notable changes are documented here. Format: [Keep a Changelog](https://keep
 ## [Unreleased]
 
 ### Changed
+- English SMS write "Tk" instead of "৳", which made them cost like Bangla ones.
 - The shop footer and the "coming soon" page no longer show the software credit and source code link (D-070).
 - The demo shop is now one toy shop with drawn pictures. The food, toys and clothing samples and the `DEMO_SHOP` setting are gone. Shops that already loaded a demo keep their data.
 - New look for the shop, like a real shopfront: a signboard header with a striped awning, products on shelves with price tags, order totals as a paper receipt, all in the shop's own two colours. Visible labels at checkout, easier menus on phones.
@@ -22,6 +23,8 @@ All notable changes are documented here. Format: [Keep a Changelog](https://keep
 - Size charts are now Table specifications. Each old chart is copied for the same categories and products, with the "Size chart" button kept. The separate Size charts page, its menu item and the size chart pickers in Categories and the product form are gone. The old `size_charts` table is kept, unused.
 
 ### Added
+- Guided setup: choose your SMS company (Green Web, Alpha SMS, Bulk SMS BD, Twilio) or email service (Brevo, Resend, SMTP2GO, Gmail, Zoho Mail) and follow its steps; the technical details are filled in. "Custom" works for any other.
+- Sending limits: a limit a day, week and month for each SMS provider and email account, and a monthly budget for all SMS. The next account takes over when one is full, a part is kept for verification codes and password resets, and you are warned in time. Limits are optional and never set for you. "Suggested savings" picks the cheapest SMS choices ([guide](docs/guides/SENDING_LIMITS.md)). Run `php artisan migrate`.
 - REST API for a customer mobile app (`/api/v1`): browse, sign in, cart, checkout, online payment, orders and wishlist. Off until you switch it on in Settings → Website & domain ([guide](docs/guides/CUSTOMER_API.md)).
 - Stock counts: print a count sheet on paper, without the stock in the system on it.
 - Expenses: tick "Every month" for costs such as rent, and add them again next month with one click. Expenses and Profit can be downloaded as a CSV file.

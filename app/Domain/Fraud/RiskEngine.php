@@ -255,6 +255,9 @@ class RiskEngine
         } elseif ($decision->needsOtp() && OtpLimits::shopLimitReached('checkout')) {
             $decision = RiskDecision::ConfirmCall;
             $reasons[] = "Today's SMS code limit is used up, so a confirmation call is used instead of a code";
+        } elseif ($decision->needsOtp() && ! $this->sms->canSendCodes()) {
+            $decision = RiskDecision::ConfirmCall;
+            $reasons[] = 'The SMS sending limit is used up, so a confirmation call is used instead of a code';
         }
 
         return [$decision, $reasons];

@@ -13,6 +13,7 @@ Schedule::command('ecom:sync-shipments')->everyThirtyMinutes()->withoutOverlappi
 Schedule::command('ecom:reconcile-payments')->everyTenMinutes()->withoutOverlapping();
 Schedule::command('ecom:resource-sample')->everyFiveMinutes()->withoutOverlapping(30);
 Schedule::command('ecom:ask-for-reviews')->hourly()->between('9:00', '21:00')->withoutOverlapping();
+Schedule::command('ecom:send-waiting')->everyFiveMinutes()->withoutOverlapping();
 Schedule::command('ecom:due-follow-ups')->everyFiveMinutes()->withoutOverlapping();
 // EcomDrive (if connected): pick up any order status change the webhook missed.
 Schedule::command('ecom:order-sync-catch-up')->hourly()->withoutOverlapping();

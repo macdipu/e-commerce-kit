@@ -12,6 +12,14 @@ final class MailAccounts
     /** Name of the mailer that tries the accounts one after the other. */
     public const FAILOVER = 'failover';
 
+    /** Name of the mail transport that counts (LimitedTransport). */
+    public const TRANSPORT = 'shop_account';
+
+    public const FULL = 'The sending limit of this account is reached.';
+
+    /** True while an order email is being sent: it may not use the part kept for password resets. */
+    private static bool $ordinary = false;
+
     /** Seconds to wait for one mail server when another can take over. */
     private const TIMEOUT = 15;
 
@@ -38,7 +46,8 @@ final class MailAccounts
                 $use[] = $mailer;
             }
             $out['mail.mailers.'.$mailer] = [
-                'transport' => 'smtp',
+                'transport' => self::TRANSPORT,
+                'account' => (string) $row['id'],
                 'local_domain' => config('mail.mailers.smtp.local_domain'),
                 'timeout' => null,
                 'scheme' => ($row['encryption'] ?? 'tls') === 'ssl' ? 'smtps' : 'smtp',
@@ -64,6 +73,37 @@ final class MailAccounts
         ] + $out;
     }
 
+    /**
+     * Is there an account an email can go through now? True too when the shop has no list of accounts.
+     *
+     * @phpstan-impure
+     */
+    public static function hasRoom(bool $urgent = false): bool
+    {
+        $rows = array_values(array_filter(AccountList::mail()->all(), fn (array $row) => (bool) $row['on']));
+        if (! settings('mail.fallback', true)) {
+            $rows = array_slice($rows, 0, 1);
+        }
+
+        return $rows === [] || array_any($rows, fn (array $row) => SendingLimits::mail()->fits($row, 1, $urgent));
+    }
+
+    /** Runs with every email counted as an ordinary one. */
+    public static function ordinary(\Closure $send): void
+    {
+        self::$ordinary = true;
+        try {
+            $send();
+        } finally {
+            self::$ordinary = false;
+        }
+    }
+
+    public static function sendingOrdinary(): bool
+    {
+        return self::$ordinary;
+    }
+
     /** Forget open mailers, so the next email uses the accounts as they are saved now. */
     public static function purge(): void
     {
@@ -79,7 +119,7 @@ final class MailAccounts
     public static function reason(string $error): string
     {
         return str_starts_with($error, 'All transports failed')
-            ? 'Every email account failed. Use "Send test email" on each one in Settings → Email to see why.'
+            ? 'Every email account failed or is full. Use "Send test email" on each one in Settings → Email to see why.'
             : $error;
     }
 }

@@ -13,7 +13,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property string $event
  * @property string $body
  * @property string $provider
- * @property string $status
+ * @property string $status queued | sent | failed | waiting | limited (no room in the sending limits)
  * @property string|null $dedupe_key
  * @property int $attempts
  * @property array<string, mixed>|null $provider_response

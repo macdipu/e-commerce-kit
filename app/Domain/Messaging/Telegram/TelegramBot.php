@@ -21,6 +21,7 @@ class TelegramBot
         'payment_received' => 'Online payment received',
         'order_cancelled' => 'Order cancelled',
         'order_returned' => 'Order returned / delivery failed',
+        'sending_limit' => 'Email or SMS limit almost or fully used',
     ];
 
     public function __construct(private SettingsRepository $settings) {}

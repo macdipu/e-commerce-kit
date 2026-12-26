@@ -45,6 +45,10 @@ class Prune extends Command
         $sms = SmsMessage::query()->where('created_at', '<', now()->subDays($days('sms_log_days', 180)))->delete();
         EmailMessage::query()->where('created_at', '<', now()->subDays($days('sms_log_days', 180)))->delete();
 
+        foreach (['sending_usage' => 'day', 'sending_alerts' => 'starts_on'] as $table => $column) {
+            DB::table($table)->where($column, '<', now()->subDays(400)->toDateString())->delete();
+        }
+
         // EcomDrive webhook receipts (only needed to spot repeats; EcomDrive retries for a day)
         // and the send log of incomplete checkouts that are themselves gone.
         OrderSyncDelivery::query()->where('created_at', '<', now()->subDays(30))->delete();

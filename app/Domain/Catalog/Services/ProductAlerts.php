@@ -7,6 +7,7 @@ use App\Domain\Catalog\Models\ProductAlert;
 use App\Domain\Customers\Models\Customer;
 use App\Domain\Landing\Models\LandingPage;
 use App\Domain\Messaging\Jobs\SendOrderSms;
+use App\Domain\Messaging\SendingLimits;
 use App\Domain\Messaging\SmsService;
 use App\Domain\Messaging\SmsTemplates;
 use App\Domain\Support\Phone;
@@ -128,6 +129,10 @@ class ProductAlerts
 
                         continue;
                     }
+                    // The providers' own limits are full: these people stay on the list too, unless messages wait for room.
+                    if (! SendingLimits::sms()->waits() && ! $this->sms->hasRoom($body)) {
+                        return false;
+                    }
                     if ($room <= 0) {
                         // Limit reached: stop here. The rest stay waiting and are told on the next run.
                         SendOrderSms::warnDailyLimit();
@@ -135,7 +140,12 @@ class ProductAlerts
                         return false;
                     }
                     try {
-                        $this->sms->send($alert->phone, $body, $event, 'alert:'.$alert->id);
+                        $message = $this->sms->send($alert->phone, $body, $event, 'alert:'.$alert->id);
+                        if ($message?->status === 'limited') {
+                            $message->delete(); // the last place was just taken: ask again next time
+
+                            return false;
+                        }
                     } catch (Throwable $e) {
                         Log::warning('Product alert SMS failed', ['alert' => $alert->id, 'error' => $e->getMessage()]);
 

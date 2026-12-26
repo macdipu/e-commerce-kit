@@ -47,7 +47,7 @@ class OtpService
                 ? __('Codes cannot be sent right now. Please try again later or sign in with your password.')
                 : __('We cannot send verification codes right now. Please call us to order.'));
         }
-        if (! $this->sms->isAvailable()) {
+        if (! $this->sms->canSendCodes()) {
             throw new OtpException(__('We cannot send verification codes right now. Please call us to order.'));
         }
 
@@ -70,7 +70,9 @@ class OtpService
         $shop = (string) settings('business.name', config('app.name'));
         // The format SMS companies in Bangladesh ask for OTP messages ("Your {Brand} OTP is XXXX"); other wording can be delayed or blocked.
         $text = fn (string $c) => 'Your '.$shop.' OTP is '.$c;
-        $this->sms->send($phone, $text($code), 'otp', logBody: $text('••••••'));
+        if ($this->sms->send($phone, $text($code), 'otp', logBody: $text('••••••'))?->status === 'limited') {
+            throw new OtpException(__('We cannot send verification codes right now. Please call us to order.')); // another code took the last place
+        }
 
         // The code is shown on screen only on a demo shop that sends no real SMS.
         return AppMode::isDemo() && (string) settings('sms.driver', 'log') === 'log' ? $code : null;

@@ -31,9 +31,9 @@ Payments are only marked paid after E-Commerce Kit checks with the gateway serve
 
 ## SMS — Settings → SMS
 
-No SMS company is built in. In **Settings → SMS** add any company with an https web API, local or global: copy the address and
+In **Settings → SMS** choose a company and follow its steps, or choose Custom to add any company with an https web API, local or global: copy the address and
 fields from its API page. Add several, put them in order, switch them on or off, and let the next one take over when one fails.
-Use the test-send button. Full guide: [guides/SMS.md](guides/SMS.md).
+Use the test-send button. Full guide: [guides/SMS.md](guides/SMS.md). Cost limits: [guides/SENDING_LIMITS.md](guides/SENDING_LIMITS.md).
 
 ## Ads and analytics — Settings → Tracking & pixels
 

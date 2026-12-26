@@ -443,6 +443,24 @@ bKash, SSLCommerz and aamarPay are then hidden (`PaymentGateway::currencies()`),
 Phone numbers are Bangladeshi mobiles (01XXXXXXXXX), or numbers from abroad with their country code; one with a digit missing is refused.
 If a shop switches off all districts, checkout stops asking for one (`District::inUse()`). Amounts are grouped the Bangladeshi way: ৳1,25,000.
 
+**D-073 — A list of known SMS and email companies with steps** (2026-12-26, asked by owner; adds to the SMS and email list decision)
+Copying an address, fields and success words from an API page is too hard for most shop owners. "Which company?" fills these in and shows
+the steps; the last choice is always Custom. There is still one general gateway and nothing about a company is saved: the page
+recognises it by its address (`SendingCompanies::byHost`), so accounts from before are recognised too.
+- Another choice clears a typed key, and a saved key still never goes to another website.
+- What the company's plan gives is only shown (a line with a star). The owner does not want limits filled in for people.
+- MiMSMS is not in the list: it publishes no details. Green Web and Bulk SMS BD carry a note, as they have no public page to compare with.
+
+**D-072 — Limits for every sending account, and a budget for SMS** (2026-12-26, asked by owner)
+Free and cheap plans end at a number a day or month, and SMS cost money. Each account in the lists of Settings → SMS and Email can have
+limits a day, week and month; all SMS together can have a monthly budget. Guide: `docs/guides/SENDING_LIMITS.md`.
+- **Place first, then send:** `SendingLimits::take()` checks and counts under one lock before a message goes out and gives the place back
+  when sending fails. Messages sent at the same second cannot pass a limit. If the lock is not free in 5 seconds nothing is sent.
+- **One row per account and day** (`sending_usage`); weeks and months are sums of days in the shop's time zone. Money in poisha.
+- **Email is counted in the mail transport** (`LimitedTransport`), so password resets and tests count too.
+- **A part is kept back** for codes and password resets. A code never waits: a late code is useless and still costs money.
+- **SMS count as parts**, as companies charge them (160/153 letters, 70/67 with Bangla).
+
 **D-071 — A REST API for a customer mobile app, beside the website** (2026-12-26, asked by owner)
 `/api/v1` lets a future app browse, sign in, order, pay and follow orders (guide: `docs/guides/CUSTOMER_API.md`). The website keeps its own
 pages. Off by default, because no shop has an app yet and an open sign-in address nobody uses is only a risk.

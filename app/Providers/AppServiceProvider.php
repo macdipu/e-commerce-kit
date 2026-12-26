@@ -14,9 +14,11 @@ use App\Domain\CustomerApi\AppTokens;
 use App\Domain\Digital\DigitalGoods;
 use App\Domain\Fraud\Listeners\AutoBlockReturners;
 use App\Domain\Landing\LandingOffers;
+use App\Domain\Messaging\LimitedTransport;
 use App\Domain\Messaging\Listeners\QueueOrderEmails;
 use App\Domain\Messaging\Listeners\QueueOrderSms;
 use App\Domain\Messaging\Listeners\QueueTelegramAlerts;
+use App\Domain\Messaging\MailAccounts;
 use App\Domain\Orders\Events\OrderPlaced;
 use App\Domain\Orders\Events\OrderStatusChanged;
 use App\Domain\OrderSync\Listeners\QueueOrderSync;
@@ -39,6 +41,7 @@ use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Contracts\Translation\Loader;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Events\QueryExecuted;
+use Illuminate\Mail\MailManager;
 use Illuminate\Queue\Events\JobExceptionOccurred;
 use Illuminate\Queue\Events\JobProcessed;
 use Illuminate\Queue\Events\JobProcessing;
@@ -116,6 +119,10 @@ class AppServiceProvider extends ServiceProvider
         // Re-apply the admin language and the "still an active employee" check on
         // Livewire update requests made from admin pages (not only on full page loads).
         Livewire::addPersistentMiddleware([UseAdminLocale::class, EnsureStaffIsActive::class]);
+
+        // The shop's own email accounts, with their sending limits (Settings → Email).
+        $this->app->afterResolving('mail.manager', fn (MailManager $mail) => $mail->extend(MailAccounts::TRANSPORT,
+            fn (array $config) => new LimitedTransport($mail->createSymfonyTransport(['transport' => 'smtp'] + $config), (string) $config['account'])));
 
         // Customer SMS notifications (queued).
         Event::listen(OrderPlaced::class, [QueueOrderSms::class, 'handle']);

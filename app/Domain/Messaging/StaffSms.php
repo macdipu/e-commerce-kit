@@ -71,6 +71,9 @@ class StaffSms
             'status' => $message->status,
         ]);
 
+        if ($message->status === 'limited') {
+            throw new StaffSmsException('Not sent: the SMS limit or budget is used up (Settings → SMS).');
+        }
         if ($message->status !== 'sent') {
             throw new StaffSmsException('The SMS provider did not accept the message: '.Str::limit((string) $message->error, 120));
         }

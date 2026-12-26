@@ -18,20 +18,27 @@
                 </x-admin.settings-card>
 
                 <x-admin.settings-card :title="$editing === '' ? 'New SMS provider' : 'Edit: '.$name" wire:key="form-{{ $editing }}">
+                    <x-admin.company-steps :companies="$companies" :chosen="$company" error-box="customUrl" last="Press Save. Then use Send test below and check that the phone got the SMS." />
+                    @if ($company !== '')
                     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px">
                         <x-admin.settings-field label="Name" for="name" error="name">
                             <input id="name" class="input" type="text" wire:model="name" maxlength="60" placeholder="Your own name for it">
                         </x-admin.settings-field>
-                        <x-admin.settings-field label="Sender ID" for="senderId" error="senderId">
+                        @if (($chosen['sender'] ?? 'required') !== 'none')
+                        <x-admin.settings-field :label="($chosen['sender'] ?? '') === 'optional' ? 'Sender ID (if you have one)' : 'Sender ID'" for="senderId" error="senderId">
                             <input id="senderId" class="input" type="text" wire:model="senderId" placeholder="Number or brand, if they gave you one">
                         </x-admin.settings-field>
-                        <x-admin.settings-field label="API key, token or username" for="apiKey" error="apiKey">
+                        @endif
+                        <x-admin.settings-field :label="$chosen['key'] ?? 'API key, token or username'" for="apiKey" error="apiKey">
                             <input id="apiKey" class="input" type="password" wire:model="apiKey" autocomplete="new-password" placeholder="{{ $apiKeySaved ? '•••••••• saved — type to replace' : '' }}">
                         </x-admin.settings-field>
-                        <x-admin.settings-field label="Second secret or password (if any)" for="apiSecret" error="apiSecret">
+                        @if (! $chosen || $chosen['secret'])
+                        <x-admin.settings-field :label="$chosen['secret'] ?? 'Second secret or password (if any)'" for="apiSecret" error="apiSecret">
                             <input id="apiSecret" class="input" type="password" wire:model="apiSecret" autocomplete="new-password" placeholder="{{ $apiSecretSaved ? '•••••••• saved — type to replace' : '' }}">
                         </x-admin.settings-field>
+                        @endif
                     </div>
+                    <x-admin.technical-details :custom="! $chosen" :boxes="['customUrl', 'customMethod', 'customFields', 'customHeaders', 'customSuccess']">
                     {{-- Extra (not in the design): any provider with a web API, copied from its API page. --}}
                     <x-admin.settings-field label="API address" for="customUrl" error="customUrl" help="The address for sending one SMS, from the provider's API page.">
                         <input id="customUrl" class="input" type="url" wire:model="customUrl" placeholder="https://api.example.com/send">
@@ -51,7 +58,11 @@
                     <x-admin.settings-field label="Text in the answer when it worked" for="customSuccess" error="customSuccess" help="Choose words that are only in a good answer. Without them the message counts as not sent. Several are possible: queued | accepted">
                         <input id="customSuccess" class="input" type="text" wire:model="customSuccess" placeholder="&quot;status&quot;:&quot;success&quot;">
                     </x-admin.settings-field>
-                    <p class="help">Save, then use Send test below. Step by step: docs/guides/SMS.md. If they have an IP whitelist, add this server's IP to it.</p>
+                    </x-admin.technical-details>
+                    <x-admin.account-limits unit="SMS" :plan="$chosen['plan'] ?? null" price />
+                    <p class="help">Long messages count as 2 or more SMS, as the companies charge them.</p>
+                    @unless ($chosen)<p class="help">Save, then use Send test below. Step by step: docs/guides/SMS.md. If they have an IP whitelist, add this server's IP to it.</p>@endunless
+                    @endif
                 </x-admin.settings-card>
 
                 <x-admin.settings-card title="Template: order confirmed">
@@ -62,8 +73,8 @@
                             <option value="en">English</option>
                         </select>
                     </x-admin.settings-field>
-                    <x-admin.settings-field label="Message" for="t-main" error="templates.{{ $tplKey }}" help="Tags in curly brackets are filled in automatically.">
-                        <textarea id="t-main" class="input" rows="3" wire:model="templates.{{ $tplKey }}" maxlength="480" wire:key="tpl-{{ $tplKey }}"></textarea>
+                    <x-admin.settings-field label="Message" for="t-main" error="templates.{{ $tplKey }}" help="Tags in curly brackets are filled in automatically. Charged as about {{ $parts[$tplKey] ?? 1 }} SMS.">
+                        <textarea id="t-main" class="input" rows="3" wire:model.live.debounce.800ms="templates.{{ $tplKey }}" maxlength="480" wire:key="tpl-{{ $tplKey }}"></textarea>
                     </x-admin.settings-field>
                     <div style="display:flex;gap:12px;flex-wrap:wrap">
                         <label class="field" style="flex:1 1 200px" for="testPhone"><span>Send a test{{ $editing !== '' ? ' through '.$name : '' }} to</span><input id="testPhone" class="input" type="text" inputmode="tel" wire:model="testPhone" wire:keydown.enter.prevent="sendTest" placeholder="01XXXXXXXXX"></label>
@@ -85,7 +96,8 @@
                                 <div x-show="open" x-cloak><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px">
                                     @foreach (['bn' => 'বাংলা', 'en' => 'English'] as $loc => $locLabel)
                                         <x-admin.settings-field :label="$locLabel" for="t-{{ $event }}-{{ $loc }}" error="templates.{{ $event }}_{{ $loc }}">
-                                            <textarea id="t-{{ $event }}-{{ $loc }}" class="input" rows="3" wire:model="templates.{{ $event }}_{{ $loc }}" style="font-size:13px" maxlength="480"></textarea>
+                                            <textarea id="t-{{ $event }}-{{ $loc }}" class="input" rows="3" wire:model.live.debounce.800ms="templates.{{ $event }}_{{ $loc }}" style="font-size:13px" maxlength="480"></textarea>
+                                            <span class="help">Charged as about {{ $parts[$event.'_'.$loc] ?? 1 }} SMS</span>
                                         </x-admin.settings-field>
                                     @endforeach
                                 </div></div>
@@ -96,6 +108,24 @@
             </div>
 
             <div style="flex:0 1 340px;min-width:0;display:flex;flex-direction:column;gap:20px">
+                <x-admin.settings-card title="Spend less" pad="16px" sub="English messages, only for shipped and cancelled orders. You see every change before you save.">
+                    <div><button type="button" class="btn btn-outline btn-sm" wire:click="suggestSavings">Suggested savings</button></div>
+                    @if ($savings !== [])
+                        <div class="banner-note" role="status"><div>@foreach ($savings as $line)<p>{{ $line }}</p>@endforeach<p class="help">Not saved yet. Press Save to keep this, or reload the page to undo it.</p></div></div>
+                    @endif
+                </x-admin.settings-card>
+
+                <x-admin.sending-limits what="Order SMS" kept="verification codes" :when-full="$whenFull">
+                    <x-admin.settings-field :label="'Budget for all SMS a month ('.\App\Domain\Support\Money::symbol().')'" for="budget" error="budget">
+                        <input id="budget" class="input" type="text" inputmode="decimal" wire:model="budget" placeholder="No budget">
+                    </x-admin.settings-field>
+                    @if ($budgetNow)<p class="help">Used {{ \App\Domain\Support\Money::format($budgetNow['used']) }} of {{ \App\Domain\Support\Money::format($budgetNow['max']) }}. Starts again on {{ $budgetNow['ends']->format('j M') }}.</p>@endif
+                    @if ($budgetNow && $noPrice !== [])<div class="banner-note bad" role="status"><span>The budget cannot count {{ implode(', ', $noPrice) }}: enter the price of one SMS there.</span></div>@endif
+                    <x-admin.settings-field label="Budget starts on day" for="budgetDay" error="budgetDay">
+                        <input id="budgetDay" class="input" type="number" min="1" max="28" wire:model="budgetDay">
+                    </x-admin.settings-field>
+                </x-admin.sending-limits>
+
                 <x-admin.settings-card title="Send SMS when" pad="16px">
                     @foreach ($events as $event => $def)
                         <x-admin.settings-switch :label="$designLabels[$event] ?? $def['label']" wire:model="toggles.{{ $event }}" wire:key="tg-{{ $event }}" />
@@ -121,7 +151,7 @@
                             <td style="font-size:12.5px">{{ $m->event }}</td>
                             <td class="muted" style="font-size:12.5px;max-width:360px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ $m->event === 'otp' ? '•••••• (verification code)' : $m->body }}</td>
                             <td>
-                                <span @class(['chip', 'c-delivered' => $m->status === 'sent', 'c-failed' => $m->status === 'failed', 'c-draft' => ! in_array($m->status, ['sent', 'failed'])])>{{ $m->status }}</span>
+                                <span @class(['chip', 'c-delivered' => $m->status === 'sent', 'c-failed' => $m->status === 'failed', 'c-draft' => ! in_array($m->status, ['sent', 'failed'])])>{{ ['limited' => 'limit reached', 'waiting' => 'waiting for room'][$m->status] ?? $m->status }}</span>
                                 @if ($m->status === 'sent')<div class="help">{{ \App\Domain\Messaging\SmsProviders::label($m->provider) }}@if ($before = array_keys($m->provider_response['failed_before'] ?? [])), after {{ implode(', ', array_map(\App\Domain\Messaging\SmsProviders::label(...), $before)) }} failed @endif</div>@endif
                                 @if ($m->error)<div class="err" style="margin-top:2px">{{ $m->error }}</div>@endif
                             </td>

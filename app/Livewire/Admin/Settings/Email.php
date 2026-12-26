@@ -8,9 +8,13 @@ use App\Domain\Messaging\AccountList;
 use App\Domain\Messaging\MailAccounts;
 use App\Domain\Messaging\Models\EmailMessage;
 use App\Domain\Messaging\OrderEmails;
+use App\Domain\Messaging\SendingCompanies;
+use App\Domain\Messaging\SendingLimits;
 use App\Domain\Settings\SettingsRepository;
 use App\Domain\Settings\SiteSettings;
 use App\Livewire\Admin\Settings\Concerns\HasAccountList;
+use App\Livewire\Admin\Settings\Concerns\HasCompanies;
+use App\Livewire\Admin\Settings\Concerns\HasSendingLimits;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
@@ -25,7 +29,7 @@ use Throwable;
 #[Title('Email sending')]
 class Email extends Component
 {
-    use HasAccountList;
+    use HasAccountList, HasCompanies, HasSendingLimits;
 
     public string $mailer = 'off';
 
@@ -63,6 +67,7 @@ class Email extends Component
         $this->mailer = $s->get('mail.mailer') === 'smtp' ? 'smtp' : 'off';
         $this->fallback = (bool) $s->get('mail.fallback', true);
         $this->edit((string) ($this->accounts()->all()[0]['id'] ?? ''));
+        $this->showChoices();
         $this->fromAddress = (string) $s->get('mail.from_address', '');
         $this->fromName = (string) $s->get('mail.from_name', settings('business.name', ''));
         $this->replyTo = (string) $s->get('mail.reply_to', '');
@@ -96,6 +101,31 @@ class Email extends Component
         $this->username = (string) ($row['username'] ?? '');
         $this->password = '';
         $this->testResult = null;
+        $this->showLimits($row);
+        $this->company = $row === [] ? '' : $this->companyOfForm();
+    }
+
+    private function companies(): array
+    {
+        return SendingCompanies::mail();
+    }
+
+    private function clearAccount(): void
+    {
+        $this->host = $this->username = $this->password = '';
+        $this->port = '587';
+        $this->encryption = 'tls';
+        $this->testResult = null;
+    }
+
+    private function sendingLimits(): SendingLimits
+    {
+        return SendingLimits::mail();
+    }
+
+    private function accountHost(): string
+    {
+        return strtolower(trim($this->host));
     }
 
     public function save(SettingsRepository $s, AuditLogger $audit): void
@@ -107,6 +137,7 @@ class Email extends Component
         // Empty form of a new account: fine, unless real sending is on and there is no account at all.
         $account = $row !== null || trim($this->host) !== '' || ($smtp && $list->all() === []);
         $this->validate([
+            ...$this->limitRules(),
             'mailer' => ['required', Rule::in(['off', 'smtp'])],
             'fallback' => ['boolean'],
             'host' => [$account ? 'required' : 'nullable', 'string', 'max:190', 'regex:/^[A-Za-z0-9.-]+$/'],
@@ -121,7 +152,7 @@ class Email extends Component
             'notify.*' => ['boolean'],
             'texts' => ['array'],
             'texts.*' => ['nullable', 'string', 'max:500'],
-        ], ['texts.*' => 'Use up to 500 letters.', 'host.regex' => 'Write only the server name, e.g. smtp.gmail.com']);
+        ], [...$this->limitMessages(), 'texts.*' => 'Use up to 500 letters.', 'host.regex' => 'Write only the server name, e.g. smtp.gmail.com']);
 
         if ($account && ! $row && $list->isFull()) {
             $this->addError('host', 'You already have '.AccountList::MAX.' accounts. Delete one first.');
@@ -139,11 +170,13 @@ class Email extends Component
                 'port' => (int) $this->port ?: 587,
                 'encryption' => $this->encryption,
                 'username' => trim($this->username) ?: null,
+                ...$this->limitValues(),
             ]);
             if ($this->password !== '') {
                 $list->setSecret($this->editing, 'password', $this->password);
                 $this->password = '';
             }
+            $this->company = $this->companyOfForm();
         }
 
         $s->setMany('mail', [
@@ -152,11 +185,13 @@ class Email extends Component
             'from_address' => trim($this->fromAddress) ?: null,
             'from_name' => trim($this->fromName) ?: null,
             'reply_to' => trim($this->replyTo) ?: null,
+            ...$this->choiceValues(),
         ] + collect(OrderEmails::EVENTS)->mapWithKeys(fn ($texts, $event) => ['notify_'.$event => (bool) ($this->notify[$event] ?? false)])->all()
             + collect(OrderEmails::EVENTS)->mapWithKeys(fn ($texts, $event) => ['text_'.$event => trim((string) ($this->texts[$event] ?? '')) ?: null])->all());
         $this->listChanged();
 
-        $audit->log('settings.email_updated', null, [], ['mailer' => $this->mailer, 'host' => $this->host, 'fallback' => $this->fallback, 'customer_emails' => array_keys(array_filter($this->notify))]);
+        $audit->log('settings.email_updated', null, [], ['mailer' => $this->mailer, 'host' => $this->host, 'fallback' => $this->fallback, 'customer_emails' => array_keys(array_filter($this->notify)),
+            'account_limits' => $account ? $this->limitValues() : null, 'limits' => $this->choiceValues()]);
         $this->dispatch('hs-toast', message: empty($passwordRemoved)
             ? 'Email settings saved.'
             : 'Email settings saved. The mail server changed, so the saved password was removed: enter the password for the new server.', error: ! empty($passwordRemoved));
@@ -192,19 +227,28 @@ class Email extends Component
         return view('livewire.admin.settings.email', [
             'passwordSaved' => $this->accounts()->find($this->editing) !== null && $this->accounts()->secret($this->editing, 'password') !== '',
             'accounts' => $this->rows(),
+            'companies' => $this->companies(),
+            'chosen' => $this->companies()[$this->company] ?? null,
+            'waiting' => EmailMessage::query()->where('status', 'waiting')->count(),
+            'skipped' => EmailMessage::query()->where('status', 'limited')->where('created_at', '>=', now()->subDays(7))->count(),
             'lastFailed' => EmailMessage::query()->where('status', 'failed')->where('created_at', '>=', now()->subDays(7))->latest('id')->first(),
         ]);
     }
 
-    /** @return list<array{id: string, on: bool, label: string, note: string|null, chip: array{0: string, 1: string}}> rows of the list */
+    /** @return list<array{id: string, on: bool, label: string, note: string|null, usage: string, chip: array{0: string, 1: string}}> rows of the list */
     private function rows(): array
     {
         return array_map(fn (array $row) => [
+            'usage' => ($status = SendingLimits::mail()->status($row))['text'].($status['full'] && $status['urgent'] ? '. Password resets are still sent.' : ''),
             'id' => (string) $row['id'],
             'on' => (bool) $row['on'],
             'label' => (string) $row['host'],
             'note' => $row['username'] ?? null,
-            'chip' => $row['on'] ? ['c-active', 'On'] : ['c-draft', 'Off'],
+            'chip' => match (true) {
+                ! $row['on'] => ['c-draft', 'Off'],
+                $status['full'] !== null => ['c-hold', $status['full']],
+                default => ['c-active', 'On'],
+            },
         ], $this->accounts()->all());
     }
 }

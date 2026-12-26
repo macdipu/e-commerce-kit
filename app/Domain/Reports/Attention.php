@@ -8,6 +8,7 @@ use App\Domain\Catalog\Models\Product;
 use App\Domain\Checkout\Models\CheckoutSession;
 use App\Domain\Expiry\ExpiryDates;
 use App\Domain\Expiry\Models\StockBatch;
+use App\Domain\Messaging\SendingLimits;
 use App\Domain\Orders\Models\Order;
 use App\Domain\ShopTypes\Modules;
 use App\Models\User;
@@ -168,6 +169,8 @@ class Attention
             'expiry' => ['label' => 'Expired or expires soon', 'hint' => 'Sell first, or take off the shelf', 'route' => 'admin.expiry', 'params' => [], 'tone' => 'bad', 'icon' => 'clock', 'can' => P::ManageInventory],
             'reviews' => ['label' => 'Reviews to approve', 'hint' => 'Approve or reject', 'route' => 'admin.reviews.index', 'params' => [], 'tone' => 'accent', 'icon' => 'star', 'can' => P::ManageReviews],
             'questions' => ['label' => 'Unanswered questions', 'hint' => 'Answer on the product page', 'route' => 'admin.questions.index', 'params' => [], 'tone' => 'accent', 'icon' => 'question', 'can' => P::ManageQuestions],
+            'sms_limit' => ['label' => 'SMS limit', 'hint' => 'Almost or fully used', 'route' => 'admin.settings.sms', 'params' => [], 'tone' => 'bad', 'icon' => 'chat', 'can' => P::ManageSms],
+            'mail_limit' => ['label' => 'Email limit', 'hint' => 'Almost or fully used', 'route' => 'admin.settings.email', 'params' => [], 'tone' => 'bad', 'icon' => 'envelope', 'can' => P::ManageSettings],
         ];
     }
 
@@ -236,6 +239,12 @@ class Attention
         }
         if (isset($want['questions'])) {
             $add('questions', DB::table('product_questions')->whereNull('answered_at')->where('is_hidden', false), 'created_at');
+        }
+
+        foreach (['sms_limit' => SendingLimits::sms(...), 'mail_limit' => SendingLimits::mail(...)] as $key => $limits) {
+            if (isset($want[$key])) {
+                ['count' => $counts[$key], 'latest' => $latest[$key]] = $limits()->warnings();
+            }
         }
 
         return ['counts' => $counts, 'latest' => $latest];

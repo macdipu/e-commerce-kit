@@ -121,6 +121,25 @@ final class SmsTemplates
             'track_url' => route('orders.track'),
         ], $extra);
 
-        return strtr(self::text($event), array_combine(array_map(fn ($k) => '{'.$k.'}', array_keys($values)), array_values($values)));
+        $text = strtr(self::text($event), array_combine(array_map(fn ($k) => '{'.$k.'}', array_keys($values)), array_values($values)));
+
+        return self::plainMoney($text, (string) settings('sms.language', 'bn'));
+    }
+
+    /** "৳" in an English SMS makes the whole message cost like a Bangla one (70 letters instead of 160), so it is written "Tk". */
+    private static function plainMoney(string $text, string $locale): string
+    {
+        return $locale !== 'en' || SmsParts::isPlain(Money::symbol()) ? $text
+            : str_replace(Money::symbol(), Money::currency() === 'BDT' ? 'Tk ' : Money::currency().' ', $text);
+    }
+
+    /** About how many SMS this text is charged as, filled in with usual details. */
+    public static function usualParts(string $text, string $locale): int
+    {
+        $values = ['{name}' => $locale === 'en' ? 'Rahim' : 'রহিম', '{order}' => 'EK-MYP8ZS98', '{total}' => Money::format(125000), '{due}' => Money::format(125000),
+            '{shop}' => (string) settings('business.name', config('app.name')), '{phone}' => '01XXXXXXXXX', '{courier}' => 'Steadfast', '{tracking}' => 'SF123456789',
+            '{track_url}' => route('orders.track'), '{product}' => 'Wooden Train Set', '{link}' => url('/product/wooden-train-set')];
+
+        return SmsParts::count(self::plainMoney(strtr($text, $values), $locale));
     }
 }

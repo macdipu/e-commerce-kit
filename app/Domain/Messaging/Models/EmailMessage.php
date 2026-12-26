@@ -13,7 +13,7 @@ use Illuminate\Support\Carbon;
  * @property string $event
  * @property string $dedupe_key
  * @property string $address_hash
- * @property string $status sending | sent | failed
+ * @property string $status sending | sent | failed | waiting | limited (no room in the sending limits)
  * @property string|null $error
  * @property int $attempts
  * @property Carbon|null $sent_at
