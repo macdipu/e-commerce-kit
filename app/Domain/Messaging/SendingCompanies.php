@@ -16,7 +16,7 @@ final class SendingCompanies
 
     private const MAIL = [
         'brevo' => [
-            'label' => 'Brevo', 'about' => '300 emails a day free', 'hosts' => ['smtp-relay.brevo.com'],
+            'label' => 'Brevo', 'hosts' => ['smtp-relay.brevo.com'],
             'steps' => [
                 ['Make a free account.', 'https://www.brevo.com'],
                 ['In Brevo, add your domain on the page for senders and domains. Brevo shows a few records: add them where you manage your domain (for example Cloudflare), then let Brevo check them.'],
@@ -28,7 +28,7 @@ final class SendingCompanies
             'plan' => 'Free plan: 300 emails a day.', 'tested' => true,
         ],
         'resend' => [
-            'label' => 'Resend', 'about' => '100 a day, 3,000 a month free', 'hosts' => ['smtp.resend.com'],
+            'label' => 'Resend', 'hosts' => ['smtp.resend.com'],
             'steps' => [
                 ['Make a free account.', 'https://resend.com'],
                 ['Add your domain. Resend shows a few records: add them where you manage your domain (for example Cloudflare), then press verify.', 'https://resend.com/domains'],
@@ -39,7 +39,7 @@ final class SendingCompanies
             'plan' => 'Free plan: 100 emails a day and 3,000 a month.', 'tested' => true,
         ],
         'smtp2go' => [
-            'label' => 'SMTP2GO', 'about' => '200 a day, 1,000 a month free', 'hosts' => ['mail.smtp2go.com'],
+            'label' => 'SMTP2GO', 'hosts' => ['mail.smtp2go.com'],
             'steps' => [
                 ['Make a free account.', 'https://www.smtp2go.com'],
                 ['Add and verify your domain as a sender. Before that only 25 emails an hour are sent.'],
@@ -50,7 +50,7 @@ final class SendingCompanies
             'plan' => 'Free plan: 200 emails a day and 1,000 a month.', 'tested' => true,
         ],
         'gmail' => [
-            'label' => 'Gmail', 'about' => 'about 500 a day, no domain needed', 'hosts' => ['smtp.gmail.com'],
+            'label' => 'Gmail', 'hosts' => ['smtp.gmail.com'],
             'steps' => [
                 ['Switch on 2-Step Verification in your Google account.', 'https://myaccount.google.com/security'],
                 ['Make an app password and paste its 16 letters here. Your normal Google password does not work.', 'https://myaccount.google.com/apppasswords'],
@@ -62,7 +62,7 @@ final class SendingCompanies
             'plan' => 'A free Gmail address: about 500 emails a day.', 'tested' => true,
         ],
         'zoho' => [
-            'label' => 'Zoho Mail', 'about' => 'for a Zoho mailbox you already have', 'hosts' => ['smtp.zoho.com', 'smtppro.zoho.com'],
+            'label' => 'Zoho Mail', 'hosts' => ['smtp.zoho.com', 'smtppro.zoho.com'],
             'steps' => [
                 ['You need a mailbox at Zoho Mail.', 'https://www.zoho.com/mail/'],
                 ['Write its full address as "Zoho address" here, and the same one as "From email" at the top. Zoho refuses any other sender.'],
@@ -78,7 +78,7 @@ final class SendingCompanies
     /** "sender": none | optional | required. */
     private const SMS = [
         'greenweb' => [
-            'label' => 'Green Web', 'about' => 'Bangladesh, small packages', 'hosts' => ['api.bdbulksms.net'],
+            'label' => 'Green Web', 'hosts' => ['api.bdbulksms.net'],
             'steps' => [
                 ['Make an account and buy an SMS package.', 'https://www.greenweb.com.bd'],
                 ['In their panel, make a token for the SMS API and paste it into "Token" here.'],
@@ -89,7 +89,7 @@ final class SendingCompanies
             'plan' => 'Small package: 250 SMS for about ৳90 (৳0.36 each), to use within 3 months.', 'tested' => false,
         ],
         'alpha' => [
-            'label' => 'Alpha SMS', 'about' => 'Bangladesh, sms.net.bd', 'hosts' => ['api.sms.net.bd'],
+            'label' => 'Alpha SMS', 'hosts' => ['api.sms.net.bd'],
             'steps' => [
                 ['Make an account and add balance.', 'https://alpha.net.bd/SMS/'],
                 ['In their SMS panel open the page "API". Copy the key into "API key" here.'],
@@ -101,7 +101,7 @@ final class SendingCompanies
             'plan' => null, 'tested' => true,
         ],
         'bulksmsbd' => [
-            'label' => 'Bulk SMS BD', 'about' => 'Bangladesh, needs a sender ID', 'hosts' => ['bulksmsbd.net'],
+            'label' => 'Bulk SMS BD', 'hosts' => ['bulksmsbd.net'],
             'steps' => [
                 ['Make an account and add balance.', 'https://bulksmsbd.net'],
                 ['In their panel copy the API key and your sender ID into the boxes here.'],
@@ -113,7 +113,7 @@ final class SendingCompanies
             'plan' => null, 'tested' => false,
         ],
         'twilio' => [
-            'label' => 'Twilio', 'about' => 'worldwide, usually costs more in Bangladesh', 'hosts' => ['api.twilio.com'],
+            'label' => 'Twilio', 'hosts' => ['api.twilio.com'],
             'steps' => [
                 ['Make an account.', 'https://www.twilio.com'],
                 ['On the first page of their console, copy the Account SID and the Auth Token into the boxes here.', 'https://console.twilio.com'],

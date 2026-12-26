@@ -4,8 +4,8 @@
 <x-admin.settings-field label="Which company?" for="company" :error="$chosen === '' ? $errorBox : null" help="Not in the list? Choose Custom.">
     <select id="company" class="input" wire:model.live="company">
         <option value="">Choose…</option>
-        @foreach ($companies as $key => $one)<option value="{{ $key }}">{{ $one['label'] }} ({{ $one['about'] }})</option>@endforeach
-        <option value="custom">Custom: any other company</option>
+        @foreach ($companies as $key => $one)<option value="{{ $key }}">{{ $one['label'] }}</option>@endforeach
+        <option value="custom">Custom</option>
     </select>
 </x-admin.settings-field>
 @if ($company)
